@@ -49,6 +49,9 @@ export function genTube(c, s, t, N, wSeg) {
     const cx = wSeg / 2, cy = d.y0 + d.sgn * a, e = 2 * Math.PI / N, base = Math.atan2(-d.sgn * a, -wSeg / 2);
     const pts = [];
     for (let k = 0; k < N; k++) pts.push([cx + Rp * Math.cos(base + k * e), cy + Rp * Math.sin(base + k * e)]);
+    // Use the exact hinge endpoints. Trig roundoff can put a cap just across the body cut.
+    pts[0] = [0, d.y0];
+    pts[d.sgn < 0 ? N - 1 : 1] = [wSeg, d.y0];
     c.fill(pts);
     c.region(pts, { panelId: d.sgn < 0 ? 'tube-top' : 'tube-bottom', surface: 'outside', up: 'top' });
     // Leave the hinged edge intact. The lower cap starts at node 1.

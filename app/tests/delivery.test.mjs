@@ -369,6 +369,23 @@ test('tube caps stay attached, body edges close and Classic cap node indices rem
   }
 })
 
+test('tube caps meet the exact body corners without spurious crossing errors',()=>{
+  for(const [tpl,n] of [['hex',6],['cyl',24]]){
+    for(const [L,W,H] of [[80,34,120],[80,80,10],[321.09,80,209.24],[433.59,80,30.6],[600,600,600]]){
+      for(const mat of MATS){
+        const box={...ste,tpl,L,W,H}
+        const {segs}=geomOf(box,mat.t)
+        for(const start of [n+2,n+4]){
+          const cap=segs[start].pts, hinge=segs[start+1].pts
+          const ends=[cap[0],cap.at(-1)]
+          assert.deepEqual(start===n+2?ends:ends.reverse(),hinge)
+        }
+        assert.ok(!inspectDelivery(box,mat).diagnostics.some(d=>d.code==='crossing-lines'))
+      }
+    }
+  }
+})
+
 test('solid and translucent plates keep the same tone at the cut as on both sides',async()=>{
   const carton={...ste,L:80,W:40,H:120}
   const edge=geomOf(carton,stock.t).sbb[2]
