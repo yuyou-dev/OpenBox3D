@@ -1,5 +1,7 @@
 # Use, attribution and commercial deployments
 
+[Code, font and studio credits · 代码、字体与场景声明](THIRD-PARTY-NOTICES.txt)
+
 **Local candidate · Source Available policy for review.** The [root notice](../LICENSE) records the current status. The owner has yet to issue terms for the new work. Hold distribution of this candidate, including the plugin, static build, examples and media. The policies below describe the intended release.
 
 ## Common questions

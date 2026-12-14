@@ -107,8 +107,12 @@ export function Dialogs(){
     <p>{t('Pick a sample. Select a layer in 3D or Artwork, edit the source text, then download a .boxproj. Use ⌘/Ctrl Z to undo.','打开案例，在三维或图稿中选中图层，编辑原稿文字，下载 .boxproj。⌘/Ctrl Z 可撤销。')}</p>
     <p>{t('Review drafts only. Confirm dimensions, tolerances, stock and separations with a printer.','仅供评审。尺寸、容差、材料及分版需交印厂核对。')}</p>
     <h3>{t('WeCom group','企业微信技术交流群')}</h3>
-    {community.enabled&&!broken?<img className="qr" src={asset('/community.png')} alt="WeCom" onError={()=>setBroken(true)}/>:<p>{t('QR code pending','二维码待提供，暂未开放扫码')}</p>}
+    {community.enabled&&!broken?<figure>
+      <img className="qr" src={asset('/community.png')} alt={t('WeCom group QR code','企业微信技术交流群二维码')} onError={()=>setBroken(true)}/>
+      <figcaption>{t('Optional group · updated ','自愿加入 · 更新于 ')}{community.updated}</figcaption>
+    </figure>:<p>{t('QR code pending','二维码待提供，暂未开放扫码')}</p>}
     <a target="_blank" rel="noreferrer" href="https://github.com/yuyou-dev/OpenBox3D/issues">GitHub Issues ↗</a>
+    <p><a target="_blank" rel="noreferrer" href={asset('/THIRD-PARTY-NOTICES.txt')}>{t('Credits & third-party notices','来源与第三方声明')} ↗</a></p>
     <p>OpenBox3D · Made by SUVA · {t('Candidate, terms under review','候选版，授权条款待审')}</p>
   </Modal>
   if(s.dialog==='agent')return <Modal name={t('Design with an agent','用 Agent 设计')}>

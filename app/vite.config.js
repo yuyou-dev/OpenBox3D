@@ -10,6 +10,8 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 const examples = ['tea', 'mist', 'cocoa']
 // Vite maps a zero development port to its shared default. Ask the OS instead.
 const host='127.0.0.1'
+const notices = 'THIRD-PARTY-NOTICES.txt'
+const noticesFile = resolve(root, 'docs', notices)
 function unusedPort(){
   return new Promise((done,reject)=>{
     const socket=createServer().once('error',reject)
@@ -33,6 +35,11 @@ export default defineConfig(async({mode,command})=>({
       if(process.env.OPENBOX3D_PROFILE)checkPrivatePath(process.env.OPENBOX3D_PROFILE)
     },
     configureServer(server) {
+      server.middlewares.use((req,res,next) => {
+        if (req.url !== '/'+notices) return next()
+        res.setHeader('Content-Type','text/plain; charset=utf-8')
+        import('node:fs').then(fs=>fs.createReadStream(noticesFile).on('error',next).pipe(res))
+      })
       server.middlewares.use('/examples', (req,res,next) => {
         const name = req.url.slice(1)
         if (!examples.some(id=>name===id+'.boxproj')) return next()
@@ -41,6 +48,7 @@ export default defineConfig(async({mode,command})=>({
       })
     },
     writeBundle({dir}) {
+      copyFileSync(noticesFile,resolve(dir,notices))
       mkdirSync(resolve(dir,'examples'),{recursive:true})
       for(const id of examples) {
         const file = 'examples/'+id+'.boxproj'

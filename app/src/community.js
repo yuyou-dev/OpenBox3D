@@ -1,1 +1,1 @@
-export const community = { enabled:false }
+export const community = { enabled:false, updated:'' }

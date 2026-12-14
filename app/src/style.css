@@ -99,6 +99,8 @@ dialog .row:first-child{margin-bottom:12px}
 dialog button:not(.primary),.results button:not(.primary),.delivery section>button:not(.primary){border:1px solid var(--line);margin:4px}
 dialog button.primary{margin-top:14px;width:100%}
 dialog p{margin:12px 0}
+dialog figure{margin:12px 0}
+dialog figcaption{font-size:13px;color:var(--quiet)}
 dialog .qr{max-width:200px;width:100%;display:block}
 blockquote,pre{background:var(--page);padding:15px;border-radius:8px;border:1px solid var(--line)}
 pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
