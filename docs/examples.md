@@ -8,6 +8,8 @@ A sample stays intact. The first edit creates a copy. On the web, wait for **Sav
 
 On a small screen, tap **Inspect** at bottom right for **Flat** and **Play**, then **Done**. Tap a title on the box and its name ↗ below to edit. **Artwork** has **Layers** and **Edit** in the bottom bar. Use **↓** to download. The box icon takes you home to **Open file**.
 
+In **Artwork → Layers**, try `front gold foil` or `正面 烫金` to find the tea carton title. Search for `#1` to find a numeric ID, or `#"1"` for a text ID in an older project.
+
 ## Spring Creek
 
 [Open tea](https://yuyou-dev.github.io/OpenBox3D/?example=tea) · [tea.boxproj](../examples/tea.boxproj) · [Artwork screenshot](assets/tea-artwork.webp) · `?example=tea`

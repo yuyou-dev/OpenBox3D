@@ -3,6 +3,7 @@ import {store,useStore} from '../state/store.js'
 import {asset} from '../asset.js'
 import {navigate,heartbeat} from '../projects/session.js'
 import {TPLS} from '../dieline/templates.js'
+import {finishNames} from './layerSearch.js'
 
 const read=key=>{try{return localStorage.getItem('openbox3d:'+key)}catch{return null}}
 export const preference=(key,value)=>{
@@ -14,7 +15,7 @@ document.documentElement.dataset.theme=read('theme')||'light'
 export const t=(en,zh)=>lang==='zh'?zh:en
 export const types={ste:'Straight tuck',rte:'Reverse tuck',sleeve:'Open sleeve',drawer:'Drawer',lidbase:'Lid & base',cyl:'Cylinder',hex:'Hexagon',mailer:'Mailer'}
 export const title=id=>t(types[id],TPLS.find(x=>x.id===id)?.name)
-export const finish={none:t('Ink','四色'),foil:t('Gold foil','烫金'),silver:t('Silver foil','烫银'),emboss:t('Emboss','击凸'),uv:t('Spot UV','局部 UV'),gloss:t('Gloss','亮面'),holo:t('Holographic','镭射')}
+export const finish=Object.fromEntries(Object.entries(finishNames).map(([key,names])=>[key,t(...names)]))
 export const layerName=l=>l?.name||l?.content||l?.kind
 export const typed=id=>JSON.stringify(id)
 export const dialog=dialog=>store.set({dialog,notice:null})

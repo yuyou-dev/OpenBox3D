@@ -6,6 +6,7 @@ import {bboxOfPts,containerOfLayer,heroContainerOf,outsideFace} from '../design/
 import {bboxOf} from '../design/layers.js'
 import {imageDpi} from '../export/delivery.js'
 import {finish,typed,t,layerName,NumberField} from './common.jsx'
+import {findLayers} from './layerSearch.js'
 import {changeView,heartbeat,notify} from '../projects/session.js'
 
 const {set,get}=store
@@ -46,24 +47,25 @@ function ImagePicker({panel,replace}){
 export function Layers({g}){
   const s=useStore(),[q,search]=useState('')
   const p=g.panels.find(p=>p.panelId===s.panel)||heroContainerOf(g)
-  const term=q.trim().toLowerCase()
   const face=l=>l.panelId||t('Sheet','整版')
-  const results=s.layers.filter(l=>[layerName(l),l.content,face(l),l.finish,finish[l.finish||'none']]
-    .join(' ').toLowerCase().includes(term)).reverse()
+  const results=findLayers(s.layers,q).reverse()
+  const label=l=>' #'+typed(l.id)+' '+layerName(l)
   return <>
     <h3>{t('Add to','添加到')}</h3>
     <select aria-label={t('Target face','目标面')} value={p.panelId} onChange={e=>set({panel:e.target.value})}>{g.panels.map(x=><option key={x.panelId}>{x.panelId}</option>)}</select>
     <div className="row tools"><button onClick={()=>add('text',p)}>{t('Text','文字')}</button><ImagePicker panel={p}/><button onClick={()=>add('shape',p)}>{t('Shape','色块')}</button></div>
     <h3>{t('Layers','图层')} · {s.layers.length}</h3>
     <input type="search" aria-label={t('Find layer, face or finish','搜索图层、盒面或工艺')} placeholder={t('Layer, face or finish','图层、盒面或工艺')} onChange={e=>search(e.target.value)}/>
-    {term&&!results.length&&<p role="status">{t('No matching layers. Clear the search or try a finish.','没有匹配图层，请清空搜索或换个工艺名。')}</p>}
+    {q.trim()&&!results.length&&<p role="status">{t('No matching layers. Clear the search or try a finish.','没有匹配图层，请清空搜索或换个工艺名。')}</p>}
     {results.map(l=>
       <div className="layer" key={typed(l.id)} data-selected={s.sel===l.id}>
         <button onClick={()=>{set({sel:l.id,panel:l.panelId,drawer:'right',hit:null});heartbeat()}}>
           <b>{l.sourceId!=null?'↳ ':''}{layerName(l)}</b><small>{face(l)} · {finish[l.finish||'none']}</small>
         </button>
-        <button title={t('Visibility','显隐')} onClick={()=>patch(l.id,{visible:l.visible===false})}>{l.visible===false?'○':'●'}</button>
-        <button title={t('Lock','锁定')} onClick={()=>patch(l.id,{locked:!l.locked})}>{l.locked?'◆':'◇'}</button>
+        <button title={t('Visibility','显隐')} aria-label={(l.visible===false?t('Show','显示'):t('Hide','隐藏'))+label(l)}
+          onClick={()=>patch(l.id,{visible:l.visible===false})}>{l.visible===false?'○':'●'}</button>
+        <button title={t('Lock','锁定')} aria-label={(l.locked?t('Unlock','解锁'):t('Lock','锁定'))+label(l)}
+          onClick={()=>patch(l.id,{locked:!l.locked})}>{l.locked?'◆':'◇'}</button>
       </div>)}
   </>
 }

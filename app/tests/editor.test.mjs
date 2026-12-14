@@ -7,9 +7,26 @@ import { platePlan } from '../src/export/separations.js'
 import { geomOf } from '../src/dieline/geom.js'
 import { bboxOfPts, reflowLayersToContainers } from '../src/design/containers.js'
 import { MATS } from '../src/dieline/templates.js'
+import { findLayers } from '../src/ui/layerSearch.js'
 
 const sample=id=>JSON.parse(readFileSync(new URL('../../examples/'+id+'.boxproj',import.meta.url)))
 const {get,set}=store
+
+test('layer search accepts face and finish names in both languages and distinguishes typed IDs',()=>{
+  const tea=sample('tea').design.layers
+  const ids=(q,layers=tea)=>findLayers(layers,q).map(l=>l.id)
+  assert.deepEqual(ids('正面'),[1,2,3,4,5,6,7])
+  assert.deepEqual(ids('FRONT 烫金'),[1])
+  assert.deepEqual(ids('正面 Gold foil'),[1])
+  assert.deepEqual(ids('背面 春涧'),[11])
+  assert.deepEqual(ids('跨面'),[8,9,10])
+  assert.deepEqual(ids('外套 顶面 局部 UV',sample('mist').design.layers),[12])
+  assert.deepEqual(ids('外套 局部UV',sample('mist').design.layers),[12])
+  const mixed=[{id:7},{id:'7'},{id:77}]
+  assert.deepEqual(ids('#7',mixed),[7])
+  assert.deepEqual(ids('#"7"',mixed),['7'])
+  assert.equal(findLayers(tea,'').reverse().at(-1),tea[0])
+})
 
 test('opening, viewing and setting the same value create no history',async()=>{
   const doc=blank('Study')
