@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { accessSync, existsSync, mkdirSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, statSync, mkdirSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sirv from 'sirv';
 import { check, checkPrivatePath, dataDir, LocalError, protocol, readJSON, root, service, sha, version, writeJSON } from './config.mjs';
@@ -61,8 +61,9 @@ export async function startService({
   dist = path.join(root, 'dist')
 } = {}) {
   check(Number.isInteger(port) && port >= 0 && port <= 65535, 'PORT', 'Invalid OPENBOX3D_PORT');
-  try { accessSync(path.join(dist, 'index.html')); }
-  catch { throw Error('Run npm run build before npm start / 请先执行 npm run build'); }
+  const entry = path.join(dist, 'index.html');
+  const build = statSync(entry, {throwIfNoEntry:false});
+  if (!build?.isFile()) throw Error('Run npm run build before npm start / 请先执行 npm run build');
   const unlock = lock(directory, dist);
   const descriptor = path.join(directory, '.service.json');
   const instanceId = randomUUID();
@@ -101,6 +102,15 @@ export async function startService({
       const {method} = req;
       if (!pathname.startsWith('/api/')) {
         check(method === 'GET' || method === 'HEAD', 'METHOD', 'Read only', 405);
+        // A running server holds its original asset index. Keep existing projects
+        // accessible through the API while the operator restarts after a rebuild.
+        if (pathname === '/' || pathname === '/index.html') {
+          const current = statSync(entry, {throwIfNoEntry:false});
+          if (current?.mtimeMs !== build.mtimeMs || current.size !== build.size) {
+            res.writeHead(503, {'Content-Type':'text/plain; charset=utf-8'});
+            return res.end('OpenBox3D was rebuilt. Save open projects, stop the server (Ctrl+C) and run npm start again.\n构建已变化。保存已打开的工程，按 Ctrl+C 停止服务，然后重新运行 npm start。');
+          }
+        }
         return assets(req, res, () => respond(res, {error:'Not found'}, 404));
       }
       const site = req.headers['sec-fetch-site'];

@@ -199,3 +199,25 @@ test('disk API handles same names, compare-and-swap, no-op, previous, media and 
     assert.deepEqual(await (await fetch(other.status.url + url)).json(), current);
   } finally { other.close(); }
 });
+
+test('a replaced build prompts a restart and leaves the project API available',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'openbox-rebuild-'));
+  const directory=join(dir,'data'), dist=join(dir,'dist');
+  let app;
+  t.after(()=>{ app?.close(); rmSync(dir,{recursive:true,force:true}); });
+  mkdirSync(dist);
+  writeFileSync(join(dist,'index.html'),'Original');
+  app=await startService({directory,dist,port:0});
+  const send=path=>fetch(app.status.url+path);
+  writeFileSync(join(dist, 'index.html'), 'New build');
+  const stale = await send('/?project=example');
+  assert.equal(stale.status, 503);
+  assert.match(await stale.text(), /npm start/);
+  rmSync(join(dist, 'index.html'));
+  assert.equal((await send('/index.html')).status, 503);
+  assert.equal((await send('/api/projects')).status,200);
+  app.close();
+  writeFileSync(join(dist,'index.html'),'New build');
+  app=await startService({directory,dist,port:0});
+  assert.equal(await (await send('/')).text(),'New build');
+});

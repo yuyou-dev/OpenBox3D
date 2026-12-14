@@ -27,6 +27,8 @@ npm run build
 npm start
 ```
 
+Before rebuilding in this same folder, save open projects and stop the server with Ctrl+C. Run `npm start` again after the build, then use the new URL.
+
 Open the printed loopback URL. The default library is `data/` within this installation. To keep the library separate, choose an empty folder before first launch with `OPENBOX3D_DATA_DIR`. Keep using it in **both** terminals. The initial npm installation downloads locked dependencies. If the host CLI is unavailable, use the [standard client instructions](clients.md).
 
 In another terminal in the same folder, with the same environment, check that the Codex CLI has the plugin commands. Install the repository marketplace package and test its actual cache.
