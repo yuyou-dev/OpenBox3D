@@ -1,0 +1,57 @@
+name: Report a problem · 报告问题
+description: Share the smallest safe example that reproduces an unexpected result. 描述可复现的问题。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public thread. Please use a made-up design. Remove names, local paths, account details, secrets and customer files. For sensitive reports, see the project's security policy.
+        这里的内容公开可见。请使用自制样例，移除姓名、本机路径、账号、密钥和客户文件。敏感问题请先查阅安全说明。
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did it happen? · 使用入口
+      options:
+        - Live
+        - Local workbench · 本机工作台
+        - Agent / MCP
+        - Classic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit · 版本或提交
+      description: Include the plugin version when relevant. Write “unknown” if unavailable. 涉及插件请附版本，无法确认时填写“未知”。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and browser or host · 系统和浏览器或宿主
+      placeholder: macOS, browser version, Node version if relevant
+  - type: input
+    id: template
+    attributes:
+      label: Box and dimensions · 盒型和尺寸
+      placeholder: STE, 80 × 40 × 120 mm, bleed 3 mm
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps from a new project · 从新工程开始的复现步骤
+      description: Give exact inputs. For exports, mention the file type, affected panel and artwork or finish. 请写明输入值、导出类型、相关盒面、图稿或工艺。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened? · 实际结果
+      description: Include any warning text and whether reopening changed the result. 请附警告文字和重开后的表现。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? · 预期结果
+    validations:
+      required: true

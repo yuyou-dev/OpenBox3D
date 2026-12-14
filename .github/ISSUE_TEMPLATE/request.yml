@@ -1,0 +1,32 @@
+name: Ask a question or suggest a change · 提问或建议
+description: Describe a packaging task or a missing capability. 描述需要完成的包装任务。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use fictional examples and avoid customer files, secrets and private links.
+        请使用虚构样例，勿上传客户文件、密钥和私密链接。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Goal · 使用目的
+      options:
+        - Choose an existing box · 选择已有盒型
+        - Add a new structure · 新增盒型结构
+        - Design or review · 设计与审稿
+        - Agent / MCP
+        - Other · 其他
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to make? · 想完成什么
+      description: Include the version, box dimensions in mm, assembly and desired output when relevant. 可附版本、毫米尺寸、装配方式与希望得到的文件。
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: What have you tried? · 已尝试的步骤
+      description: Which action or explanation is missing? 还缺少哪一步操作或说明？
