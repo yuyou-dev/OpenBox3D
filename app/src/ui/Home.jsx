@@ -40,7 +40,7 @@ async function repair(doc,files){
   await open({project:{...doc,design:{...doc.design,layers}}})
 }
 export function Home(){
-  const {list=[]}=useStore()
+  const {list}=useStore()
   return <div className="home" inert={store.get().loading?'':undefined}>
     <header><Brand/><span className="credit">Made by SUVA</span><span className="spacer"/><button className="soft jump" onClick={()=>dialog('agent')} aria-label={__LOCAL__?'Agent':t('Install with Agent','Agent 安装')}>
       <span>{__LOCAL__?'Agent':t('Install with Agent','Agent 安装')}</span><span>Agent</span>
@@ -59,9 +59,9 @@ export function Home(){
           <button onClick={()=>dialog('agent')}>{__LOCAL__?t('Connect your agent','连接 Agent'):t('How to install locally','本机安装方法')} ↗</button></div>
         <div><p>{teaPrompt}</p><div className="row"><Copy text={teaPrompt}/><small>{t('Paste in your connected agent chat.','粘贴到已连接的 Agent 对话中。')}</small></div></div>
       </section>
-      <section><h2>{t('Your projects','继续编辑')} <small>{list.length}</small></h2>
+      <section><h2>{t('Your projects','继续编辑')} <small>{list?.length}</small></h2>
         <p className="fine">{__LOCAL__?t('Stored on this computer. Download a file to take it with you.','存放在本机。下载工程文件即可带走。'):t('Clearing browser data removes local copies. Download a backup before clearing site data.','仅保存在此浏览器。清除站点数据前请下载工程备份。')}</p>
-        <div className="cards">{list.map(row=><button key={row.id} onClick={()=>navigate({id:row.id})}>
+        <div className="cards">{list?.map(row=><button key={row.id} onClick={()=>navigate({id:row.id})}>
           <small>{row.box?.tpl.toUpperCase()} · {row.box&&[row.box.L,row.box.W,row.box.H].join(' × ')} mm</small>
           <strong>{row.name}</strong><small>{row.id.slice(0,8)} / {row.revision?.slice(0,8)} · {row.updatedAt?.slice(0,16).replace('T',' ')} UTC</small>
         </button>)}</div>

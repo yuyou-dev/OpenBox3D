@@ -60,6 +60,14 @@ function reset(patch){
   store.reset({...patch,instance:generation})
   heartbeat()
 }
+async function home(token,replace,notice=null){
+  reset({notice})
+  url(replace)
+  try{
+    const list=await library.list()
+    if(token===generation)set({list:list.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))})
+  }catch(e){if(token===generation)notify(e)}
+}
 export async function open({id,example,project,view,previous=false}={},replace=false){
   if(composingNow())throw Error('Finish the current field first · 请先完成当前输入')
   if(get().dirty||saving)await save()
@@ -67,15 +75,7 @@ export async function open({id,example,project,view,previous=false}={},replace=f
   const token=++generation, edit=get().edit
   set({loading:true,notice:null})
   try{
-    if(!project&&!example&&!id){
-      reset({})
-      url(replace)
-      try{
-        const list=await library.list()
-        if(token===generation)set({list:list.sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))})
-      }catch(e){if(token===generation)notify(e)}
-      return
-    }
+    if(!project&&!example&&!id)return home(token,replace)
     let revision
     if(example){
       if(!routes.includes(example))throw Error('Unknown example · 案例不存在')
@@ -97,12 +97,16 @@ export async function open({id,example,project,view,previous=false}={},replace=f
       sel:decoded.layers.find(l=>l.kind==='text'&&l.sourceId==null)?.id??null,dirty:!id&&!example})
     url(replace)
     if(!id&&!example)await save()
+  }catch(e){
+    if(token!==generation)return
+    if(replace&&get().view==='home')return home(token,true,e.message)
+    throw e
   }finally{if(token===generation){set({loading:false});heartbeat()}}
 }
 export const navigate=attempt(open)
 export function locate(){
   const q=new URLSearchParams(location.search)
-  open({id:q.get('project'),example:q.get('example'),view:q.get('view')},true)
+  return open({id:q.get('project'),example:q.get('example'),view:q.get('view')},true)
     .catch(e=>{url(true);notify(e)})
 }
 
