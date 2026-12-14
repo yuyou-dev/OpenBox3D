@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,4 +27,21 @@ export class LocalError extends Error {
 
 export function check(condition, code, message, status) {
   if (!condition) throw new LocalError(code, message, status);
+}
+
+// Resolve the nearest existing ancestor before creating a library or profile.
+function destination(directory) {
+  let parent = path.resolve(directory);
+  while (!existsSync(parent)) parent = path.dirname(parent);
+  return path.join(realpathSync(parent), path.relative(parent, directory));
+}
+
+export function checkPrivatePath(directory, build = path.join(root,'dist')) {
+  const target = destination(directory);
+  const folders = ['app/public','dist','dist-pages','node_modules','.git'].map(d => path.join(root,d));
+  for (const base of new Set([build, ...folders])) {
+    const rel = path.relative(destination(base), target);
+    check(rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel),
+      'DIRECTORY','Keep private files outside the public build, dependencies and Git / 请将私有文件放在构建、依赖和 Git 目录之外');
+  }
 }

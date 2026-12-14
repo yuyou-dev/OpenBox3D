@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { check, LocalError, sha, version } from './config.mjs';
-import { catalog, catalogSchema, design, inspect, materialChoices, prepareSchema, projectInfo } from './design.mjs';
+import { boxInfo, catalog, catalogSchema, design, inspect, materialChoices, prepareSchema, projectInfo } from './design.mjs';
 import { waveImage, waveRecipe } from './pattern.mjs';
 
 const nonempty = z.string().min(1);
@@ -44,7 +44,7 @@ function plansFor({library, workspace, status}) {
   function prepare(input, client) {
     const {original} = source(input, client);
     const {doc, change, plates} = design(input, original);
-    const summary = {action:input.action, name:doc.meta.name, box:doc.box, change, plates};
+    const summary = {action:input.action, name:doc.meta.name, box:boxInfo(doc.box), change, plates};
     if (input.reviewOnly) return {reviewOnly:true, summary, draft:projectInfo({project:doc})};
     const planId = randomUUID();
     const digest = sha(JSON.stringify({planId, input, doc}));
@@ -91,7 +91,7 @@ function toolsFor({library, workspace, status}, plans, client) {
         return {...result, sha256:sha(Buffer.from(imgSrc.split(',')[1], 'base64'))};
       }],
     ['projects', 'List local projects with unique IDs. Never select a target by name alone.', empty, read,
-      () => ({projects:library.list().map(({thumbnail, ...info}) => info)})],
+      () => ({projects:library.list().map(({thumbnail,box,...info}) => ({...info,box:boxInfo(box)}))})],
     ['project', 'Read one project, its typed layer IDs, revision, geometry, finish plates and openUrl.', project, read,
       ({id}) => ({...projectInfo(library.get(id)), openUrl:openUrl(id)})],
     ['inspect', 'Check saved artwork, decoded inline image DPI, bleed settings and plate candidates. Review actual output separately.',
@@ -129,7 +129,8 @@ export function toolInventory() {
 }
 
 function result(data, isError = false) {
-  return {content:[{type:'text', text:JSON.stringify(data)}], structuredContent:data, isError};
+  const text = JSON.stringify(data, (_,v) => typeof v === 'string' && /data:image\//i.test(v) ? '[embedded image]' : v);
+  return {content:[{type:'text', text}], structuredContent:JSON.parse(text), isError};
 }
 
 export function createAgent(context) {

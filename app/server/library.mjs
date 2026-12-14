@@ -19,7 +19,7 @@ export function validate(doc) {
 
 // Only design data participates in change detection. Timestamps come from the service.
 export function sameDesign(a, b) {
-  return a.meta.name === b.meta.name &&
+  return (a.meta.name?.trim() || 'Untitled') === (b.meta.name?.trim() || 'Untitled') &&
     ['box', 'appearance', 'design', 'scene'].every(key => isDeepStrictEqual(a[key], b[key]));
 }
 

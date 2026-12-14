@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
-import { check, dataDir, root, version, writeJSON } from './config.mjs';
+import { check, checkPrivatePath, dataDir, root, version, writeJSON } from './config.mjs';
 import { codex, connection, diagnose, executable, host, keepSnapshot, managedCache, manager, market, online,
   optional, pluginHash, profile, readManager, registered, removeSnapshot, selected, selector, snapshot,
   sameFolder, sourceIdentity, verifySnapshot } from './companion.mjs';
@@ -9,6 +9,14 @@ import { codex, connection, diagnose, executable, host, keepSnapshot, managedCac
 const [command, option, ...extra] = process.argv.slice(2);
 const replace = option === '--replace';
 const backup = path.join(profile, 'connection.previous.json');
+const ownerFile = path.join(profile, '.openbox3d-profile.json');
+const sources = path.join(profile,'sources');
+const owner = {createdBy:'OpenBox3D',profile};
+
+function ensureProfile() {
+  if (mkdirSync(profile, {recursive:true, mode:0o700})) writeJSON(ownerFile,owner);
+}
+
 const owned = value => value?.createdBy === 'OpenBox3D' && value.service === selected.service;
 
 function checkSource() {
@@ -52,7 +60,7 @@ function writeConnection(value) {
 
 function checkConnection() {
   const previous = optional(connection);
-  check(!previous || owned(previous), 'CONFIG',
+  check(!existsSync(connection) || owned(previous), 'CONFIG',
     'The selected profile is already in use. Choose another OPENBOX3D_PROFILE.');
   check(!previous || isDeepStrictEqual(previous, selected) || replace, 'CONFIG',
     'A different checkout or library is selected. Inspect plugin:preflight, then use --replace to switch deliberately.');
@@ -64,7 +72,7 @@ function configure() {
   const previous = checkConnection();
   check(!readManager() || isDeepStrictEqual(previous, selected), 'MANAGED', 'Use plugin:install -- --replace for a managed installation.');
   if (isDeepStrictEqual(previous, selected)) return console.log('Workspace already selected.');
-  mkdirSync(profile, {recursive:true, mode:0o700});
+  ensureProfile();
   if (previous) {
     check(!existsSync(backup) || owned(optional(backup)), 'CONFIG', 'An unrelated backup exists. Choose a separate profile.');
     writeJSON(backup, previous);
@@ -94,7 +102,7 @@ function attach(record) {
 
 // Keep our package bytes and connection record, never a copy of host credentials.
 // The CLI changes exactly one source. Rollback uses the retained prior package.
-async function switchTo(prior, current, status) {
+async function switchTo(prior, current, status, createdSources = prior?.createdSources) {
   const old = prior?.current;
   const previousConnection = optional(connection);
   const releases = [...new Set([...(prior?.releases || []), current.release])];
@@ -108,7 +116,7 @@ async function switchTo(prior, current, status) {
     const active = attach(current);
     writeConnection(active.selection);
     if (status) await diagnose(active.cache, status);
-    writeJSON(manager, {createdBy:'OpenBox3D', host, current:active, previous:old, releases});
+    writeJSON(manager, {createdBy:'OpenBox3D', host, createdSources, current:active, previous:old, releases});
   } catch (error) {
     const {source} = registered();
     if (old && sameFolder(source, snapshot(old.release))) detach(old.release);
@@ -145,8 +153,12 @@ async function install() {
     const {source, plugin} = registered();
     check(!source && !plugin, 'OWNER', 'An unmanaged registration exists. Choose an isolated profile and CODEX_HOME.');
   }
+  check(!existsSync(snapshot(identity.release)) || prior?.releases.includes(identity.release),
+    'OWNER', 'An unmanaged snapshot exists. Choose an independent profile.');
+  ensureProfile();
+  const createdSources = prior?.createdSources || !existsSync(sources);
   keepSnapshot(identity.release);
-  await switchTo(prior, {...identity, selection:selected}, status);
+  await switchTo(prior, {...identity, selection:selected}, status, createdSources);
   console.log('Installed ' + selector + '. Start a fresh task and verify the selected workbench.');
 }
 
@@ -181,13 +193,17 @@ function uninstall() {
   }
   writeConnection(null);
   if (existsSync(backup) && owned(optional(backup))) unlinkSync(backup);
-  for (const folder of [path.join(profile, 'sources'), profile]) {
-    try { rmdirSync(folder); } catch { /* leave non-empty user directories untouched */ }
+  if (prior?.createdSources && existsSync(sources) && !readdirSync(sources).length) rmdirSync(sources);
+  if (isDeepStrictEqual(optional(ownerFile),owner)) {
+    unlinkSync(ownerFile);
+    if (!readdirSync(profile).length) rmdirSync(profile);
   }
   console.log('Removed the managed companion. Project data, source and unrelated plugins were retained.');
 }
 
 try {
+  checkPrivatePath(dataDir);
+  checkPrivatePath(profile);
   check(!extra.length && (!option || (replace && ['install','configure'].includes(command)) || command === 'check'),
     'USAGE', 'Use plugin:install or plugin:configure with optional --replace. plugin:check accepts an installed directory.');
   switch (command) {

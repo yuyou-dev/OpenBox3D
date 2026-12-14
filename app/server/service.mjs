@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { accessSync, existsSync, mkdirSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sirv from 'sirv';
-import { check, dataDir, LocalError, protocol, readJSON, root, service, sha, version, writeJSON } from './config.mjs';
+import { check, checkPrivatePath, dataDir, LocalError, protocol, readJSON, root, service, sha, version, writeJSON } from './config.mjs';
 import { openLibrary } from './library.mjs';
 import { createWorkspace } from './workspace.mjs';
 
@@ -30,12 +30,7 @@ async function payload(req, mime = 'application/json', maxMiB = 64) {
 }
 
 function lock(directory, dist) {
-  const publicDir = realpathSync(dist);
-  let parent = path.resolve(directory);
-  while (!existsSync(parent)) parent = path.dirname(parent);
-  const target = path.join(realpathSync(parent), path.relative(parent, directory));
-  check(target !== publicDir && !target.startsWith(publicDir + path.sep),
-    'DIRECTORY', 'Keep the project library outside the public build / 数据目录不能放在网站内');
+  checkPrivatePath(directory,dist);
   mkdirSync(directory, {recursive:true, mode:0o700});
   const entries = readdirSync(directory, {withFileTypes:true}).filter(e => e.name !== '.DS_Store');
   const marker = path.join(directory, '.openbox3d.json');

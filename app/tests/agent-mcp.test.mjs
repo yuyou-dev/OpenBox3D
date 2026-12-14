@@ -87,6 +87,13 @@ test('SDK stdio discovers real tools, creates, binds and verifies a precise two-
   assert.equal((await inspect()).acknowledgement.state, 'pending');
   await heartbeat(ack);
   assert.equal((await inspect()).acknowledgement.state, 'synced');
+  for (const [state, flags] of [['editing',{dirty:true}],['editing',{saving:true}],['background',{visible:false}]]) {
+    await heartbeat({...ack,...flags});
+    const {acknowledgement} = await inspect();
+    assert.equal(acknowledgement.state,state);
+    assert.equal(acknowledgement.planId,saved.planId);
+  }
+  await heartbeat(ack);
   await assert.rejects(prepare({}), {code:'STALE'});
   const revised = await call('box3d_project', {id});
   assert.deepEqual(revised.layers.slice(2), first.layers.slice(2));
@@ -157,4 +164,18 @@ test('separate client, project copy, verified PDF archive, replay and late manua
   const historical = await call('box3d_exports',{id,key:zip.key});
   assert.equal(historical.exports[0].current,false);
   assert.equal(historical.report.revision,revision);
+});
+
+test('project summaries only return intended fields, never imported preview data',async t=>{
+  const {api,call}=await fixture(t);
+  const preview={imagePreview:'data:image/png;base64,YWJjZA=='};
+  const project={schema:'box3d-project',version:1,meta:{name:'Label'},
+    box:{tpl:'ste',L:80,W:40,H:120,importMetadata:preview},
+    appearance:{material:{importMetadata:preview}},
+    design:{layers:[{id:1,kind:'text',panelId:'front',content:'ABC',importMetadata:preview}]}};
+  const created=await api('projects',{project});
+  const id=created.project.meta.id;
+  for(const result of [await call('box3d_projects'),await call('box3d_project',{id})])
+    assert.doesNotMatch(JSON.stringify(result),/importMetadata|imagePreview|YWJjZA/);
+  assert.deepEqual((await api('projects/'+id,undefined,'GET')).project.box.importMetadata,preview);
 });

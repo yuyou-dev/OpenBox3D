@@ -149,7 +149,8 @@ export function createWorkspace(clock = Date.now) {
     const page = bound(bindingId, client);
     const {ack, pending} = page.binding;
     const state = pending ? (page.dirty || page.saving ? 'conflict' : 'pending') :
-      ack ? (page.revision === ack.revision ? 'synced' : 'synced-then-updated') : 'idle';
+      !ack ? 'idle' : page.revision !== ack.revision ? 'synced-then-updated' :
+      (page.dirty || page.saving) ? 'editing' : !page.visible ? 'background' : 'synced';
     return {
       session:describe(page), bindingId, exportRequest:page.binding.job,
       acknowledgement:{state, ...(pending || ack)}

@@ -13,7 +13,7 @@
     "check:template-sync": "node app/scripts/check-template-sync.mjs",
     "build": "npm run check:template-sync && vite build app",
     "build:pages": "npm run check:template-sync && vite build app --mode pages --base /OpenBox3D/ --outDir ../dist-pages",
-    "preview": "vite preview app --host 127.0.0.1",
+    "preview": "vite preview app --host 127.0.0.1 --mode pages --base /OpenBox3D/ --outDir ../dist-pages",
     "start": "node app/server/index.mjs",
     "check": "npm run test && npm run build && npm run build:pages",
     "test": "node --test app/tests/*.test.mjs",

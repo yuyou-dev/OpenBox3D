@@ -11,6 +11,7 @@ import { detached, syncLinks } from '../src/design/links.js';
 import { platePlan } from '../src/export/separations.js';
 import { inspectDelivery } from '../src/export/delivery.js';
 import { PAPER_PRESETS, FILM_PRESETS } from '../src/render3d/presets.js';
+import { DEFAULT_MATERIAL } from '../src/render3d/materialPresets.js';
 import { blank } from '../src/projects/projects.js';
 import { check, readJSON, root, sha } from './config.mjs';
 import { sameDesign, validate } from './library.mjs';
@@ -282,11 +283,23 @@ function diff(before, doc, protectedIds) {
   return {added, updated, removed:[...oldLayers.keys()], protected:protectedIds, fields};
 }
 
+// The portable format preserves arbitrary legacy metadata. Tool responses
+// describe the drawing without forwarding imported metadata or image bytes.
+const fields = (item, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(item,key)).map(key => [key,item[key]]));
+export const boxInfo = box => box && fields(box, Object.keys(defaults));
+const layerKeys = ['id','sourceId','kind','name','panelId','content','color','x','y','w','h','rot','size',
+  'font','weight','scaleX','scaleY','opacity','visible','locked','finish','embDir','crop','imgW','imgH','pxw','maskMode'];
+
 export function projectInfo({project, revision}) {
   const {id, name} = project.meta;
-  const layers = project.design.layers.map(({imgSrc, ...layer}) =>
-    imgSrc ? {...layer, image:imgSrc.startsWith('data:') ? sha(imgSrc) : 'missing'} : layer);
-  return {id, name, revision, box:project.box, layers, material:project.appearance?.material,
+  const layers = project.design.layers.map(l => {
+    const layer = fields(l, layerKeys);
+    if (l.imgSrc) layer.image = l.imgSrc.startsWith('data:') ? sha(l.imgSrc) : 'missing';
+    if (l.pattern) layer.pattern = fields(l.pattern,Object.keys(waveRecipe.shape));
+    return layer;
+  });
+  const mat = project.appearance?.material;
+  return {id, name, revision, box:boxInfo(project.box), layers, material:mat && fields(mat,Object.keys(DEFAULT_MATERIAL)),
     geometry:geometryInfo(project.box), plates:plateList(project)};
 }
 

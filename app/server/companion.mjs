@@ -114,7 +114,7 @@ export function registered() {
 
 export function readManager() {
   const prior = optional(manager);
-  check(!prior || (prior.createdBy === 'OpenBox3D' && prior.host === host && prior.current?.release),
+  check(!existsSync(manager) || (prior?.createdBy === 'OpenBox3D' && prior.host === host && prior.current?.release),
     'OWNER', 'Use the original CODEX_HOME and OpenBox3D profile. No changes made.');
   return prior;
 }

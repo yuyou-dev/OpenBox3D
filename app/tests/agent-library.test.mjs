@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCanvas } from '@napi-rs/canvas';
 import { zipSync } from 'fflate';
+import { root,checkPrivatePath } from '../server/config.mjs';
 import { startService } from '../server/service.mjs';
 import { createWorkspace } from '../server/workspace.mjs';
 import { syncLinks } from '../src/design/links.js';
@@ -113,6 +114,13 @@ test('library ownership rejects foreign, public and redirected data folders befo
   symlinkSync(dist, alias, 'junction');
   const start = (folder = directory) => startService({directory:folder, dist, port:0});
   await assert.rejects(start(dist), /public build/);
+  for (const folder of ['app/public','node_modules','dist-pages','dist','.git']) {
+    assert.throws(()=>checkPrivatePath(join(root,folder,'new-library')),/public build/);
+  }
+  assert.doesNotThrow(()=>checkPrivatePath(join(root,'data')));
+  const publicAlias=join(dir,'media');
+  symlinkSync(join(root,'app/public'),publicAlias,'junction');
+  await assert.rejects(start(join(publicAlias,'new-library')), /public build/);
   await assert.rejects(start(join(alias, 'library')), /public build/);
   assert.deepEqual(readdirSync(dist), ['index.html']);
   mkdirSync(directory);
@@ -163,6 +171,9 @@ test('disk API handles same names, compare-and-swap, no-op, previous, media and 
   assert.equal((await (await send('/api/projects')).json()).projects.length, 2);
   const unchanged = await (await send(url, 'PUT', first)).json();
   assert.deepEqual(unchanged, first);
+  const padded = structuredClone(first);
+  padded.project.meta.name = '  ' + padded.project.meta.name + '  ';
+  assert.deepEqual(await (await send(url, 'PUT', padded)).json(), first);
   assert.equal((await send(url, 'PUT', second)).status, 409);
   const next = structuredClone(first);
   next.project.meta.name = '山';

@@ -91,3 +91,25 @@ test('generated Claude, Cursor and generic settings launch a real SDK transport 
   assert.ok(!existsSync(env.CODEX_HOME));
   assert.ok(!existsSync(other));
 });
+
+test('configuration refuses foreign JSON values and preserves pre-existing directories',t=>{
+  const scope=mkdtempSync(path.join(tmpdir(),'openbox3d-collision-'));
+  t.after(()=>rmSync(scope,{recursive:true,force:true}));
+  const profile=path.join(scope,'profile'),sources=path.join(profile,'sources');
+  mkdirSync(sources,{recursive:true});
+  const env={HOME:scope,CODEX_HOME:path.join(scope,'codex'),OPENBOX3D_PROFILE:profile,OPENBOX3D_DATA_DIR:path.join(scope,'data')};
+  const plugin=(...args)=>run('plugin.mjs',args,env);
+  for(const name of ['connection.json','manager.json']){
+    const file=path.join(profile,name);
+    for(const value of ['null','false','""','0','{}']){
+      writeFileSync(file,value);
+      assert.throws(()=>plugin('configure','--replace'));
+      assert.equal(readFileSync(file,'utf8'),value);
+    }
+    rmSync(file);
+  }
+  plugin('configure');
+  plugin('uninstall');
+  assert.ok(existsSync(sources));
+  assert.ok(!existsSync(path.join(profile,'connection.json')));
+});
