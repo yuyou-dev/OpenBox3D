@@ -15,6 +15,20 @@ const FILM_CONTROL_KEYS = ['filmClearcoat', 'filmClearcoatRoughness', 'uvClearco
 const MATERIAL_CONTROL_KEYS = ['surfaceRoughness', 'filmRoughnessFactor', 'filmSheen', 'foilMetalness', 'iridescence', 'holoSpan', 'embNormalStrength', 'embDisplacementStrength'];
 const cameraTypeOf = v => v === 'orthographic' ? 'orthographic' : 'perspective';
 
+// Three r184 looks up the root again during disposal. React may already
+// have detached the canvas, including while the Control key is held.
+export class CanvasControls extends OrbitControls {
+  constructor(camera, canvas) {
+    super(camera, canvas);
+    this.keyRoot = canvas.getRootNode();
+  }
+  dispose() {
+    this.keyRoot.removeEventListener('keydown', this._interceptControlDown, {capture:true});
+    this.keyRoot.removeEventListener('keyup', this._interceptControlUp, {capture:true});
+    super.dispose();
+  }
+}
+
 export class BoxEngine {
   constructor(container, props = {}) {
     this.el = container;
@@ -98,7 +112,7 @@ export class BoxEngine {
     this.setStudio();
     this.setStage(this.props.stage);
     this.camera = new THREE.PerspectiveCamera(clamp(this.num('fov', 35), 16, 46), 1, 1, 9000);
-    this.controls = new OrbitControls(this.camera, r.domElement);
+    this.controls = new CanvasControls(this.camera, r.domElement);
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI;
     this.controls.minDistance = 15; this.controls.maxDistance = 5000;
@@ -180,9 +194,12 @@ export class BoxEngine {
       this._ltDrag = { id, x0: e.clientX, y0: e.clientY, moved: false };
       try { r.domElement.setPointerCapture(e.pointerId); } catch (_) { /* 合成/CDP 事件环境可能抛错，拖拽改走 window 监听 */ }
       this._pauseSpin = Date.now() + 4000;
-      const move = ev => this.lightDragMove(ev);
-      const up = ev => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.lightDragEnd(); };
-      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+      this._dragEvents?.abort();
+      const drag = this._dragEvents = new AbortController();
+      const options = {signal:drag.signal};
+      window.addEventListener('pointermove', ev => this.lightDragMove(ev), options);
+      window.addEventListener('pointerup', () => { drag.abort(); this.lightDragEnd(); }, options);
+      window.addEventListener('pointercancel', () => { drag.abort(); this._ltDrag = null; }, options);
     };
     this._ltUp = e => {
       if (this._disposed || !this._ltClick) { this._ltClick = null; return; }
@@ -564,6 +581,7 @@ export class BoxEngine {
   dispose() {
     this._disposed = true;
     if (this._raf) cancelAnimationFrame(this._raf);
+    this._dragEvents?.abort();
     if (this._ro) this._ro.disconnect();
     if (this._ltDown) this.el.removeEventListener('pointerdown', this._ltDown, true);
     if (this._ltUp) this.el.removeEventListener('pointerup', this._ltUp, true);
@@ -573,6 +591,10 @@ export class BoxEngine {
     if (this.studio) { this.studio.dispose(); this.studio = null; }
     disposeTextures(this._tex);
     if (this.controls) this.controls.dispose();
+    // r184's shared physical-lighting LUT keeps a dispose listener per GL
+    // context. Release it before the renderer forgets its material uniforms.
+    const lookup = mat => this.renderer?.properties.get(mat).uniforms?.dfgLUT?.value;
+    (lookup(this.faceMat) ?? lookup(this.coreMat))?.dispose();
     this.faceMat.dispose(); this.coreMat.dispose();
     if (this.boxRoot) this.boxRoot.traverse(o => { if (o.geometry) o.geometry.dispose(); });
     if (this.renderer) { this.renderer.dispose(); this.renderer.forceContextLoss(); if (this.renderer.domElement.parentNode) this.renderer.domElement.parentNode.removeChild(this.renderer.domElement); }

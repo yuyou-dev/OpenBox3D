@@ -1,10 +1,45 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {getEventListeners} from 'node:events'
 import {createCanvas} from '@napi-rs/canvas'
 import * as THREE from 'three'
 import {Folder, makePieces} from '../src/render3d/fold.js'
 import {geomOf} from '../src/dieline/geom.js'
 import {normalFromHeight} from '../src/render3d/paper.js'
+
+test('closing a detached preview releases both Control hooks and leaves other previews working',async()=>{
+  const {CanvasControls}=await import('../src/render3d/engine.js')
+  const doc=new EventTarget()
+  const counts=()=>['keydown','keyup'].map(key=>getEventListeners(doc,key).length)
+  const open=()=>{
+    const canvas=Object.assign(new EventTarget(),{style:{},ownerDocument:doc,getRootNode:()=>doc})
+    return new CanvasControls(new THREE.PerspectiveCamera(),canvas)
+  }
+  const current=open(),previous=open()
+  doc.dispatchEvent(Object.assign(new Event('keydown'),{key:'Control'}))
+  assert.deepEqual(counts(),[2,2])
+  previous.domElement.getRootNode=()=>previous.domElement
+  previous.dispose()
+  assert.deepEqual(counts(),[1,1])
+  doc.dispatchEvent(Object.assign(new Event('keyup'),{key:'Control'}))
+  assert.deepEqual(counts(),[1,0])
+  current.dispose()
+  assert.deepEqual(counts(),[0,0])
+})
+
+test('a project releases the renderer hook on the shared physical-lighting table before teardown',async()=>{
+  const {BoxEngine}=await import('../src/render3d/engine.js')
+  const order=[],lut=new THREE.DataTexture()
+  lut.addEventListener('dispose',()=>order.push('table'))
+  const faceMat=new THREE.MeshPhysicalMaterial(),coreMat=new THREE.MeshStandardMaterial()
+  const renderer={
+    properties:{get:mat=>mat===coreMat?{uniforms:{dfgLUT:{value:lut}}}:{}},
+    domElement:{},dispose(){order.push('renderer')},forceContextLoss(){order.push('context')}
+  }
+  const engine=Object.assign(Object.create(BoxEngine.prototype),{renderer,faceMat,coreMat,setStage(){}})
+  engine.dispose()
+  assert.deepEqual(order,['table','renderer','context'])
+})
 
 test('steep relief preserves the positive tangent normal and unit length', () => {
   const source=createCanvas(4,4),g=source.getContext('2d')
