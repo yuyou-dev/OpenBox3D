@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "openbox3d": {
+      "command": "node",
+      "args": ["./start.mjs"],
+      "cwd": "."
+    }
+  }
+}

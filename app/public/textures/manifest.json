@@ -1,0 +1,174 @@
+{
+  "license": {
+    "name": "CC0",
+    "url": "https://polyhaven.com/license"
+  },
+  "assets": [
+    {
+      "id": "beige_wall_001",
+      "source": "https://polyhaven.com/a/beige_wall_001",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "beige_wall_001_diff_1k.jpg",
+          "bytes": 32282,
+          "md5": "118b996c1a3081b0d01744a7014f2e35",
+          "sourceMd5": "a99610d7d72ec6fb20ae991ad69b3eb7"
+        },
+        "nor_gl": {
+          "file": "beige_wall_001_nor_gl_1k.jpg",
+          "bytes": 152756,
+          "md5": "13d6195dff9e69e8b7f9243fd4c22f5e",
+          "sourceMd5": "2f5fc5b63c425b359089468f4d719ef5"
+        },
+        "arm": {
+          "file": "beige_wall_001_arm_1k.jpg",
+          "bytes": 87358,
+          "md5": "665a2f0a2669e423ecdab3719a396739"
+        }
+      }
+    },
+    {
+      "id": "checkered_pavement_tiles",
+      "source": "https://polyhaven.com/a/checkered_pavement_tiles",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/checkered_pavement_tiles/checkered_pavement_tiles_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "checkered_pavement_tiles_diff_1k.jpg",
+          "bytes": 630470,
+          "md5": "1832ece8bbb4f9a9f5223799bc76be50",
+          "sourceMd5": "2cbdcaa72c9ea6311961b6d8b9c5b50a"
+        },
+        "nor_gl": {
+          "file": "checkered_pavement_tiles_nor_gl_1k.jpg",
+          "bytes": 276757,
+          "md5": "b577b48ff54bbe646cc0cdf432d36f8e"
+        },
+        "arm": {
+          "file": "checkered_pavement_tiles_arm_1k.jpg",
+          "bytes": 543257,
+          "md5": "d89e0ec6f19b93f1dfcd58152f346ff7"
+        }
+      }
+    },
+    {
+      "id": "wood_table_001",
+      "source": "https://polyhaven.com/a/wood_table_001",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_001/wood_table_001_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "wood_table_001_diff_1k.jpg",
+          "bytes": 215573,
+          "md5": "56652a7339b16a76afad20d3585f66ea"
+        },
+        "nor_gl": {
+          "file": "wood_table_001_nor_gl_1k.jpg",
+          "bytes": 51165,
+          "md5": "7a5fa34c259c497acd160522e9bf6993",
+          "sourceMd5": "6360e09967add8baecaa5ecc55fb5e03"
+        },
+        "arm": {
+          "file": "wood_table_001_arm_1k.jpg",
+          "bytes": 214520,
+          "md5": "b39a1587c9b99e3104baedae8d5dfa48"
+        }
+      }
+    },
+    {
+      "id": "crepe_satin",
+      "source": "https://polyhaven.com/a/crepe_satin",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/crepe_satin/crepe_satin_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "crepe_satin_diff_1k.jpg",
+          "bytes": 602990,
+          "md5": "3cafa59d4e17708c968ea24e4ec559e2",
+          "sourceMd5": "671816ccd82b5b619cd64bcb77cc9bfd"
+        },
+        "nor_gl": {
+          "file": "crepe_satin_nor_gl_1k.jpg",
+          "bytes": 694885,
+          "md5": "dbbd589226c4690d45e0aec9a0a5b023",
+          "sourceMd5": "47b0d77868a6e16f8dcd8b1ebf6c5dff"
+        },
+        "arm": {
+          "file": "crepe_satin_arm_1k.jpg",
+          "bytes": 885141,
+          "md5": "24dd6dcd2066040d516d0282f3261d72"
+        }
+      }
+    },
+    {
+      "id": "painted_plaster_wall",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "painted_plaster_wall_diff_1k.jpg",
+          "bytes": 685898,
+          "md5": "c7562ea38407c97a262fdab6ca340f74",
+          "sourceMd5": "15ba8c1f63a5ab412b1eabe31728540a"
+        },
+        "nor_gl": {
+          "file": "painted_plaster_wall_nor_gl_1k.jpg",
+          "bytes": 899633,
+          "md5": "e420f445624ab6b1d509ea5979e9ebff",
+          "sourceMd5": "43fff290583dbdfc9bfa088a2750e840"
+        },
+        "arm": {
+          "file": "painted_plaster_wall_arm_1k.jpg",
+          "bytes": 511105,
+          "md5": "a4c1ff7470669daec9e274d915471246"
+        }
+      }
+    },
+    {
+      "id": "climbing_wall_base",
+      "source": "https://polyhaven.com/a/climbing_wall_base",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/climbing_wall_base/climbing_wall_base_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "climbing_wall_base_diff_1k.jpg",
+          "bytes": 386422,
+          "md5": "0f7b1663f37b62d55786f79ca5aa684b",
+          "sourceMd5": "6098b0fa8db763137a39e730b264f96c"
+        },
+        "nor_gl": {
+          "file": "climbing_wall_base_nor_gl_1k.jpg",
+          "bytes": 713796,
+          "md5": "c9d37a451d314100d6bb09685b08f3b4",
+          "sourceMd5": "4892e5b46d437713245aae896e00083a"
+        },
+        "arm": {
+          "file": "climbing_wall_base_arm_1k.jpg",
+          "bytes": 437770,
+          "md5": "7081902cd329ea67113dc555e5812139"
+        }
+      }
+    },
+    {
+      "id": "stretch_poplin",
+      "source": "https://polyhaven.com/a/stretch_poplin",
+      "download_pattern": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stretch_poplin/stretch_poplin_{map}_1k.jpg",
+      "maps": {
+        "diff": {
+          "file": "stretch_poplin_diff_1k.jpg",
+          "bytes": 492263,
+          "md5": "6d3d8415287ab1b1176270e94eb3f2ea",
+          "sourceMd5": "03f707a3a0367d2cd3fa90b71eec4b89"
+        },
+        "nor_gl": {
+          "file": "stretch_poplin_nor_gl_1k.jpg",
+          "bytes": 581409,
+          "md5": "63987738aef84510b7163b594a6f555f",
+          "sourceMd5": "930a92aa642c2c4c196cc8c9d26bf65d"
+        },
+        "arm": {
+          "file": "stretch_poplin_arm_1k.jpg",
+          "bytes": 736391,
+          "md5": "36128ff8195846a6337bb1a13ba18d73"
+        }
+      }
+    }
+  ]
+}

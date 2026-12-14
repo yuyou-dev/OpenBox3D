@@ -1,21 +1,11 @@
-MIT License
+OpenBox3D | Local release candidate · Source Available
+This notice does not issue a license for the new work.
+The proposed terms and rights review are described in docs/rights.md.
+Do not distribute the candidate pending approval by the rights holders.
 
-Copyright (c) 2026 yuyou-dev
+Classic 0.1.0 through d4c6ff6, including the original code retained or
+adapted here, remains available under its original MIT license. See
+docs/Classic-MIT.txt for the complete notice. Third-party works retain
+their respective licenses. No change to previously granted rights is intended.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本地候选，新增内容尚未正式授权。原 Classic 的 MIT 权利及第三方许可保留。

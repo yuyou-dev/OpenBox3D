@@ -5,3 +5,5 @@ outputs/
 .tmp/
 .DS_Store
 *.local
+/app/node_modules
+dist-pages/

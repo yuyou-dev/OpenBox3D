@@ -1,29 +1,51 @@
 {
   "name": "openbox3d",
-  "version": "0.1.0",
-  "description": "OpenBox3D 苏哇工作台 — 浏览器内的包装盒设计工作台：参数化刀版、分层设计、PBR 3D 折叠预览与印刷 PDF 导出",
-  "license": "MIT",
+  "version": "1.0.0-rc.1",
+  "description": "OpenBox3D · Editable packaging, from dieline to folded review. Made by SUVA.",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "https://github.com/yuyou-dev/OpenBox3D.git"
   },
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "prebuild": "npm run check:template-sync",
-    "build": "vite build",
-    "build:pages": "npm run check:template-sync && vite build --base=/OpenBox3D/",
-    "check:template-sync": "node scripts/check-template-sync.mjs",
-    "preset:from": "node scripts/boxproj-to-preset.mjs",
-    "preview": "vite preview"
+    "dev": "vite app --host 127.0.0.1",
+    "check:template-sync": "node app/scripts/check-template-sync.mjs",
+    "build": "npm run check:template-sync && vite build app",
+    "build:pages": "npm run check:template-sync && vite build app --mode pages --base /OpenBox3D/ --outDir ../dist-pages",
+    "preview": "vite preview app --host 127.0.0.1",
+    "start": "node app/server/index.mjs",
+    "check": "npm run test && npm run build && npm run build:pages",
+    "test": "node --test app/tests/*.test.mjs",
+    "examples": "node app/scripts/examples.mjs",
+    "mcp": "node plugins/openbox3d/start.mjs",
+    "agent:smoke": "node app/server/smoke.mjs",
+    "plugin:preflight": "node app/server/plugin.mjs preflight",
+    "plugin:configure": "node app/server/plugin.mjs configure",
+    "plugin:install": "node app/server/plugin.mjs install",
+    "plugin:check": "node app/server/plugin.mjs check",
+    "plugin:uninstall": "node app/server/plugin.mjs uninstall",
+    "plugin:restore": "node app/server/plugin.mjs restore"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/noto-sans-sc": "5.3.0",
+    "@fontsource/noto-serif-sc": "5.3.0",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "fflate": "0.8.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "three": "0.184.0"
+    "sirv": "3.0.2",
+    "three": "0.184.0",
+    "zod": "4.6.1",
+    "@napi-rs/canvas": "0.1.100"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^5.4.11"
+    "@vitejs/plugin-react": "5.0.4",
+    "vite": "6.4.3"
+  },
+  "private": true,
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

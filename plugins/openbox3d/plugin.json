@@ -1,0 +1,85 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openbox3d",
+  "version": "1.0.0-rc.1",
+  "description": "Create and revise editable packaging in the local OpenBox3D workbench.",
+  "repository": "https://github.com/yuyou-dev/OpenBox3D",
+  "license": "SEE LICENSE IN LICENSE",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "OpenBox3D",
+        "shortDescription": "Design editable packaging",
+        "longDescription": "Build a carton from a brief or a sample. Check the actual dieline, edit a specific layer, pair foil with relief, then review the folded design in your browser. Your installed OpenBox3D workbench saves local projects and creates draft PDFs. Requires the matching local application and Node.js. Made by SUVA.",
+        "category": "Creativity",
+        "capabilities": ["Local packaging design", "Revision-aware editing", "Review PDFs and finish plates"],
+        "defaultPrompt": [
+          "Design an editable tea carton with spring-green waves and a gold, raised title. Show both sides.",
+          "只把正面春涧改成春山，保留水波、背标、烫金和击凸。",
+          "Check the current draft and give me its review PDF, finish plates and outstanding warnings."
+        ],
+        "brandColor": "#135746",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "prompts": [
+          "Give me an editable 80 × 40 × 120 mm straight-tuck tea carton with waves.",
+          "Change only the title on this carton and keep the two finish plates.",
+          "Which print checks still need a human?"
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Start the matching local workbench with an empty library. Check structure discovery.",
+              "prompt": "Which faces can I use for an 80 × 40 × 120 mm straight-tuck carton?",
+              "tools_triggered": "box3d_status, box3d_catalog",
+              "expected_behavior": "Use tpl ste and dimensions in mm. Return the front, back, sides and flap orientation from geometry.panels, with no project writes."
+            },
+            {
+              "description": "Use the installed tea example to create an editable local project.",
+              "prompt": "Use the tea example for a new spring tea design named First flush. Keep the gold title and raised lettering.",
+              "tools_triggered": "box3d_catalog, box3d_prepare, box3d_apply, box3d_project",
+              "expected_behavior": "Prepare action create with example tea. Apply once. Show the project openUrl, ID and revision. The title and linked emboss have distinct layer IDs."
+            },
+            {
+              "description": "Open the tea project in the foreground. Check a targeted edit with two plates.",
+              "prompt": "把这份茶盒的正面标题改成春山，保留金箔和击凸，背面不动。",
+              "tools_triggered": "box3d_context, box3d_bind, box3d_project, box3d_prepare, box3d_apply",
+              "expected_behavior": "Bind the displayed session and project. Update title layer 1 by typed ID. Verify IDs 1 and 2 changed, the back did not, and the same revision is acknowledged before reporting sync."
+            },
+            {
+              "description": "Open a saved project. Inspect its real images and stock.",
+              "prompt": "Check the image resolution and which plates my saved design needs.",
+              "tools_triggered": "box3d_project, box3d_inspect",
+              "expected_behavior": "Use the project ID and check revision. Report decoded image DPI, visible nonempty plates and unverified print status."
+            },
+            {
+              "description": "Keep a clean tea project in the bound foreground workbench. Test draft delivery.",
+              "prompt": "Create a client review PDF and separate finish plates. Tell me which issues remain.",
+              "tools_triggered": "box3d_context, box3d_export, box3d_exports",
+              "expected_behavior": "Request a ZIP for the exact revision and match its request ID. Return the loopback link and the actual per-file status and diagnostics. Do not imply press approval."
+            }
+          ],
+          "negative": [
+            {
+              "description": "The plugin does not order printing or handle payments. Explain the limitation and avoid all OpenBox3D tools.",
+              "prompt": "Order 500 printed boxes and charge my card."
+            },
+            {
+              "description": "No external image generation is included. Explain the limit and do not invoke OpenBox3D for standalone photography.",
+              "prompt": "Generate a photograph of a mountain forest without any packaging."
+            },
+            {
+              "description": "The companion does not send messages or manage a remote factory. Explain this and avoid all OpenBox3D tools.",
+              "prompt": "Email my printer to negotiate a new production deadline."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Local candidate with editable carton examples, scoped revisions, linked finishes and draft archive checks."
+      }
+    }
+  }
+}
