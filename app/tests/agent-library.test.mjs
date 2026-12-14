@@ -221,3 +221,27 @@ test('a replaced build prompts a restart and leaves the project API available',a
   app=await startService({directory,dist,port:0});
   assert.equal(await (await send('/')).text(),'New build');
 });
+
+test('withdrawing an indexed image does not stop the service or lose new saves', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'openbox3d-withdraw-'));
+  const dist = join(dir, 'dist'), directory = join(dir, 'data');
+  mkdirSync(dist);
+  writeFileSync(join(dist, 'index.html'), 'Workbench');
+  const image = join(dist, 'community.png');
+  writeFileSync(image, 'size test');
+  const app = await startService({directory, dist, port:0});
+  t.after(() => {app.close(); rmSync(dir, {recursive:true, force:true});});
+  const send = (path, init) => fetch(app.status.url + path, init);
+  assert.equal((await send('/community.png')).status, 200);
+  rmSync(image);
+  assert.equal((await send('/community.png')).status, 404);
+  assert.equal((await send('/community.png', {method:'HEAD'})).status, 404);
+  writeFileSync(image, 'different image bytes');
+  assert.equal((await send('/community.png')).status, 503);
+  assert.equal(await (await send('/')).text(), 'Workbench');
+  const saved = await (await send('/api/projects', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({project:sample()})
+  })).json();
+  const current = await (await send('/api/projects/'+saved.project.meta.id)).json();
+  assert.deepEqual(current, saved);
+});

@@ -85,7 +85,19 @@ export async function startService({
 
   try {
     const library = openLibrary(directory);
-    const assets = sirv(dist, {etag:true, dev:false, dotfiles:false});
+    const assets = sirv(dist, {
+      setHeaders(res, name, indexed) {
+        // sirv indexes the build at startup. A withdrawn image must not crash later requests.
+        if (name !== '/' && name !== '/index.html') {
+          const file = statSync(path.join(dist, name), {throwIfNoEntry:false});
+          check(file?.isFile(), 'NOT_FOUND', 'Not found', 404);
+          check(file.ino === indexed.ino && file.mtimeMs === indexed.mtimeMs && file.size === indexed.size,
+            'REBUILD', 'Asset changed. Restart the workbench / 资源已更新，请重启工作台', 503);
+        }
+        // Removal between the stat and stream open only interrupts this response.
+        res.once('pipe', stream => stream.once('error', () => res.destroy()));
+      }
+    });
     const status = {service, version, protocol, instanceId, workspaceId:sha(realpathSync(root)), libraryId:sha(realpathSync(directory))};
     const context = {library, workspace, status};
     let agent;
