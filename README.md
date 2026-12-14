@@ -15,10 +15,11 @@ Open the verified folder in your coding assistant. Paste this in **the agent cha
 ```text
 Follow docs/agent/README.md
 in this verified OpenBox3D
-1.0.0-rc.1 copy. Install locally,
-preserve other plugins and
-projects, verify the connection,
-and open an editable tea carton.
+1.0.0-rc.1 copy. Install
+locally, preserve other
+plugins and projects, verify
+the connection, and open an
+editable tea carton.
 ```
 
 [Full prompt and manual setup](docs/agent/README.md) · [Update or uninstall](docs/agent/README.md#reopen-update-and-remove) · [Other MCP clients](docs/agent/clients.md)
