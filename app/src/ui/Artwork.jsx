@@ -46,16 +46,21 @@ function ImagePicker({panel,replace}){
 export function Layers({g}){
   const s=useStore(),[q,search]=useState('')
   const p=g.panels.find(p=>p.panelId===s.panel)||heroContainerOf(g)
+  const term=q.trim().toLowerCase()
+  const face=l=>l.panelId||t('Sheet','整版')
+  const results=s.layers.filter(l=>[layerName(l),l.content,face(l),l.finish,finish[l.finish||'none']]
+    .join(' ').toLowerCase().includes(term)).reverse()
   return <>
     <h3>{t('Add to','添加到')}</h3>
     <select aria-label={t('Target face','目标面')} value={p.panelId} onChange={e=>set({panel:e.target.value})}>{g.panels.map(x=><option key={x.panelId}>{x.panelId}</option>)}</select>
     <div className="row tools"><button onClick={()=>add('text',p)}>{t('Text','文字')}</button><ImagePicker panel={p}/><button onClick={()=>add('shape',p)}>{t('Shape','色块')}</button></div>
     <h3>{t('Layers','图层')} · {s.layers.length}</h3>
-    <input type="search" placeholder={t('Find layer or face','搜索图层或盒面')} onChange={e=>search(e.target.value)}/>
-    {s.layers.slice().reverse().filter(l=>[layerName(l),l.content,l.panelId,l.finish].join(' ').toLowerCase().includes(q.toLowerCase())).map(l=>
+    <input type="search" aria-label={t('Find layer, face or finish','搜索图层、盒面或工艺')} placeholder={t('Layer, face or finish','图层、盒面或工艺')} onChange={e=>search(e.target.value)}/>
+    {term&&!results.length&&<p role="status">{t('No matching layers. Clear the search or try a finish.','没有匹配图层，请清空搜索或换个工艺名。')}</p>}
+    {results.map(l=>
       <div className="layer" key={typed(l.id)} data-selected={s.sel===l.id}>
         <button onClick={()=>{set({sel:l.id,panel:l.panelId,drawer:'right',hit:null});heartbeat()}}>
-          <b>{l.sourceId!=null?'↳ ':''}{layerName(l)}</b><small>{l.panelId||t('Sheet','整版')} · {finish[l.finish||'none']}</small>
+          <b>{l.sourceId!=null?'↳ ':''}{layerName(l)}</b><small>{face(l)} · {finish[l.finish||'none']}</small>
         </button>
         <button title={t('Visibility','显隐')} onClick={()=>patch(l.id,{visible:l.visible===false})}>{l.visible===false?'○':'●'}</button>
         <button title={t('Lock','锁定')} onClick={()=>patch(l.id,{locked:!l.locked})}>{l.locked?'◆':'◇'}</button>
@@ -158,7 +163,7 @@ export function Hotkeys(e){
   if(e.key==='Escape'){
     if(s.drawer)set({drawer:null})
     else if(s.focus)set({focus:false})
-    else set({sel:null})
+    else set({sel:null,hit:null})
     return
   }
   if(e.target.matches('input,textarea,select,[contenteditable]'))return

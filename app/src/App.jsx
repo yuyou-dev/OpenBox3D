@@ -65,6 +65,8 @@ function Editor(){
   const [undo,redo]=store.histDepth()
   const [,Left,,left,right]=views[s.view]
   const layer=s.layers.find(l=>l.id===s.sel)
+  const picked=s.view==='three' && s.hit
+  const editPicked=()=>{changeView('design');set({drawer:'right'});heartbeat()}
   const backup=()=>download(pack(s))
   const archive=t('Download project','下载工程')
   const status=s.saveError?t('Not saved','未保存'):s.saving?t('Saving','保存中'):s.dirty?t('Edited','已修改'):
@@ -91,10 +93,15 @@ function Editor(){
     <footer>
       {Left&&<button className="mobile" aria-controls="panel-left" aria-expanded={s.drawer==='left'} onClick={()=>set({drawer:'left'})}>{left}</button>}
       <span className="wide">{title(s.tpl)} · {s.L} × {s.W} × {s.H} mm</span>
-      {layer&&<span className="selection">{layer.panelId} / {layerName(layer)}</span>}
+      {layer&&<span className="wide selection">{layer.panelId||t('Sheet','整版')} / {layerName(layer)}</span>}
+      <span className="mobile selection" aria-live="polite">
+        {layer&&(s.view==='three'||s.view==='design')
+          ? <button title={t('Edit','编辑')+' · '+layerName(layer)} onClick={editPicked}><span>{layerName(layer)}</span> ↗</button>
+          : picked?.panelId}
+      </span>
       <span className="spacer"/>
-      {s.change&&<button onClick={()=>dialog('agent')}>{t('Agent edit','Agent 改稿')}</button>}
-      <span title={s.revision}>{status} {s.revision?.slice(0,8)}</span>
+      {s.change&&<button className="edit-summary" onClick={()=>dialog('agent')}>{t('Agent edit','Agent 改稿')}</button>}
+      <span className="save-state" title={s.revision}>{status} <span>{s.revision?.slice(0,8)}</span></span>
       <button className="wide" onClick={attempt(()=>save(!!s.id))}>{t('Save copy','另存副本')}</button>
       {s.id&&<button className="wide" onClick={()=>navigate({id:s.id,previous:true})}>{t('Previous as copy','上版副本')}</button>}
       {Left&&<button className="mobile" aria-controls="panel-right" aria-expanded={s.drawer==='right'} onClick={()=>set({drawer:'right'})}>{right}</button>}

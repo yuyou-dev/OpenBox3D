@@ -105,6 +105,7 @@ export function Dialogs(){
       <p role="alert">{s.notice}</p>
     </section>}
     <p>{t('Pick a sample. Select a layer in 3D or Artwork, edit the source text, then download a .boxproj. Use ⌘/Ctrl Z to undo.','打开案例，在三维或图稿中选中图层，编辑原稿文字，下载 .boxproj。⌘/Ctrl Z 可撤销。')}</p>
+    <p className="mobile">{t('On a small screen, open Inspect, tap Flat and Play, then Done. Tap the title on the carton and its name ↗ below to edit. Download with ↓. The box icon takes you home to Open file.','小屏点右下角的观察，选展开、播放，再点完成。轻点盒上题字，按底栏名称 ↗ 编辑。用 ↓ 下载，点左上盒标回首页导入工程。')}</p>
     <p>{t('Review drafts only. Confirm dimensions, tolerances, stock and separations with a printer.','仅供评审。尺寸、容差、材料及分版需交印厂核对。')}</p>
     <h3>{t('WeCom group','企业微信技术交流群')}</h3>
     {community.enabled&&!broken?<figure>

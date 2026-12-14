@@ -12,7 +12,10 @@ const frame = () => Object.fromEntries(keys.map(k=>[k,state[k]]))
 let past=[],future=[],state=base, group
 const listeners=new Set()
 const emit=patch=>{
-  state={...state,...patch}
+  const next={...state,...patch}
+  if(patch.layers || next.view!==state.view)next.hit=null
+  if(patch.layers && next.sel!=null && !next.layers.some(l=>l.id===next.sel))next.sel=null
+  state=next
   listeners.forEach(fn=>fn())
 }
 function same(a,b){

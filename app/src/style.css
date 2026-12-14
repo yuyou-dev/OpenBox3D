@@ -161,6 +161,9 @@ aside .row.wrap button{background:var(--page);border:1px solid var(--line);paddi
   .editor header button{padding:5px 9px}
   nav button{min-width:46px}
   .editor footer{height:40px;gap:6px;padding:0 6px}
+  .editor footer .selection{max-width:26vw;flex-shrink:0}
+  .editor footer .selection:empty{display:none!important}
+  .editor footer .selection button{min-width:0;max-width:100%;display:flex;align-items:center;gap:3px;padding:4px 6px;background:none}
   .editor footer button{min-height:34px;background:var(--tint);padding:4px 10px}
   .stage aside{display:none}
   .stage aside.open{display:block;position:absolute;inset:0 auto 0 0;z-index:4;width:min(88vw,315px);box-shadow:var(--shadow)}
@@ -196,7 +199,7 @@ aside .row.wrap button{background:var(--page);border:1px solid var(--line);paddi
   .agent-intro p,blockquote{font-size:14px}
   .editor header button{padding:5px 7px}
   .editor .actions{flex:none}
-  .editor footer .selection{display:none}
+  .editor footer .save-state>span,.editor footer .edit-summary{display:none}
   .hud button{padding:6px;min-height:34px}
   .hud{max-width:100%;padding:2px}
   .delivery section{padding:14px}
