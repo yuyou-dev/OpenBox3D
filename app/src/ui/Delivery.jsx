@@ -36,11 +36,11 @@ function History({id,revision,archiveAt}){
   return <section><h2>{t('Saved batches','历史批次')}</h2>
     {entries.map((a,i)=><button key={a.key||i} onClick={attempt(()=>openArchive(a))}>
       {a.revision===revision?t('Current','当前'):t('Earlier','历史')} · {a.revision.slice(0,8)} · {new Date(a.createdAt).toLocaleString()}</button>)}
-    {report&&<Batch batch={report} id={id} revision={revision}/>}
+    {report&&<Batch batch={report} id={id} revision={revision} archived/>}
   </section>
 }
 
-function Batch({batch,id,revision}){
+function Batch({batch,id,revision,archived}){
   const {report}=batch
   const active=batchVersion(report,{projectId:id,revision})==='current'
   return <div className="results">
@@ -48,7 +48,7 @@ function Batch({batch,id,revision}){
     {!active&&<p className="warn">{report.revision?t('Earlier revision. Generate again for this design.','历史修订，请重新生成当前设计。'):t('Not linked to a saved revision.','未关联已保存的修订。')}</p>}
     <p>{report.items.filter(f=>f.status==='ok').map(f=>names[f.key]).join(' · ')}</p>
     <Findings report={report} active={active}/>
-    <button className="primary" onClick={()=>downloadFile(batch.zip)}>{t('Download ZIP','下载 ZIP')}</button>
+    <button className="primary" onClick={()=>downloadFile(batch.zip)}>{archived?t('Download saved ZIP','下载归档 ZIP'):t('Download ZIP','下载 ZIP')}</button>
     {batch.files?.map(f=><button key={f.name} onClick={()=>downloadFile(f)}>{names[f.key]} ↓</button>)}
   </div>
 }

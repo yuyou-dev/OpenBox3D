@@ -22,9 +22,12 @@ const {set}=store
 function Panel({side,label,children,open}){
   const ref=useRef()
   useEffect(()=>{
-    if(open&&matchMedia('(max-width: 1050px)').matches)ref.current.focus({preventScroll:true})
+    if(!open||!matchMedia('(max-width: 1050px)').matches)return
+    const trigger=document.querySelector('footer [aria-controls="panel-'+side+'"]')
+    ref.current.focus({preventScroll:true})
+    return ()=>trigger?.focus({preventScroll:true})
   },[open])
-  return <aside className={side+(open?' open':'')} aria-label={label}>
+  return <aside id={'panel-'+side} className={side+(open?' open':'')} aria-label={label}>
     <button className="mobile close" ref={ref} onClick={()=>set({drawer:null})}>{t('Done','完成')} ×</button>
     {children}
   </aside>
@@ -86,7 +89,7 @@ function Editor(){
     {s.conflict&&!s.saveError&&<div className="problem">{t('Newer revision available. Save a copy or reopen.','有更新版本，请另存副本或重开。')}</div>}
     <Stage/>
     <footer>
-      {Left&&<button className="mobile" onClick={()=>set({drawer:'left'})}>{left}</button>}
+      {Left&&<button className="mobile" aria-controls="panel-left" aria-expanded={s.drawer==='left'} onClick={()=>set({drawer:'left'})}>{left}</button>}
       <span className="wide">{title(s.tpl)} · {s.L} × {s.W} × {s.H} mm</span>
       {layer&&<span className="selection">{layer.panelId} / {layerName(layer)}</span>}
       <span className="spacer"/>
@@ -94,7 +97,7 @@ function Editor(){
       <span title={s.revision}>{status} {s.revision?.slice(0,8)}</span>
       <button className="wide" onClick={attempt(()=>save(!!s.id))}>{t('Save copy','另存副本')}</button>
       {s.id&&<button className="wide" onClick={()=>navigate({id:s.id,previous:true})}>{t('Previous as copy','上版副本')}</button>}
-      {Left&&<button className="mobile" onClick={()=>set({drawer:'right'})}>{right}</button>}
+      {Left&&<button className="mobile" aria-controls="panel-right" aria-expanded={s.drawer==='right'} onClick={()=>set({drawer:'right'})}>{right}</button>}
     </footer>
   </div>
 }

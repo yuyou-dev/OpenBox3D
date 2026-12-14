@@ -67,6 +67,24 @@ function align(l,panel,i){
   const k=(i%3)/2
   patch(l.id,i<3?{x:l.x-x+a+(c-a-w)*k}:{y:l.y-y+b+(d-b-h)*k})
 }
+function ColorField({value,onChange}){
+  const [input,write]=useState(null)
+  return <div className="row color-value">
+    <input type="color" aria-label={t('Color','颜色')} value={value} onChange={e=>onChange(e.target.value)}/>
+    <input aria-label={t('Hex color','颜色代码')} value={input??value} maxLength={7} onChange={e=>{
+      e.target.dataset.editing='true';write(e.target.value);heartbeat()
+    }} onKeyDown={e=>{
+      if(e.key==='Escape'){e.stopPropagation();write(null);e.target.dataset.editing='false';heartbeat()}
+      if(e.key==='Enter')e.target.blur()
+    }} onBlur={e=>{
+      if(input==null)return
+      e.target.dataset.editing='false';write(null)
+      if(/^#?[0-9a-f]{6}$/i.test(input))onChange('#'+input.slice(-6).toLowerCase())
+      else notify(t('Enter six hex digits','请输入六位十六进制颜色'))
+      heartbeat()
+    }}/>
+  </div>
+}
 export function Inspector({g}){
   const s=useStore()
   const l=s.layers.find(l=>l.id===s.sel)
@@ -114,7 +132,7 @@ export function Inspector({g}){
       </>}
       <label>{t('Layer name','图层名称')}<input value={l.name||''} placeholder={l.content} onChange={e=>update('name',e.target.value,'name')}/></label>
       <div className="grid2">
-        {l.kind!=='image'&&<label>{t('Color','颜色')}<input type="color" value={l.color||'#182822'} onChange={e=>update('color',e.target.value,'color')}/></label>}
+        {l.kind!=='image'&&<div>{t('Color','颜色')}<ColorField value={l.color||'#182822'} onChange={v=>update('color',v,'color')}/></div>}
         <label>{t('Opacity','不透明度')}<input type="range" min="0" max="1" step=".01" value={l.opacity??1} onChange={e=>update('opacity',+e.target.value,'opacity')}/></label>
       </div>
       <label>{t('Bind to face','绑定面板')}<select value={l.panelId??''} onChange={e=>update('panelId',e.target.value||null)}>

@@ -129,3 +129,13 @@ test('cap texture coordinates hit their physical dieline vertices, including the
     assert.equal(count,2)
   }
 })
+
+test('placing a normal image at 300 dpi never rounds the size above native resolution',async()=>{
+  const {imageLayerAt}=await import('../src/design/images.js')
+  const {imageDpi}=await import('../src/export/delivery.js')
+  const panel=geomOf(blank('Box').box,.45).panels.find(p=>p.panelId==='front')
+  for (const pixels of [32,48,72,128,256,512,720,768,1024]){
+    const asset={imgW:pixels,imgH:pixels,img:{naturalWidth:pixels,naturalHeight:pixels}}
+    assert.ok(imageDpi(imageLayerAt(1,asset,panel,[80,60]))>=300)
+  }
+})

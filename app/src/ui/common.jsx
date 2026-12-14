@@ -1,4 +1,4 @@
-import React,{useState,useEffect,useRef} from 'react'
+import React,{useState,useLayoutEffect,useRef} from 'react'
 import {store,useStore} from '../state/store.js'
 import {asset} from '../asset.js'
 import {navigate,heartbeat} from '../projects/session.js'
@@ -18,6 +18,10 @@ export const finish={none:t('Ink','四色'),foil:t('Gold foil','烫金'),silver:
 export const layerName=l=>l?.name||l?.content||l?.kind
 export const typed=id=>JSON.stringify(id)
 export const dialog=dialog=>store.set({dialog,notice:null})
+export const installPrompt=t(
+  'Follow docs/agent/README.md in this verified OpenBox3D 1.0.0-rc.1 copy. Install locally, preserve other plugins and projects, verify the connection, and open an editable tea carton.',
+  '按这份 OpenBox3D 1.0.0-rc.1 的 docs/agent/zh-CN.md 在本机安装，保留既有工程与其他插件。验证连接，打开一份能继续修改的春涧茶盒。'
+)
 export const teaPrompt=t('Design an editable 80 × 40 × 120 mm straight tuck box for 春涧 green tea. Use ivory paper, deep green type and fine waves wrapping around the sides. Foil and emboss the title. Show the front and back.','给春涧绿茶做一只 80 × 40 × 120 mm 的直插盒，米白纸、深绿字、细线水波，标题烫金并击凸。给我能继续改的稿子，看看正面和背面。')
 export function Brand(){
   return <button className="brand" title={t('Projects','工程首页')} onClick={()=>navigate()}><img src={asset('/mark.svg')} alt=""/><b>OpenBox3D</b></button>
@@ -34,7 +38,11 @@ export function Mode(){
 }
 export function Modal({name,children}){
   const ref=useRef()
-  useEffect(()=>{const el=ref.current;el.showModal();return ()=>el.close()},[])
+  useLayoutEffect(()=>{
+    const el=ref.current, trigger=document.activeElement
+    el.showModal()
+    return ()=>{el.close();trigger?.focus({preventScroll:true})}
+  },[])
   return <dialog ref={ref} aria-label={name} onCancel={()=>dialog(null)} onClick={e=>{if(e.target===ref.current)dialog(null)}}>
     <section><div className="row"><h2>{name}</h2><button className="end" aria-label={t('Close','关闭')} onClick={()=>dialog(null)}>×</button></div>{children}</section>
   </dialog>
@@ -63,9 +71,9 @@ export function NumberField({label,value,min=-2000,max=2000,onChange,step=.1}){
       if(e.key==='Enter')e.target.blur()
     }} onBlur={e=>{if(e.target.dataset.editing==='true')commit(e)}}/></label>
 }
-export function Copy({text}){
+export function Copy({text,label}){
   const [copied,set]=useState(false)
-  return <button className="soft" onClick={async()=>{try{await navigator.clipboard.writeText(text);set(true)}catch{store.set({notice:t('Select the text to copy it','请选中文字手动复制')})}}}>{copied?t('Copied','已复制'):t('Copy prompt','复制需求')}</button>
+  return <button className="soft" aria-live="polite" onClick={async()=>{try{await navigator.clipboard.writeText(text);set(true)}catch{store.set({notice:t('Select the text to copy it','请选中文字手动复制')})}}}>{copied?t('Copied','已复制'):label||t('Copy prompt','复制需求')}</button>
 }
 export function Notice(){
   const {notice,loading}=useStore()

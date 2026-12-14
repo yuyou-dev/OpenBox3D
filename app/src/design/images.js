@@ -23,12 +23,12 @@ export const readImageFile = file => new Promise((resolve, reject) => {
 });
 
 export function imageLayerAt(id, asset, panel, point) {
-  const rawW = Math.round(asset.imgW / 300 * 25.4 * 10) / 10, rawH = Math.round(asset.imgH / 300 * 25.4 * 10) / 10;
+  const rawW = asset.imgW * 25.4 / 300, rawH = asset.imgH * 25.4 / 300;
   const b = bboxOfPts(panel.pts), margin = Math.min(3, (b[2] - b[0]) / 4, (b[3] - b[1]) / 4);
   const maxW = b[2] - b[0] - margin * 2, maxH = b[3] - b[1] - margin * 2;
   const turn = panel.up==='left';
   const scale = Math.min(1, (turn?maxH:maxW)/rawW, (turn?maxW:maxH)/rawH);
-  const w = Math.round(rawW * scale * 10) / 10, h = Math.round(rawH * scale * 10) / 10;
+  const w = Math.floor(rawW * scale * 10000) / 10000, h = Math.floor(rawH * scale * 10000) / 10000;
   const dw=turn?h:w,dh=turn?w:h;
   const x = Math.min(b[2]-margin-dw/2,Math.max(b[0]+margin+dw/2,point[0]))-w/2;
   const y = Math.min(b[3]-margin-dh/2,Math.max(b[1]+margin+dh/2,point[1]))-h/2;

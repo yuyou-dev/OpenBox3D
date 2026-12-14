@@ -79,7 +79,8 @@ export function openLibrary(directory) {
       try {
         const {project, revision} = get(id);
         const {name, updatedAt, createdAt, thumbnail} = project.meta;
-        return {id, name, updatedAt, createdAt, revision, thumbnail, box:project.box, layers:project.design.layers.length};
+        const {tpl,L,W,H,glue,bleed,matId}=project.box;
+        return {id, name, updatedAt, createdAt, revision, thumbnail, box:{tpl,L,W,H,glue,bleed,matId}, layers:project.design.layers.length};
       } catch {
         return {id, name:'Damaged project / 请检查备份', damaged:true};
       }
