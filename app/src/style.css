@@ -118,7 +118,7 @@ nav button[aria-pressed=true]{box-shadow:0 1px 4px #1635261c;background:var(--ca
 .selection{max-width:25vw}
 .stage,.center{display:flex;flex:1;min-height:0;position:relative}
 .center{justify-content:center;align-items:center}
-.stage.focus aside{display:none}
+.stage.focus aside,.editor.reviewing>header,.editor.reviewing>footer{display:none}
 .workspace{display:flex;position:relative;flex:1;min-width:0;overflow:hidden}
 .model{position:absolute;inset:0;background:#e4e8e4;color:#22382e}
 .model>div:first-child{display:grid;place-items:center}
@@ -250,4 +250,9 @@ dialog .row>button.end{margin-left:auto}
 @media(max-width:365px){
   .home .brand b{display:none}
   .home header{gap:3px}
+}
+
+@media(max-height:570px){
+  .hud.top{top:4px}
+  .hud.bottom{bottom:4px}
 }

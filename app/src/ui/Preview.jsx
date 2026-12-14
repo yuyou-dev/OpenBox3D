@@ -52,9 +52,10 @@ export function Observation(){
   useEffect(()=>{
     if(!playing)return
     let raf,start
+    const initial=store.get().fold<100?store.get().fold:0
     function step(now){
       start??=now
-      const fold=Math.min(100,(now-start)/34)
+      const fold=Math.min(100,initial+(now-start)/34)
       set({fold})
       if(fold<100)raf=requestAnimationFrame(step)
       else play(false)
@@ -110,7 +111,7 @@ export const Model=React.memo(function Model({s}){
     </div>
     <div className="hud bottom">{['front','side','back','top','iso'].map((k,i)=><button key={k} onClick={()=>engine.current?.setView(k)}>{t(['Front','Side','Back','Top','Iso'][i],['正面','侧面','背面','顶面','等轴'][i])}</button>)}
       <button onClick={()=>engine.current?.frame()}>{t('Fit','适配')}</button>
-      <button onClick={()=>set({focus:!s.focus,drawer:null})}>{s.focus?t('Exit','退出'):t('Review','审稿')}</button>
+      <button aria-pressed={!!s.focus} onClick={()=>set({focus:!s.focus,drawer:null})}>{s.focus?t('Exit','退出'):t('Review','审稿')}</button>
     </div>
   </>
 },(prev,next)=>!next.active)

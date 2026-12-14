@@ -200,6 +200,8 @@ export class BoxEngine {
       if (this._disposed) return;
       this._raf = requestAnimationFrame(loop);
       if (document.hidden || !this.el.clientWidth || !this.el.clientHeight) return;
+      // Moving to another display may change DPR without a CSS resize.
+      if (this.lastRatio !== devicePixelRatio) this.resize();
       if (!this._dirty && !this._fitGoal && this.props.spin!=='1') return;
       this._dirty = false;
       const now = performance.now(), dt = this._loopAt ? Math.min((now - this._loopAt) / 1000, 0.05) : 1 / 60;
@@ -259,7 +261,8 @@ export class BoxEngine {
     if (!this.el.clientWidth || !this.el.clientHeight) return;
     this.invalidate();
     const w = this.el.clientWidth || 10, h = this.el.clientHeight || 10;
-    if (w === this.cssWidth && h === this.cssHeight && this.lastRatio===devicePixelRatio) return;
+    const resized = w !== this.cssWidth || h !== this.cssHeight;
+    if (!resized && this.lastRatio===devicePixelRatio) return;
     this.cssWidth=w; this.cssHeight=h; this.lastRatio=devicePixelRatio;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.setSize(w, h, false);
@@ -270,7 +273,7 @@ export class BoxEngine {
       this.camera.top = halfH; this.camera.bottom = -halfH;
     } else this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
-    if(this.boxRoot)this.frame();
+    if(resized && this.boxRoot)this.frame();
   }
   syncOrthoFrustum() {
     if (!this.camera || !this.camera.isOrthographicCamera) return;
@@ -498,8 +501,11 @@ export class BoxEngine {
     const span=v=>Math.abs(v.x)*sz.x+Math.abs(v.y)*sz.y+Math.abs(v.z)*sz.z;
     const aspect=Math.max(.1,this.el.clientWidth/Math.max(this.el.clientHeight,1));
     const tan=Math.tan(T.MathUtils.degToRad(this.num('fov',35))/2);
-    const distance=Math.max(span(up),span(right)/aspect)/(1.64*tan)+span(dir)*.26;
-    this._fitR=Math.max(sz.x/aspect,sz.y,sz.z)/(1.6*tan)+Math.min(sz.x,sz.z)*.5;
+    // Keep both control bars clear of the artwork in a short, zoomed viewport.
+    const h = this.el.clientHeight;
+    const vertical = h < 480 ? Math.max(.36, 1 - 100 / Math.max(1,h)) : .82;
+    const distance=Math.max(span(up)/vertical,span(right)/(.82*aspect))/(2*tan)+span(dir)*.26;
+    this._fitR=Math.max(sz.x/aspect,sz.y,sz.z)/(2*Math.min(.8,vertical)*tan)+Math.min(sz.x,sz.z)*.5;
     this._fitH=sz.y;
     const target=new T.Vector3(0,c.y,0);
     const camera=target.clone().addScaledVector(dir,distance);
