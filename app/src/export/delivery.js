@@ -1,3 +1,4 @@
+import { placedResolution } from '../interop/portable/resolution.js';
 import { zipSync } from 'fflate';
 import { geomOf } from '../dieline/geom.js';
 import { TPLS } from '../dieline/templates.js';
@@ -11,10 +12,7 @@ const warn = (code, message, messageEn, l, level = 'warning') => ({
 
 export function imageDpi(l) {
   if (!l.img || !hasArea(l)) return null;
-  const [, , cw, ch] = l.crop || [0, 0, 1, 1];
-  const dx = l.img.naturalWidth * cw * 25.4 / l.w;
-  const dy = l.img.naturalHeight * ch * 25.4 / l.h;
-  return Math.min(dx, dy);
+  return placedResolution(l.img.naturalWidth, l.img.naturalHeight, l).minimumDpi;
 }
 
 export function inspectDelivery(s, mat) {

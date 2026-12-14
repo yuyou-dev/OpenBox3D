@@ -1,0 +1,23 @@
+{
+  "schema": "portable-print-rules",
+  "contract": 1,
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "app/src/interop/portable/finish.js",
+      "source": "Portable print rules 1.0.0",
+      "sha256": "8b9d6680a2d692289e13b0ce4d13d40acb6dc6c3423ef72272e65b5920315079",
+      "license": "Local candidate only",
+      "dependencies": [],
+      "consumer": "finish plate and relief direction"
+    },
+    {
+      "path": "app/src/interop/portable/resolution.js",
+      "source": "Portable print rules 1.0.0",
+      "sha256": "cfe358038aca4d0458e17af20a8cecb1e9e56bb1773665b49cad8cca6c6b4704",
+      "license": "Local candidate only",
+      "dependencies": [],
+      "consumer": "effective image resolution"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // Render masks from the actual layers in sheet order. Preview switches never select plates.
-import { embDirOf } from '../design/emboss.js';
+import { plateFor } from '../interop/portable/finish.js';
 
 // Only these messages enter saved reports. Host errors can contain local paths.
 export function deliveryError(message, messageEn) {
@@ -9,8 +9,7 @@ export function deliveryError(message, messageEn) {
 export const plateKeys = ['foil', 'silver', 'uv', 'gloss', 'holo', 'emboss-up', 'emboss-down'];
 
 export function processOf(l, fallback) {
-  if (l.finish === 'emboss') return 'emboss-' + embDirOf(l, fallback);
-  return l.finish || 'none';
+  return plateFor(l, fallback) || 'none';
 }
 
 export const visible = l => l.visible !== false && (l.opacity ?? 1) > 0;

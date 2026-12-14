@@ -1,4 +1,5 @@
 // 压纹方向与通道合成：旧图层回退全局方向，重叠处按图层顺序由顶层覆盖。
+import { reliefDirection as embDirOf } from '../interop/portable/finish.js';
 import { drawLayer } from './layers.js';
 import { clipPtsOf } from './containers.js';
 
@@ -21,7 +22,7 @@ const hasInk = c => {
   return false;
 };
 
-export const embDirOf = (layer, fallback = 'up') => layer.embDir === 'down' ? 'down' : layer.embDir === 'up' ? 'up' : fallback === 'down' ? 'down' : 'up';
+export { embDirOf };
 
 export function composeEmbossChannels({ layers, panels, W, H, S, ox = 0, oy = 0, fallbackDir = 'up', blurPx = 0 }) {
   const signed = canvasOf(W, H, '#808080'), up = canvasOf(W, H, '#000'), down = canvasOf(W, H, '#000'), any = canvasOf(W, H);
