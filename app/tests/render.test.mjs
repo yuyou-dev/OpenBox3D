@@ -68,3 +68,28 @@ test('orthographic review and perspective use the actual workspace aspect and fr
   assert.equal(model.camera.aspect,1.8)
   assert.ok(model.camera.position.distanceTo(camera.position)<1e-5)
 })
+
+test('review presets face the box even after a turn, pan or spin',async()=>{
+  const {BoxEngine}=await import('../src/render3d/engine.js')
+  for(const tpl of ['ste','sleeve','cyl','hex']){
+    const model=Object.create(BoxEngine.prototype)
+    const boxRoot=new THREE.Group()
+    const body=new THREE.Mesh(new THREE.BoxGeometry(80,120,40))
+    body.position.set(40,60,20)
+    boxRoot.add(body)
+    const camera=new THREE.PerspectiveCamera(35,1.5,1,9000)
+    const target=new THREE.Vector3()
+    Object.assign(model,{T:THREE,boxRoot,camera,el:{clientWidth:900,clientHeight:600},
+      props:{tpl,fov:35},controls:{target,update(){camera.lookAt(target)}}})
+    model.frame()
+    const sign=['cyl','hex'].includes(tpl)?-1:1
+    for(const [face,x,z] of [['front',0,sign],['side',sign,0],['back',0,-sign]]){
+      model.turnBox(1.95)
+      target.x+=26
+      model.setView(face)
+      assert.ok(boxRoot.rotation.y===0)
+      assert.ok(camera.position.clone().sub(target).normalize().distanceTo(new THREE.Vector3(x,0,z))<1e-7)
+      assert.ok(body.getWorldPosition(new THREE.Vector3()).distanceTo(target)<1e-6)
+    }
+  }
+})

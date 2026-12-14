@@ -206,7 +206,7 @@ export class BoxEngine {
       this._dirty = false;
       const now = performance.now(), dt = this._loopAt ? Math.min((now - this._loopAt) / 1000, 0.05) : 1 / 60;
       this._loopAt = now; this.stepFrame(dt);
-      if (this.props.spin === '1' && this.boxRoot && Date.now() > (this._pauseSpin || 0)) this.turnBox(0.0045);
+      if (this.props.spin === '1' && this.boxRoot && Date.now() > (this._pauseSpin || 0)) this.turnBox(.27 * dt);
       this.controls.update(); r.render(this.scene, this.camera);
       r.domElement.dataset.frames=String(++this.frames);
       r.domElement.dataset.ready=this._dirty || this._fitGoal || this._at || this._environment ||
@@ -471,12 +471,21 @@ export class BoxEngine {
     this.renderer.domElement.style.cursor = m === 'move' || m === 'turn' ? 'grab' : m === 'pan' ? 'all-scroll' : 'default';
   }
   setView(v) {
-    this.invalidate(); this._fitGoal = null;
-    const rr = this._fitR || 300, hh = this._fitH || 60, t2 = this.controls.target;
-    const iso = rr * 1.2 / Math.sqrt(3);
-    const p = { front: [0, 0, rr], back:[0,0,-rr], side: [rr, 0, 0], top: [0, rr, 0.01], iso: [iso, iso, iso] }[v];
+    if (!this.boxRoot) return;
+    // Stop residual orbit motion before aligning a view with the box itself.
+    this.controls.enableDamping = false;
+    this.controls.update();
+    this.controls.enableDamping = true;
+    this.boxRoot.rotation.set(0, 0, 0);
+    this.frame();
+    if (v === 'reset') return;
+    const r = this._fitR, t = this.controls.target;
+    const front = ['cyl','hex'].includes(this.props.tpl) ? -r : r;
+    const iso = front * 1.2 / Math.sqrt(3);
+    const p = { front:[0,0,front], back:[0,0,-front], side:[front,0,0],
+      top:[0,r,.01], iso:[iso,Math.abs(iso),iso] }[v];
     if (!p) return;
-    this.camera.position.set(t2.x + p[0], t2.y + p[1], t2.z + p[2]);
+    this.camera.position.set(t.x + p[0], t.y + p[1], t.z + p[2]);
     this.controls.update();
   }
   frame(smooth = false) {

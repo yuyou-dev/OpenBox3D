@@ -95,6 +95,10 @@ export function Observation(){
 export const Model=React.memo(function Model({s}){
   const [failed,fail]=useState(false)
   const engine=useRef(),[mode,setMode]=useState('rotate')
+  function face(view){
+    if(s.spin)set({spin:false})
+    engine.current?.setView(view)
+  }
   function onPick(hit){
     set({hit,sel:pickedLayer(s.layers,hit),panel:hit?.panelId})
     heartbeat()
@@ -107,9 +111,9 @@ export const Model=React.memo(function Model({s}){
   return <>
     <BoxPreview fixedFrame={s.tpl==='drawer'&&s.fixedFrame} onFailure={()=>fail(true)} engineRef={engine} s={s} m={store.mat()} onPick={onPick} fitFold={true}/>
     <div className="hud top">{['rotate','pan','move','turn'].map((k,i)=><button key={k} aria-pressed={mode===k} onClick={()=>{engine.current?.setMode(k);setMode(k)}}>{t(['Orbit','Pan','Move','Turn'][i],['旋转','平移','移动','转盒'][i])}</button>)}
-      <button onClick={()=>{const e=engine.current;if(!e?.boxRoot)return;e.boxRoot.rotation.set(0,0,0);e.frame()}}>{t('Reset','回正')}</button>
+      <button onClick={()=>face('reset')}>{t('Reset','回正')}</button>
     </div>
-    <div className="hud bottom">{['front','side','back','top','iso'].map((k,i)=><button key={k} onClick={()=>engine.current?.setView(k)}>{t(['Front','Side','Back','Top','Iso'][i],['正面','侧面','背面','顶面','等轴'][i])}</button>)}
+    <div className="hud bottom">{['front','side','back','top','iso'].map((k,i)=><button key={k} onClick={()=>face(k)}>{t(['Front','Side','Back','Top','Iso'][i],['正面','侧面','背面','顶面','等轴'][i])}</button>)}
       <button onClick={()=>engine.current?.frame()}>{t('Fit','适配')}</button>
       <button aria-pressed={!!s.focus} onClick={()=>set({focus:!s.focus,drawer:null})}>{s.focus?t('Exit','退出'):t('Review','审稿')}</button>
     </div>
