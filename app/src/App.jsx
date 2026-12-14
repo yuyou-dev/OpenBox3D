@@ -67,7 +67,7 @@ function Editor(){
   const status=s.saveError?t('Not saved','未保存'):s.saving?t('Saving','保存中'):s.dirty?t('Edited','已修改'):
     s.example?t('Sample · edits create a copy','示例 · 编辑会创建副本'):
     s.id?(__LOCAL__?t('Saved locally','本机已保存'):t('Saved in browser','浏览器已保存')):''
-  return <div className="editor">
+  return <div className="editor" inert={s.loading?'':undefined} aria-busy={!!s.loading}>
     <header>
       <Brand/>
       <input className="name" maxLength={80} value={s.name} aria-label={t('Project name','工程名')} onChange={e=>set({name:e.target.value},'name')}/>
@@ -105,5 +105,5 @@ export function App(){
     return ()=>document.removeEventListener('keydown',Hotkeys)
   },[])
   useEffect(()=>{document.title=(s.name?s.name+' · ':'')+'OpenBox3D · Made by SUVA'},[s.name])
-  return <>{s.view==='home'?<Home/>:<Editor key={s.instance}/>}<Notice/><Dialogs/></>
+  return <>{s.view==='home'?<Home/>:<Editor key={s.instance}/>}<Notice/><Dialogs/>{s.loading&&<div className="busy" role="status">{t('Opening…','正在打开…')}</div>}</>
 }

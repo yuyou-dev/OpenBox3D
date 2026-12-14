@@ -12,14 +12,21 @@ export async function api(path,body,method=body?'POST':'GET'){
 let opening
 function open(){
   if(!opening)opening=new Promise((resolve,reject)=>{
-    const req=indexedDB.open('openbox3d:1:'+location.pathname,1)
+    const key=location.pathname.replace(/index\.html$/,'')
+    const req=indexedDB.open('openbox3d:1:'+key,1)
+    let blocked=false
     req.onupgradeneeded=()=>{
       for(const k of ['projects','previous','exports'])req.result.createObjectStore(k)
     }
-    req.onsuccess=()=>resolve(req.result)
+    req.onsuccess=()=>{
+      const db=req.result
+      if(blocked)return db.close()
+      db.onversionchange=()=>{db.close();opening=null}
+      resolve(db)
+    }
     req.onerror=()=>reject(req.error)
-    req.onblocked=()=>reject(Error('Close other tabs · 请先关闭其他标签页'))
-  })
+    req.onblocked=()=>{blocked=true;reject(Error('Close other tabs · 请先关闭其他标签页'))}
+  }).catch(error=>{opening=null;throw error})
   return opening
 }
 // Resolve only on commit. A successful put can still be followed by a quota failure.

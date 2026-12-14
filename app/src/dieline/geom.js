@@ -11,7 +11,10 @@ export function geomOf(s, t) {
   const r2 = v => Math.round(v * 100) / 100;
   const o = { segs: [], fills: [], panels: [], safes: [], labels: [], dims: [], arcRuns: [], sbb: [1e9, 1e9, -1e9, -1e9], vbb: [1e9, 1e9, -1e9, -1e9] };
   const tr = (pts, bb) => { for (const p of pts) { if (p[0] < bb[0]) bb[0] = p[0]; if (p[1] < bb[1]) bb[1] = p[1]; if (p[0] > bb[2]) bb[2] = p[0]; if (p[1] > bb[3]) bb[3] = p[1]; } };
-  const cut = pts => { tr(pts, o.sbb); tr(pts, o.vbb); o.segs.push({ t: 'cut', pts }); };
+  const cut = (pts, nodes) => {
+    tr(pts, o.sbb); tr(pts, o.vbb);
+    o.segs.push({ t:'cut', pts, nodes });
+  };
   const crease = pts => { tr(pts, o.sbb); tr(pts, o.vbb); o.segs.push({ t: 'crease', pts }); };
   const fill = pts => { tr(pts, o.sbb); tr(pts, o.vbb); o.fills.push(pts); };
   // panel 用于“板件填充 + 可设计面”同时生成；region 仅登记可设计面，
@@ -49,9 +52,13 @@ export function geomOf(s, t) {
 
   // 覆盖指令流重放：线型切换、节点位移（位移就地修改，保持点对象引用——arcRuns 圆弧还原依赖引用同一性）
   Object.entries(s.typeOvr || {}).forEach(pair => { const sg = o.segs[+pair[0]]; if (sg) sg.t = pair[1]; });
+  // Manual line edits must not mutate artwork clips or the nominal folding mesh.
+  if (Object.keys(s.ovr || {}).length)
+    Object.assign(o, structuredClone({segs:o.segs, arcRuns:o.arcRuns}));
   Object.entries(s.ovr || {}).forEach(pair => {
     const ix = pair[0].split('-'), sg = o.segs[+ix[0]];
-    if (sg && sg.pts[+ix[1]]) { const q2 = sg.pts[+ix[1]]; q2[0] += pair[1][0]; q2[1] += pair[1][1]; }
+    const q2 = (sg?.nodes || sg?.pts)?.[+ix[1]];
+    if (q2) { q2[0] += pair[1][0]; q2[1] += pair[1][1]; tr([q2],o.vbb); }
   });
   const toPath = ty => o.segs.filter(g => g.t === ty).map(g => 'M' + g.pts.map(p => r2(p[0]) + ' ' + r2(p[1])).join('L')).join(' ');
   o.cutPath = toPath('cut'); o.creasePath = toPath('crease');

@@ -51,10 +51,14 @@ export function genTube(c, s, t, N, wSeg) {
     for (let k = 0; k < N; k++) pts.push([cx + Rp * Math.cos(base + k * e), cy + Rp * Math.sin(base + k * e)]);
     c.fill(pts);
     c.region(pts, { panelId: d.sgn < 0 ? 'tube-top' : 'tube-bottom', surface: 'outside', up: 'top' });
-    c.cut(pts.concat([pts[0]]));
+    // Leave the hinged edge intact. The lower cap starts at node 1.
+    // Keep the old closed polygon as the lookup table for Classic offsets.
+    c.cut(d.sgn < 0 ? pts : [...pts.slice(1), pts[0]], [...pts, pts[0]]);
     c.crease([[0, d.y0], [wSeg, d.y0]]);
     c.label(cx, d.y0 + d.sgn * a * 0.55, d.nm, 2.6);
   }
+  // Append new segments after existing indices for typeOvr compatibility.
+  for (const y of [0, bh]) c.cut([[wSeg, y], [bodyW, y]]);
   c.dimH(-g, bodyW, bh + h + 9, '' + c.fmt(bodyW + g));
   c.dimV(0, bh, bodyW + 8, '' + c.fmt(bh));
   c.dimH(0, wSeg, -(h + 8), '' + c.fmt(wSeg) + ' /段');

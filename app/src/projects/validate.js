@@ -40,7 +40,7 @@ function pixelSize(type, data) {
   return [];
 }
 
-function inline(src) {
+export function inlineImage(src) {
   if (typeof src !== 'string') return false;
   const match = /^data:image\/(png|jpeg|webp);base64,/i.exec(src);
   if (!match) return false;
@@ -71,7 +71,7 @@ export function validateProject(doc) {
     requireValue(item == null || record(item), 'Invalid settings / 工程设置无效');
   }
   requireValue(meta.name == null || typeof meta.name === 'string', 'Invalid project name / 工程名无效');
-  requireValue(!meta.thumbnail || inline(meta.thumbnail), 'Embed a PNG, JPEG or WebP thumbnail / 缩略图必须内嵌');
+  requireValue(!meta.thumbnail || inlineImage(meta.thumbnail), 'Embed a PNG, JPEG or WebP thumbnail / 缩略图必须内嵌');
   requireValue(TPLS.some(item => item.id === box.tpl), 'Unsupported template / 不支持此盒型');
   const board = MATS.find(item => item.id === (box.matId ?? 'sbs350'));
   requireValue(board, 'Unsupported board / 结构基材无效');
@@ -122,8 +122,10 @@ export function validateProject(doc) {
     requireValue(layer.opacity == null || between(layer.opacity, 0, 1), 'Invalid opacity / 透明度无效' + at);
     requireValue(layer.color == null || (typeof layer.color === 'string' && !/url\s*\(/i.test(layer.color)),
       'Use a local color / 不支持外链颜色' + at);
+    requireValue(layer.maskMode == null || ['alpha','luminance'].includes(layer.maskMode),
+      'Unsupported image mask / 不支持此图片遮罩' + at);
     const src = layer.imgSrc;
-    requireValue(!layer.img && (!src || inline(src) || (typeof src === 'string' && /^\/preset\/layer-\d+\.png$/.test(src))),
+    requireValue(!layer.img && (!src || inlineImage(src) || (typeof src === 'string' && /^\/preset\/layer-\d+\.png$/.test(src))),
       'Embed PNG, JPEG or WebP instead of an external image / 请嵌入图片，不支持外链' + at);
   }
   for (const layer of layers.values()) {

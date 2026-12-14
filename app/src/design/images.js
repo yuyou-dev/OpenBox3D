@@ -1,4 +1,5 @@
 // 图片上传：FileReader → dataURL；记录自然尺寸供 DPI 计算；支持替换与新增
+import { inlineImage } from '../projects/validate.js';
 import { bboxOfPts } from './containers.js';
 import { randomImageName } from './layers.js';
 
@@ -7,8 +8,12 @@ export const imageFilesOf = files => Array.from(files || []).filter(f => /^image
 export const readImageFile = file => new Promise((resolve, reject) => {
   const rd = new FileReader();
   if (!imageFilesOf([file]).length) return reject(Error('Choose PNG, JPEG or WebP · 只支持 PNG、JPEG 和 WebP'));
+  if (file.size > 16 * 1024 * 1024) return reject(Error('Image exceeds 16 MiB · 单图超过 16 MiB'));
   rd.onerror = () => reject(Error('Image read failed · 无法读取图片'));
   rd.onload = () => {
+    try {
+      if (!inlineImage(rd.result)) return reject(Error('Check the image format · 请检查图片格式'));
+    } catch (error) { return reject(error); }
     const img = new Image();
     img.onerror = () => reject(Error('Cannot decode image · 无法解码图片'));
     img.onload = () => resolve({ imgSrc: rd.result, img, imgW: img.naturalWidth, imgH: img.naturalHeight, pxw: img.naturalWidth });

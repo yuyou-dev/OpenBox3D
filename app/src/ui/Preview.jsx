@@ -1,4 +1,5 @@
 import React,{useRef,useEffect,useState} from 'react'
+import {pickedLayer} from '../render3d/pick.js'
 import {BoxPreview} from '../render3d/BoxPreview.jsx'
 import {store,useStore} from '../state/store.js'
 import {STAGES} from '../render3d/studioSpecs.js'
@@ -94,9 +95,7 @@ export const Model=React.memo(function Model({s}){
   const [failed,fail]=useState(false)
   const engine=useRef(),[mode,setMode]=useState('rotate')
   function onPick(hit){
-    const ids=hit?.layerIds||[]
-    const chosen=s.layers.find(l=>ids.includes(l.id)&&l.sourceId==null)
-    set({hit,sel:chosen?.id??ids[0]??null,panel:hit?.panelId})
+    set({hit,sel:pickedLayer(s.layers,hit),panel:hit?.panelId})
     heartbeat()
   }
   if(failed)return <div className="fallback"><section>

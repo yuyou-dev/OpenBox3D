@@ -52,10 +52,13 @@ export function NumberField({label,value,min=-2000,max=2000,onChange,step=.1}){
     heartbeat()
   }
   return <label>{label}<input type="number" aria-label={label} step={step} min={min} max={max}
-    value={draft??Number(value.toFixed(4))} onChange={e=>{e.target.dataset.editing='true';write(e.target.value)}}
+    value={draft??Number(value.toFixed(4))} onChange={e=>{
+      if(e.target.dataset.editing!=='true'){e.target.dataset.editing='true';heartbeat()}
+      write(e.target.value)
+    }}
     onKeyDown={e=>{
       if(e.key==='Escape'){
-        e.stopPropagation();write(null);e.target.dataset.editing='false'
+        e.stopPropagation();write(null);e.target.dataset.editing='false';heartbeat()
       }
       if(e.key==='Enter')e.target.blur()
     }} onBlur={e=>{if(e.target.dataset.editing==='true')commit(e)}}/></label>

@@ -67,3 +67,65 @@ test('sample art ends at the target folds and each original remains editable',()
     assert.ok(design.layers.filter(l=>l.kind==='image').every(l=>l.imgSrc.startsWith('data:image/png;base64,')))
   }
 })
+
+test('topmost visible hit selects its own artwork, including mixed IDs and linked finishes',async()=>{
+  const {pickedLayer}=await import('../src/render3d/pick.js')
+  const layers=[{id:7},{id:'7'},{id:9,sourceId:'7'}]
+  assert.equal(pickedLayer(layers,{layerIds:['7',7]}),'7')
+  assert.equal(pickedLayer(layers,{layerIds:[9,'7',7]}),'7')
+  assert.equal(pickedLayer(layers,{layerIds:[7]}),7)
+  assert.equal(pickedLayer(layers,null),null)
+})
+
+test('sparse v1 edit preserves unknown fields and leaves optional defaults implicit',async()=>{
+  const raw={schema:'box3d-project',version:1,meta:{name:'Thin'},
+    box:{tpl:'ste',L:80,W:40,H:120},design:{layers:[{kind:'text',id:5,content:'Before',comment:'keep'}]}}
+  const state=await decode(raw)
+  const after=pack({...state,layers:[{...state.layers[0],content:'After'}]})
+  const expected=structuredClone(raw)
+  expected.design.layers[0].content='After'
+  assert.deepEqual(after,expected)
+  assert.deepEqual(pack({...state,paper3d:'ivory'}).appearance.material,{paper3d:'ivory'})
+})
+
+test('oversized PNG is rejected at selection time, before decoding or changing a layer',async t=>{
+  const {readImageFile}=await import('../src/design/images.js')
+  const head=Buffer.alloc(48)
+  head.write('89504e470d0a1a0a0000000d49484452',0,'hex')
+  head.writeUInt32BE(4001,16)
+  head.writeUInt32BE(4000,20)
+  globalThis.FileReader=class {
+    readAsDataURL(){this.result='data:image/png;base64,'+head.toString('base64');this.onload()}
+  }
+  t.after(()=>delete globalThis.FileReader)
+  await assert.rejects(readImageFile({type:'image/png'}),/16 MP/)
+})
+
+test('cap texture coordinates hit their physical dieline vertices, including the hinge ends', async()=>{
+  const THREE=await import('three')
+  const {Folder,makePieces}=await import('../src/render3d/fold.js')
+  const {t}=MATS.find(m=>m.id==='sbs350')
+  for(const tpl of ['hex','cyl']){
+    const spec={tpl,L:80,W:40,H:120,bleed:3,glue:14}
+    const g=geomOf(spec,t)
+    const [x,y,r,b]=g.sbb
+    const pieces=makePieces(tpl,80,40,120,t,14)
+    const folder=new Folder(THREE,g.sbb)
+    folder._dims={...spec,t}
+    const body=folder.build(pieces,t,new THREE.MeshBasicMaterial(),new THREE.MeshBasicMaterial())
+    const caps=g.panels.filter(p=>p.panelId==='tube-top'||p.panelId==='tube-bottom')
+    let count=0
+    body.traverse(({geometry:geo})=>{
+      if(geo?.type!=='ExtrudeGeometry')return
+      const {position,uv}=geo.attributes
+      const {start,count:n}=geo.groups.find(group=>group.materialIndex===0)
+      const ring=caps[count++].pts
+      for(let i=start;i<start+n;i++){
+        if(Math.abs(position.getZ(i)-t)>1e-5)continue
+        const sx=x+uv.getX(i)*(r-x),sy=y+(1-uv.getY(i))*(b-y)
+        assert.ok(ring.some(([u,v])=>Math.hypot(u-sx,v-sy)<.001),tpl+' '+[sx,sy])
+      }
+    })
+    assert.equal(count,2)
+  }
+})

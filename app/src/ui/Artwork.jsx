@@ -1,5 +1,6 @@
 import React,{useState} from 'react'
 import {store,useStore,blocked} from '../state/store.js'
+import {detached} from '../design/links.js'
 import {readImageFile,imageLayerAt} from '../design/images.js'
 import {bboxOfPts,containerOfLayer,heroContainerOf} from '../design/containers.js'
 import {bboxOf} from '../design/layers.js'
@@ -13,7 +14,7 @@ const editable=l=>l.sourceId==null&&!blocked(get().layers,l.id)
 export const remove=id=>set(s=>({layers:s.layers.filter(l=>l.id!==id),sel:null}))
 const append=layer=>set(s=>({layers:[...s.layers,{...layer,id:s.seq}],sel:s.seq,seq:s.seq+1,drawer:'right'}))
 export function duplicate(l){
-  const {sourceId,...copy}=l
+  const copy=detached(l)
   append({...copy,x:l.x+2,y:l.y+2,locked:false})
 }
 function add(kind,panel){
@@ -90,7 +91,7 @@ export function Inspector({g}){
     {l.sourceId!=null?<section>
       <p>{t('Linked plate. Edit the original for text and placement.','关联工艺版，文字与位置跟随原稿。')}</p>
       <button className="primary" onClick={()=>set({sel:l.sourceId})}>{t('Edit source','编辑原稿')}</button>
-      <button disabled={l.locked} onClick={()=>update('sourceId',undefined)}>{t('Unlink','解除关联')}</button>
+      <button disabled={l.locked} onClick={()=>set({layers:s.layers.map(a=>a===l?detached(l):a)})}>{t('Unlink','解除关联')}</button>
     </section>:<fieldset disabled={!editable(l)}>
       {l.kind==='text'&&<>
         <label>{t('Text content','文字内容')}<input value={l.content||''} onChange={e=>update('content',e.target.value,'content')}/></label>

@@ -35,10 +35,18 @@ export function pack(s){
   const box={...d.box},material={...d.appearance?.material}
   const old=materialToStorePatch(material)
   for(const k in boxDefaults)if(s[k]!== (d.box[k]??boxDefaults[k]))box[k]=s[k]
-  for(const k in old)if(s[k]!==old[k])material[k]=s[k]
+  const appearance={...d.appearance}
+  for(const k in old)if(s[k]!==old[k]){
+    material[k]=s[k]
+    appearance.material=material
+  }
+  if(s.embDir!==(d.appearance?.embDir||'up'))appearance.embDir=s.embDir
   const layers=s.layers.map(({img,...l})=>l)
-  return {...d,meta:{...d.meta,...s.meta,id:s.id||d.meta.id,name:s.name},box,design:{...d.design,layers,seq:s.seq},
-    appearance:{...d.appearance,material,embDir:s.embDir}}
+  const design={...d.design,layers}
+  if(d.design.seq!=null || layers.length>d.design.layers.length)design.seq=s.seq
+  const meta={...d.meta,...s.meta,name:s.name.trim()||'Untitled'}
+  if(s.id)meta.id=s.id
+  return {...d,meta,box,design,...(Object.keys(appearance).length?{appearance}:{})}
 }
 export function download(doc){
   const link=document.createElement('a')

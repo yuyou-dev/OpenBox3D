@@ -88,6 +88,9 @@ function sampleBleed(g, box, w, h, data, stock) {
 
 export function raster(s, g, box, key, layers) {
   const plate = plateKeys.includes(key);
+  // Clear masks are indexed for the composite, but only their source deposits ink.
+  if (!plate) layers = layers.filter(l => l.sourceId == null ||
+    ['foil', 'silver'].includes(l.finish) || (key === 'cmyk' && l.finish === 'emboss'));
   const scale = key === 'rgb' ? 8 : 300 / 25.4;
   const w = Math.round(box.Wmm * scale), h = Math.round(box.Hmm * scale);
   const tooLarge = (x, y) => x * y > 36_000_000 || Math.max(x, y) > 16384;

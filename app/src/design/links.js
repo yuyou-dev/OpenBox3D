@@ -1,5 +1,11 @@
 // A finish is a separate, addressable plate with the geometry of its source.
 // Typed IDs are deliberate: a legacy project may have both 7 and "7".
+export function detached(layer) {
+  const {sourceId, ...copy} = layer;
+  if (sourceId != null && layer.kind === 'image') copy.maskMode = 'alpha';
+  return copy;
+}
+
 export function syncLinks(layers) {
   const originals = new Map(layers.filter(layer => layer.sourceId == null).map(layer => [layer.id, layer]));
   return layers.filter(layer => layer.sourceId == null || originals.has(layer.sourceId)).map(layer => {

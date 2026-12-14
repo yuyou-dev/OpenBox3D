@@ -29,11 +29,13 @@ const ROTADD = { far: 0, near: 180, xmin: 90, xmax: 270 };
 const rectPt = (uvRect, up, vp) => [uvRect[0] + up * uvRect[2], uvRect[1] + (1 - vp) * uvRect[3]];
 
 // 面板顶面 UV 重写：顶点(局部 x,y) → 归一(rotZ) → flip → uvRect → 图集 UV；内面 → 纸色角点
-function retopUV(geo, lx, ly, rotZ, flip, uvRect, sbb, innerUV, faceZ) {
+function retopUV(geo, lx, ly, rotZ, flip, uvRect, sbb, innerUV, faceZ, disc) {
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   const sw = sbb[2] - sbb[0], sh = sbb[3] - sbb[1];
   const map = i => {
-    let [up, vp] = normUV(pos.getX(i) / lx, pos.getY(i) / ly, rotZ);
+    // A cap extends on both sides of its hinge. Map the full disc in millimetres.
+    const u = disc ? 0.5 + (pos.getX(i) - lx / 2) / uvRect[2] : pos.getX(i) / lx;
+    let [up, vp] = normUV(u, pos.getY(i) / ly, rotZ);
     if (flip.includes('u')) up = 1 - up;
     if (flip.includes('v')) vp = 1 - vp;
     const [x2, y2] = rectPt(uvRect, up, vp);
@@ -125,7 +127,7 @@ export class Folder {
       boxUV(geo, len, out, t, rotZ, flip, uvRect, this.sbb, this.innerUV);
     } else {
       geo = new T.ExtrudeGeometry(shapeOf(T, kind, len, out, this._shapeN), { depth: t, bevelEnabled: false, curveSegments: 6 });
-      retopUV(geo, len, out, rotZ, flip, uvRect, this.sbb, this.innerUV, t);
+      retopUV(geo, len, out, rotZ, flip, uvRect, this.sbb, this.innerUV, t, kind === 'disc');
     }
     const m = new T.Mesh(geo, [this.faceMat, this.coreMat]);
     m.castShadow = true; m.receiveShadow = true;

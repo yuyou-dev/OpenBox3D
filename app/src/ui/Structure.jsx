@@ -48,7 +48,8 @@ export function Lines({g}){
       {seg&&<>
         <select value={seg.t} onChange={e=>store.set({typeOvr:{...s.typeOvr,[i]:e.target.value}})}><option value="cut">Cut · 切</option><option value="crease">Crease · 压</option></select>
         {seg.pts.map((_,j)=>{
-          const key=i+'-'+j,v=s.ovr[key]||[0,0]
+          const node=seg.nodes?seg.nodes.indexOf(seg.pts[j]):j
+          const key=i+'-'+node,v=s.ovr[key]||[0,0]
           return <div className="grid2" key={key}>{v.map((d,k)=><NumberField key={k} label={'Δ'+'XY'[k]+' '+(j+1)} value={d} onChange={n=>store.set({ovr:{...s.ovr,[key]:v.map((item,a)=>a===k?n:item)}})}/>)}</div>
         })}
       </>}

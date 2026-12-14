@@ -95,7 +95,7 @@ export function drawLayer(ctx, l, sc, fill, clipPts) {
       tg.fillRect(0, 0, t.width, t.height);
       tg.globalCompositeOperation = 'destination-in';
       // 关联版沿用原图透明度，独立工艺蒙版按亮度 × 透明度。
-      tg.drawImage(l.sourceId!=null || !l.finish || l.finish==='none' ? l.img : craftMaskOf(l.img), sx, sy, sw, sh, 0, 0, t.width, t.height);
+      tg.drawImage(l.sourceId!=null || l.maskMode==='alpha' || !l.finish || l.finish==='none' ? l.img : craftMaskOf(l.img), sx, sy, sw, sh, 0, 0, t.width, t.height);
       ctx.drawImage(t, dx, dy, dw, dh);
     } else {
       ctx.drawImage(l.img, sx, sy, sw, sh, dx, dy, dw, dh);

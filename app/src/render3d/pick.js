@@ -2,6 +2,12 @@ import { Raycaster } from 'three'
 import { containerAt } from '../design/containers.js'
 import { drawLayer } from '../design/layers.js'
 
+// Hits follow paint order from the top. A finish leads back to its artwork.
+export function pickedLayer(layers,hit){
+  const first=layers.find(l=>l.id===hit?.layerIds[0])
+  return first?.sourceId??first?.id??null
+}
+
 // Use the first physical intersection. Hitting an unprinted face or the core
 // must never select an object on the far side of the box.
 export function pick(engine,event){

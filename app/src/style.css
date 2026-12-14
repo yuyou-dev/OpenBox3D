@@ -206,3 +206,4 @@ aside .row.wrap button{background:var(--page);border:1px solid var(--line);paddi
   .home header button{padding:4px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.busy{position:fixed;inset:0;display:grid;place-items:center;background:#10292242;color:white;cursor:progress;z-index:25;font-weight:600}

@@ -7,7 +7,7 @@ import { geomOf } from '../src/dieline/geom.js';
 import { TPLS, MATS } from '../src/dieline/templates.js';
 import { bboxOfPts, reflowLayersToContainers } from '../src/design/containers.js';
 import { FIN } from '../src/design/layers.js';
-import { syncLinks } from '../src/design/links.js';
+import { detached, syncLinks } from '../src/design/links.js';
 import { platePlan } from '../src/export/separations.js';
 import { inspectDelivery } from '../src/export/delivery.js';
 import { PAPER_PRESETS, FILM_PRESETS } from '../src/render3d/presets.js';
@@ -168,7 +168,7 @@ function materialize(doc, input) {
   for (const key of input.unlinkFinishLayerIds || []) {
     const layer = existing(key);
     check(layer.sourceId != null && !layer.locked, 'UNLINK', 'Choose an unlocked linked finish');
-    delete layer.sourceId;
+    layers[layers.indexOf(layer)] = detached(layer);
   }
   const updated = new Set();
   for (const edit of input.updates || []) {

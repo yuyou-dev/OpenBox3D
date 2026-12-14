@@ -61,9 +61,10 @@ function reset(patch){
   heartbeat()
 }
 export async function open({id,example,project,view,previous=false}={},replace=false){
+  if(composingNow())throw Error('Finish the current field first · 请先完成当前输入')
   if(get().dirty||saving)await save()
   if(get().dirty)throw Error('Save or download this revision first · 请先备份当前稿')
-  const token=++generation
+  const token=++generation, edit=get().edit
   set({loading:true,notice:null})
   try{
     if(!project&&!example&&!id){
@@ -89,6 +90,8 @@ export async function open({id,example,project,view,previous=false}={},replace=f
     }
     const decoded=await decode(project)
     if(token!==generation)return
+    if(get().edit!==edit || get().dirty || composingNow())
+      throw Error('Current edits retained. Try opening again. · 已保留刚才的修改，请重新打开目标工程')
     const actual=views.includes(view)?view:example?'three':'design'
     reset({...decoded,...viewOf(project),id,example,revision,view:actual,
       sel:decoded.layers.find(l=>l.kind==='text'&&l.sourceId==null)?.id??null,dirty:!id&&!example})
@@ -124,7 +127,7 @@ export async function deliver(targets,job){
   }finally{if(token===generation)set({exporting:false})}
 }
 
-const composingNow=()=>composing||document.activeElement?.dataset?.editing==='true'
+const composingNow=()=>composing||globalThis.document?.activeElement?.dataset?.editing==='true'
 const canAccept=(s,token)=>generation===token && s.id===get().id && s.revision===get().revision &&
   !get().loading&&!get().dirty&&!get().saving&&!document.hidden&&!composingNow()
 
@@ -177,7 +180,7 @@ export function start(){
   })
   addEventListener('compositionstart',()=>{composing=true;heartbeat()})
   addEventListener('compositionend',()=>{composing=false;if(get().dirty)save().catch(()=>{});heartbeat()})
-  addEventListener('beforeunload',e=>{if(get().dirty||get().saving){e.preventDefault();e.returnValue=true}})
+  addEventListener('beforeunload',e=>{if(get().dirty||get().saving||composingNow()){e.preventDefault();e.returnValue=true}})
   addEventListener('popstate',locate)
   addEventListener('pointerup',store.end)
   addEventListener('focusout',store.end)

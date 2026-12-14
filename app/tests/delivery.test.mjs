@@ -5,6 +5,7 @@ import { inflateSync } from 'node:zlib';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { unzipSync } from 'fflate';
 import { Mesh, OrthographicCamera, PlaneGeometry } from 'three';
+import { detached } from '../src/design/links.js';
 import { pick } from '../src/render3d/pick.js';
 import { batchVersion, batchZip, buildDelivery, imageDpi, inspectDelivery } from '../src/export/delivery.js';
 import { MATS, TPLS } from '../src/dieline/templates.js';
@@ -259,6 +260,10 @@ test('black artwork uses alpha for linked plates and picking, and luminance for 
   assert.deepEqual(at(45, 14), [255]);
   assert.match(batch.report.items.find(i => i.key === 'uv').errorEn, /Empty plate/);
 
+  const separate = await buildDelivery({...s, layers:[base, detached(linked)]}, stock, {targets:['plates']});
+  assert.equal(separate.report.status,'complete');
+  for (const x of [36,41,45]) assert.deepEqual(readPdf(separate, 'foil').at(x,14), at(x,14));
+
   // Cast through a flat 1:1 test mesh using the same UV mapping as a printed sheet.
   const camera = new OrthographicCamera(0, 100, 0, -40, 0.1, 10);
   camera.position.z = 1;
@@ -330,3 +335,36 @@ test('an explicit empty selection and an unavailable plate are never reported as
   assert.equal(absent.report.status, 'partial');
   assert.match(absent.report.items[1].errorEn, /No matching/);
 });
+
+test('adding a transparent linked finish never repaints the gold proof with its source ink', async () => {
+  const base = {...shape, color:'#991234', finish:'foil'};
+  for (const finish of ['uv', 'gloss', 'emboss']) {
+    const s = {...ste, foilColor3d:'#ffd000', layers:[base, {...base, id:'7', sourceId:7, finish}]};
+    const batch = await buildDelivery(s, stock, project);
+    assert.deepEqual(readPdf(batch, 'rgb').at(36, 14), [255,208,0]);
+    assert.deepEqual(readPdf(batch, 'foil').at(36, 14), [0]);
+    assert.deepEqual(readPdf(batch, finish === 'emboss' ? 'emboss-up' : finish).at(36, 14), [0]);
+  }
+});
+
+test('tube caps stay attached, body edges close and Classic cap node indices remain stable',()=>{
+  for(const [tpl,n] of [['cyl',24],['hex',6]]){
+    const box={...ste,tpl}
+    const {segs}=geomOf(box,stock.t)
+    const start=n+2, side=tpl==='hex'?box.W:Math.PI*box.L/n
+    for(const [i,y] of [0,box.H+stock.t].entries()){
+      const cap=segs[start+2*i]
+      assert.equal(cap.t,'cut')
+      assert.equal(cap.pts.length,n)
+      assert.equal(segs[start+2*i+1].t,'crease')
+      const edge=segs.at(i-2)
+      assert.equal(edge.t,'cut')
+      assert.deepEqual(edge.pts,[[side,y],[side*n,y]])
+      const [x0,y0]=cap.nodes[0]
+      assert.ok(Math.abs(x0)<1e-6 && Math.abs(y0-y)<1e-6)
+      const next=geomOf({...box,ovr:{[(start+2*i)+'-0']:[.25,0]}},stock.t)
+      const point=next.segs[start+2*i].pts.at(i===1?-1:0)
+      assert.ok(Math.abs(point[0]-.25)<1e-6)
+    }
+  }
+})
