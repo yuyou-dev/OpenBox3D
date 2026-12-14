@@ -3,8 +3,7 @@ import {validateProject} from '../projects/validate.js'
 import {readImageFile} from '../design/images.js'
 import {blank} from '../projects/projects.js'
 import {store,useStore} from '../state/store.js'
-import {navigate,attempt,sessionId,save,notify,open} from '../projects/session.js'
-import {api} from '../projects/library.js'
+import {navigate,attempt,sessionId,save,notify,open,disconnect} from '../projects/session.js'
 import {asset} from '../asset.js'
 import {Brand,Copy,Modal,Mode,t,types,title,teaPrompt,installPrompt,dialog} from './common.jsx'
 import {community} from '../community.js'
@@ -124,7 +123,7 @@ export function Dialogs(){
       <p>{t('Session','页面')} · {sessionId}</p>
       {!s.connected&&s.connectionError&&<p role="alert">{s.connectionError}</p>}
       {s.example&&<button onClick={attempt(async()=>{await save();dialog(null)})}>{t('Save editable copy to bind','保存副本以绑定')}</button>}
-      {s.bindingId&&<button onClick={attempt(async()=>{await api('agent/sessions/'+sessionId+'/binding',null,'DELETE');store.set({bindingId:null})})}>{t('Disconnect','解除绑定')}</button>}
+      {s.bindingId&&<button onClick={attempt(disconnect)}>{t('Disconnect','解除绑定')}</button>}
       {s.change&&<details><summary>{t('Last agent edit','最近一次 Agent 改稿')} · {s.lastAppliedRevision?.slice(0,8)}</summary><pre>{JSON.stringify(s.change,null,2)}</pre></details>}
     </section>}
     {!__LOCAL__&&<p>{t('Live uses your browser only. Download a .boxproj and open it locally to work with an agent.','Live 可直接手动设计。要让 Agent 继续改稿，请先下载 .boxproj，再用本机工作台导入。')}</p>}

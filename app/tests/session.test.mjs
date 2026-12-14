@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {store} from '../src/state/store.js'
 import {blank,decode,pack} from '../src/projects/projects.js'
 import {api,library} from '../src/projects/library.js'
-import {start,open,save,locate,heartbeat} from '../src/projects/session.js'
+import {start,open,save,locate,heartbeat,disconnect,notify} from '../src/projects/session.js'
 
 test('a late open cannot clear edits made during project loading',async()=>{
   globalThis.__LOCAL__=false
@@ -87,4 +87,36 @@ test('a late heartbeat cannot rebind a disconnected tab, retry clears the error 
   await heartbeat()
   assert.equal(store.get().bindingId,'new')
   assert.equal(store.get().connectionError,null)
+})
+
+test('retry uses the persistent save alert once and still reports an error inside a modal',()=>{
+  const error=Error('No reply')
+  store.reset({dirty:true,saveError:error.message})
+  notify(error)
+  assert.ok(!store.get().notice)
+  store.set({dialog:'help'})
+  notify(error)
+  assert.equal(store.get().notice,error.message)
+})
+
+test('disconnect invalidates an older heartbeat including its pending edit',async t=>{
+  globalThis.__LOCAL__=true
+  globalThis.document={hidden:false}
+  t.after(()=>{delete globalThis.document;globalThis.__LOCAL__=false})
+  store.reset({id:'a',revision:'r1',connected:true,bindingId:'old'})
+  let resume
+  const read=t.mock.method(library,'get',async()=>{throw Error('unexpected read')})
+  const fetch=t.mock.method(globalThis,'fetch',(_url,{method})=>method==='DELETE'
+    ? Promise.resolve(Response.json({unbound:true}))
+    : new Promise(resolve=>{resume=resolve}))
+  const old=heartbeat()
+  await disconnect()
+  resume(Response.json({bindingId:'old',update:{projectId:'a',revision:'r2',planId:'edit'}}))
+  await old
+  assert.equal(read.mock.callCount(),0)
+  assert.equal(store.get().bindingId,null)
+  assert.equal(store.get().revision,'r1')
+  fetch.mock.mockImplementation(async()=>Response.json({bindingId:'new'}))
+  await heartbeat()
+  assert.equal(store.get().bindingId,'new')
 })

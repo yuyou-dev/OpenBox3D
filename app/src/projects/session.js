@@ -10,7 +10,9 @@ const routes=['tea','mist','cocoa']
 let generation=0,timer,saving,seen=0,seq=0,lastResponse=0,handling,composing=false
 const {get,set}=store
 export function notify(e){
-  set({notice:e.message||String(e)})
+  const notice=e.message||String(e)
+  if(!get().dialog&&notice===get().saveError)return
+  set({notice})
 }
 export function attempt(fn){
   return (...args)=>Promise.resolve().then(()=>fn(...args)).catch(notify)
@@ -134,6 +136,15 @@ export async function deliver(targets,job){
 const composingNow=()=>composing||globalThis.document?.activeElement?.dataset?.editing==='true'
 const canAccept=(s,token)=>generation===token && s.id===get().id && s.revision===get().revision &&
   !get().loading&&!get().dirty&&!get().saving&&!document.hidden&&!composingNow()
+
+export async function disconnect(){
+  const token=generation
+  await api('agent/sessions/'+sessionId+'/binding',null,'DELETE')
+  if(token!==generation)return
+  // A reply already in flight can still carry the released binding and a pending edit.
+  lastResponse=++seq
+  set({bindingId:null,conflict:false})
+}
 
 export async function heartbeat(){
   if(!__LOCAL__)return
