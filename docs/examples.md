@@ -6,9 +6,11 @@ Start with **Open file** and a downloaded `.boxproj`, or pick a sample on the ho
 
 A sample stays intact. The first edit creates a copy. On the web, wait for **Saved in browser**, then download the project. For an agent session, first connect [the local plugin](agent/README.md) and ask the agent to use the specified example. These briefs describe the target. The workbench captures show actual projects.
 
+On a small screen, tap **Inspect** at bottom right for **Flat** and **Play**, then **Done**. Tap a title on the box and its name ↗ below to edit. **Artwork** has **Layers** and **Edit** in the bottom bar. Use **↓** to download. The box icon takes you home to **Open file**.
+
 ## Spring Creek
 
-[Open tea](https://yuyou-dev.github.io/OpenBox3D/?example=tea) · [tea.boxproj](../examples/tea.boxproj) · [Editable sheet](assets/tea-artwork.webp) · `?example=tea`
+[Open tea](https://yuyou-dev.github.io/OpenBox3D/?example=tea) · [tea.boxproj](../examples/tea.boxproj) · [Artwork screenshot](assets/tea-artwork.webp) · `?example=tea`
 
 ![Straight-tuck green tea carton with a foil title and continuous contour lines](../app/public/gallery/tea.webp)
 
@@ -26,13 +28,13 @@ The 21 layers include three generated image layers for hills, mist and waves. Th
 
 ## Mist Garden
 
-[Open fragrance](https://yuyou-dev.github.io/OpenBox3D/?example=mist) · [mist.boxproj](../examples/mist.boxproj) · [Editable sheet](assets/mist-artwork.webp) · `?example=mist`
+[Open fragrance](https://yuyou-dev.github.io/OpenBox3D/?example=mist) · [mist.boxproj](../examples/mist.boxproj) · [Artwork screenshot](assets/mist-artwork.webp) · `?example=mist`
 
-![Half-open perfume drawer with a violet landscape inside the tray](../app/public/gallery/mist.webp)
+![Half-open perfume drawer with pale lettering on a violet tray](../app/public/gallery/mist.webp)
 
 **Brief** — Open the 132 × 82 × 32 mm Mist Garden drawer. Keep the spot UV wordmark on the pearlescent sleeve. Show the second composition inside.
 
-**Revision** — On the outer sleeve only, replace EAU DE PARFUM with BRUME / IRIS. Leave the tray, MIST and its varnish unchanged.
+**Revision** — On the outer sleeve only, replace EAU DE PARFUM with `BRUME  /  IRIS` (two spaces on each side of the slash). Leave the tray, MIST and its varnish unchanged.
 
 ![Closed, halfway and open with the camera held fixed](assets/drawer.webp)
 
@@ -40,11 +42,11 @@ In **3D**, turn on **Lock drawer framing**, then choose **Close**, **Half** and 
 
 ![Before and after the small subtitle edit at lower left](assets/mist-edit.webp)
 
-![Front, open end, rear edge and two unfolded components](assets/mist-views.webp)
+![Front, closed short side, rear edge and two unfolded components](assets/mist-views.webp)
 
 ## Fold 72%
 
-[Open cocoa](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa) · [cocoa.boxproj](../examples/cocoa.boxproj) · [Editable sheet](assets/cocoa-artwork.webp) · `?example=cocoa`
+[Open cocoa](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa) · [cocoa.boxproj](../examples/cocoa.boxproj) · [Artwork screenshot](assets/cocoa-artwork.webp) · `?example=cocoa`
 
 ![Cocoa sleeve with a red band and three geometric shapes](../app/public/gallery/cocoa.webp)
 

@@ -1,5 +1,7 @@
 # OpenBox3D · Fold
-![Wordmark](wordmark.svg)
+![Pine lettering on paper](wordmark.svg)
+
+![White lettering on pine](wordmark-dark.svg)
 
 An interrupted outline folds into a lower-case b. The open upper edge should stay clear. Use [the mark](../../app/public/mark.svg) at 16 px or larger, with one quarter of its width as clear space. Use [monochrome](mono.svg) for single-ink reproduction, white on dark fields. Keep Made by SUVA as a separate credit. The lettering is live system text. The symbol is drawn from straight paths. The [plugin icon](../../plugins/openbox3d/assets/icon.png) inverts the mark on rounded pine.
 
@@ -26,7 +28,7 @@ From the source root after installing dependencies, use a fresh output directory
 node app/scripts/media.mjs ./captures ./media-output
 ```
 
-The script composes these real images with the original vector mark. It uses system type, with Helvetica Neue and Menlo as the first choices. Platform fonts and graphics drivers can change the exact pixels. For a repository update, copy the three single-name WebPs into `app/public/gallery`, the selected artwork and hero into `docs/assets`, and the share PNG here. Keep alternative drafts out of the distribution. Verify a 320 px crop and both README themes. Keep all lettering and the title inside the center crop of the share image. See the [font and artwork credits](../THIRD-PARTY-NOTICES.txt).
+The script composes these real images with the original vector mark. It uses system type, with Helvetica Neue and Menlo as the first choices. Platform fonts and graphics drivers can change the exact pixels. For a repository update, copy the three single-name WebPs into `app/public/gallery`, the selected artwork and hero into `docs/assets`, and the share PNG here. Keep alternative drafts out of the distribution. Verify a 320 px crop and both README themes. The share image is designed for 2∶1 and centered 16∶9 crops. For a square avatar, use the standalone symbol. A square crop of the share image would cut off the credit. See the [font and artwork credits](../THIRD-PARTY-NOTICES.txt).
 
 ## 中文制作说明
 

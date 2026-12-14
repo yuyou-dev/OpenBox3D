@@ -59,11 +59,13 @@ for(const [key,image] of [['tea',tea],['mist',drawer],['cocoa',sleeve]]){
  save(key+'-artwork',sheet.canvas,93)
  const after=await load(key+(key==='tea'?'-rev':'-change'))
  const before=key==='tea'?image:await load(key+'-top')
- const pair=canvas(1512,624,paper)
+ const pair=canvas(1512,key==='mist'?790:624,paper)
  for(const [index,picture]of [before,after].entries()){
   const x=index*760
   const zoom=key==='tea'?1.91:1.06
   cover(pair,picture,x,0,752,624,zoom, key==='tea' ? .405 : .5, key==='tea' ? .24 : .50)
+  // Enlarge the same subtitle area below each overall view, without changing its type.
+  if(key==='mist')pair.drawImage(picture,285,846,388,80,x,634,752,155)
  }
  save(key+'-edit',pair.canvas,94)
 }

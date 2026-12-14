@@ -38,7 +38,9 @@ Look for the correct project, a saved revision and two linked title layers. Choo
 
 [Open the Live workbench](https://yuyou-dev.github.io/OpenBox3D/) and choose **Spring Creek**. No account, plugin or local server is needed on Live.
 
-1. In **3D**, unfold the box and press **Play**. Rotate it and pick the front title. In **Artwork**, select the gold foil source to edit its text. The linked emboss follows.
+On a small screen, tap **Inspect** at bottom right for **Flat** and **Play**, then **Done**. Tap a title on the box and its name ↗ below to edit. **Artwork** has **Layers** and **Edit** in the bottom bar. Use **↓** to download. The box icon takes you home to **Open file**.
+
+1. In **3D**, choose **Flat** and press **Play**. Rotate it and pick the front title. In **Artwork**, select the gold foil source to edit its text. The linked emboss follows.
 2. Check the front and back. The first edit saves a personal copy. Choose the original sample again for a fresh start.
 3. Wait for **Saved in browser**, then **Download project**. Use **Open file** to reopen the `.boxproj` or move to the local app. Clearing site data can remove browser copies.
 4. In **Export**, choose **Generate batch** and **Download ZIP**. Check the RGB review, structural dieline, finish plates and diagnostics. Keep the editable project separately.
