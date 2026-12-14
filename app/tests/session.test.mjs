@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {store} from '../src/state/store.js'
-import {blank} from '../src/projects/projects.js'
-import {library} from '../src/projects/library.js'
-import {start,open,save,locate} from '../src/projects/session.js'
+import {blank,decode,pack} from '../src/projects/projects.js'
+import {api,library} from '../src/projects/library.js'
+import {start,open,save,locate,heartbeat} from '../src/projects/session.js'
 
 test('a late open cannot clear edits made during project loading',async()=>{
   globalThis.__LOCAL__=false
@@ -55,4 +55,36 @@ test('broken deep links show the existing library and a late failure cannot repl
   await locate()
   assert.equal(store.get().id,'a')
   assert.match(store.get().notice,/Unknown example/)
+})
+
+test('an agent revision replaces the last autosave timestamp in the downloaded draft',async()=>{
+  const doc=blank('New')
+  doc.meta={...doc.meta,id:'a',updatedAt:'2026-11-11T00:00:00Z'}
+  store.reset({id:'a',meta:{...doc.meta,updatedAt:'2026-11-10T00:00:00Z'}})
+  store.accept(await decode(doc))
+  assert.deepEqual(pack(store.get()).meta,doc.meta)
+})
+
+test('a late heartbeat cannot rebind a disconnected tab, retry clears the error and conflicts stay specific',async t=>{
+  globalThis.__LOCAL__=true
+  globalThis.document={hidden:false,documentElement:{lang:'en'}}
+  t.after(()=>{delete globalThis.document;globalThis.__LOCAL__=false})
+  let resume
+  const fetch=t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>{resume=resolve}))
+  const delayed=heartbeat()
+  fetch.mock.mockImplementation(async()=>{throw new TypeError('Failed to fetch')})
+  await heartbeat()
+  resume(Response.json({bindingId:'old'}))
+  await delayed
+  assert.equal(store.get().connected,false)
+  assert.equal(store.get().bindingId,null)
+  assert.match(store.get().connectionError,/Download your draft/)
+  document.documentElement.lang='zh-CN'
+  await assert.rejects(api('projects'),/先下载当前稿/)
+  fetch.mock.mockImplementation(async()=>Response.json({error:'Revision conflict'},{status:409}))
+  await assert.rejects(api('projects'),/^Error: Revision conflict$/)
+  fetch.mock.mockImplementation(async()=>Response.json({bindingId:'new'}))
+  await heartbeat()
+  assert.equal(store.get().bindingId,'new')
+  assert.equal(store.get().connectionError,null)
 })

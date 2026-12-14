@@ -119,7 +119,7 @@ export function Dialogs(){
   if(s.dialog==='agent')return <Modal name={t('Design with an agent','用 Agent 设计')}>
     {__LOCAL__&&<section className="link-info">
       <h3>{t('This tab','当前工作台')}</h3>
-      <p>{s.connected?t('Service connected','服务已连接'):t('Checking service…','正在检查服务…')} · {s.bindingId?t('Bound','已绑定'):t('Not bound yet','尚未绑定')}</p>
+      <p>{s.connected?t('Service connected','服务已连接'):s.connectionError?t('Disconnected','连接中断'):t('Checking service…','正在检查服务…')} · {s.bindingId?t('Bound','已绑定'):t('Not bound yet','尚未绑定')}</p>
       <p>{s.name||t('Open a project first','先打开一份工程')}{s.id&&' · '+s.id}{s.revision&&' / '+s.revision.slice(0,8)}</p>
       <p>{t('Session','页面')} · {sessionId}</p>
       {!s.connected&&s.connectionError&&<p role="alert">{s.connectionError}</p>}

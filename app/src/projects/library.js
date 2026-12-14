@@ -2,9 +2,17 @@ import {validateProject} from './validate.js'
 
 export async function api(path,body,method=body?'POST':'GET'){
   const binary=body instanceof Blob
-  const res=await fetch('/api/'+path,{method,headers:body?{'Content-Type':binary?body.type:'application/json'}:{},
-    body:binary?body:JSON.stringify(body),signal:AbortSignal.timeout(15000)})
-  const result=await res.json()
+  const payload=binary?body:JSON.stringify(body)
+  let res,result
+  try{
+    res=await fetch('/api/'+path,{method,headers:body?{'Content-Type':binary?body.type:'application/json'}:{},
+      body:payload,signal:AbortSignal.timeout(15000)})
+    result=await res.json()
+  }catch(cause){
+    const zh=globalThis.document?.documentElement?.lang?.startsWith('zh')
+    throw Error(zh?'未收到本机服务的有效回复。请先下载当前稿，再从终端显示的地址重开。':
+      'No valid reply from the local service. Download your draft before reopening the URL shown in the terminal.',{cause})
+  }
   if(!res.ok)throw Error(result.error||res.statusText)
   return result
 }

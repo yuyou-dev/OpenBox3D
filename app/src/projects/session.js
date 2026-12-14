@@ -146,7 +146,7 @@ export async function heartbeat(){
     if(token!==generation||result.ignored||n<lastResponse)return
     lastResponse=n
     const {bindingId,update,conflict,exportRequest}=result
-    set({connected:true,bindingId,conflict})
+    set({connected:true,bindingId,conflict,connectionError:null})
     if(handling||!bindingId||!canAccept(s,token))return
     if(exportRequest&&!s.exporting){
       handling=exportRequest.requestId
@@ -168,7 +168,9 @@ export async function heartbeat(){
       }finally{handling=null}
     }
   }catch(e){
-    if(token===generation&&n>=lastResponse)set({connected:false,bindingId:null,connectionError:e.message})
+    if(token!==generation||n<lastResponse)return
+    lastResponse=n
+    set({connected:false,bindingId:null,connectionError:e.message})
   }
 }
 

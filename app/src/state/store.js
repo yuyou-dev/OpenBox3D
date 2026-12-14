@@ -78,7 +78,7 @@ export const store={
   },
   accept(patch){
     past.push(frame());if(past.length>60)past.shift();future=[];group=null
-    emit({...patch,sel:patch.layers.some(l=>l.id===state.sel)?state.sel:null})
+    emit({...patch,meta:patch.original?.meta??state.meta,sel:patch.layers.some(l=>l.id===state.sel)?state.sel:null})
   },
   subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
   mat:()=>MATS.find(m=>m.id===state.matId) || MATS[0]
