@@ -181,17 +181,12 @@ export function bakeAtlas(o) {
   const paperH = mk(W, H), ph = paperH.getContext('2d');
   ph.fillStyle = '#808080'; ph.fillRect(0, 0, W, H);
   ph.save(); ph.globalAlpha = Math.min(1, grainStrength); tileDraw(ph, paperHeightTile(paper.grain), S, grainScale, W, H, 'overlay'); ph.restore();
-  const fullH = mk(W, H), fh = fullH.getContext('2d');
-  fh.drawImage(paperH, 0, 0);
-  if (hasEmb) {
-    fh.save();
-    fh.globalCompositeOperation = 'overlay'; fh.globalAlpha = 0.9; fh.drawImage(dispC, 0, 0);
-    fh.restore();
-  }
-  const boost = embBoost ? 3 : 1;
+  // Signed relief uses 128 for the unpressed surface. Taking a centred
+  // difference cancels the offset. Its depth must never amplify paper grain.
   const paperNormalStrength = 0.45 + grainStrength * 1.2;
   const normalPaper = normalFromHeight(paperH, paperNormalStrength);
-  const normalFull = normalFromHeight(fullH, paperNormalStrength + (hasEmb ? embDepth * 9 * boost : 0));
+  const slope = S * embDepth * (embBoost ? 3 : 1);
+  const normalFull = hasEmb ? normalFromHeight(paperH, paperNormalStrength, dispC, slope) : normalPaper;
 
   // —— roughness：基材基础值；压纹压光区降低；箔区（金/银统一）foilRoughness ——
   const roughC = mk(W, H), rc = roughC.getContext('2d');

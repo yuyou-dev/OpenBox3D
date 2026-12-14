@@ -1,5 +1,5 @@
 // 3D 画布组件：React 壳 + BoxEngine 实例（属性驱动）；engineRef 可取出引擎实例（AR 导出用）
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { BoxEngine } from '../render3d/engine.js';
 
 export function BoxCanvas(props) {
@@ -10,6 +10,6 @@ export function BoxCanvas(props) {
     if (props.engineRef) props.engineRef.current = eng;
     return () => { engRef.current = null; if (props.engineRef) props.engineRef.current = null; eng.dispose(); };
   }, []);
-  useEffect(() => { if (engRef.current) engRef.current.update(props); });
+  useLayoutEffect(() => { if (engRef.current) engRef.current.update(props); });
   return <div ref={ref} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }} />;
 }

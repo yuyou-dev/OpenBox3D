@@ -36,11 +36,18 @@ export class BoxEngine {
     const p = this.props;
     if (Object.keys(p).some(k => p[k] !== prev[k] && !['panels','layers','sbb','onPick','onFailure'].includes(k))) this.invalidate();
     if (prev.l !== p.l || prev.w !== p.w || prev.h !== p.h || prev.t !== p.t || prev.tpl !== p.tpl || prev.glue !== p.glue || prev.sbbKey !== p.sbbKey) {
-      clearTimeout(this._bt);
-      this._bt = setTimeout(() => { if (this._disposed) return; this.build(); this.rebake(); this.applyFold(); this.frame(); }, 150);
+      clearTimeout(this._at);
+      this._at = null;
+      this.build(); this.rebake(); this.applyFold(); this.frame();
     } else if (prev.bakeKey !== p.bakeKey) {
       clearTimeout(this._at);
-      this._at = setTimeout(() => { if (this._disposed) return; this.rebake(); }, 150);
+      this._at = null;
+      // Artwork and Agent edits must reach the first new frame. Coalesce slider input only.
+      if (prev.layers !== p.layers) this.rebake();
+      else this._at = setTimeout(() => {
+        this._at = null;
+        if (!this._disposed) this.rebake();
+      }, 100);
     }
     if (prev.fold !== p.fold || prev.opening !== p.opening || prev.fixedFrame!==p.fixedFrame) {
       this.applyFold();
@@ -55,7 +62,7 @@ export class BoxEngine {
     if (prev.film !== p.film || FILM_CONTROL_KEYS.some(k => prev[k] !== p[k])) this.updateFilm();
     if (prev.foilRoughness !== p.foilRoughness) this.updateFoilRoughness();
     if (prev.check !== p.check || prev.embOn !== p.embOn || prev.embBoost !== p.embBoost || prev.embDepth !== p.embDepth || prev.film !== p.film || MATERIAL_CONTROL_KEYS.some(k => prev[k] !== p[k])) this.applyFlags();
-    if (prev.environment !== p.environment && this.studio) this.studio.setEnvironment(p.environment).then(()=>this.invalidate());
+    if (prev.environment !== p.environment && this.studio) this.loadEnvironment(p.environment);
     if (prev.lightsSpec !== p.lightsSpec && this.studio) { this.studio.setLights(p.lightsSpec); this.studio.updateHelpers(); }
     if (prev.lightEdit !== p.lightEdit && this.studio) this.studio.setHelpersVisible(p.lightEdit === '1');
     if (prev.selLight !== p.selLight && this.studio) this.studio.setHelperSelected(p.selLight || null);
@@ -200,7 +207,8 @@ export class BoxEngine {
       if (this.props.spin === '1' && this.boxRoot && Date.now() > (this._pauseSpin || 0)) this.turnBox(0.0045);
       this.controls.update(); r.render(this.scene, this.camera);
       r.domElement.dataset.frames=String(++this.frames);
-      r.domElement.dataset.ready=this._dirty||this._fitGoal?'refining':'ready';
+      r.domElement.dataset.ready=this._dirty || this._fitGoal || this._at || this._environment ||
+        this.stageGround?.userData.loading ? 'refining' : 'ready';
     };
     loop();
   }
@@ -243,7 +251,10 @@ export class BoxEngine {
     const d = this._ltDrag; this._ltDrag = null;
     if (d && !d.moved && this.props.onLightSelect) this.props.onLightSelect(d.id); // 位移 <4px 视为点选
   }
-  invalidate() { this._dirty = true; }
+  invalidate() {
+    this._dirty = true;
+    if (this.renderer) this.renderer.domElement.dataset.ready = 'refining';
+  }
   resize() {
     if (!this.el.clientWidth || !this.el.clientHeight) return;
     this.invalidate();
@@ -297,7 +308,12 @@ export class BoxEngine {
     this.controls.object = camera;
     this.controls.minDistance = 15; this.controls.maxDistance = 5000;
     this.controls.minZoom = 0.05; this.controls.maxZoom = 40;
-    this.resize();
+    if (camera.isOrthographicCamera) this.syncOrthoFrustum();
+    else {
+      camera.aspect = this.el.clientWidth / Math.max(1, this.el.clientHeight);
+      camera.updateProjectionMatrix();
+    }
+    this.invalidate();
     this.controls.update();
   }
 
@@ -360,7 +376,11 @@ export class BoxEngine {
     const needEmb = p.embOn === '1' && baked.hasEmb;
     const atlasChanged = !this.folder || baked.atlasSbb.some((v, i) => Math.abs(v - this.folder.sbb[i]) > 1e-7);
     if (atlasChanged || (this.folder && !!this.folder.hasEmb !== !!needEmb)) {
+      // Tessellation changes must not move a box the reviewer has framed.
+      const previous = this.boxRoot;
       this.build();
+      this.boxRoot.position.copy(previous.position);
+      this.boxRoot.quaternion.copy(previous.quaternion);
       this.applyFold();
     }
     this.applyFlags();
@@ -412,13 +432,22 @@ export class BoxEngine {
     const requestedSamples = shadowQuery.get('dev3d') === '1' ? +shadowQuery.get('shadowSamples') : this.num('shadowSamples', 5);
     const shadowSamples = [3, 5, 7].includes(requestedSamples) ? requestedSamples : 5; // ?shadowSamples=3|5|7 仅用于 Dev3D 性能/视觉对照；默认 5：7 个样本灯 +8 贴图 +env 恰好顶满 16 纹理单元，iridescence 无处安放
     this.studio = setupStudio(this.renderer, this.scene, shadowSamples);
-    this.studio.setEnvironment(this.props.environment || 'studio_small_08').then(()=>this.invalidate());
+    this.loadEnvironment(this.props.environment || 'studio_small_08');
     this.studio.setLights(this.props.lightsSpec);
     this.studio.setHelpersVisible(this.props.lightEdit === '1');
     this.studio.setHelperSelected(this.props.selLight || null);
     this.studio.updateHelpers();
     this.applyStudioControls();
     this.applyFlags();
+  }
+
+  loadEnvironment(id) {
+    const task = this._environment = this.studio.setEnvironment(id);
+    task.then(() => {
+      if (this._disposed || this._environment !== task) return;
+      this._environment = null;
+      this.invalidate();
+    });
   }
 
   // 地面场景切换：none 时只有 lighting.js 的透明阴影承接网
@@ -519,7 +548,7 @@ export class BoxEngine {
     if (this._ltDown) this.el.removeEventListener('pointerdown', this._ltDown, true);
     if (this._ltUp) this.el.removeEventListener('pointerup', this._ltUp, true);
     this._ltDrag = null; this._ltClick = null;
-    clearTimeout(this._bt); clearTimeout(this._at); clearTimeout(this._ft);
+    clearTimeout(this._at); clearTimeout(this._ft);
     this.setStage('none');
     if (this.studio) { this.studio.dispose(); this.studio = null; }
     disposeTextures(this._tex);

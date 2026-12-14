@@ -1,0 +1,70 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createCanvas} from '@napi-rs/canvas'
+import * as THREE from 'three'
+import {Folder, makePieces} from '../src/render3d/fold.js'
+import {geomOf} from '../src/dieline/geom.js'
+import {normalFromHeight} from '../src/render3d/paper.js'
+
+test('steep relief preserves the positive tangent normal and unit length', () => {
+  const source=createCanvas(4,4),g=source.getContext('2d')
+  g.fillStyle='#fff'
+  g.fillRect(2,0,2,4)
+  const restore=globalThis.document
+  try {
+    globalThis.document={createElement:()=>createCanvas(1,1)}
+    const map=normalFromHeight(source,3)
+    const rgb=map.getContext('2d').getImageData(1,1,1,1).data.slice(0,3)
+    const [x,y,z]=Array.from(rgb,c=>c/127.5-1)
+    assert.ok(z>0 && x<0 && Math.abs(Math.hypot(x,y,z)-1)<.01)
+  } finally {
+    if(restore)globalThis.document=restore
+    else delete globalThis.document
+  }
+})
+
+test('outer sheet follows the real fold from either panel without a white core gap',()=>{
+  const t=.45, standard=new THREE.MeshBasicMaterial()
+  for(const tpl of ['ste','sleeve','drawer']){
+    const box={tpl,L:132,W:82,H:32,glue:14,bleed:3}
+    const {sbb}=geomOf(box,t)
+    const pieces=makePieces(tpl,132,82,32,t,14)
+    const folder=new Folder(THREE,sbb)
+    folder._dims={...box,t}
+    folder.build(pieces,t,standard,new THREE.MeshBasicMaterial())
+    const joints=folder.nodes.filter(n=>n.crease)
+    assert.ok(joints.length>=3)
+    for (const fold of [0,25,65,100]) {
+      folder.applyFold(pieces,fold,0)
+      for(const {fg,crease:{mesh}} of joints){
+        assert.equal(mesh.visible,fg.rotation.x<0)
+        const {position,uv}=mesh.geometry.attributes
+        const a=new THREE.Vector3(0,0,t).applyEuler(fg.rotation)
+        const expected=new THREE.Vector3(0,0,t)
+        assert.ok(a.distanceTo(new THREE.Vector3().fromBufferAttribute(position,0))<1e-5)
+        assert.ok(expected.distanceTo(new THREE.Vector3().fromBufferAttribute(position,position.count-2))<1e-5)
+        assert.ok(uv.array.every(c=>c>=0 && c<=1))
+        assert.equal(mesh.material,standard)
+      }
+    }
+  }
+})
+
+test('orthographic review and perspective use the actual workspace aspect and framing',async()=>{
+  const {BoxEngine}=await import('../src/render3d/engine.js')
+  const model=Object.create(BoxEngine.prototype)
+  const target=new THREE.Vector3(10,10,10)
+  const camera=new THREE.PerspectiveCamera(35,1.8,1,9000)
+  camera.position.set(10,10,310)
+  Object.assign(model,{T:THREE,props:{fov:35},el:{clientWidth:900,clientHeight:500},
+    controls:{target,update(){}},camera})
+  model.switchCamera('orthographic')
+  const c=model.camera
+  assert.ok(c.isOrthographicCamera)
+  assert.ok(Math.abs((c.right-c.left)/(c.top-c.bottom)-1.8)<1e-6)
+  assert.ok(Math.abs(c.top-c.bottom-600*Math.tan(35*Math.PI/360))<1e-5)
+  model.switchCamera('perspective')
+  assert.ok(model.camera.isPerspectiveCamera)
+  assert.equal(model.camera.aspect,1.8)
+  assert.ok(model.camera.position.distanceTo(camera.position)<1e-5)
+})

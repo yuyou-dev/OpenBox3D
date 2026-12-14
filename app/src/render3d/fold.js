@@ -71,6 +71,44 @@ function boxUV(geo, lx, ly, t, rotZ, flip, uvRect, sbb, innerUV) {
   geo.groups.forEach((g, gi) => { g.materialIndex = gi >= 4 ? 0 : 1; });
 }
 
+// A crease bends the outside sheet around the inner hinge. Cover only full,
+// contiguous folds. Cut edges and glue flaps must still expose the board core.
+function printedCrease(len, t, rot, flip, rect, sbb, material) {
+  const steps = 4;
+  const geo = new THREE.PlaneGeometry(len, 1, 1, steps);
+  geo.addGroup(0, geo.index.count, 0); // Same printed material index as both adjoining panels.
+  const { position, normal, uv } = geo.attributes;
+  const [x0, y0, x1, y1] = sbb;
+  for (let i = 0; i < uv.count; i++) {
+    // Sample a narrow strip astride the crease in the same flat coordinates.
+    const v = (uv.getY(i) - 0.5) * t / (rot % 180 ? rect[2] : rect[3]);
+    let [u1, v1] = normUV(uv.getX(i), v, rot);
+    if (flip.includes('u')) u1 = 1 - u1;
+    if (flip.includes('v')) v1 = 1 - v1;
+    const [x, y] = rectPt(rect, u1, v1);
+    uv.setXY(i, (x - x0) / (x1 - x0), 1 - (y - y0) / (y1 - y0));
+  }
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.receiveShadow = true;
+  mesh.name = 'Printed crease';
+  function bend(angle) {
+    mesh.visible = angle > 0;
+    for (let j = 0; j <= steps; j++) {
+      const a = (1 - j / steps) * angle;
+      const y = Math.sin(a), z = Math.cos(a);
+      for (let k = 0; k <= 1; k++) {
+        const i = 2 * j + k;
+        position.setXYZ(i, k * len, y * t, z * t);
+        normal.setXYZ(i, 0, y, z);
+      }
+    }
+    position.needsUpdate = normal.needsUpdate = true;
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+  }
+  return { mesh, bend };
+}
+
 function shapeOf(T, kind, len, out, n) {
   const S = new T.Shape();
   const q = (cx, cy, x, y) => S.quadraticCurveTo(cx, cy, x, y);
@@ -156,7 +194,12 @@ export class Folder {
     if (zoff) mesh.position.z = zoff * this._t;
     fg.add(mesh);
     parentGroup.add(g);
-    this.nodes.push({ fg, depth, angle: deg(spec.angle == null ? 90 : spec.angle), sign: pc.sign });
+    let crease;
+    if (pc.sign < 0 && (!spec.shape || spec.shape === 'lid')) {
+      crease = printedCrease(f.len, this._t, rz, flipOf(rz, spec.attach), spec.uv, this.sbb, this.faceMat);
+      g.add(crease.mesh);
+    }
+    this.nodes.push({ fg, crease, depth, angle: deg(spec.angle == null ? 90 : spec.angle), sign: pc.sign });
     const dims = { lx: f.len, ly: spec.out };
     for (const kid of (spec.kids || [])) this.buildNode(fg, dims, kid, depth + 1, pc, rz);
   }
@@ -197,6 +240,7 @@ export class Folder {
       const kd = clamp(kF * D - (D - n.depth), 0, 1);
       const e = kd * kd * (3 - 2 * kd);
       n.fg.rotation.x = n.sign * e * n.angle;
+      n.crease?.bend(e * n.angle);
     }
     for (const pc of (pieces || [])) {
       // 升力：折叠期把幅面抬离地面（盒体下垂不穿地），翻件/装配阶段收回

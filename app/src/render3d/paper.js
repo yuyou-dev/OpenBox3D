@@ -45,20 +45,25 @@ export function paperHeightTile(kind) {
 }
 
 // 高度图 → 切线空间法线图（Sobel）。heightCanvas 灰度；strength 放大梯度
-export function normalFromHeight(heightCanvas, strength) {
+export function normalFromHeight(heightCanvas, strength, relief, reliefSlope = 0) {
   const W = heightCanvas.width, H = heightCanvas.height;
   const src = heightCanvas.getContext('2d').getImageData(0, 0, W, H).data;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   const g = out.getContext('2d'); const od = g.createImageData(W, H);
-  const hv = (x, y) => src[(((y + H) % H) * W + ((x + W) % W)) * 4] / 255;
+  const emboss = relief?.getContext('2d').getImageData(0, 0, W, H).data;
+  const hv = (x, y) => {
+    const i = (((y + H) % H) * W + ((x + W) % W)) * 4;
+    return (src[i] * strength + (emboss ? emboss[i] * reliefSlope : 0)) / 255;
+  };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const gx = (hv(x + 1, y) - hv(x - 1, y)) * strength;
-    const gy = (hv(x, y + 1) - hv(x, y - 1)) * strength;
+    const gx = (hv(x + 1, y) - hv(x - 1, y));
+    const gy = (hv(x, y + 1) - hv(x, y - 1));
     const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
     const i = (y * W + x) * 4;
     od.data[i] = (-gx * inv * 0.5 + 0.5) * 255;
     od.data[i + 1] = (gy * inv * 0.5 + 0.5) * 255;
-    od.data[i + 2] = inv * 255; od.data[i + 3] = 255;
+    // A tangent-space normal packs all three axes from [-1,1] into [0,1].
+    od.data[i + 2] = (inv * 0.5 + 0.5) * 255; od.data[i + 3] = 255;
   }
   g.putImageData(od, 0, 0);
   return out;
