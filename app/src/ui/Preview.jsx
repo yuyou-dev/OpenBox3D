@@ -47,6 +47,11 @@ export function Materials(){
     </details>
   </>
 }
+const channels={
+  art:t('Artwork with finishes','彩稿与工艺'),foil:t('Gold and silver foil','金银箔覆盖'),
+  suv:t('Spot UV','局部 UV 覆盖'),gloss:t('Gloss','亮面覆盖'),emb:t('Raised / recessed relief','压纹高度 · 白凸黑凹'),
+  holo:t('Holographic foil','镭射覆盖'),checker:t('20 mm grid','20 mm 棋盘格')
+}
 export function Observation(){
   const s=useStore(),[playing,play]=useState(false)
   useEffect(()=>{
@@ -87,7 +92,7 @@ export function Observation(){
     <select aria-label={t('Lens','镜头')} value={s.cameraProjection3d} onChange={e=>set({cameraProjection3d:e.target.value})}><option value="perspective">{t('Perspective','透视')}</option><option value="orthographic">{t('Orthographic','正交')}</option></select>
     <label className="row"><input type="checkbox" checked={s.spin} onChange={()=>set({spin:!s.spin})}/>{t('Turntable','自动旋转')}</label>
     <h3>{t('Preview only','仅影响预览')}</h3>
-    <select aria-label={t('Inspection','检查模式')} value={s.check} onChange={e=>set({check:e.target.value})}>{['art','foil','suv','gloss','emb','holo','checker'].map(k=><option key={k}>{k}</option>)}</select>
+    <select aria-label={t('Inspection','检查模式')} value={s.check} onChange={e=>set({check:e.target.value})}>{Object.entries(channels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
     <div className="grid2">{Object.entries({foil:'foil',emb:'emboss',suv:'uv',holo:'holo',gloss:'gloss'}).map(([k,v])=><label className="row" key={k}><input type="checkbox" checked={!!s.fx[k]} onChange={()=>set({fx:{...s.fx,[k]:!s.fx[k]}})}/>{finish[v]}</label>)}</div>
     <p>{t('Studio and preview switches do not change plates or saved artwork.','环境与预览开关不改动工程和分版。')}</p>
   </>

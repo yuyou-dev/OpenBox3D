@@ -86,6 +86,8 @@ export class BoxEngine {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMappingExposure = this.num('exposure', 1.02); this.applyToneMapping();
     r.shadowMap.enabled = true;
+    // The camera can orbit freely without changing the light-space depth maps.
+    r.shadowMap.autoUpdate = false;
     r.shadowMap.type = THREE.PCFShadowMap; // 低半径 PCF 只做边缘抗锯齿；距离相关半影由有限角主光样本产生
     r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     this.el.appendChild(r.domElement);
@@ -113,7 +115,7 @@ export class BoxEngine {
       }
       down=null;
     });
-    this.controls.addEventListener('change',()=>this.invalidate());
+    this.controls.addEventListener('change',()=>this.invalidate('camera'));
     const pick = e => {
       const rc = r.domElement.getBoundingClientRect();
       const nd = new THREE.Vector2(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1);
@@ -199,10 +201,10 @@ export class BoxEngine {
     const loop = () => {
       if (this._disposed) return;
       this._raf = requestAnimationFrame(loop);
+      if (!this._dirty && !this._fitGoal && this.props.spin!=='1' && this.lastRatio===devicePixelRatio) return;
       if (document.hidden || !this.el.clientWidth || !this.el.clientHeight) return;
       // Moving to another display may change DPR without a CSS resize.
       if (this.lastRatio !== devicePixelRatio) this.resize();
-      if (!this._dirty && !this._fitGoal && this.props.spin!=='1') return;
       this._dirty = false;
       const now = performance.now(), dt = this._loopAt ? Math.min((now - this._loopAt) / 1000, 0.05) : 1 / 60;
       this._loopAt = now; this.stepFrame(dt);
@@ -253,13 +255,15 @@ export class BoxEngine {
     const d = this._ltDrag; this._ltDrag = null;
     if (d && !d.moved && this.props.onLightSelect) this.props.onLightSelect(d.id); // 位移 <4px 视为点选
   }
-  invalidate() {
+  invalidate(change = 'scene') {
     this._dirty = true;
-    if (this.renderer) this.renderer.domElement.dataset.ready = 'refining';
+    if (!this.renderer) return;
+    if (change !== 'camera') this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.domElement.dataset.ready = 'refining';
   }
   resize() {
     if (!this.el.clientWidth || !this.el.clientHeight) return;
-    this.invalidate();
+    this.invalidate('camera');
     const w = this.el.clientWidth || 10, h = this.el.clientHeight || 10;
     const resized = w !== this.cssWidth || h !== this.cssHeight;
     if (!resized && this.lastRatio===devicePixelRatio) return;
@@ -536,6 +540,7 @@ export class BoxEngine {
   stepFrame(dt) {
     const g = this._fitGoal;
     if (!g || !this.boxRoot) return;
+    this.renderer.shadowMap.needsUpdate = true;
     const a = 1 - Math.exp(-dt * 9);
     this.boxRoot.position.x += (g.boxX - this.boxRoot.position.x) * a;
     this.boxRoot.position.z += (g.boxZ - this.boxRoot.position.z) * a;

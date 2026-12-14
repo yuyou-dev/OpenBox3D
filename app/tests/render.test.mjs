@@ -113,3 +113,27 @@ test('short mailer ears and narrow dust flaps keep clearance and editable node i
     }
   }
 })
+
+test('camera movement reuses shadows without losing pending scene, turn or fold updates',async()=>{
+  const {BoxEngine}=await import('../src/render3d/engine.js')
+  const shadowMap={needsUpdate:false}
+  const boxRoot=new THREE.Group()
+  const model=Object.assign(Object.create(BoxEngine.prototype),{
+    T:THREE,ready:true,boxRoot,renderer:{domElement:{dataset:{}},shadowMap},props:{fold:100},
+    controls:{target:new THREE.Vector3(),update(){}},camera:new THREE.PerspectiveCamera()
+  })
+  model.invalidate('camera')
+  assert.equal(model._dirty,true)
+  assert.equal(shadowMap.needsUpdate,false)
+  model.turnBox(.1)
+  model.invalidate('camera')
+  assert.equal(shadowMap.needsUpdate,true)
+  shadowMap.needsUpdate=false
+  model.update({...model.props,lightsSpec:'[]'})
+  assert.equal(shadowMap.needsUpdate,true)
+  shadowMap.needsUpdate=false
+  model._fitGoal={boxX:4,boxZ:2,target:new THREE.Vector3(),camera:new THREE.Vector3(0,0,100)}
+  model.stepFrame(.016)
+  assert.ok(boxRoot.position.x>0)
+  assert.equal(shadowMap.needsUpdate,true)
+})
