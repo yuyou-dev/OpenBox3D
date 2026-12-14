@@ -1,7 +1,7 @@
 import React,{Suspense,lazy,useEffect,useMemo,useRef,useState} from 'react'
 import {store,useStore} from './state/store.js'
 import {Home,Dialogs} from './ui/Home.jsx'
-import {Brand,Notice,t,dialog,title,layerName} from './ui/common.jsx'
+import {Brand,Notice,t,dialog,title,layerName,finish,typed} from './ui/common.jsx'
 import {Dimensions,Lines} from './ui/Structure.jsx'
 import {Layers,Inspector,Hotkeys,addImages} from './ui/Artwork.jsx'
 import {Delivery} from './ui/Delivery.jsx'
@@ -66,11 +66,14 @@ function Editor(){
   const [,Left,,left,right]=views[s.view]
   const layer=s.layers.find(l=>l.id===s.sel)
   const picked=s.view==='three' && s.hit
+  const duplicate=layer&&s.layers.some(l=>l.id!==layer.id&&layerName(l)===layerName(layer))
+  const caption=layer&&(duplicate?'#'+typed(layer.id)+' ':'')+layerName(layer)
+  const target=layer&&[t('Edit','编辑'),caption,layer.panelId||t('Sheet','整版'),finish[layer.finish||'none']].join(' · ')
   const editPicked=()=>{changeView('design');set({drawer:'right'});heartbeat()}
   const backup=()=>download(pack(s))
   const archive=t('Download project','下载工程')
   const status=s.saveError?t('Not saved','未保存'):s.saving?t('Saving','保存中'):s.dirty?t('Edited','已修改'):
-    s.example?t('Sample · edits create a copy','示例 · 编辑会创建副本'):
+    s.example?t('Sample · edit a copy','示例 · 编辑会创建副本'):
     s.id?(__LOCAL__?t('Saved locally','本机已保存'):t('Saved in browser','浏览器已保存')):''
   return <div className={s.focus?'editor reviewing':'editor'} inert={s.loading?'':undefined} aria-busy={!!s.loading}>
     <header>
@@ -93,10 +96,10 @@ function Editor(){
     <footer>
       {Left&&<button className="mobile" aria-controls="panel-left" aria-expanded={s.drawer==='left'} onClick={()=>set({drawer:'left'})}>{left}</button>}
       <span className="wide">{title(s.tpl)} · {s.L} × {s.W} × {s.H} mm</span>
-      {layer&&<span className="wide selection">{layer.panelId||t('Sheet','整版')} / {layerName(layer)}</span>}
+      {layer&&<span className="wide selection">{layer.panelId||t('Sheet','整版')} / {caption}</span>}
       <span className="mobile selection" aria-live="polite">
         {layer&&(s.view==='three'||s.view==='design')
-          ? <button title={t('Edit','编辑')+' · '+layerName(layer)} onClick={editPicked}><span>{layerName(layer)}</span> ↗</button>
+          ? <button title={target} aria-label={target} onClick={editPicked}><span>{caption}</span> ↗</button>
           : picked?.panelId}
       </span>
       <span className="spacer"/>
