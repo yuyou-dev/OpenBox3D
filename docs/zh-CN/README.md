@@ -4,7 +4,7 @@
 
 说出你的想法，得到一份能继续修改的包装设计。转一转盒子，检查每个面，再把工程带走。
 
-**[在线试用](https://yuyou-dev.github.io/OpenBox3D/?example=tea)**　·　**[让 Agent 帮我安装](#让-agent-帮我安装)**　·　**[手动运行](#手动运行)**
+**[在线试用](https://yuyou-dev.github.io/OpenBox3D/?example=tea)** · **[Agent 安装](#让-agent-帮我安装)** · **[手动运行](#手动运行)**
 
 **1.0.0-rc.1** · 本地候选 · Made by SUVA。公网链接和默认分支可能仍是 Classic。体验这份候选时请使用已核对的本地目录。[使用和授权范围](../rights.md)
 
@@ -13,7 +13,10 @@
 在编程助手中打开已核对的目录，把这句话复制到**助手的对话输入框**。安装后，在工作台里看成品、动手改稿。
 
 ```text
-按这份 OpenBox3D 1.0.0-rc.1 的 docs/agent/zh-CN.md 在本机安装，保留既有工程与其他插件。验证连接，打开一份能继续修改的春涧茶盒。
+按这份 OpenBox3D 1.0.0-rc.1 的
+docs/agent/zh-CN.md 在本机安装，
+保留既有工程与其他插件。
+验证连接，打开一份能继续修改的春涧茶盒。
 ```
 
 [完整提示词与手动安装](../agent/zh-CN.md) · [更新与卸载](../agent/zh-CN.md#以后怎么用) · [其他 MCP 客户端](../agent/clients.md)

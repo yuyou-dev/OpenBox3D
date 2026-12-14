@@ -4,7 +4,7 @@
 
 Describe a box. Get an editable packaging design. Fold it in 3D and take the project with you.
 
-**[Try Live](https://yuyou-dev.github.io/OpenBox3D/?example=tea)**　·　**[Install with your agent](#install-with-your-agent)**　·　**[Run locally](#run-locally)**
+**[Try Live](https://yuyou-dev.github.io/OpenBox3D/?example=tea)** · **[Agent install](#install-with-your-agent)** · **[Run locally](#run-locally)**
 
 **1.0.0-rc.1** · Local candidate · Made by SUVA. The public site and default branch may still show Classic. Use the verified candidate folder to try this version. [Use and licensing](docs/rights.md)
 
@@ -13,8 +13,11 @@ Describe a box. Get an editable packaging design. Fold it in 3D and take the pro
 Open the verified folder in your coding assistant. Paste this in **the agent chat**. The workbench is where you see the result.
 
 ```text
-Follow docs/agent/README.md in this verified OpenBox3D 1.0.0-rc.1 copy.
-Install locally, preserve other plugins and projects, verify the connection,
+Follow docs/agent/README.md
+in this verified OpenBox3D
+1.0.0-rc.1 copy. Install locally,
+preserve other plugins and
+projects, verify the connection,
 and open an editable tea carton.
 ```
 
@@ -67,10 +70,10 @@ You can design by hand without AI, Blender or a print compiler. Installation dow
 | [Spring Creek](https://yuyou-dev.github.io/OpenBox3D/?example=tea) | [Mist Garden](https://yuyou-dev.github.io/OpenBox3D/?example=mist) | [Fold 72%](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa) |
 | --- | --- | --- |
 | [![Green tea carton](app/public/gallery/tea.webp)](docs/examples.md#spring-creek) | [![Fragrance drawer and tray](app/public/gallery/mist.webp)](docs/examples.md#mist-garden) | [![Geometric cocoa sleeve](app/public/gallery/cocoa.webp)](docs/examples.md#fold-72) |
-| Change the raised foil title. | Open the drawer. Edit only the sleeve subtitle. | Recolor the band across the fold. |
-| [tea.boxproj](examples/tea.boxproj) | [mist.boxproj](examples/mist.boxproj) | [cocoa.boxproj](examples/cocoa.boxproj) |
+| Edit the gold title. | Edit the sleeve subtitle. | Recolor the band. |
+| [Tea file](examples/tea.boxproj) | [Mist file](examples/mist.boxproj) | [Cocoa file](examples/cocoa.boxproj) |
 
-[Open the walkthroughs](docs/examples.md) for the prompts, unfolded artwork, camera views, sources and expected edits. On GitHub use **Download raw file** for a project.
+[Open the walkthroughs](docs/examples.md) for the prompts, unfolded artwork, camera views, sources and expected edits. Use **Download raw file** on GitHub to save each `.boxproj`.
 
 ## From structure to review
 

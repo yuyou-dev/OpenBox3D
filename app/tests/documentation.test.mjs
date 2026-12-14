@@ -15,7 +15,7 @@ test('the two landing pages, agent guides and workbench offer the same installat
   const ui=read('app/src/ui/common.jsx')
   for(const [page,guide] of [['README.md','docs/agent/README.md'],['docs/zh-CN/README.md','docs/agent/zh-CN.md']]){
     const source=read(page)
-    const prompt=source.match(/```text\s+([^`]+)```/)[1].trim().replace(/\s+/g,' ')
+    const prompt=source.match(/```text\s+([^`]+)```/)[1].trim().replace(/([，。])\n/g,'$1').replace(/\s+/g,' ')
     assert.ok(prompt.includes(version)&&prompt.includes(guide))
     assert.ok(ui.includes(prompt)&&read(guide).includes(prompt))
     assert.ok(source.includes('npm ci\nnpm run build\nnpm start'))
