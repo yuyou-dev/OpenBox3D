@@ -103,6 +103,13 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   env.OPENBOX3D_DATA_DIR = a;
   assert.equal(active(), a);
   assert.match(await plugin('check'), /"stdio": true/);
+  // Simulate the user disabling only this plugin in the temporary test profile.
+  const config = path.join(host, 'config.toml');
+  const contents = readFileSync(config, 'utf8');
+  const disabled = contents.replace(/(\[plugins\.["']openbox3d@openbox3d-local["']\]\s*enabled\s*=\s*)true/, '$1false');
+  assert.notEqual(disabled, contents);
+  writeFileSync(config, disabled);
+  await assert.rejects(plugin('check'), /enabled state/);
   assert.match(await plugin('uninstall'), /retained/);
   assert.match(await plugin('uninstall'), /No changes/);
   assert.ok(!existsSync(cached));

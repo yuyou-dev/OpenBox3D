@@ -185,7 +185,7 @@ function uninstall() {
   if (!prior && !active) return console.log('No managed installation. No changes.');
   check(isDeepStrictEqual(active, prior?.current.selection || selected), 'OWNER', 'The selection changed. Inspect this profile before uninstalling.');
   if (prior) {
-    managedCache(prior);
+    managedCache(prior, {allowDisabled:true});
     for (const release of prior.releases) verifySnapshot(release);
     detach(prior.current.release);
     for (const release of prior.releases) removeSnapshot(release);
@@ -202,6 +202,10 @@ function uninstall() {
 }
 
 try {
+  for (const key of ['OPENBOX3D_PROFILE', 'CODEX_HOME']) {
+    check(!process.env[key] || path.isAbsolute(process.env[key]), 'PATH',
+      key + ' must be an absolute path / 请使用绝对路径');
+  }
   checkPrivatePath(dataDir);
   checkPrivatePath(profile);
   check(!extra.length && (!option || (replace && ['install','configure'].includes(command)) || command === 'check'),

@@ -39,7 +39,7 @@ npm run plugin:install
 npm run plugin:check
 ```
 
-The installer pins the repository's [catalog](../../.agents/plugins/marketplace.json) and [companion](../../plugins/openbox3d/plugin.json) in a local, digest-named snapshot. This lets Codex keep finding the package if you move the application. It registers **openbox3d@openbox3d-local** via the Codex CLI, verifies cached bytes and starts a real stdio check. It uses the current Codex home and a connection record under `~/.openbox3d/`. A custom `OPENBOX3D_PROFILE` must also reach the host process. No other plugin is selected for changes.
+The installer pins the repository's [catalog](../../.agents/plugins/marketplace.json) and [companion](../../plugins/openbox3d/plugin.json) in a local, digest-named snapshot. This lets Codex keep finding the package if you move the application. It registers **openbox3d@openbox3d-local** via the Codex CLI, verifies cached bytes and starts a real stdio check. It uses the current Codex home and a connection record under `~/.openbox3d/`. Use absolute paths for custom `OPENBOX3D_PROFILE` and `CODEX_HOME` settings. Pass the same settings to the host. After switching the selected library or removing the connection, start a new task. Old processes check the selection before each request. No other plugin is selected for changes.
 
 Look for `stdio: true` in the JSON, matching versions and the expected URL. Check the listed tabs. A working check process does not prove a new conversation loaded its tools. To create a separate example through this installed cache, run `npm run agent:smoke -- --create` and follow the returned openUrl. Without `--create`, the check reads only.
 

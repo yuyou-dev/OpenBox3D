@@ -24,7 +24,7 @@ npm run agent:smoke -- --source
 
 For a first saved tea carton, run `npm run agent:smoke -- --source --create` and open the printed address. If you already installed the managed Codex plugin, reuse its selected workspace. Keep the local service running during all tool calls.
 
-The following commands print settings with absolute paths from **your** machine. They never change an editor configuration. Merge only the `openbox3d` entry. Keep generated paths private. Use one connection per host. A host with no browser should return the exact workbench address and describe which visual checks remain.
+The following commands print settings with absolute paths from **your** machine. They never change an editor configuration. Merge only the `openbox3d` entry. Keep generated paths private. Use one connection per host. Set custom `OPENBOX3D_PROFILE` and `CODEX_HOME` to absolute paths. Restart the client after switching the selected library. A host with no browser should return the exact workbench address and describe which visual checks remain.
 
 ### Claude Code
 

@@ -119,10 +119,10 @@ export function readManager() {
   return prior;
 }
 
-export function managedCache(prior = readManager()) {
+export function managedCache(prior = readManager(), {allowDisabled = false} = {}) {
   const {source, plugin} = registered();
   check(prior?.current && sameFolder(source, snapshot(prior.current.release)) &&
-    plugin?.version === prior.current.version && plugin.enabled && plugin.marketplaceSource?.source === source,
+    plugin?.version === prior.current.version && (plugin.enabled || allowDisabled) && plugin.marketplaceSource?.source === source,
   'SOURCE', 'Verify the installed marketplace, enabled state and cache. Do not replace an unrelated registration.');
   const {cache} = prior.current;
   check(sameFolder(path.dirname(cache), path.join(host, 'plugins', 'cache', market, 'openbox3d')) &&

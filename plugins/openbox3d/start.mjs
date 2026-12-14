@@ -2,6 +2,7 @@
 // the current directory, an arbitrary checkout or the user's project library.
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
@@ -14,7 +15,10 @@ const client = randomUUID();
 const repair = 'Start the matching OpenBox3D workbench, run npm run plugin:configure there and reopen the task. / 请在目标目录启动服务并重新配置，然后新开任务。';
 
 async function connect() {
-  const selected = read(path.join(profile, 'connection.json'));
+  if (!path.isAbsolute(profile)) throw Error(repair);
+  const config = path.join(profile, 'connection.json');
+  const selected = read(config);
+  if (selected.protocol !== 1 || !path.isAbsolute(selected.workspace) || !path.isAbsolute(selected.dataDirectory)) throw Error(repair);
   const file = path.join(selected.dataDirectory, '.service.json');
   const info = read(file);
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(info.url) || selected.service !== 'openbox3d' ||
@@ -28,11 +32,11 @@ async function connect() {
   for (const key of ['service', 'instanceId', 'protocol', 'version', 'workspaceId', 'libraryId']) {
     if (!response.ok || status[key] !== info[key]) throw Error(repair);
   }
-  return {file, info};
+  return {file, info, config, selected};
 }
 
 async function serve() {
-  const {file, info} = await connect();
+  const {file, info, config, selected} = await connect();
   const headers = {
     'Content-Type':'application/json', Accept:'application/json, text/event-stream',
     Authorization:'Bearer ' + info.token, 'X-OpenBox3D-Client':client,
@@ -44,7 +48,8 @@ async function serve() {
     let message;
     try {
       message = JSON.parse(line);
-      if (read(file).instanceId !== info.instanceId) throw Error(repair);
+      // An old process can outlive a library switch or uninstall.
+      if (!isDeepStrictEqual(read(config), selected) || read(file).instanceId !== info.instanceId) throw Error(repair);
       const response = await fetch(info.url + '/api/agent/mcp', {
         method:'POST', headers, body:line, redirect:'error', signal:AbortSignal.timeout(60000)
       });

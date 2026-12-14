@@ -113,3 +113,12 @@ test('configuration refuses foreign JSON values and preserves pre-existing direc
   assert.ok(existsSync(sources));
   assert.ok(!existsSync(path.join(profile,'connection.json')));
 });
+
+test('the installer refuses paths that change with a host working directory',t=>{
+  const home=mkdtempSync(path.join(tmpdir(),'openbox3d-roots-'))
+  t.after(()=>rmSync(home,{recursive:true,force:true}))
+  for(const key of ['OPENBOX3D_PROFILE','CODEX_HOME']){
+    const env={HOME:home,CODEX_HOME:path.join(home,'codex'),OPENBOX3D_PROFILE:path.join(home,'chosen'),[key]:'./relative'}
+    assert.throws(()=>run('plugin.mjs',['preflight'],env),/absolute path/)
+  }
+})

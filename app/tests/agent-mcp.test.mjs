@@ -16,7 +16,7 @@ async function fixture(t) {
   const dist = path.join(scope, 'dist'), directory = path.join(scope, 'data');
   mkdirSync(dist);
   writeFileSync(path.join(dist, 'index.html'), 'Test');
-  writeJSON(path.join(scope, 'connection.json'), {service:'openbox3d', workspace:root, dataDirectory:directory, version});
+  writeJSON(path.join(scope, 'connection.json'), {service:'openbox3d', protocol:1, workspace:root, dataDirectory:directory, version});
   const app = await startService({directory, dist, port:0});
   let connection;
   t.after(async () => {
@@ -179,3 +179,15 @@ test('project summaries only return intended fields, never imported preview data
     assert.doesNotMatch(JSON.stringify(result),/importMetadata|imagePreview|YWJjZA/);
   assert.deepEqual((await api('projects/'+id,undefined,'GET')).project.box.importMetadata,preview);
 });
+
+test('an existing stdio client cannot apply a prepared change after switching or removing the profile',async t=>{
+  for (const action of ['switch','remove']) {
+    const {call,api,scope}=await fixture(t)
+    const file=path.join(scope,'connection.json')
+    const {planId,digest}=await call('box3d_prepare',{action:'create',example:'tea',name:'Old selection'})
+    if(action==='remove')rmSync(file)
+    else writeJSON(file,{service:'openbox3d',protocol:1,workspace:root,dataDirectory:path.join(scope,'other'),version})
+    await assert.rejects(call('box3d_apply',{planId,digest}),/reopen the task/)
+    assert.deepEqual((await api('projects',undefined,'GET')).projects,[])
+  }
+})
