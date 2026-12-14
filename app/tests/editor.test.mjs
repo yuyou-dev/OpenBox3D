@@ -5,7 +5,7 @@ import { store } from '../src/state/store.js'
 import { blank, pack, decode, viewOf } from '../src/projects/projects.js'
 import { platePlan } from '../src/export/separations.js'
 import { geomOf } from '../src/dieline/geom.js'
-import { bboxOfPts } from '../src/design/containers.js'
+import { bboxOfPts, reflowLayersToContainers } from '../src/design/containers.js'
 import { MATS } from '../src/dieline/templates.js'
 
 const sample=id=>JSON.parse(readFileSync(new URL('../../examples/'+id+'.boxproj',import.meta.url)))
@@ -138,4 +138,24 @@ test('placing a normal image at 300 dpi never rounds the size above native resol
     const asset={imgW:pixels,imgH:pixels,img:{naturalWidth:pixels,naturalHeight:pixels}}
     assert.ok(imageDpi(imageLayerAt(1,asset,panel,[80,60]))>=300)
   }
+})
+
+test('resizing preserves thin rules and never creates ink from zero or sparse layers',()=>{
+  const doc=sample('tea')
+  const s=doc.box
+  const thin=doc.design.layers.find(l=>l.id===12)
+  const tiny={kind:'text',content:'x',panelId:'front',size:.7,x:60,y:40,id:23}
+  const empty={...thin,id:24,w:0,h:10,finish:'gloss'}
+  const sparse={...tiny,id:25}
+  delete sparse.size
+  const layers=[{...thin,finish:'foil'},tiny,empty,sparse,{...tiny,id:26,size:0,finish:'silver'}]
+  const from=geomOf(s,.45)
+  const resized=reflowLayersToContainers(layers,from,geomOf({...s,H:121},.45))
+  assert.deepEqual(resized.map(l=>[l.w,l.h,l.size]),layers.map(l=>[l.w,l.h,l.size]))
+  assert.deepEqual(resized[3],sparse)
+  assert.deepEqual(platePlan({layers:resized}),[{key:'foil',layerIds:[12]}])
+  const smaller=reflowLayersToContainers(layers,from,geomOf({...s,H:60},.45))
+  assert.ok(smaller[0].h>0 && smaller[0].h<.14 && smaller[1].size<.36)
+  assert.equal(smaller[2].w,0)
+  assert.equal(smaller[4].size,0)
 })

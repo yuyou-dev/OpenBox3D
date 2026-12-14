@@ -22,6 +22,18 @@ function sheetPath(ctx, fills, scale) {
   }
 }
 
+// Paper knockout and face clips must agree on a whole pixel at a straight cut.
+// Repeated fractional coverage would dilute the ink already in the bleed.
+// The sheet dimensions, source artwork and vector cut coordinates stay in mm.
+function alignEdges(pts, box, w, h) {
+  const pixel = (v, origin, step) => origin + Math.round((v - origin) / step) * step;
+  return pts?.map(([x, y], i) => {
+    const a = pts[(i + pts.length - 1) % pts.length], b = pts[(i + 1) % pts.length];
+    return [a[0] === x || b[0] === x ? pixel(x, box.ox, box.Wmm / w) : x,
+      a[1] === y || b[1] === y ? pixel(y, box.oy, box.Hmm / h) : y];
+  });
+}
+
 // A strip around each edge and a round join at each vertex. Only original source
 // pixels can reach these strips. The subsequent knockout removes *all* folded parts.
 function clipBand(ctx, polygons, scale, bleed) {
@@ -132,9 +144,9 @@ export function raster(s, g, box, key, layers) {
   const tint = /^#[a-f\d]{6}$/i.test(s.paperTint3d) ? s.paperTint3d : s.paper3d && paperPreset(s.paper3d).color;
   const paper = key === 'rgb' && tint ? tint : '#ffffff';
   ctx.fillStyle = paper;
-  sheetPath(ctx, g.fills, scale);
+  sheetPath(ctx, g.fills.map(pts => alignEdges(pts, box, w, h)), scale);
   ctx.fill(); ctx.clip();
-  for (const l of layers) drawLayer(ctx, l, scale, fill(l), clipPtsOf(g.panels, l));
+  for (const l of layers) drawLayer(ctx, l, scale, fill(l), alignEdges(clipPtsOf(g.panels, l), box, w, h));
 
   const rgba = ctx.getImageData(0, 0, w, h).data;
   cv.width = cv.height = 0;

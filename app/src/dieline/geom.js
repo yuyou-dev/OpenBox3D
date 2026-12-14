@@ -75,3 +75,20 @@ export function creaseSegsOf(g) {
   g.segs.forEach(sg => { if (sg.t !== 'crease') return; for (let i = 0; i < sg.pts.length - 1; i++) out.push([sg.pts[i], sg.pts[i + 1]]); });
   return out;
 }
+
+// Proper interior intersections only. Shared corners and crease endpoints are normal.
+export function firstCrossing(segs) {
+  const side = ([x, y], [u, v], [a, b]) => (u - x) * (b - y) - (v - y) * (a - x);
+  const edges = [];
+  for (const [i, {pts}] of segs.entries()) {
+    for (let j = 1; j < pts.length; j++) {
+      const a = pts[j - 1], b = pts[j];
+      for (const [k, c, d] of edges) {
+        if (side(a, b, c) * side(a, b, d) < -1e-9 && side(c, d, a) * side(c, d, b) < -1e-9)
+          return [k + 1, i + 1];
+      }
+      edges.push([i, a, b]);
+    }
+  }
+  return null;
+}

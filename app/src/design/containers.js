@@ -47,6 +47,17 @@ export const bindLayersToContainers = (layers, g) => layers.map(l => bindLayerTo
 const round = v => Math.round(v * 1000) / 1000;
 const panelBox = panel => bboxOfPts(panel.pts);
 
+// Use only defined image and shape bounds. Font metrics can depend on the viewer.
+export function outsideFace(layer, panel) {
+  if (!panel || layer.panelId == null || layer.kind === 'text') return false;
+  const [x, y, w, h] = bboxOf(layer), [left, top, right, bottom] = panelBox(panel);
+  const r = (layer.rot || 0) * Math.PI / 180;
+  const c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+  const dx = (w * c + h * s) / 2, dy = (w * s + h * c) / 2;
+  const u = x + w / 2, v = y + h / 2;
+  return u + dx <= left || u - dx >= right || v + dy <= top || v - dy >= bottom;
+}
+
 // 保留图层在旧容器内的相对中心；尺寸统一缩放，避免盒型参数变化时破坏宽高比。
 export function reflowLayersToContainers(layers, oldG, nextG) {
   const nextHero = heroContainerOf(nextG);
@@ -57,18 +68,23 @@ export function reflowLayersToContainers(layers, oldG, nextG) {
     const to = containerById(nextG, from && from.panelId) || nextHero;
     if (!from || !to) return layer;
     const a = panelBox(from), b = panelBox(to);
+    if (from.panelId === to.panelId && a.every((v, i) => v === b[i])) return raw;
+    // A sparse legacy layer has no reliable center. Keep missing fields and do not create artwork.
+    const fields = layer.kind === 'text' ? [layer.size] : [layer.w, layer.h];
+    if (![layer.x, layer.y, ...fields].every(Number.isFinite)) return { ...layer, panelId: to.panelId };
     const aw = Math.max(1e-6, a[2] - a[0]), ah = Math.max(1e-6, a[3] - a[1]);
     const bw = Math.max(1e-6, b[2] - b[0]), bh = Math.max(1e-6, b[3] - b[1]);
     const lb = bboxOf(layer), nx = (lb[0] + lb[2] / 2 - a[0]) / aw, ny = (lb[1] + lb[3] / 2 - a[1]) / ah;
     const cx = b[0] + nx * bw, cy = b[1] + ny * bh, scale = Math.min(bw / aw, bh / ah);
+    const resize = value => scale === 1 ? value : round(value * scale);
     if (layer.kind === 'text') {
+      const size = resize(layer.size);
       return {
         ...layer, panelId: to.panelId, x: round(cx),
-        y: round(cy + (layer.size || 5) * scale * 0.345),
-        size: round(Math.max(1.5, (layer.size || 5) * scale)), heroPreset: undefined
+        y: round(cy + size * 0.345), size, heroPreset: undefined
       };
     }
-    const w = Math.max(2, layer.w * scale), h = Math.max(1, layer.h * scale);
-    return { ...layer, panelId: to.panelId, x: round(cx - w / 2), y: round(cy - h / 2), w: round(w), h: round(h), heroPreset: undefined };
+    const w = resize(layer.w), h = resize(layer.h);
+    return { ...layer, panelId: to.panelId, x: round(cx - w / 2), y: round(cy - h / 2), w, h, heroPreset: undefined };
   });
 }

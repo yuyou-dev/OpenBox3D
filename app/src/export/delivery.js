@@ -1,6 +1,7 @@
 import { placedResolution } from '../interop/portable/resolution.js';
 import { zipSync } from 'fflate';
-import { geomOf } from '../dieline/geom.js';
+import { firstCrossing, geomOf } from '../dieline/geom.js';
+import { containerById, outsideFace } from '../design/containers.js';
 import { TPLS } from '../dieline/templates.js';
 import { deliveryError, hasArea, layersFor, plateKeys, platePlan, processOf, visible } from './separations.js';
 import { pageBoxes, renderPdf } from './pdf.js';
@@ -27,6 +28,10 @@ export function inspectDelivery(s, mat) {
   if (Object.keys(s.ovr || {}).length || Object.keys(s.typeOvr || {}).length) diagnostics.push(warn('manual-dieline',
     '手动刀线需要复核。移动刀线不会重排原有面板或出血边界。',
     'Review manual cuts. Moving a cut does not remap panels or bleed boundaries.'));
+  const crossing = firstCrossing(g.segs);
+  if (crossing) diagnostics.push(warn('crossing-lines',
+    '线段交叉（' + crossing.join(' · ') + '）。请检查结构尺寸或重置手动刀线，勿直接投产。',
+    'Intersecting lines (' + crossing.join(' · ') + '). Check dimensions or reset manual cuts before production.', null, 'error'));
   for (const l of s.layers) {
     if (!visible(l)) continue;
     if (!hasArea(l)) {
@@ -34,7 +39,11 @@ export function inspectDelivery(s, mat) {
         'Skipped an empty layer. Check its size or text.', l));
       continue;
     }
-    if (l.panelId != null && !g.panels.some(p => p.panelId === l.panelId)) diagnostics.push(warn('panel',
+    const face = containerById(g, l.panelId);
+    if (outsideFace(l, face)) diagnostics.push(warn('outside-face',
+      '图层完全在绑定面外。请先水平、垂直居中，或选择跨面整版。可能仍有出血内容。',
+      'Layer is outside its face. Center both axes or choose Across the sheet. Bleed may still print.', l));
+    if (l.panelId != null && !face) diagnostics.push(warn('panel',
       '找不到绑定的面。请重新指定面板。', 'Missing panel. Reassign the layer.', l, 'error'));
     if (l.finish && l.finish !== 'none' && !plateKeys.includes(processOf(l, s.embDir))) diagnostics.push(warn('process',
       '未识别的工艺，不能输出对应版。', 'Unknown finish. No matching plate can be exported.', l, 'error'));

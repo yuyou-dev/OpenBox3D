@@ -2,7 +2,7 @@ import React,{useState} from 'react'
 import {store,useStore,blocked} from '../state/store.js'
 import {detached} from '../design/links.js'
 import {readImageFile,imageLayerAt} from '../design/images.js'
-import {bboxOfPts,containerOfLayer,heroContainerOf} from '../design/containers.js'
+import {bboxOfPts,containerOfLayer,heroContainerOf,outsideFace} from '../design/containers.js'
 import {bboxOf} from '../design/layers.js'
 import {imageDpi} from '../export/delivery.js'
 import {finish,typed,t,layerName,NumberField} from './common.jsx'
@@ -139,6 +139,7 @@ export function Inspector({g}){
         <option value="">{t('Across the sheet','跨面整版')}</option>{g.panels.map(p=><option key={p.panelId}>{p.panelId}</option>)}
       </select></label>
       <div className="grid2">{field('x','X mm')}{field('y','Y mm')}{l.kind!=='text'&&<>{field('w','W mm',0)}{field('h','H mm',0)}</>}{field('rot',t('Angle °','旋转 °'),-360,360)}</div>
+      {outsideFace(l,panel)&&<p className="warn" role="status">{t('Outside this face. Center with ↔ and ↕, or choose Across the sheet.','图层在绑定面外。点 ↔ 和 ↕ 居中，或选择跨面整版。')}</p>}
       <div className="row tools">{['⊢','↔','⊣','⊤','↕','⊥'].map((k,i)=><button key={k} aria-label={t(['Align left','Center horizontally','Align right','Align top','Center vertically','Align bottom'][i],['左对齐','水平居中','右对齐','顶对齐','垂直居中','底对齐'][i])} onClick={()=>align(l,panel,i)}>{k}</button>)}</div>
       <label>{t('Print finish','印刷工艺')}<select value={l.finish||'none'} onChange={e=>update('finish',e.target.value)}>{Object.entries(finish).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <div className="row wrap">{['foil','emboss','uv'].filter(k=>l.finish!==k&&!links.some(u=>u.finish===k)).map(k=><button key={k} onClick={()=>link(k)}>＋ {finish[k]}</button>)}</div>

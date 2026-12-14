@@ -368,3 +368,36 @@ test('tube caps stay attached, body edges close and Classic cap node indices rem
     }
   }
 })
+
+test('solid and translucent plates keep the same tone at the cut as on both sides',async()=>{
+  const carton={...ste,L:80,W:40,H:120}
+  const edge=geomOf(carton,stock.t).sbb[2]
+  const back={...shape,id:'7',panelId:'back',x:edge-15,w:21,y:80,h:10,finish:'foil',opacity:.5}
+  const layers=[back,{...back,id:7,y:15,opacity:1}]
+  const batch=await buildDelivery({...carton,layers},stock,{...project,targets:['foil']})
+  const {at}=readPdf(batch,'foil')
+  for(const x of [edge-.1,edge,edge+.1,edge+2.8]){
+    assert.equal(at(x,20)[0],0,'solid at '+x)
+    assert.ok(Math.abs(at(x,85)[0]-127.5)<1,'50% at '+x)
+  }
+})
+
+test('diagnostics identify crossing segments on a legacy or manually edited sheet',()=>{
+  const report=inspectDelivery({...ste,ovr:{'0-1':[24,12]}},stock)
+  const finding=report.diagnostics.find(d=>d.code==='crossing-lines')
+  assert.ok(finding?.message.includes('1 · '))
+  assert.equal(finding.level,'error')
+  for(const {id} of TPLS){
+    const current=inspectDelivery({...ste,tpl:id},stock)
+    assert.ok(!current.diagnostics.some(d=>d.code==='crossing-lines'),id)
+  }
+})
+
+test('an off-face shape has a repairable warning even with a second contributor',()=>{
+  const misplaced={...shape,panelId:'back',finish:'foil',rot:90}
+  const onFront={...shape,id:'7',finish:'foil'}
+  const report=inspectDelivery({...ste,layers:[misplaced,onFront]},stock)
+  assert.deepEqual(report.diagnostics.map(d=>[d.code,d.layerId]),[['outside-face',7]])
+  const across={...misplaced,panelId:null}
+  assert.deepEqual(inspectDelivery({...ste,layers:[across]},stock).diagnostics,[])
+})

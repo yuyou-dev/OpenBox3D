@@ -93,3 +93,23 @@ test('review presets face the box even after a turn, pan or spin',async()=>{
     }
   }
 })
+
+test('short mailer ears and narrow dust flaps keep clearance and editable node indices',async()=>{
+  const {MATS}=await import('../src/dieline/templates.js')
+  const mailer=(W,H,t)=>geomOf({tpl:'mailer',L:132,W,H,glue:14,bleed:3},t)
+  const ref=mailer(82,32,.45)
+  assert.deepEqual(ref.segs[12].pts.slice(2,4),[[-25.6,11],[-25.6,73.35]])
+  assert.equal(ref.arcRuns[2].p1[0]-ref.arcRuns[2].p0[0],6)
+  for(const {t} of MATS)for(const W of [20,20.2,21,22,82])for(const H of [10,10.5,11,11.5,32]){
+    const g=mailer(W,H,t)
+    assert.deepEqual(g.segs.map(s=>s.pts.length),ref.segs.map(s=>s.pts.length))
+    for(const i of [12,16]){
+      const p=g.segs[i].pts
+      assert.ok(p[2][1]<p[3][1], 'dust flap tips must not overlap')
+    }
+    for(const [i,sign] of [[26,1],[33,-1]]){
+      const p=g.segs[i].pts
+      assert.ok((p[7][0]-p[6][0])*sign>0,'ear radii must fit between the folds')
+    }
+  }
+})

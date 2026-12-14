@@ -127,7 +127,9 @@ export function genMailer(c, s, t) {
   c.cut([[0, y4], [Lc, y4]]); c.cut([[0, y3], [0, y4]]); c.cut([[Lc, y3], [Lc, y4]]);
   c.cut([[0, y1], [0, y2]]); c.cut([[Lc, y1], [Lc, y2]]);
   const dw = Math.min(H * 0.8, 26);
-  const dl = [[0, 2], [-dw + 5, 4.5], [-dw, 11], [-dw, y1 - 10], [-5, y1 - 3.5], [0, y1 - 2]];
+  // Leave a straight run between the two bevels, including at the narrowest lid.
+  const bevel = Math.min(10, (y1 - 2) / 2);
+  const dl = [[0, 2], [-dw + 5, 4.5], [-dw, bevel + 1], [-dw, y1 - bevel], [-5, y1 - 3.5], [0, y1 - 2]];
   const mir = pts => pts.map(p => [Lc - p[0], p[1]]);
   c.cut(dl); c.fill(dl); c.crease([[0, 2], [0, y1 - 2]]); c.cut([[0, 0], [0, 2]]); c.cut([[0, y1 - 2], [0, y1]]);
   c.cut(mir(dl)); c.fill(mir(dl)); c.crease([[Lc, 2], [Lc, y1 - 2]]); c.cut([[Lc, 0], [Lc, 2]]); c.cut([[Lc, y1 - 2], [Lc, y1]]);
@@ -136,7 +138,8 @@ export function genMailer(c, s, t) {
   c.crease([[0, y2], [0, y3]]);
   c.cut([[-Sw, y2], [0, y2]]); c.cut([[-Sw, y2], [-Sw, y3]]);
   c.cut([[-Sw, y3], [-Sw + 1, y3]]); c.cut([[-1, y3], [0, y3]]); c.crease([[-Sw + 1, y3], [-1, y3]]);
-  const eh = Math.min(Hf - 1, Sw * 0.95), re = 6;
+  // The 3 mm inner radius ends 4 mm from the edge. Keep 0.5 mm between the arcs.
+  const eh = Math.min(Hf - 1, Sw * 0.95), re = Math.min(6, Math.max(0.5, Sw - 5.5));
   const ear = [[-Sw + 1, y3], [-Sw + 1, y3 + eh - re]].concat(c.q([-Sw + 1, y3 + eh - re], [-Sw + 1, y3 + eh], [-Sw + 1 + re, y3 + eh], 'tr').slice(1)).concat([[-4, y3 + eh]]).concat(c.q([-4, y3 + eh], [-1, y3 + eh], [-1, y3 + eh - 3], 'tr').slice(1)).concat([[-1, y3]]);
   c.cut(ear); c.fill(ear);
   const wallR = c.rect(Lc, y2, Sw, Wb);

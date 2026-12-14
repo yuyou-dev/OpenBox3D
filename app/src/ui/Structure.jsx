@@ -46,6 +46,7 @@ export function Lines({g}){
     {s.editMode&&<>
       <p>{t('Pick a line. Overrides affect line output only, not folding or artwork.','点选线段。手动调整只影响输出线条，折叠与图稿不随之改变。')}</p>
       {seg&&<>
+        <strong>{t('Line','线段')} {i+1}</strong>
         <select value={seg.t} onChange={e=>store.set({typeOvr:{...s.typeOvr,[i]:e.target.value}})}><option value="cut">Cut · 切</option><option value="crease">Crease · 压</option></select>
         {seg.pts.map((_,j)=>{
           const node=seg.nodes?seg.nodes.indexOf(seg.pts[j]):j
