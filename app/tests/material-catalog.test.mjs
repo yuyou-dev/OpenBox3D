@@ -137,6 +137,41 @@ test('离线发布目录完整持久化，拒绝摘要篡改和身份重写；�
   } finally { await fs.rm(directory, { recursive: true, force: true }); }
 });
 
+test('材质发布拒绝附件重名或缺损，修正后同版本能重试，旧库重复记录只读兼容', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'box3d-attachments-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const store = createMaterialReleaseStore(directory);
+  const { manifest, files } = structuredClone(release);
+  manifest.provider.id = 'sample-publisher';
+  const bytes = Buffer.from([0, 255, 196, 10, 17]);
+  const asset = { id: 'swatch', path: 'assets/swatch.bin', digest: 'sha256:' + createHash('sha256').update(bytes).digest('hex') };
+  files[asset.path] = { encoding: 'base64', data: bytes.toString('base64') };
+  manifest.assets = [asset, { ...asset }];
+  const oldManifest = JSON.stringify(manifest);
+  await assert.rejects(store.importRelease({ manifest, files }), /文件重复/);
+  for (const name of ['manifest.json', 'assets', 'assets/SWATCH.bin', manifest.entries[0].path]) {
+    manifest.assets[1] = { ...asset, id: 'other', path: name };
+    assert.throws(() => validateMaterialRelease({ manifest, files }), /重复|重名|冲突/);
+  }
+  manifest.assets.pop();
+  const upload = data => store.importRelease({ manifest, files: { ...files, [asset.path]: data } });
+  await assert.rejects(upload({ ...files[asset.path], data: files[asset.path].data + '!' }), /Base64/);
+  await assert.rejects(upload('corrupted'), /摘要/);
+  await assert.rejects(store.importRelease({ manifest, files: release.files }), /缺失/);
+  assert.deepEqual(await fs.readdir(directory), []);
+  const valid = { manifest, files };
+  assert.equal((await store.importRelease(valid)).imported, true);
+  const [name] = await fs.readdir(directory), folder = path.join(directory, name);
+  assert.deepEqual(await fs.readFile(path.join(folder, asset.path)), bytes);
+  const file = path.join(folder, 'manifest.json');
+  await fs.writeFile(file, oldManifest);
+  await assert.rejects(readMaterialRelease(folder), /文件重复/);
+  const reopened = createMaterialReleaseStore(directory);
+  assert.equal((await reopened.importRelease(valid)).imported, false);
+  assert.equal((await reopened.catalogs()).length, 3);
+  assert.equal(await fs.readFile(file, 'utf8'), oldManifest);
+});
+
 test('50条经Agent编辑与工程保存恢复保留全部来源，不依赖实验室在线', async () => {
   const { createDesign, editDesign } = await import('../src/agent/design.js');
   const { projectStateOf, makeProject } = await import('../src/projects/projects.js');

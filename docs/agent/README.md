@@ -2,11 +2,11 @@
 
 [简体中文](zh-CN.md) · [Claude Code and Cursor](clients.md) · [Native tools](tools.md) · [Privacy and support](privacy.md)
 
-**Local candidate 1.0.0-rc.7** needs the corresponding application and plugin. Use the reviewed local copy for this candidate. The repository's default branch may contain a different version. This candidate has no public release or directory listing.
+**Local candidate 1.0.0-rc.8** needs the corresponding application and plugin. Use the reviewed local copy for this candidate. The repository's default branch may contain a different version. This candidate has no public release or directory listing.
 
 ## Paste this into your coding agent
 
-> Verify the source, version and checksum of OpenBox3D 1.0.0-rc.7, use my verified copy or download only from a confirmed release with an independently supplied checksum, follow docs/agent/README.md in a separate folder, preserve my projects and other plugins, start the local workbench, connect and check the matching plugin or stdio client, then make an editable tea carton titled 春涧 with waves, foil and raised type, show both sides, change just the front title to 春山, verify the page receipt and show me how to undo, export, reopen and uninstall without sharing my artwork, accepting terms or approving print on my behalf.
+> Verify the source, version and checksum of OpenBox3D 1.0.0-rc.8, use my verified copy or download only from a confirmed release with an independently supplied checksum, follow docs/agent/README.md in a separate folder, preserve my projects and other plugins, start the local workbench, connect and check the matching plugin or stdio client, then make an editable tea carton titled 春涧 with waves, foil and raised type, show both sides, change just the front title to 春山, verify the page receipt and show me how to undo, export, reopen and uninstall without sharing my artwork, accepting terms or approving print on my behalf.
 
 Open the verified folder in your agent first. When source verification is missing, obtain the trusted package or commit and its verification information before running project commands. Avoid installing an unverified default branch or a similarly named package. Your host may request permission for local commands. A new conversation may be needed to load the tools. A host without browser access can give you the workbench link.
 

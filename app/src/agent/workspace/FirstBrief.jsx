@@ -18,6 +18,6 @@ export function FirstBrief({children, Introduction}) {
       <button className="button primary" onClick={copy}>复制整盒需求</button>{children}
     </div>
     {message && <p role="status">{message}</p>}
-    <p className="muted">对话与生成平面素材需要联网。{product.briefNote}</p>
+    <p className="muted">{product.briefNote}</p>
   </section>;
 }

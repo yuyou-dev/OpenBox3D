@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.7",
-  "sourceRevision": "37db382454db4c07837c70bc15ba82eebd1d5e54",
-  "profileSha256": "148b5de33d53b8e9e409c4a9e74000f5e3f7922f886c643f0500ccc95410039d",
-  "lockSha256": "1eaa5831bd2832a238375b30c4b2ae1aedcac59862c3813d03c98977a3208af1",
+  "version": "1.0.0-rc.8",
+  "sourceRevision": "e90f44d75647d4bc98e7bf192b3808336079a6f7",
+  "profileSha256": "e844410baf9322b5124ac70bfd7322929a8f5cb4cc8a6180867a6c1d0c9f68dd",
+  "lockSha256": "ea432743cd65c6548bf1306130269ecac05f42ba9bff31dbec55e15ac1f51446",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -52,7 +52,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "e07d67694ef67c6ccdcda2587e1a3b226457daaf9e2c2a68a59d9e83cc684677",
+  "treeSha256": "f7d3040d58281e6a23a19175490aab0e525f6d9f08ee01a9c7aca859854b79db",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2622,9 +2622,9 @@
     {
       "path": "app/server/materials/releases.mjs",
       "source": "server/materials/releases.mjs",
-      "sourceSha256": "e11cfdfa4ea9cd3451241b01637e5763fe46c64da3e381483ce2c80969d7f903",
-      "sha256": "e11cfdfa4ea9cd3451241b01637e5763fe46c64da3e381483ce2c80969d7f903",
-      "bytes": 7036,
+      "sourceSha256": "01e3ec48d5a37e86b3a39aa93c0a87b97a459ae441a72fddf17213b56667880c",
+      "sha256": "01e3ec48d5a37e86b3a39aa93c0a87b97a459ae441a72fddf17213b56667880c",
+      "bytes": 4186,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2748,9 +2748,9 @@
     {
       "path": "app/src/agent/workspace/FirstBrief.jsx",
       "source": "src/agent/workspace/FirstBrief.jsx",
-      "sourceSha256": "0f006132ff1c71fc5418ca2b026d014c0c41f488f255954bca793c420b7cff5a",
-      "sha256": "0f006132ff1c71fc5418ca2b026d014c0c41f488f255954bca793c420b7cff5a",
-      "bytes": 1165,
+      "sourceSha256": "c38e92cba96b26dac123ee7041a42420dcb0afaa1233f867ca5993528fed626f",
+      "sha256": "c38e92cba96b26dac123ee7041a42420dcb0afaa1233f867ca5993528fed626f",
+      "bytes": 1123,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2926,6 +2926,15 @@
       "license": "Local review only"
     },
     {
+      "path": "app/src/design/artwork.js",
+      "source": "src/design/artwork.js",
+      "sourceSha256": "af09e5b1d1e6af3f78df63c7116f248546747817ab29fe50c3c849d69c73fa6e",
+      "sha256": "af09e5b1d1e6af3f78df63c7116f248546747817ab29fe50c3c849d69c73fa6e",
+      "bytes": 8707,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
       "path": "app/src/design/artworkHit.js",
       "source": "src/design/artworkHit.js",
       "sourceSha256": "59eac5b3430c0c4e0f23bf8ee9c8ea39c2966b90b561f64550fd5e80d4c61a42",
@@ -3070,6 +3079,15 @@
       "license": "Local review only"
     },
     {
+      "path": "app/src/design/referenceRules.js",
+      "source": "src/design/referenceRules.js",
+      "sourceSha256": "d9789ea624a69b7fe5f6e59b0dc100c2640ff99c89d4f4ac7b692231447c2a7c",
+      "sha256": "d9789ea624a69b7fe5f6e59b0dc100c2640ff99c89d4f4ac7b692231447c2a7c",
+      "bytes": 1295,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
       "path": "app/src/design/rigidAssemblyOverview.js",
       "source": "src/design/rigidAssemblyOverview.js",
       "sourceSha256": "a8b08a63855524e9e9300d7bb3addcb2f2bf0e5b28c0476eb1144a6b62948216",
@@ -3093,6 +3111,15 @@
       "sourceSha256": "022257d74f3bd722f880b2ae3448470b46972fd52110990b669ff4de9208d6d5",
       "sha256": "022257d74f3bd722f880b2ae3448470b46972fd52110990b669ff4de9208d6d5",
       "bytes": 875,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
+      "path": "app/src/design/semanticMask.js",
+      "source": "src/design/semanticMask.js",
+      "sourceSha256": "b89c2ace85031956a483546a8899e723e6b65a7019663135cedd96bc9500d205",
+      "sha256": "b89c2ace85031956a483546a8899e723e6b65a7019663135cedd96bc9500d205",
+      "bytes": 19247,
       "method": "copy",
       "license": "Local review only"
     },
@@ -3621,9 +3648,9 @@
     {
       "path": "app/src/export/separations.js",
       "source": "src/export/separations.js",
-      "sourceSha256": "5cfe5a49ac25410edd30e2996853da5fef290c41b81205e69082ad3f6d5cb982",
-      "sha256": "5cfe5a49ac25410edd30e2996853da5fef290c41b81205e69082ad3f6d5cb982",
-      "bytes": 3715,
+      "sourceSha256": "756031fd5def3bea1a633e1e12425488e05576a172b6ae11c93824477124c665",
+      "sha256": "756031fd5def3bea1a633e1e12425488e05576a172b6ae11c93824477124c665",
+      "bytes": 3891,
       "method": "copy",
       "license": "Local review only"
     },
@@ -3957,6 +3984,15 @@
       "sourceSha256": "b353d1c2a8eb4e5fde49e87253525ad0e5dd947c83b423437d26c4e75d7576b8",
       "sha256": "b353d1c2a8eb4e5fde49e87253525ad0e5dd947c83b423437d26c4e75d7576b8",
       "bytes": 2757,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
+      "path": "app/src/materials/releaseRules.js",
+      "source": "src/materials/releaseRules.js",
+      "sourceSha256": "84a2322d351c1a94ec6888c7f19bf512bb47bb8c284819506b537c8ffc0574dc",
+      "sha256": "84a2322d351c1a94ec6888c7f19bf512bb47bb8c284819506b537c8ffc0574dc",
+      "bytes": 5976,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5158,6 +5194,15 @@
       "license": "Local review only"
     },
     {
+      "path": "app/tests/artwork.test.mjs",
+      "source": "tests/artwork.test.mjs",
+      "sourceSha256": "405696c9efeb160c61713e0b9a4213f96ed866d1759a9b5cfc5b757f5a6cfe0e",
+      "sha256": "405696c9efeb160c61713e0b9a4213f96ed866d1759a9b5cfc5b757f5a6cfe0e",
+      "bytes": 3935,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
       "path": "app/tests/assortment.test.mjs",
       "source": "tests/assortment.test.mjs",
       "sourceSha256": "f74a5442c0c28dddf1fe56452028dea99c9146a4cf737cdf83f416bfcaf2134b",
@@ -5322,9 +5367,9 @@
     {
       "path": "app/tests/material-catalog.test.mjs",
       "source": "tests/material-catalog.test.mjs",
-      "sourceSha256": "caaad46d254d8616a819f5c5b88e16f7a7114090ecf1cd44234a8263af95cbc0",
-      "sha256": "caaad46d254d8616a819f5c5b88e16f7a7114090ecf1cd44234a8263af95cbc0",
-      "bytes": 14165,
+      "sourceSha256": "e1c137d9e984f399a0c03aed0b95055a2084574cff2284c550082cc0a56831a3",
+      "sha256": "e1c137d9e984f399a0c03aed0b95055a2084574cff2284c550082cc0a56831a3",
+      "bytes": 16399,
       "method": "copy",
       "license": "Local review only"
     },

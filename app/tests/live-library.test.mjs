@@ -189,6 +189,17 @@ test('both bundled material catalogs verify raw digests and directory imports ca
   entry.path='../invalid.json';
   await upload({manifest:changed,files:amended},400);
   assert.equal((await request('/api/materials/catalogs')).catalogs.length,2);
+  const copy=structuredClone(manifest), bytes=Buffer.from([0,255,196,10,17]);
+  copy.provider.id='sample-publisher';
+  const asset={id:'swatch',path:'assets/swatch.bin',digest:'sha256:'+sha(bytes)};
+  copy.assets=[asset,{...asset}];
+  const payload={manifest:copy,files:{...files,[asset.path]:{encoding:'base64',data:bytes.toString('base64')}}};
+  assert.match((await upload(payload,400)).error,/文件重复/);
+  assert.equal((await request('/api/materials/catalogs')).catalogs.length,2);
+  copy.assets.pop();
+  assert.equal((await upload(payload)).imported,true);
+  assert.equal((await upload(payload)).imported,false);
+  assert.equal((await request('/api/materials/catalogs')).catalogs.length,3);
 });
 
 test('native batch history stores exact files, partial diagnostics and current project revisions',async t=>{

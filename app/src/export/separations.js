@@ -33,7 +33,9 @@ export async function exportSeparations(s, mat, options = {}) {
     }
     const cv = document.createElement('canvas');
     cv.width = Math.round(Wmm * S); cv.height = Math.round(Hmm * S);
-    const c = cv.getContext('2d');
+    // Read back all 300 dpi pixels. Use the readback canvas for repeatable
+    // antialiased edges between linked plates and across separate tabs.
+    const c = cv.getContext('2d', {willReadFrequently:true});
     c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
     c.save(); c.translate(-ox * S, -oy * S);
     for (const l of ls) drawLayer(c, l, S, proc.layerIds.includes(l.id) ? '#000000' : '#ffffff', clipPtsOf(g.panels, l));

@@ -183,3 +183,13 @@ test('a low-strength grey or alpha region keeps its exact intensity and still co
     assert.deepEqual(sample(result.candidates[0].maskImg,48,40),[64,64,64,255]);
   }
 });
+
+test('the local picker reuses the shared algorithms and only accepts explicit mask types', async () => {
+  const api = await import('../src/design/ai.js');
+  const art = await import('../src/design/artwork.js');
+  const masks = await import('../src/design/semanticMask.js');
+  for (const [name, fn] of Object.entries(art)) assert.equal(api[name], fn, name);
+  for (const name of ['craftGray','normalizeSemanticMask','semanticMaskQuality','semanticReviewCandidates'])
+    assert.equal(api[name], masks[name], name);
+  await assert.rejects(extractSemanticMaskCandidates({ sourceImage, files: [{}], mode: 'auto' }), /蒙版类型/);
+});

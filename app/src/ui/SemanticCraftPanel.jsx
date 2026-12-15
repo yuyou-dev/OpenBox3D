@@ -1,5 +1,6 @@
 // 手选候选 → 通用质量门禁 → 用户确认 → PBR 灰度层
 import React, { useEffect, useRef, useState } from 'react';
+import { MASK_FINISHES as FINISHES, inheritedPlacement, semanticCraftDisabledReason as checkMask } from '../design/semanticMask.js';
 import { store } from '../state/store.js';
 import { isDataImage } from '../assets/assets.js';
 import { ArtworkPicker, PromptCopy, currentArtwork } from './ImageReferences.jsx';
@@ -10,35 +11,8 @@ import {
 import { ST, Block, inputSt, selectSt, btnSt } from './widgets.jsx';
 
 const localPreview = value => typeof value==='string' && isDataImage(value) ? value : undefined;
-const FINISHES = [
-  ['foil', '烫金'],
-  ['silver', '烫银'],
-  ['uv', '局部 UV'],
-  ['gloss', '亮面'],
-  ['emboss', '压纹'],
-  ['holo', '镭射']
-];
-export function semanticCraftDisabledReason(selected) {
-  if (!selected) return '请先选择一个图片图层。';
-  if (selected.kind !== 'image') return '仅普通栅格图片支持语义提取。';
-  if (!selected.imgSrc || !selected.img) return '图片占位图不支持提取，请先上传真实图片。';
-  if (!isDataImage(selected.imgSrc) && !/^\/api\/project\/assets\/content\?key=[a-f0-9]{64}\.(png|jpg|webp)$/.test(selected.imgSrc))
-    return '请先将原图嵌入工程。';
-  if (selected.finish && selected.finish !== 'none') return '已有工艺属性的图层不能再次提取，请选择原始四色图片。';
-  return '';
-}
-
-function inheritedPlacement(source) {
-  const out = {
-    panelId: source.panelId,
-    ...(source.scope === 'sheet' ? { scope: 'sheet' } : {}),
-    x: source.x, y: source.y, w: source.w, h: source.h,
-    rot: source.rot || 0,
-    opacity: source.opacity == null ? 1 : source.opacity
-  };
-  if (source.crop) out.crop = source.crop.slice();
-  return out;
-}
+const readable = src => isDataImage(src) || /^\/api\/project\/assets\/content\?key=[a-f0-9]{64}\.(png|jpg|webp)$/.test(src);
+export const semanticCraftDisabledReason = selected => checkMask(selected, readable);
 
 export function SemanticMaskReview({ review, active, onActive, mode, onMode, busy, stale, onConfirm, onCancel, onRetry }) {
   if (!review) return null;
