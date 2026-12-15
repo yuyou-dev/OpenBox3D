@@ -1,3 +1,4 @@
+import {t as labelFor, subscribeLanguage} from '../ui/language.js';
 import {tuckEndCount} from '../dieline/expansionRegistry.js';
 import {loadLayerFonts} from '../design/layerFonts.js';
 import {reliefPanelIds} from './reliefSampling.js';
@@ -8,6 +9,16 @@ import {previewBaker} from './previewBake.js';
 import { cardMotionPose, frameDamping } from './cardObservation.js';
 import { materialSamplerBudget } from './samplerBudget.js';
 import { CANVAS_MODES, CAMERA_VIEWS } from '../ui/workspaceConfig.js';
+const cameraLabels = {front:'Front', side:'Side', top:'Top', iso:'Iso'};
+const modeLabels = {
+  rotate:['Orbit','Orbit the camera around the box.'],
+  pan:['Pan','Move the camera without moving the box.'],
+  move:['Move','Drag the box along the ground.'],
+  turn:['Turn','Turn the box around its center.']
+};
+const shadowHint = enabled => enabled
+  ? labelFor('移动时使用单样本投影，静止后累积 16 次。仅影响当前预览','Use one sample in motion and 16 at rest. Preview only.')
+  : labelFor('需要可投影的柔光、非开窗接触阴影、退出灯光编辑且画布不超过 419 万像素','Use a soft shadow light without window contact shadows, exit light editing and keep the canvas below 4.19 MP.');
 // 3D 引擎：整版 UV 图集；精装装配按可见部件分配 PBR 贴图。
 // 烫金(metalnessMap)×压纹(normal+displacement) 在同一 MeshPhysicalMaterial 内叠加
 import * as THREE from 'three';
@@ -198,15 +209,17 @@ export class BoxEngine {
     r.domElement.addEventListener('dblclick', () => this.frame());
     // 视角按钮
     const tb = document.createElement('div');
-    tb.className = 'canvas-toolbar canvas-toolbar-bottom'; tb.setAttribute('role', 'group'); tb.setAttribute('aria-label', '三维视角');
-    const mkBtn = (label, fn) => {
-      const b = document.createElement('button'); b.textContent = label;
+    tb.className = 'canvas-toolbar canvas-toolbar-bottom'; tb.setAttribute('role', 'group');
+    const views = [];
+    const mkBtn = (zh, en, fn) => {
+      const b = document.createElement('button');
+      views.push([b, zh, en]);
       b.onclick = fn; tb.appendChild(b);return b;
     };
-    CAMERA_VIEWS.forEach(([id, label]) => mkBtn(label, () => this.setView(id)));
-    mkBtn('适配', () => this.frame());
+    CAMERA_VIEWS.forEach(([id, label]) => mkBtn(label, cameraLabels[id], () => this.setView(id)));
+    mkBtn('适配', 'Fit', () => this.frame());
     if(this.props.interactive&&r.shadowMap.enabled&&r.extensions.has('EXT_color_buffer_float')){
-      const button=mkBtn('渐进柔影',()=>{
+      const button=mkBtn('渐进柔影','Shadows',()=>{
         this.progressive=!this.progressive;
         button.setAttribute('aria-pressed',String(this.progressive));
         this.requestRender();
@@ -214,25 +227,39 @@ export class BoxEngine {
       });
       this._shadowButton=button;
       button.disabled=true;
-      button.title='当前视图暂不支持渐进柔影';
       button.setAttribute('aria-pressed','false');
     }
     this.el.appendChild(tb);
     // C4D 式拖拽模式：旋转 / 平移 / 移动盒子 / 转盒
     const mb = document.createElement('div');
-    mb.className = 'canvas-toolbar canvas-toolbar-top'; mb.setAttribute('role', 'group'); mb.setAttribute('aria-label', '三维拖拽模式');
+    mb.className = 'canvas-toolbar canvas-toolbar-top'; mb.setAttribute('role', 'group');
     this._modeBtns = {};
-    CANVAS_MODES.forEach(({ id, label, description }) => {
-      const b = document.createElement('button'); b.textContent = label; b.title = description;
+    CANVAS_MODES.forEach(({ id }) => {
+      const b = document.createElement('button');
       b.onclick = () => this.setMode(id);
       this._modeBtns[id] = b; mb.appendChild(b);
     });
     // 回正：转盒后一键归零 boxRoot 旋转；自动旋转（spin）时 rotation.y 被持续驱动，回正无意义故禁用
-    const rb = document.createElement('button'); rb.textContent = '盒子回正'; rb.title = '盒子旋转归零（转盒模式后用）';
+    const rb = document.createElement('button');
     rb.onclick = () => { if (this.boxRoot) this.turnBox(-this.boxRoot.rotation.y); };
     this._turnResetBtn = rb; mb.appendChild(rb);
     this.el.appendChild(mb);
     this._toolbars = [tb, mb];
+    const refreshLabels = () => {
+      tb.setAttribute('aria-label', labelFor('三维视角', 'Camera views'));
+      mb.setAttribute('aria-label', labelFor('三维拖拽模式', 'Drag modes'));
+      for (const [b, zh, en] of views) b.textContent = labelFor(zh, en);
+      for (const {id, label, description} of CANVAS_MODES) {
+        const [en, hint] = modeLabels[id];
+        this._modeBtns[id].textContent = labelFor(label, en);
+        this._modeBtns[id].title = labelFor(description, hint);
+      }
+      rb.textContent = labelFor('盒子回正','Reset');
+      rb.title = labelFor('盒子旋转归零（转盒模式后用）','Reset the box rotation');
+      if (this._shadowButton) this._shadowButton.title = shadowHint(!this._shadowButton.disabled);
+    };
+    refreshLabels();
+    this._unsubscribeLanguage = subscribeLanguage(refreshLabels);
     this.syncTurnReset();
     this.setMode('rotate');
     const pick = e => {
@@ -451,8 +478,7 @@ export class BoxEngine {
       &&this.num('shadowSoftness',0)>0&&canvas.width*canvas.height<=4*1024*1024;
     if(this._shadowButton&&this._shadowButton.disabled===supported){
       this._shadowButton.disabled=!supported;
-      this._shadowButton.title=supported?'移动时使用单样本投影，静止后累积 16 次。仅影响当前预览'
-        :'需要可投影的柔光、非开窗接触阴影、退出灯光编辑且画布不超过 419 万像素';
+      this._shadowButton.title=shadowHint(supported);
     }
     const refine=this.progressive&&supported;
     if(budget)this.studio.setShadowSampleBudget(refine||this._turning?1:budget);
@@ -1163,6 +1189,7 @@ export class BoxEngine {
     if (!this.host && this.renderer) releaseLightingTables(this.renderer, this.scene);
     for(const item of this.siblings||[])item.dispose();
     this._bakeController?.abort();
+    this._unsubscribeLanguage?.();
     this._toolbars?.forEach(element => element.remove());
     this.stopRendering();
     this._lightEvents?.abort();

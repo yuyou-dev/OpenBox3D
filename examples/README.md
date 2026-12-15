@@ -2,14 +2,14 @@
 
 [English home](../README.md) · [中文首页](../docs/zh-CN/README.md) · [29 s demo](../docs/assets/demo.mp4?raw=1) · [Captions](../docs/assets/demo.vtt)
 
-Open a **.boxproj** with **导入工程**. Each portable design includes its images. To recreate the same layers, pass its **recipe** to `box3d_prepare` with a verified home page binding. Inspect the plan, warnings and preview before applying that exact plan and digest. Every creation adds a project. Live links point to the planned site. [Preview this version locally](../README.md#preview-live).
+Open a **.boxproj** with **Import project**. Each portable design includes its images. To recreate the same layers, pass its **recipe** to `box3d_prepare` with a verified home page binding. Inspect the plan, warnings and preview before applying that exact plan and digest. Every creation adds a project. Live links point to the planned site. [Preview this version locally](../README.md#preview-live).
 
 选择**导入工程**，打开已经内嵌图片的 **.boxproj**。要复现相同图层，可让助手绑定正确的首页会话，将对应的设计输入交给 `box3d_prepare`，查看方案、提示与预览，按核对过的计划和摘要建稿。每次建稿都会新增工程。在线链接指向预定站点，当前可[本机预览](../docs/zh-CN/README.md#预览本版-live)。
 
 ## Walkthrough
 
 1. **0–6 s**　Copy the brief and create a draft using the installed MCP tools. 复制首句，通过已安装的工具建稿。
-2. **6–9 s**　In **图稿**, select the front title. 查看正面题字、工艺和可编辑图层。
+2. **6–9 s**　In **Artwork**, select the front title. 查看正面题字、工艺和可编辑图层。
 3. **9–16 s**　In **材质与预览**, play the fold and drag to rotate. 检查接缝、背面字向和侧光。
 4. **16–23 s**　Revise one title, check the receipt and undo. 确认改动范围，手动撤销，下载便携工程。
 5. **23–29 s**　In **交付**, create and inspect the review set. Return to **项目** and import your saved project. 下载整批校对文件，回到首页重新导入工程。

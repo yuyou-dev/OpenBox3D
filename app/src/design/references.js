@@ -16,9 +16,11 @@ export function imageReferences(body, options) {
 export const referenceRoles = {target:'编辑主图', style:'风格', brand:'品牌', product:'产品'};
 
 // Only the roles and user-entered purposes go on the clipboard.
-export function referencePrompt(images) {
+export const referenceRolesEn = {target:'Main image', style:'Style', brand:'Brand', product:'Product'};
+export function referencePrompt(images, language = 'zh') {
   const refs = imageReferences({images});
   if (!refs.length) return '';
-  return refs.map((r,i) => '参考图 ' + (i+1) + ' · ' + referenceRoles[r.role] +
+  const roles = language === 'en' ? referenceRolesEn : referenceRoles;
+  return refs.map((r,i) => (language === 'en' ? 'Reference ' : '参考图 ') + (i+1) + ' · ' + roles[r.role] +
     (r.purpose?.trim() ? ' · ' + r.purpose.trim() : '')).join('\n');
 }

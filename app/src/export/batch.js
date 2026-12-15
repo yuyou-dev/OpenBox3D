@@ -92,15 +92,17 @@ export function deliveryBatches(artifacts) {
   return [...groups.values()];
 }
 
-export function batchSummary({files, failures, warning}) {
+export function batchSummary({files, failures, warning}, language = 'zh') {
+  const en = language === 'en';
   const count = new Map();
   for (const file of files) {
-    const kind = file.batch?.final ? '诊断' : file.name.split('.').at(-1).toUpperCase();
+    const kind = file.batch?.final ? (en ? 'report' : '诊断') : file.name.split('.').at(-1).toUpperCase();
     count.set(kind, (count.get(kind) || 0) + 1);
   }
-  const saved = [...count].map(([kind,n])=>`${n} 份 ${kind}`).join('、');
-  const status = failures.length ? `${saved ? '部分失败' : '导出失败'} · ${failures.length} 项未完成` : '已生成';
-  return [status, saved, warning].filter(Boolean).join(' · ');
+  const saved = [...count].map(([kind,n])=>en ? `${n} ${kind}` : `${n} 份 ${kind}`).join(en ? ', ' : '、');
+  const status = en ? (failures.length ? `${failures.length} failed` : 'Ready')
+    : failures.length ? `${saved ? '部分失败' : '导出失败'} · ${failures.length} 项未完成` : '已生成';
+  return [status, saved, en && warning ? 'Check the report before use · '+warning : warning].filter(Boolean).join(' · ');
 }
 
 // Each member is already compressed or plain text. Stream them into a local

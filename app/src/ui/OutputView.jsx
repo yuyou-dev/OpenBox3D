@@ -1,3 +1,4 @@
+import {t as tr, finishLabel} from './language.js';
 import { layerDomId } from '../design/identity.js';
 import {printPlanOf} from '../export/printPlan.js';
 import {BATCH_LABELS} from '../export/batch.js';
@@ -122,23 +123,23 @@ function DeliveryWorkspace({s,dirty}) {
   const dieDraft=['DXF 刀模',opts=>exportDXF(s,m,opts)];
   const separations=['工艺分版 PDF',opts=>exportSeparations(s,m,opts)];
   const customer=allowsRGB&&<section className="delivery-purpose">
-    <h3>客户审阅</h3>
-    <p>{specialty?'投影或结构画面参考。':artwork.kind==='empty'?'空白结构，供核对尺寸与折线。':'查看图稿、配色与位置。'}RGB 草案不作印刷色样。</p>
-    {!!missingImages.length&&<strong className="delivery-block">{missingImages.length} 个图片图层未加载，评审稿将使用占位框。</strong>}
-    <button className="button primary" disabled={disabled} onClick={run('review',review)}>导出 RGB 评审稿</button>
+    <h3>{tr('客户审阅','Review proof')}</h3>
+    <p>{specialty?tr('投影或结构画面参考。','Structure reference.'):artwork.kind==='empty'?tr('空白结构，供核对尺寸与折线。','Blank structure for checking size and folds.'):tr('查看图稿、配色与位置。','Check artwork, color and layout.')}{tr('RGB 草案不作印刷色样。',' RGB drafts are for review only.')}</p>
+    {!!missingImages.length&&<strong className="delivery-block">{missingImages.length}{tr(' 个图片图层未加载，评审稿将使用占位框。',' images missing. The proof will show placeholders.')}</strong>}
+    <button className="button primary" disabled={disabled} onClick={run('review',review)}>{tr('导出 RGB 评审稿','Export RGB proof')}</button>
   </section>;
   const tools=dxfAllowed&&<section className="delivery-purpose">
-    <h3>{referenceOnly||fitmentOutput?'结构尺寸':'刀模与分版'}</h3>
-    <p>{referenceOnly||fitmentOutput?'分件与尺寸参考，须按实物核对。':plates.length?`1∶1 刀模，${plates.length} 份独立工艺版。黑色为工艺覆盖。`:'可导纯结构刀模。添加可见工艺层后可导分版。'}</p>
+    <h3>{referenceOnly||fitmentOutput?tr('结构尺寸','Dimensions'):tr('刀模与分版','Dieline and plates')}</h3>
+    <p>{referenceOnly||fitmentOutput?tr('分件与尺寸参考，须按实物核对。','Check part sizes against a physical sample.'):plates.length?tr(`1∶1 刀模，${plates.length} 份独立工艺版。黑色为工艺覆盖。`,`1∶1 dieline · Separate plates · ${plates.length}. Black marks the finish area.`):tr('可导纯结构刀模。添加可见工艺层后可导分版。','Export a dieline. Add visible finishes for plates.')}</p>
     <div className="delivery-row">
-      <button className="button" disabled={disabled} onClick={run('die',dieDraft)}>{rigidOutput?'灰板开料 DXF':fitmentOutput?'内件 DXF':'刀模 DXF'}</button>
-      {policy.separations&&<button className="button" disabled={disabled||!plates.length} onClick={run('plates',separations)}>工艺分版 PDF</button>}
+      <button className="button" disabled={disabled} onClick={run('die',dieDraft)}>{rigidOutput?tr('灰板开料 DXF','Board DXF'):fitmentOutput?tr('内件 DXF','Insert DXF'):tr('刀模 DXF','Dieline DXF')}</button>
+      {policy.separations&&<button className="button" disabled={disabled||!plates.length} onClick={run('plates',separations)}>{tr('工艺分版 PDF','Finish plates PDF')}</button>}
     </div>
   </section>;
   const history=<>
     {!referenceOnly&&!fitmentOutput&&<div className="delivery-row delivery-combine">
-      <button disabled={disabled} className="button" onClick={run('complete',review,dieDraft,...(plates.length?[separations]:[]))}>整批生成 · 审阅稿、刀模{plates.length?'与工艺分版':''}</button>
-      <span role="status">{busy?'正在生成 '+BATCH_LABELS[busy]+'…':canBatch?'每批附交付诊断，可重新打开下载。':'当前仅可单独下载文件。'}</span>
+      <button disabled={disabled} className="button" onClick={run('complete',review,dieDraft,...(plates.length?[separations]:[]))}>{tr('整批生成 · 审阅稿、刀模','Export batch · Proof, dieline')}{plates.length?tr('与工艺分版',' and plates'):''}</button>
+      <span role="status">{busy?tr('正在生成 '+BATCH_LABELS[busy]+'…','Preparing files…'):canBatch?tr('每批附交付诊断，可重新打开下载。','Each batch includes diagnostics. Download again from the list below.'):tr('当前仅可单独下载文件。','Download individual files for this draft.')}</span>
     </div>}
     {exportError&&<p role="alert" className="delivery-block">{exportError}</p>}
     {canBatch&&<DeliveryHistory projectId={s.projectId} revision={dirty?null:revision} latest={latest}/>}
@@ -158,12 +159,12 @@ function DeliveryWorkspace({s,dirty}) {
         </>}
 
       <section className="delivery-box">
-        <h3>{(referenceOnly&&!g.rigidProduction)||fitmentOutput?'设计工艺标记（当前不导出）':'工艺版与图层'}</h3>
+        <h3>{(referenceOnly&&!g.rigidProduction)||fitmentOutput?'设计工艺标记（当前不导出）':tr('工艺版与图层','Plates and layers')}</h3>
         {plates.map(p=><div key={p.key} className="delivery-pair">
-          <span>{p.label} · {p.name}</span>
+          <span>{finishLabel(p.label)} · {p.name}</span>
           <span>{p.layerIds.map(id=>'#'+layerDomId(id)+' '+layerNameOf(s.layers.find(l=>l.id===id))).join('、')}</span>
         </div>)}
-        <div className="delivery-pair"><span>四色印刷</span><span>{s.layers.filter(l=>hasCoverage(l)&&(!l.finish||l.finish==='none')).length} 层</span></div>
+        <div className="delivery-pair"><span>{tr('四色印刷','Process color')}</span><span>{s.layers.filter(l=>hasCoverage(l)&&(!l.finish||l.finish==='none')).length} 层</span></div>
       </section>
 
       {g.rigidProduction&&<section className="delivery-box">
@@ -177,24 +178,24 @@ function DeliveryWorkspace({s,dirty}) {
       </section>}
 
       <details className="delivery-box">
-        <summary>高级导出与文件规格</summary>
+        <summary>{tr('高级导出与文件规格','Advanced export and specs · 中文')}</summary>
         {!referenceOnly&&!fitmentOutput&&<div className="delivery-row">
           {[['cmyk','兼容稿 · 无 ICC CMYK + 专色'],['professional','专业净稿 · 无 ICC CMYK'],['rgb','评审稿 · RGB']].map(([value,label])=><label key={value}>
-            <input type="radio" name="pdfmode" checked={s.pdfMode===value} onChange={()=>store.set({pdfMode:value})}/> {label}
+            <input type="radio" name="pdfmode" checked={s.pdfMode===value} onChange={()=>store.set({pdfMode:value})}/> {tr(label, {cmyk:'CMYK + spots · no ICC',professional:'Clean CMYK · no ICC',rgb:'RGB proof'}[value])}
           </label>)}
-          <button className="button" disabled={disabled} onClick={run(s.pdfMode==='rgb'?'review':s.pdfMode||'cmyk',['印刷 PDF',opts=>exportPDF(s,m,s.pdfMode,opts)])}>导出印刷 PDF</button>
+          <button className="button" disabled={disabled} onClick={run(s.pdfMode==='rgb'?'review':s.pdfMode||'cmyk',['印刷 PDF',opts=>exportPDF(s,m,s.pdfMode,opts)])}>{tr('导出印刷 PDF','Export print PDF')}</button>
         </div>}
         <p>{specialty ? specialtyLimitOf(s.tpl) + ' 当前不开放印刷生产稿与工艺分版，须按实际材料和设备核型打样。' : g.rigidProduction ? '灰板及内托 DXF 不含裱纸。裱纸矩形毛坯与参考定位线另附 SVG。三格内托为粘接直板构造推定，所需实测项随生产清单导出。此稿用于重新打样核对。' : rigidOutput ? '精装盒仅开放灰板芯板 CUT 草案。RGB PDF 仅用于当前灰板外表面设计校对，结构页的连续面纸为自动排布示意。面纸、里纸、包边、V 槽、磁件和 BOM 不进入导出。' : fitmentOutput ? '内件仅作独立结构工程保存。十字隔板与瓦楞端撑只开放 DXF 草案，围边卡纸内托另开放 RGB 画面评审。须按外盒内腔、材料方向、设备刀缝及实物装配核定。' : 'DXF R12 使用真 ARC 实体，CUT / CREASE 分层，单位 mm，比例 1∶1，含线型调整。专业净稿只保留普通四色图层和专色刀线，未设计区域为纯白，无页内说明。兼容稿保留工艺预览与可视说明。两种 CMYK 都用 300 DPI 数值转换，无 ICC，未声明 PDF/X。各工艺请另导 300 DPI DeviceGray 无损 PDF，黑色为工艺覆盖区，不含刀线或标注。'}</p>
       </details>
       <details className="delivery-box">
-        <summary>项目参数与导出检查 · {draftOutput?'结构待核型':'结构参数'}</summary>
+        <summary>{tr('项目参数与导出检查 · ','Project checks · ')}{draftOutput?tr('结构待核型','Fit unverified'):'结构参数'}</summary>
         {outSummary.map(r=><div key={r.k} className="delivery-pair"><span>{r.k}</span><span>{r.v}</span></div>)}
         <ul>{outChecks.map(c=><li key={c.label} className={c.dot==='var(--danger)'?'delivery-block':''}>
           {c.dot==='var(--danger)'?'请核对 · ':''}{c.label}
         </li>)}</ul>
       </details>
       <details className="delivery-box">
-        <summary>Blender 与 3D 文件</summary>
+        <summary>{tr('Blender 与 3D 文件','Blender and 3D files · 中文')}</summary>
         <BlenderOutput s={s} m={m}/>
       </details>
     </div>

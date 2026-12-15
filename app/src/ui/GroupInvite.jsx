@@ -1,3 +1,4 @@
+import {t} from './language.js';
 import './edition.css';
 import React, {useEffect, useState} from 'react';
 import {groupState, startOfDay} from '../config/community.js';
@@ -22,17 +23,17 @@ export function GroupInvite() {
     return () => {clearTimeout(timer);document.removeEventListener('visibilitychange',update);};
   },[state]);
   const available = state==='active' && group.state==='active' && group.name && !failed;
-  return <section aria-label="OpenBox3D 官方交流群" className="group-invite">
+  return <section aria-label={t('OpenBox3D 官方交流群','OpenBox3D community')} className="group-invite">
     {available && <img width="180" height="180" src={import.meta.env.BASE_URL+group.name}
-      alt="OpenBox3D 官方交流群二维码" onError={()=>setFailed(true)} />}
+      alt={t('OpenBox3D 官方交流群二维码','QR code for the OpenBox3D community')} onError={()=>setFailed(true)} />}
     <div>
-      <h3>OpenBox3D 官方交流群</h3>
+      <h3>{t('OpenBox3D 官方交流群','OpenBox3D community')}</h3>
       {available ? <>
-        <p>使用微信或企业微信扫码加入。无需入群即可继续设计。</p>
-        <p className="muted">{group.updated} 更新{group.validBefore && <><br/>{group.validBefore} 前有效（台北时间）</>}</p>
-      </> : <p>{state==='expired'?'群二维码已到期，等待更新。':'群二维码暂不可用。'}可以继续使用工作台或在 GitHub 反馈。</p>}
-      <a className="button" href={issues} target="_blank" rel="noreferrer">反馈问题</a>
-      <p className="muted">公开反馈前请移除个人资料和客户素材。安全问题请按仓库安全说明私下报告。</p>
+        <p>{t('使用微信或企业微信扫码加入。无需入群即可继续设计。','Scan with WeChat or WeCom to join. Membership is optional.')}</p>
+        <p className="muted">{t('','Updated ')}{group.updated}{t(' 更新','')}{group.validBefore && <><br/>{t('','Valid before ')}{group.validBefore}{t(' 前有效（台北时间）',' (Taipei time)')}</>}</p>
+      </> : <p>{state==='expired'?t('群二维码已到期，等待更新。','The code has expired. '):t('群二维码暂不可用。','The code is unavailable. ')}{t('可以继续使用工作台或在 GitHub 反馈。','Keep editing or leave feedback on GitHub.')}</p>}
+      <a className="button" href={issues} target="_blank" rel="noreferrer">{t('反馈问题','Report an issue')}</a>
+      <p className="muted">{t('公开反馈前请移除个人资料和客户素材。安全问题请按仓库安全说明私下报告。','Remove personal and client data before posting. Use the private security reporting instructions for sensitive issues.')}</p>
     </div>
   </section>;
 }

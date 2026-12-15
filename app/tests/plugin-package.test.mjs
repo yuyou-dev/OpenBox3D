@@ -294,7 +294,7 @@ test('a truncated ownership record stops direct uninstall before removing the se
 });
 
 test('short install prompts, detailed guides and the copy button target this release', async () => {
-  const {installBrief} = await import('../src/config/install.js');
+  const {installBrief, installBriefEn} = await import('../src/config/install.js');
   const commands = docs => [...docs.matchAll(/```sh\n([\s\S]*?)```/g)].map(m => m[1].trim());
   const home = read('README.md'), zh = read('docs/zh-CN/README.md');
   const manual = commands(home);
@@ -311,10 +311,13 @@ test('short install prompts, detailed guides and the copy button target this rel
       assert.ok(prompt?.includes('OpenBox3D '+version) && prompt.includes(guide),guide);
       assert.ok(prompt.includes('春涧'),guide);
     }
-    if (page===zh) assert.equal(installBrief,full);
+    assert.equal(page===zh ? installBrief : installBriefEn,full);
+    const lang = page===zh?'zh':'en';
+    assert.ok(page.includes('/OpenBox3D/?lang='+lang+')'));
+    assert.ok(page.indexOf('/OpenBox3D/?lang=') < page.indexOf('hero.webp'));
     for (const example of ['tea','mist','cocoa']) {
       assert.ok(page.includes('examples/'+example+'.boxproj?raw=1'));
-      assert.ok(page.includes('/OpenBox3D/?example='+example+'&view=three'));
+      assert.ok(page.includes('/OpenBox3D/?example='+example+'&view=three&lang='+lang));
     }
   }
 });

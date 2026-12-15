@@ -2,7 +2,7 @@
 
 [English setup](README.md) · [中文安装](zh-CN.md) · [Tool reference](tools.md) · [Privacy](privacy.md)
 
-The application and companion both use **1.0.0-rc.11**. The workbench discovery protocol is **2**. The MCP client negotiates its transport protocol separately. The server name is `openbox3d` and its native tool names begin with `box3d_`.
+The application and companion both use **1.0.0-rc.12**. The workbench discovery protocol is **2**. The MCP client negotiates its transport protocol separately. The server name is `openbox3d` and its native tool names begin with `box3d_`.
 
 | Client | Connection | What to verify |
 | --- | --- | --- |

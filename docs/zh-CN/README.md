@@ -1,13 +1,13 @@
-# [![OpenBox3D · SUVA · 春涧茶盒在侧光下的金箔与击凸，右侧是同一工程展开后的刀版](../assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three)
+**OpenBox3D**　说出包装需求，得到可编辑的设计。 [English](../../README.md)<br>
+**[在线试用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)** · **[让助手安装](#让助手安装)** · **[手动运行](#手动运行)**
 
-说出包装需求，得到可编辑的设计。 [English](../../README.md)<br>
-**[在线试用](https://yuyou-dev.github.io/OpenBox3D/)** · **[让助手安装](#让助手安装)** · **[手动运行](#手动运行)**
+# [![OpenBox3D · SUVA · 春涧茶盒在侧光下的金箔与击凸，右侧是同一工程展开后的刀版](../assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh)
 
-**本地候选。** 在线链接指向预定地址，外部站点可能仍为其他版本。现在可以[预览本版 Live](#预览本版-live)，或[下载春涧工程](../../examples/tea.boxproj?raw=1)。
+**本地候选。** 在线链接指向预定地址，外部站点可能仍为其他版本。现在可以[预览本版 Live](#预览本版-live)，或[下载春涧工程](../../examples/tea.boxproj?raw=1)。 新手操作可切换中英文，高级设置、部分诊断和案例原文保留中文。
 
 > 给春涧绿茶做一只 80 × 40 × 120 mm 的直插盒。用绿色细线画出延伸到两侧的水波，正面标题烫金并击凸，让它在侧光下亮起来。
 
-把这段话发给已经连接工作台的编程助手，或从首页选择**试用春涧茶盒**。在**图稿**中选中正面题字，把“春涧”改成“春山”。击凸版会跟着改。转到背面，确认依然写着“春涧”，再试试撤销。
+把这段话发给已经连接工作台的编程助手，或从首页选择**试用春涧茶盒**。在**图稿**中选中正面题字，把“春涧”改成“春山”。击凸版会跟着改。转到背面，确认依然写着“春涧”，再回到图稿试试撤销。手机上先打开图层选择题字，再打开属性改字。
 
 ![从左到右依次是原稿、改成春山后保留双工艺、单独移除击凸后保留金箔](../assets/revision.webp)
 
@@ -18,7 +18,7 @@
 在编程助手中打开已核验的副本，用复制按钮把下方整句话粘贴到对话中。当前版本仅供本机审阅，尚未开放公开下载或插件商店安装。
 
 ```text
-请核验 OpenBox3D 1.0.0-rc.11，
+请核验 OpenBox3D 1.0.0-rc.12，
 按 docs/agent/zh-CN.md
 隔离安装工作台和插件，检查连接，
 保留原有工程和配置，不外发文件，
@@ -43,7 +43,7 @@ npm start
 
 ## 预览本版 Live
 
-用支持 WebGL 2 的浏览器打开[静态工作台](https://yuyou-dev.github.io/OpenBox3D/)。正式发布前，要预览相同版本，可在已完成 `npm ci` 的目录运行
+用支持 WebGL 2 的浏览器打开[静态工作台](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)。正式发布前，要预览相同版本，可在已完成 `npm ci` 的目录运行
 
 ```sh
 npm run build:pages
@@ -56,9 +56,9 @@ npm run preview
 
 | 春涧 · 茶盒 | 雾庭 · 香氛 | 折线 · 可可 |
 | --- | --- | --- |
-| [![直插茶盒与金色题字](../assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) | [![半开的浅紫色抽屉盒与内盒文字](../assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) | [![琥珀色套筒与连续的橘红色带](../assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) |
+| [![直插茶盒与金色题字](../assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh) | [![半开的浅紫色抽屉盒与内盒文字](../assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=zh) | [![琥珀色套筒与连续的橘红色带](../assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=zh) |
 | 只移除击凸，保留金箔。 | 拉开内盒，只改外套副标题。 | 一次改色，检查三面接缝。 |
-| [打开](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) · [下载工程](../../examples/tea.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) · [下载工程](../../examples/mist.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) · [下载工程](../../examples/cocoa.boxproj?raw=1) |
+| [打开](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh) · [下载工程](../../examples/tea.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=zh) · [下载工程](../../examples/mist.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=zh) · [下载工程](../../examples/cocoa.boxproj?raw=1) |
 
 [查看正侧背面、展开图、中英文首句和可复用的设计输入](../../examples/README.md)。如果 GitHub 打开文件预览页，请用 **Download raw file** 保存原件。
 

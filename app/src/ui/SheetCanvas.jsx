@@ -1,3 +1,4 @@
+import {t as tr, useLanguage} from './language.js';
 import { layerDomId } from '../design/identity.js';
 import { snapAxis, snapGuideLines, zoomAt } from '../design/canvas.js';
 import {layoutNamespace} from '../layout/model.js';
@@ -22,6 +23,7 @@ function resizedCenter(x, y, w, h, b, rot) {
 }
 
 export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, editorStore = defaultStore, manufacturingZones=[], focusRequest }) {
+  useLanguage();
   const store = editorStore;
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   const g = layout?.g || sourceG;
@@ -345,7 +347,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
 
   const zoomPct = Math.round(k * 100) + '%';
   return (
-    <div ref={elRef} aria-label={view === 'design' ? '设计画布，可拖拽图片到盒面' : undefined} data-testid={view === 'design' ? 'design-drop-canvas' : undefined}
+    <div ref={elRef} aria-label={view === 'design' ? tr('设计画布，可拖拽图片到盒面','Artwork canvas. Drop an image on a panel.') : undefined} data-testid={view === 'design' ? 'design-drop-canvas' : undefined}
       style={{ flex: 1, position: 'relative', overflow: 'hidden', background: "var(--canvas-background)", userSelect: 'none', touchAction: 'none' }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onLostPointerCapture={onPointerUp}
       onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
@@ -437,35 +439,35 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
           {view==='design'&&renderSelOverlay()}
         </g>
       </svg>
-      {dropPanel && <div data-testid="image-drop-hint" style={{ position: 'absolute', left: '50%', top: 18, transform: 'translateX(-50%)', padding: '7px 12px', borderRadius: 6, background: "var(--ink)", color: "var(--surface)", fontSize: 12, fontWeight: 700, boxShadow: "0 6px 18px rgba(0,0,0,0.22)", pointerEvents: 'none' }}>释放图片到当前盒面</div>}
+      {dropPanel && <div data-testid="image-drop-hint" style={{ position: 'absolute', left: '50%', top: 18, transform: 'translateX(-50%)', padding: '7px 12px', borderRadius: 6, background: "var(--ink)", color: "var(--surface)", fontSize: 12, fontWeight: 700, boxShadow: "0 6px 18px rgba(0,0,0,0.22)", pointerEvents: 'none' }}>{tr('释放图片到当前盒面','Drop image on this panel')}</div>}
       <details className="sheet-legend" open={legendOpen} onToggle={e=>setLegendOpen(e.currentTarget.open)}>
-        <summary>图例</summary>
+        <summary>{tr('图例','Key')}</summary>
         <div>
         {g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />面纸示意边界</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--muted)", display: 'inline-block' }} />灰板定位</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />安全区</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>
           <span style={{ color: "var(--pink)" }}>自动参考包边 {g.wrapTurnIn} mm</span>
         </>) : view === 'structure' ? (<>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />裁切线</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />压痕线（不切断）</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />安全区</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 6, background: 'rgba(237,34,93,0.25)', display: 'inline-block' }} />出血带</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />{tr(tr('裁切线','Cut'),'Cut')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />{tr('压痕线（不切断）','Crease (fold only)')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 6, background: 'rgba(237,34,93,0.25)', display: 'inline-block' }} />{tr('出血带','Bleed')}</span>
         </>) : (<>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />{layout?'部件轮廓':'裁切线'}</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />压痕线（不切断）</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: 'linear-gradient(135deg,#E9CB6E,#B08A1E)', display: 'inline-block', borderRadius: 2 }} />烫金</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 0, borderTop: '2px dashed #5a9bc4', display: 'inline-block' }} />局部UV</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: 'linear-gradient(135deg,#f8ffff,#74d8d1,#fff)', border: '1px solid #28a7a1', display: 'inline-block', borderRadius: 2 }} />亮面</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: "rgba(0,0,0,0.12)", border: "1px solid rgba(0,0,0,0.35)", display: 'inline-block', borderRadius: 2 }} />击凸 / 击凹</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />{layout?tr('部件轮廓','Part outline'):tr('裁切线','Cut')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />{tr('压痕线（不切断）','Crease (fold only)')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: 'linear-gradient(135deg,#E9CB6E,#B08A1E)', display: 'inline-block', borderRadius: 2 }} />{tr('烫金','Gold foil')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 0, borderTop: '2px dashed #5a9bc4', display: 'inline-block' }} />{tr('局部UV','Spot UV')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: 'linear-gradient(135deg,#f8ffff,#74d8d1,#fff)', border: '1px solid #28a7a1', display: 'inline-block', borderRadius: 2 }} />{tr('亮面','Gloss')}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 12, height: 8, background: "rgba(0,0,0,0.12)", border: "1px solid rgba(0,0,0,0.35)", display: 'inline-block', borderRadius: 2 }} />{tr('击凸 / 击凹','Emboss / deboss')}</span>
         </>)}
         </div>
       </details>
-      <div className="canvas-toolbar canvas-toolbar-bottom" role="group" aria-label="二维视图">
-        <button aria-label="缩小" onClick={() => zoom(1 / 1.25)}>−</button>
+      <div className="canvas-toolbar canvas-toolbar-bottom" role="group" aria-label={tr('二维视图','Sheet view')}>
+        <button aria-label={tr('缩小','Zoom out')} onClick={() => zoom(1 / 1.25)}>−</button>
         <div style={{ minWidth: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "var(--mono)", fontSize: 12, color: "var(--muted)" }}>{zoomPct}</div>
-        <button aria-label="放大" onClick={() => zoom(1.25)}>+</button>
-        <button onClick={() => { userMoved.current = false; fit(); }} aria-label="适配视图" title="适配视图">适配</button>
+        <button aria-label={tr('放大','Zoom in')} onClick={() => zoom(1.25)}>+</button>
+        <button onClick={() => { userMoved.current = false; fit(); }} aria-label={tr('适配视图','Fit to view')} title={tr('适配视图','Fit to view')}>{tr('适配','Fit')}</button>
       </div>
       {children}
     </div>

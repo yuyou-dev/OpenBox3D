@@ -1,13 +1,13 @@
-# [![OpenBox3D · SUVA · Spring tea carton in the workbench, with a raised gold title beside its unfolded artwork](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three)
+**OpenBox3D** · Describe a box. Edit the design. [简体中文](docs/zh-CN/README.md)<br>
+**[Try Live](https://yuyou-dev.github.io/OpenBox3D/?lang=en)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)**
 
-Describe a box. Edit the design. [简体中文](docs/zh-CN/README.md)<br>
-**[Try Live](https://yuyou-dev.github.io/OpenBox3D/)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)**
+# [![OpenBox3D · SUVA · Spring tea carton in the workbench, with a raised gold title beside its unfolded artwork](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en)
 
-**Local preview.** Live links show the intended destination. The public site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). The workbench UI is in Chinese.
+**Local preview.** Live links show the intended destination. The public site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). Switch between English and 中文 for the first steps. Advanced controls, some diagnostics and artwork remain in Chinese.
 
 > Make an 80 × 40 × 120 mm tea carton called 春涧. Wrap fine green waves around the sides. Raise the gold title so it catches the light.
 
-Send that brief to a connected coding agent, or choose **试用春涧茶盒** on the home page. In **图稿** (Artwork), select the front title and change it to **春山**. The relief follows the text. Check that the back still reads **春涧**, then undo.
+Send that brief to a connected coding agent, or choose **Spring tea** on the home page. In **Artwork**, select the front title and change it to **春山**. The relief follows the text. Check that the back still reads **春涧**, then choose **Undo** in Artwork. On a phone, open **Layers** to select a title, then **Properties** to edit it.
 
 ![Close views of the original title, the revised title with emboss, and the revised title with foil alone](docs/assets/revision.webp)
 
@@ -18,7 +18,7 @@ Send that brief to a connected coding agent, or choose **试用春涧茶盒** on
 Open your verified copy in a coding agent. Copy the entire code block into the conversation. This candidate is available for local review. It has no public download or plugin store listing.
 
 ```text
-Verify OpenBox3D 1.0.0-rc.11,
+Verify OpenBox3D 1.0.0-rc.12,
 use docs/agent/README.md to
 install and test this copy
 and its plugin in isolation,
@@ -41,26 +41,26 @@ npm run build
 npm start
 ```
 
-Open the `127.0.0.1` address in the terminal. Choose **手动选盒型** to start from a structure or **导入工程** to open a copy. Return with **项目**. Press Ctrl+C in the terminal to stop. The default library lives in `~/.openbox3d/library-v2`. Keep a portable backup outside it. Manual editing needs no plugin, image service or Blender.
+Open the `127.0.0.1` address in the terminal. Select **EN** if needed. Choose **Choose a box** to start from a structure or **Import project** to open a copy. Return with **Home**. Press Ctrl+C in the terminal to stop. The default library lives in `~/.openbox3d/library-v2`. Keep a portable backup outside it. Manual editing needs no plugin, image service or Blender.
 
 ## Preview Live
 
-Open [the Live workbench](https://yuyou-dev.github.io/OpenBox3D/) in a WebGL 2 browser. To preview this exact version before publication, use the verified local folder after `npm ci`.
+Open [the Live workbench](https://yuyou-dev.github.io/OpenBox3D/?lang=en) in a WebGL 2 browser. To preview this exact version before publication, use the verified local folder after `npm ci`.
 
 ```sh
 npm run build:pages
 npm run preview
 ```
 
-Follow the printed URL ending in `/OpenBox3D/`. Live uses the same editor and stores changes in this browser. The site address, port and browser profile identify the library. Download a **.boxproj** via **工程文件** before clearing site data or moving to another browser. Import it into the local app for agent tools and access to your local library.
+Follow the printed URL ending in `/OpenBox3D/`. Live uses the same editor and stores changes in this browser. The site address, port and browser profile identify the library. Download a **.boxproj** via **Project file** before clearing site data or moving to another browser. Import it into the local app for agent tools and access to your local library.
 
 ## Three designs to take apart
 
 | Tea · 春涧 | Fragrance · 雾庭 | Cacao · 折线 |
 | --- | --- | --- |
-| [![Gold title on a folded green tea carton](docs/assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) | [![A lavender drawer with the inner message showing](docs/assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) | [![Amber sleeve with a continuous rust-red band](docs/assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) |
+| [![Gold title on a folded green tea carton](docs/assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en) | [![A lavender drawer with the inner message showing](docs/assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=en) | [![Amber sleeve with a continuous rust-red band](docs/assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=en) |
 | Keep the foil. Remove just the relief. | Slide the tray out. Change only the subtitle. | Recolor one band across three faces. |
-| [Open](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) · [Project](examples/tea.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) · [Project](examples/mist.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) · [Project](examples/cocoa.boxproj?raw=1) |
+| [Open](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en) · [Project](examples/tea.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=en) · [Project](examples/mist.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=en) · [Project](examples/cocoa.boxproj?raw=1) |
 
 [View the backs, dielines, prompts and reproducible design inputs](examples/README.md). On GitHub, use **Download raw file** if the file viewer opens.
 

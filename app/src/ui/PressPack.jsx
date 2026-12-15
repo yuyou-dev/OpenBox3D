@@ -1,3 +1,4 @@
+import {t as tr} from './language.js';
 import { layerDomId } from '../design/identity.js';
 import React, {useEffect,useMemo,useState} from 'react';
 import {savedRevisionOf} from '../projects/projects.js';
@@ -28,41 +29,41 @@ export function PressPack({s,g,t,dirty=false,customer,tools,history,restrictions
   const savedPreflight = !dirty && saved?.revision===revision ? saved.preflight : null;
   const checkedReport = savedPreflight || preflight;
   const failed=!!checkedReport.errors.length, version=revision?.slice(0,8);
-  const heading=failed?'印前检查 · 存在错误需修正':checkedReport.warnings.length?'印前检查 · 有提示待复核':'印前检查 · 暂未发现阻断项';
+  const heading=failed?tr('印前检查 · 存在错误需修正','Preflight · Resolve errors'):checkedReport.warnings.length?tr('印前检查 · 有提示待复核','Preflight · Check warnings'):tr('印前检查 · 暂未发现阻断项','Preflight · No blockers found');
   const coverage=savedPreflight?.bleedCoverage,clearances=savedPreflight?.windowClearances;
   const list=(report,locate=true)=>[...report.errors,...report.warnings].map((issue,n)=>{
     const layer=s.layers.find(l=>l.id===issue.layerId);
     return <div key={issue.code+n} className={issue.severity==='error'?'delivery-block':'delivery-advice'}>
-      {issue.severity==='error'?'阻断 · ':'复核 · '}{layer?`［${layerNameOf(layer)}］`:''}{issue.message}
+      {issue.severity==='error'?tr('阻断 · ','Blocked · '):tr('复核 · ','Check · ')}{layer?`［${layerNameOf(layer)}］`:''}{issue.message}
       {locate&&layer&&g.sbb&&issue.repair&&<PrintRisk layer={layer} g={g} issue={issue}/>}
     </div>;
   });
   const risks=<>
     {checkedReport.artwork?.kind==='review'&&<strong className="delivery-block">{checkedReport.artwork.label}，请先核对内容。</strong>}
-    {checkedReport.artwork?.kind==='empty'&&<strong>无可见图稿，当前仅供结构核对。</strong>}
+    {checkedReport.artwork?.kind==='empty'&&<strong>{tr('无可见图稿，当前仅供结构核对。','No visible artwork. Check the structure only.')}</strong>}
     {restrictions.map(text=><div className="delivery-block" key={text}>{text}</div>)}
   </>;
   return <>
     <header className="delivery-overview">
       <div className="delivery-row">
-        <h2>{dirty?'当前稿未保存':version?'已保存 · '+version:'未保存'} <span>／ 仅供校对</span></h2>
-        {!product.live && <button className="button" disabled={!revision||dirty} onClick={()=>setRefresh(i=>i+1)}>刷新记录</button>}
+        <h2>{dirty?tr('当前稿未保存','Unsaved changes'):version?tr('已保存 · ','Saved · ')+version:tr('未保存','Unsaved')} <span>{tr('／ 仅供校对',' / Draft for review')}</span></h2>
+        {!product.live && <button className="button" disabled={!revision||dirty} onClick={()=>setRefresh(i=>i+1)}>{tr('刷新记录','Refresh checks')}</button>}
       </div>
       <div role="status">
         <strong className={failed?'delivery-block':''}>{heading}</strong>
-        <span> · {failed?'请先处理阻断项':'可导草案'} · 量产前须印厂核型与实物打样</span>
-        {(failed||checkedReport.warnings.length>0)&&<button className="delivery-jump" onClick={()=>document.getElementById('delivery-risks').focus()}>查看风险及处理</button>}
+        <span> · {failed?tr('请先处理阻断项','Resolve the flagged issues first'):tr('可导草案','Draft export available')} · {tr('量产前须印厂核型与实物打样','Ask the printer to check fit and make a physical proof before production.')}</span>
+        {(failed||checkedReport.warnings.length>0)&&<button className="delivery-jump" onClick={()=>document.getElementById('delivery-risks').focus()}>{tr('查看风险及处理','Review issues')}</button>}
       </div>
       {risks}
-      {error&&<p role="alert" className="delivery-block">已保存版本未能核验 · {error}</p>}
-      {product.live?<p>当前为浏览器估算。需要检查实际出血覆盖、圆窗像素留空时，请将工程文件导入本机版。</p>:
-        !dirty&&revision&&!error&&!savedPreflight&&<p role="status">正在核验已保存修订的图像与出血…</p>}
+      {error&&<p role="alert" className="delivery-block">{tr('已保存版本未能核验 · ','Could not check the saved version · ')}{error}</p>}
+      {product.live?<p>{tr('当前为浏览器估算。需要检查实际出血覆盖、圆窗像素留空时，请将工程文件导入本机版。','Browser estimate. Import the project in the local app to check bleed coverage and pixels around windows.')}</p>:
+        !dirty&&revision&&!error&&!savedPreflight&&<p role="status">{tr('正在核验已保存修订的图像与出血…','Checking images and bleed in the saved revision…')}</p>}
     </header>
-    <section className="delivery-purposes" aria-label="按用途导出">{customer}{tools}</section>
+    <section className="delivery-purposes" aria-label={tr('按用途导出','Export options')}>{customer}{tools}</section>
     {history}
 
     <section id="delivery-risks" tabIndex={-1} className="delivery-box">
-      <h3>风险与印前检查</h3>
+      <h3>{tr('风险与印前检查','Preflight details · 中文')}</h3>
       {preflight.ruleReview&&<p>{RULE_REVIEW_LABELS[preflight.ruleReview.status]}（按行业规则推导，未经实物打样）</p>}
       {savedPreflight&&<>
         <h4>已保存版本预检（{version}）</h4>

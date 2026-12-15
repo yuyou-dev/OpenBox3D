@@ -63,3 +63,50 @@
   .sample-choice strong { align-self:end }
   .sample-choice span { padding-bottom:8px }
 }
+
+.language-choice {
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  flex:none;
+  border-radius:var(--control-radius);
+  border:1px solid var(--hairline-dark);
+  background:var(--surface);
+  padding:2px;
+}
+.language-choice button {
+  min-width:40px;
+  min-height:28px;
+  padding:3px 7px;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  font:inherit;
+  font-weight:600;
+}
+.language-choice button[aria-pressed=true] {background:var(--accent-bg);color:white}
+.language-choice button:focus-visible {outline:2px solid var(--pink);outline-offset:2px}
+.workspace .language-toggle {font-weight:700;color:var(--pink);min-width:36px;white-space:nowrap}
+:lang(en) .sample-choice strong {gap:4px}
+:lang(en) .sample-choice strong svg {flex:none}
+:lang(en) .home-topbar-actions .button {white-space:nowrap}
+html:lang(en) .home-topbar {flex-wrap:wrap;height:auto;min-height:54px;row-gap:6px;padding-block:8px}
+html:lang(en) .home-topbar-actions {flex-wrap:wrap}
+html:lang(en) .review-controls .segmented {max-width:100%;flex-wrap:wrap}
+html:lang(en) .workspace .material-tabs button {padding-inline:6px}
+html:lang(en) .workspace .finish-grid button {overflow-wrap:anywhere}
+html:lang(en) .workspace-header .workspace-brand .product-mark {display:none}
+@media(max-width:1230px) {
+  html:lang(en) .workspace-actions>.button:not(.codex-status) span:not(.notification-count) {display:none}
+}
+@media(max-width:740px){
+  .home-topbar-actions .language-choice {order:-1}
+  .language-choice button {min-height:30px}
+  html:lang(en) .workspace-header .segmented button {font-size:12px;padding-inline:5px}
+  html:lang(en) .first-brief blockquote {margin-block:10px;padding:10px 12px}
+  html:lang(en) .first-brief p {margin-block:8px}
+  html:lang(en) .first-brief .button {padding-inline:10px}
+  html:lang(en) .home-start {row-gap:8px}
+}

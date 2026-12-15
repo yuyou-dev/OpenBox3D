@@ -1,8 +1,9 @@
+import {t} from './language.js';
 import {browserLibrary, libraryRequest} from '../config/storage.js';
 import React, {useEffect,useState} from 'react';
 import {BATCH_LABELS,batchSummary,deliveryBatches,downloadBatch} from '../export/batch.js';
 
-const time = date => new Date(date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const time = date => new Date(date).toLocaleString(t('zh-CN','en-US'),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 function SavedFile({file, onError}) {
   if (!browserLibrary) return <a href={file.url} download={file.name}>{file.name}</a>;
@@ -13,6 +14,8 @@ function SavedFile({file, onError}) {
   return <button className="button quiet" onClick={download}>{file.name}</button>;
 }
 
+const batchNames = {review:'Review proof',die:'Dieline',plates:'Finish plates',complete:'Draft batch',
+  cmyk:'CMYK',professional:'Clean CMYK',rigid:'Wrap and liner',foil:'Wrap plates',layout:'Layout'};
 function Batch({batch,revision}) {
   const [busy,setBusy]=useState(false), [error,setError]=useState('');
   const download=async()=>{
@@ -20,19 +23,19 @@ function Batch({batch,revision}) {
     try{await downloadBatch(batch);}catch(e){setError(e.message);}finally{setBusy(false);}
   };
   const saved=batch.revision, current=saved&&saved===revision;
-  const version=saved?(current?'当前修订 ':'历史修订 ')+saved.slice(0,8):'未保存草稿';
+  const version=saved?(current?t('当前修订 ','Current '):t('历史修订 ','Older '))+saved.slice(0,8):t('未保存草稿','Unsaved draft');
   return <article className="delivery-batch">
     <div className="delivery-row">
       <div>
-        <strong>{BATCH_LABELS[batch.kind]} · {version}</strong>
+        <strong>{t(BATCH_LABELS[batch.kind],batchNames[batch.kind] || batch.kind)} · {version}</strong>
         <span className="muted">　{time(batch.createdAt)}</span>
-        <div className={batch.failures.length||batch.warning?'delivery-block':''}>{batchSummary(batch)}</div>
+        <div className={batch.failures.length||batch.warning?'delivery-block':''}>{batchSummary(batch, t('zh','en'))}</div>
       </div>
-      {!!batch.files.length&&<button className="button" disabled={busy} onClick={download}>{busy?'正在打包…':batch.failures.length?'下载已有文件':'整批下载 ZIP'}</button>}
+      {!!batch.files.length&&<button className="button" disabled={busy} onClick={download}>{busy?t('正在打包…','Packing…'):batch.failures.length?t('下载已有文件','Download available files'):t('整批下载 ZIP','Download batch ZIP')}</button>}
     </div>
     {error&&<p className="delivery-block" role="alert">{error}</p>}
-    {batch.failures.map(({name,reason},i)=><p key={i} className="delivery-block">未完成 · {name}{reason?' · '+reason:''}</p>)}
-    {!current&&<p>{saved?'保存版本已变化，请重新导出本次修订。':'此批文件没有绑定保存修订，交付前请保存后重新导出。'}</p>}
+    {batch.failures.map(({name,reason},i)=><p key={i} className="delivery-block">{t('未完成 · ','Failed · ')}{name}{reason?' · '+reason:''}</p>)}
+    {!current&&<p>{saved?t('保存版本已变化，请重新导出本次修订。','This batch is out of date. Export again for the current revision.'):t('此批文件没有绑定保存修订，交付前请保存后重新导出。','This batch has no saved revision. Save and export again.')}</p>}
     <div className="delivery-files">
       {batch.files.map(file=><SavedFile key={file.id} file={file} onError={setError}/>)}
     </div>
@@ -64,21 +67,21 @@ export function DeliveryHistory({projectId,revision,latest}) {
   }
   const [last,...older]=batches;
   const legacy=records.filter(a=>!a.batch&&!a.proofOnly&&!a.production);
-  return <section className="delivery-box" aria-label="草案交付记录">
+  return <section className="delivery-box" aria-label={t('草案交付记录','Draft exports')}>
     <div className="delivery-row">
-      <h3>草案交付记录</h3>
-      <button className="button quiet" onClick={()=>setRefresh(n=>n+1)}>刷新清单</button>
+      <h3>{t('草案交付记录','Draft exports')}</h3>
+      <button className="button quiet" onClick={()=>setRefresh(n=>n+1)}>{t('刷新清单','Refresh')}</button>
     </div>
     {error&&<p role="alert" className="delivery-block">{error}</p>}
-    {last?<Batch key={last.id} batch={last} revision={revision}/>:<p>导出后可在这里逐项或整批下载，草案不用于生产。</p>}
+    {last?<Batch key={last.id} batch={last} revision={revision}/>:<p>{t('导出后可在这里逐项或整批下载，草案不用于生产。','Download files or batches here after export. Drafts require production checks.')}</p>}
     {!!older.length&&<details>
-      <summary>更早的批次 · {older.length} 批</summary>
+      <summary>{t('更早的批次 · ','Older batches · ')}{older.length} 批</summary>
       {older.map(b=><Batch key={b.id} batch={b} revision={revision}/>)}
     </details>}
     {!!legacy.length&&<details>
-      <summary>其他单独留存的文件 · {legacy.length} 份</summary>
+      <summary>{t('其他单独留存的文件 · ','Individual files · ')}{legacy.length} 份</summary>
       {legacy.map(a=><div key={a.id} className="delivery-history-row">
-        <span>{time(a.createdAt)} · {a.revision?.slice(0,8)||'未记录修订'}</span>
+        <span>{time(a.createdAt)} · {a.revision?.slice(0,8)||t('未记录修订','No revision')}</span>
         <SavedFile file={a} onError={setError}/>
       </div>)}
     </details>}

@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.11",
-  "sourceRevision": "1a2bbbf8f7af96014a4db201d9f9a1acee7ee20a",
-  "profileSha256": "e77086e2ae941f5796f6e6b5ef9c1ca979c286221c03d5542ca60976d892700b",
-  "lockSha256": "89d57de767d34c9f092ab231649a890fcd94d8009e60ac87d942c2ccc65b07a8",
+  "version": "1.0.0-rc.12",
+  "sourceRevision": "b09769aa71cc0d7931107d099e057c28178ec5c3",
+  "profileSha256": "ea0985805243d9e8879e13c1b65ae9f08663f83c09412608a91b8e36206a9488",
+  "lockSha256": "5db2584760222c829eab6b67953ef56567aff6a3ee0af3e134472878d096dda3",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -52,7 +52,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "4c07e391ea8edfc38e6e1d027d7377c4d87852f98bded49a6c4d935ac19450ed",
+  "treeSha256": "393cfee0bb1668d44b4b8e118ef9a49fcc5c7fbc4e7202249215caac6a3fb6cb",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -85,8 +85,8 @@
       "path": "app/index.html",
       "source": "index.html",
       "sourceSha256": "df358503210530ea436b3bfba1ab48ee4326777a7249c1f1777105dc6976778e",
-      "sha256": "d589806323c0f615ef11b1a8dde8b7a4c80d96925da78ad548f935c259ce737d",
-      "bytes": 712,
+      "sha256": "e17a22278422a292a71b78cef9dc4692b3a7ecdd10fb98602ec6b4936ac829d5",
+      "bytes": 707,
       "method": "edition",
       "license": "Local review only"
     },
@@ -2685,9 +2685,9 @@
     {
       "path": "app/src/App.jsx",
       "source": "src/App.jsx",
-      "sourceSha256": "27ef2729cf1c05f6417742d1e005feb561307a88840796e387c4c53af6c56fb2",
-      "sha256": "27ef2729cf1c05f6417742d1e005feb561307a88840796e387c4c53af6c56fb2",
-      "bytes": 18829,
+      "sourceSha256": "72d9cf11de821f842f8fa66f01ea5c49b48573915771f574f6c337eaf64f2918",
+      "sha256": "72d9cf11de821f842f8fa66f01ea5c49b48573915771f574f6c337eaf64f2918",
+      "bytes": 19943,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2748,18 +2748,18 @@
     {
       "path": "app/src/agent/workspace/FirstBrief.jsx",
       "source": "src/agent/workspace/FirstBrief.jsx",
-      "sourceSha256": "c38e92cba96b26dac123ee7041a42420dcb0afaa1233f867ca5993528fed626f",
-      "sha256": "c38e92cba96b26dac123ee7041a42420dcb0afaa1233f867ca5993528fed626f",
-      "bytes": 1123,
+      "sourceSha256": "d01bc8fe01665112236515885f28c838b6e302aa9eb2565f336c5021e3d2f15b",
+      "sha256": "d01bc8fe01665112236515885f28c838b6e302aa9eb2565f336c5021e3d2f15b",
+      "bytes": 1722,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/agent/workspace/WorkspaceConnection.jsx",
       "source": "src/agent/workspace/WorkspaceConnection.jsx",
-      "sourceSha256": "c99c88e77304f8eff71ae602183d2d91eddff385d141563617dbbbb1f673565b",
-      "sha256": "c99c88e77304f8eff71ae602183d2d91eddff385d141563617dbbbb1f673565b",
-      "bytes": 7809,
+      "sourceSha256": "a13b4c800861b3154ac7387d55da7465b0193992cb89d66ebaa5c97f77b3cc70",
+      "sha256": "a13b4c800861b3154ac7387d55da7465b0193992cb89d66ebaa5c97f77b3cc70",
+      "bytes": 12759,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2847,9 +2847,9 @@
     {
       "path": "app/src/creative/CreativePanel.jsx",
       "source": "src/creative/CreativePanel.jsx",
-      "sourceSha256": "9383ad766a83ed55ee194f2172c973ffa968fd3c8f3dfe245484b2307592aeae",
-      "sha256": "776bef756cecdcf100dfef3c7dbc537dc986c1565fc50c1d0eb9e7239a653cbb",
-      "bytes": 2211,
+      "sourceSha256": "3a0f46d97baa0bb9ccd07e7a2c5d45a5036beaa02b0b1012ad95e8789710c0f7",
+      "sha256": "cde5df2c16889ca2cbf5f5c8d8a7a57c58b18f8040a36d538ebb96ff1d94195a",
+      "bytes": 3330,
       "method": "edition",
       "license": "Local review only"
     },
@@ -2928,9 +2928,9 @@
     {
       "path": "app/src/design/artwork.js",
       "source": "src/design/artwork.js",
-      "sourceSha256": "af09e5b1d1e6af3f78df63c7116f248546747817ab29fe50c3c849d69c73fa6e",
-      "sha256": "af09e5b1d1e6af3f78df63c7116f248546747817ab29fe50c3c849d69c73fa6e",
-      "bytes": 8707,
+      "sourceSha256": "697463cccee57fb8a87bf6888f39ca82ee38d174764a8fc297f93c483f3e2bf5",
+      "sha256": "697463cccee57fb8a87bf6888f39ca82ee38d174764a8fc297f93c483f3e2bf5",
+      "bytes": 9043,
       "method": "copy",
       "license": "Local review only"
     },
@@ -3540,9 +3540,9 @@
     {
       "path": "app/src/export/batch.js",
       "source": "src/export/batch.js",
-      "sourceSha256": "ce7949d98f64279a11dc356adecd8d2d5e50bd1f076df5fde0fe8da67cd32d45",
-      "sha256": "400334d6a1b9deeeb70015c6fb5ad7459935808a65cb0375f4f06759e8d2ab92",
-      "bytes": 6709,
+      "sourceSha256": "09ea678cd55f536679c818fddc66cf5ffacf80b05c1f74bd32a9d38ae5048766",
+      "sha256": "f91008a9afaf4c089b6d14499bdbbd6a7c0fad25cd4a9073e0c455453cdc277c",
+      "bytes": 6939,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4269,9 +4269,9 @@
     {
       "path": "app/src/render3d/engine.js",
       "source": "src/render3d/engine.js",
-      "sourceSha256": "6331554fd57bf4a0cf0b66bfa9529acb5af036783a1a7e7f8eb2a76b45d38a84",
-      "sha256": "8ffd0ff5b132ac8e008627f7f84767c937415088d011b93e0cc292cd3e00f3cf",
-      "bytes": 64289,
+      "sourceSha256": "e4676730745d3c4c0a66525208b7292bc240a5526535d510758f36dfd7879e98",
+      "sha256": "34975960ce05616b076b9d8234f6a0267a35e68f922e5906cfbfb5e761d31bcb",
+      "bytes": 65546,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4746,9 +4746,9 @@
     {
       "path": "app/src/status/Notifications.jsx",
       "source": "src/status/Notifications.jsx",
-      "sourceSha256": "51a36745c380f3dfc8dfefa741b96b594091ea1c6cae9ede49adf87d5ea1e6d6",
-      "sha256": "51a36745c380f3dfc8dfefa741b96b594091ea1c6cae9ede49adf87d5ea1e6d6",
-      "bytes": 5096,
+      "sourceSha256": "61f09f9cbec16df55022bba059d26265e874e5e58f383232bdf6a1b749bdeeb9",
+      "sha256": "61f09f9cbec16df55022bba059d26265e874e5e58f383232bdf6a1b749bdeeb9",
+      "bytes": 10156,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4773,27 +4773,27 @@
     {
       "path": "app/src/ui/BoxDimensions.jsx",
       "source": "src/ui/BoxDimensions.jsx",
-      "sourceSha256": "e93ec40fa836a2786d64adc6e4030f575da1f491aa99e0b288145b1d2b0c5305",
-      "sha256": "e93ec40fa836a2786d64adc6e4030f575da1f491aa99e0b288145b1d2b0c5305",
-      "bytes": 2094,
+      "sourceSha256": "70d51285b9fcc45b077186c7d75c13a97a0e7b00d91de6126aef32219eb9bfad",
+      "sha256": "70d51285b9fcc45b077186c7d75c13a97a0e7b00d91de6126aef32219eb9bfad",
+      "bytes": 4676,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/BoxTypeChooser.jsx",
       "source": "src/ui/BoxTypeChooser.jsx",
-      "sourceSha256": "089b13465a61fa16ba61f4d953dbedb227ed71a2a404d36af8b94558b7439dde",
-      "sha256": "66ae000f541ed227955f176481b71d3cd57d61a69b5c3aa583431287f537856b",
-      "bytes": 10792,
+      "sourceSha256": "a55801dbe0b364bfd9e2d3a66ef76f41de7bd6946b7e8c2ab979c4bc761c53b8",
+      "sha256": "4e2f7e857ebac44862104c5c7ccb55ffec2d152891835a112627d2de6f357c26",
+      "bytes": 15300,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/BoxTypePreview.jsx",
       "source": "src/ui/BoxTypePreview.jsx",
-      "sourceSha256": "b698ad149a631573454f79d9c2141bb3147c786d462143a957fbce33f9a15b43",
-      "sha256": "b698ad149a631573454f79d9c2141bb3147c786d462143a957fbce33f9a15b43",
-      "bytes": 8584,
+      "sourceSha256": "f23cf8fe3e136f129f51e9fabf34191f9bc37db3b78c2bb242980538e1e047b1",
+      "sha256": "f23cf8fe3e136f129f51e9fabf34191f9bc37db3b78c2bb242980538e1e047b1",
+      "bytes": 8780,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4809,27 +4809,27 @@
     {
       "path": "app/src/ui/DeliveryHistory.jsx",
       "source": "src/ui/DeliveryHistory.jsx",
-      "sourceSha256": "369996d6cb50fd11043bca05882169c589fc582058cac4b4eab23bc3055ffd3e",
-      "sha256": "369996d6cb50fd11043bca05882169c589fc582058cac4b4eab23bc3055ffd3e",
-      "bytes": 4422,
+      "sourceSha256": "4f8288da6cf68d9027bedba585491c1cabd10cb47b8a758ce72bb5173c28af4c",
+      "sha256": "4f8288da6cf68d9027bedba585491c1cabd10cb47b8a758ce72bb5173c28af4c",
+      "bytes": 5214,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/DesignView.jsx",
       "source": "src/ui/DesignView.jsx",
-      "sourceSha256": "2b1f3230555978af5cb4388e6b454fc217d9e8ec86ab7521a47884561fb4b3eb",
-      "sha256": "58b4636ce00969f929d4cceefc5bfff81447580709176bcf1b6902f505f45af8",
-      "bytes": 26026,
+      "sourceSha256": "3c940ccc46a1ba751b1afd3cf1ab91f58566c90ea1d439ebef19d15615899059",
+      "sha256": "b4bf652bcfa3d1268dd5ddefa121be9181aa2c7a288568daded64056df57f2c9",
+      "bytes": 28563,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/Dialog.jsx",
       "source": "src/ui/Dialog.jsx",
-      "sourceSha256": "37e07e141816908f992da335192a208ab70931062b13b6fdb23aa769a62e2909",
-      "sha256": "37e07e141816908f992da335192a208ab70931062b13b6fdb23aa769a62e2909",
-      "bytes": 824,
+      "sourceSha256": "d436839ed66c4d4ff3c886168d28e4436e06c4b731aa7d599ea731c13ce1067f",
+      "sha256": "d436839ed66c4d4ff3c886168d28e4436e06c4b731aa7d599ea731c13ce1067f",
+      "bytes": 869,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4845,18 +4845,18 @@
     {
       "path": "app/src/ui/FinishGroup.jsx",
       "source": "src/ui/FinishGroup.jsx",
-      "sourceSha256": "34174fc9be9c461bc28fbc129ffa2977c204bdb3c815aba169be43bb9193c1bb",
-      "sha256": "34174fc9be9c461bc28fbc129ffa2977c204bdb3c815aba169be43bb9193c1bb",
-      "bytes": 3924,
+      "sourceSha256": "f68e86ed533a4e91e2acf1055eee4dd81b79f71394e9cd94acf157402f79ce69",
+      "sha256": "f68e86ed533a4e91e2acf1055eee4dd81b79f71394e9cd94acf157402f79ce69",
+      "bytes": 4655,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/LayerNavigator.jsx",
       "source": "src/ui/LayerNavigator.jsx",
-      "sourceSha256": "91cfae287453d5c286209ce420ea0b3954dbb1b6005361482d2d6f0ee2ff09cf",
-      "sha256": "3d541190aaa4e134b99628078b520887e249e32e792aa74611da760e9e5c9a3f",
-      "bytes": 9734,
+      "sourceSha256": "d06f213552b57054aa5b3e50bad6f9fab7a081ade5ccb46fd6236bdd7c50c11c",
+      "sha256": "446553a227726fd3b31cfbd4ad0d0d7ceb9a20202933bfa4c832e0677a65ac10",
+      "bytes": 12097,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4890,18 +4890,18 @@
     {
       "path": "app/src/ui/MaterialInspector.jsx",
       "source": "src/ui/MaterialInspector.jsx",
-      "sourceSha256": "5502a178d24bf1651e207ff1f0f59a69f1ebde40d40912cced584cbf0f72f650",
-      "sha256": "5502a178d24bf1651e207ff1f0f59a69f1ebde40d40912cced584cbf0f72f650",
-      "bytes": 8922,
+      "sourceSha256": "9afe1f7bf4eac5296fe51281b786100c5a27681b8246554dbfb9c5e4f9529dc7",
+      "sha256": "9afe1f7bf4eac5296fe51281b786100c5a27681b8246554dbfb9c5e4f9529dc7",
+      "bytes": 11121,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/OutputView.jsx",
       "source": "src/ui/OutputView.jsx",
-      "sourceSha256": "8671cbf11d897a26f88f5e60dc88995c49bba044814c0439b7195386c8c48d2f",
-      "sha256": "429c6587b1809f68ec9e96537255747c018697b8579adb1fddcb988fdefaa2c6",
-      "bytes": 16224,
+      "sourceSha256": "e4ec72e2eab76f12105a32cfdcad83ef9208dc0897e79a529dd1d1e0a99c0ecf",
+      "sha256": "636e63fde77b74271bded6392c45c1c3b03d2b08ab5a566f09f3f66dd86f0b62",
+      "bytes": 17392,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4909,17 +4909,17 @@
       "path": "app/src/ui/PressPack.jsx",
       "source": "src/ui/PressPack.jsx",
       "sourceSha256": "02ffadaf4ac55a5a108aebc1d593dbd6f976f3c268978d26f9955d74d6097ff9",
-      "sha256": "0a15492e2d1a28cd40f5e0a16d0975659422aa6969e64d9ee72439cee72ebee8",
-      "bytes": 6184,
+      "sha256": "80a6f8809c207c97857c2333d3dad6040eb6d4c8f5e08e52e32b984734b077e2",
+      "bytes": 6986,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/PreviewLoading.jsx",
       "source": "src/ui/PreviewLoading.jsx",
-      "sourceSha256": "9d05b8d5f41547697ebe78c8047db38b7853002dbbc51303958227eea3bea429",
-      "sha256": "9d05b8d5f41547697ebe78c8047db38b7853002dbbc51303958227eea3bea429",
-      "bytes": 398,
+      "sourceSha256": "5c6d967ef5f7ee477476972728d46937be91c799019ad8bc76a871fb023532b1",
+      "sha256": "5c6d967ef5f7ee477476972728d46937be91c799019ad8bc76a871fb023532b1",
+      "bytes": 556,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4935,9 +4935,9 @@
     {
       "path": "app/src/ui/ProjectHome.jsx",
       "source": "src/ui/ProjectHome.jsx",
-      "sourceSha256": "00386325befd686d401bf378a8ce4b56b21557cbbcf5a769e221a1e0e231fbf6",
-      "sha256": "00386325befd686d401bf378a8ce4b56b21557cbbcf5a769e221a1e0e231fbf6",
-      "bytes": 8041,
+      "sourceSha256": "a541dda8ccca7be5ed2587b1a134efd4bcb816e280ecbd232ed3e40579f18a1c",
+      "sha256": "a541dda8ccca7be5ed2587b1a134efd4bcb816e280ecbd232ed3e40579f18a1c",
+      "bytes": 9171,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4953,9 +4953,9 @@
     {
       "path": "app/src/ui/ReviewControls.jsx",
       "source": "src/ui/ReviewControls.jsx",
-      "sourceSha256": "df1c4f897a79a92727c21e5431e12ce62d012f59f895fc1288a0dd1740f52785",
-      "sha256": "df1c4f897a79a92727c21e5431e12ce62d012f59f895fc1288a0dd1740f52785",
-      "bytes": 1224,
+      "sourceSha256": "d93ff5c3f6677fde53cf893f988ae7acb1eae5cd444f40b5fa93856c9ee4f91b",
+      "sha256": "d93ff5c3f6677fde53cf893f988ae7acb1eae5cd444f40b5fa93856c9ee4f91b",
+      "bytes": 1568,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4971,18 +4971,18 @@
     {
       "path": "app/src/ui/SheetCanvas.jsx",
       "source": "src/ui/SheetCanvas.jsx",
-      "sourceSha256": "6645c31f0cf21592ac39896868822eac389ee907c0ffd1fcfa7c07303228e74c",
-      "sha256": "70c160668497c7ded40b8155f642ace1aa13ddc786c2619a8ff0d9dd92724aac",
-      "bytes": 36402,
+      "sourceSha256": "9337c512948f6893415082d0f0c1906dae64fc3965a923001f5e0bac993e5942",
+      "sha256": "393bad1c47f96b238b61b815666e69bf5bbfad031318423f714ad059ab2e96db",
+      "bytes": 36921,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/SheetDisplayPanel.jsx",
       "source": "src/ui/SheetDisplayPanel.jsx",
-      "sourceSha256": "a02b8ea1144ace000e2088f90fa7c4ee748c92f06814ba5d5bf0e846db57cf7a",
-      "sha256": "a02b8ea1144ace000e2088f90fa7c4ee748c92f06814ba5d5bf0e846db57cf7a",
-      "bytes": 2124,
+      "sourceSha256": "e7b4b1172c4246bfd0d6b5554c910057a48b9780a5631bda4cfe9d8121fc7ea8",
+      "sha256": "e7b4b1172c4246bfd0d6b5554c910057a48b9780a5631bda4cfe9d8121fc7ea8",
+      "bytes": 2796,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4998,27 +4998,27 @@
     {
       "path": "app/src/ui/StructureView.jsx",
       "source": "src/ui/StructureView.jsx",
-      "sourceSha256": "f76d115bc7846e49189a2a681fd97242ab4ceab9a96b2359e20271445eac1c7a",
-      "sha256": "ec481a6b01548e425014bae50b0e4a079786e83f898130b8c025e4eda26c0a28",
-      "bytes": 29155,
+      "sourceSha256": "9c964fe92f6417d267a17685a9f8d1e3b641f7384ccc4fd014eec67f09945cef",
+      "sha256": "b5e7cd9dc46812a26e3b45462449b6e898774a8e7d93606112773280e897aa1c",
+      "bytes": 34520,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/ThreeView.jsx",
       "source": "src/ui/ThreeView.jsx",
-      "sourceSha256": "d2f9ae995ce61305b4f35a8ba8a2e4a2333e49f185917212a72d7475be3da111",
-      "sha256": "4d31bc89aafa6a99d0ff55d2ad1210bd343b76920e4399bf9cadbfb635f41752",
-      "bytes": 21648,
+      "sourceSha256": "2dbab8809540e67f500781ad85d89cc76aa7f2d63a1d8a34733e8a0ecad6eb3e",
+      "sha256": "4816a97cd7d48a14b234da3801cb189d3dd6b6103a0458b8e0033b3977f6c55d",
+      "bytes": 22972,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/WorkspaceTools.jsx",
       "source": "src/ui/WorkspaceTools.jsx",
-      "sourceSha256": "c10c01907974058787be4def746610afc02e82c7e8cee2f3b611a2baca737bda",
-      "sha256": "c10c01907974058787be4def746610afc02e82c7e8cee2f3b611a2baca737bda",
-      "bytes": 1888,
+      "sourceSha256": "63ca2a8d2f408e5dc599acede582137aad158f12c71ab88c02152a9dd3ba424f",
+      "sha256": "63ca2a8d2f408e5dc599acede582137aad158f12c71ab88c02152a9dd3ba424f",
+      "bytes": 2137,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5046,6 +5046,15 @@
       "sourceSha256": "6e51ca77a4235bf4f9af44fd4f009b5481042c59152a51896afce17a00bf662d",
       "sha256": "6e51ca77a4235bf4f9af44fd4f009b5481042c59152a51896afce17a00bf662d",
       "bytes": 352,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
+      "path": "app/src/ui/language.js",
+      "source": "src/ui/language.js",
+      "sourceSha256": "e150ed2015a49c4bf02fd4c07a08d24584ee11cfc1f0572010c286d6f80b0a25",
+      "sha256": "e150ed2015a49c4bf02fd4c07a08d24584ee11cfc1f0572010c286d6f80b0a25",
+      "bytes": 2748,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5685,6 +5694,15 @@
       "sourceSha256": "16db6111652eef39333572d07a10330adca798ea2954e0ee71fb4069db3a49fc",
       "sha256": "16db6111652eef39333572d07a10330adca798ea2954e0ee71fb4069db3a49fc",
       "bytes": 12013,
+      "method": "copy",
+      "license": "Local review only"
+    },
+    {
+      "path": "app/tests/workspace-language.test.mjs",
+      "source": "tests/workspace-language.test.mjs",
+      "sourceSha256": "99d55101cf47c9a5a273de0a926930a1b612339ef48afb6a891a0e0546af3824",
+      "sha256": "99d55101cf47c9a5a273de0a926930a1b612339ef48afb6a891a0e0546af3824",
+      "bytes": 2391,
       "method": "copy",
       "license": "Local review only"
     },

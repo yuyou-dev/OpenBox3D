@@ -10,7 +10,7 @@ import { layerNameOf } from '../design/layers.js';
 import { BoxTypePreview } from './BoxTypePreview.jsx';
 import { RULE_REVIEW_LABELS } from '../manufacturing/ruleReview.js';
 import { Dialog } from './Dialog.jsx';
-
+import { t, templateLabel, faceLabel } from './language.js';
 const tabs = [
   ['simple','精选纸盒','从款式开始'],
   ['archive','归档盒型',`${BOX_CATALOG.length-featuredIds.length} 款 · 显式选用`],
@@ -19,16 +19,52 @@ const tabs = [
 const idOf = e=>e.tplId || e.id;
 const includes = (e,id)=>idOf(e)===id || e.variants?.some(v=>v.tpl===id);
 
+const featured = {
+  carton: ['Tuck boxes', 'Tea · Fragrance · Snacks · Retail', 'Keep artwork clear of tabs, the glue flap, folds and the window. Window film is not included.'],
+  sleeve: ['Open sleeve', 'Coffee · Bands · Inner boxes', 'Keep the seam and open edges clear. L runs along the sleeve. W and H are inside dimensions.'],
+  slide: ['Drawer box', 'Gifts · Stationery', 'Avoid the seam, tray tabs and sliding surfaces. The drawer slides along L.'],
+  cover: ['Lid and base', 'Gifts · Treats · Collectibles', 'Keep fine lines clear of the corners and overlap. The lid and base are cut separately.']
+};
+const options = {
+  直插:'Straight tuck', 反插:'Reverse tuck', 直插圆窗:'Straight tuck · round window', 反插圆窗:'Reverse tuck · round window',
+  标准茶盒:'Tea box', 窄高香氛:'Tall fragrance', 近方点心:'Square snack box',
+  全包:'Full sleeve', 窄腰封:'Belly band', 横向抽拉:'Wide drawer', 横向礼盒:'Wide gift box'
+};
+const optionName = option => t(option.name, options[option.name] || option.name);
+const cardName = e => e.group && e.name===e.group.name ? t(e.name,featured[e.group.id][0]) : templateLabel(e.name);
+const face = id => faceLabel(panelName(id));
+
+// Keep the catalog, template IDs and saved projects independent of display language.
+function searchEntry(entry) {
+  const group = assortmentOf(entry.tplId);
+  if (!group) return entry;
+  const variant = group.variants.find(v=>v.tpl===entry.tplId);
+  return {...entry, aliases:[...entry.aliases,templateLabel(entry.name),...featured[group.id].slice(0,2),
+    optionName(variant),...group.styles.map(optionName)]};
+}
+
+export function fitMessage(issue) {
+  const messages = {
+    '圆孔到板边至少保留 5 mm；请缩小孔径、偏移或孔距，或增大目标板件':'Leave at least 5 mm around the window. Reduce the diameter or offset, or enlarge the panel.',
+    '请填写支撑物的三项正数外尺寸':'Enter three positive dimensions for the inner box or product.',
+    '截面没有正套合余量，请增大 W 或 H':'The sleeve needs clearance. Its inside width and height must exceed the product dimensions.',
+    '腰封轴向长度必须小于支撑物长度':'The band must be shorter than the product.',
+    '全包长度小于支撑物长度':'The full sleeve is shorter than the product.',
+    '糊口超过粘合面或没有有效粘合长度':'Check the glue flap width and seam length.'
+  };
+  return t(issue, messages[issue] || `Check the structure before continuing. ${issue}`);
+}
+
 function StructureImpact({change,current}) {
   const {layers,g}=change;
   const holes=layers.filter(l=>holeConflicts(l,g).length);
   const moved=layers.filter((l,i)=>l!==current.layers[i]);
-  const layerList=items=>items.map(l=>`${layerNameOf(l)} (#${layerDomId(l.id)})`).join('、');
+  const layerList=items=>items.map(l=>`${layerNameOf(l)} (#${layerDomId(l.id)})`).join(t('、',', '));
   return <>
-    <p>阅读方向 · {g.panels.map(p=>`${panelName(p.panelId)} ${({top:'↑',left:'←',right:'→',bottom:'↓'})[p.up] || '待核对'}`).join(' · ')}</p>
-    {!!g.holes?.length && <p>开孔 · {g.holes.map(h=>`${panelName(h.panelId)} ${h.id}`).join('、')}，保留孔边安全距离。</p>}
-    {!!holes.length && <p role="alert" className="fit-issue">外框进入开孔避让区 · {layerList(holes)}，图片透明留空可在保存后预检核对。</p>}
-    {!!layers.length && <details><summary>{moved.length} 层随结构调整 · 共 {layers.length} 层</summary>{layers.map((l,i)=><p key={layerDomId(l.id)}>{layerList([l])} · {panelName(current.layers[i].panelId)}{moved.includes(l)?` → ${panelName(l.panelId)}`:l.locked?' · 已锁定，坐标不变':' · 不变'}</p>)}</details>}
+    <p>{t('阅读方向','Reading direction')} · {g.panels.map(p=>`${face(p.panelId)} ${({top:'↑',left:'←',right:'→',bottom:'↓'})[p.up] || t('待核对','Check')}`).join(' · ')}</p>
+    {!!g.holes?.length && <p>{t('开孔','Cutouts')} · {g.holes.map(h=>`${face(h.panelId)} ${h.id}`).join(t('、',', '))}{t('，保留孔边安全距离。','. Keep artwork away from the edges.')}</p>}
+    {!!holes.length && <p role="alert" className="fit-issue">{t('外框进入开孔避让区','Bounds overlap a cutout margin')} · {layerList(holes)}{t('，图片透明留空可在保存后预检核对。','. Save and run preflight to check transparent areas.')}</p>}
+    {!!layers.length && <details><summary>{t(`${moved.length} 层随结构调整 · 共 ${layers.length} 层`,`Layers adjusted · ${moved.length} of ${layers.length}`)}</summary>{layers.map((l,i)=><p key={layerDomId(l.id)}>{layerList([l])} · {face(current.layers[i].panelId)}{moved.includes(l)?` → ${face(l.panelId)}`:l.locked?t(' · 已锁定，坐标不变',' · Locked in place'):t(' · 不变',' · Unchanged')}</p>)}</details>}
   </>;
 }
 
@@ -39,10 +75,13 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
   const [family,setFamily]=useState('all'), [availability,setAvailability]=useState('all');
   const [page,setPage]=useState(0), [mode,setMode]=useState('three');
   const [styleId,setStyleId]=useState(''), [support,setSupport]=useState(current?.sleeveFit?.supportMm || ['','','']);
-  const entries=useMemo(()=>filterBoxCatalog(BOX_CATALOG,{tab,category,query,family,availability}),[tab,category,query,family,availability]);
+  const language=t('zh','en');
+  const entries=useMemo(()=>filterBoxCatalog(language==='en' && tab==='simple' && query.trim() ? BOX_CATALOG.map(searchEntry) : BOX_CATALOG,
+    {tab,category,query,family,availability}),[tab,category,query,family,availability,language]);
   const entry=entries.find(e=>includes(e,selected)) || entries[0];
   const choice=entry && (includes(entry,selected)?selected:idOf(entry));
   const candidate=entry && (boxCatalogEntryOf(choice)||entry);
+  const title=templateLabel(candidate?.name);
   const group=entry?.group;
   const retain=group && group===assortmentOf(current?.tpl);
   const style=group?.styles.find(p=>p.id===styleId) || (retain ? undefined : group?.styles[0]);
@@ -71,49 +110,51 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
   function select(e) { setSelected(idOf(e)); setStyleId(''); }
   return <div className="chooser">
     <div className={tab==='simple'?'featured-filters':undefined}>
-    <div className="chooser-tabs" role="group" aria-label="设计起点">{tabs.map(([id,title,desc])=>
+    <div className="chooser-tabs" role="group" aria-label={t('设计起点','Choose a starting point')}>{t(tabs,[
+      ['simple','Featured','7 designs'], ['archive','Archive','Chinese'], ['custom','Specialty','Chinese']
+    ]).map(([id,title,desc])=>
       <button key={id} aria-pressed={tab===id} onClick={()=>filterTab(id)}><strong>{title}</strong><span>{desc}</span></button>)}</div>
     <div className="chooser-filters">
-      <input aria-label="搜索盒型" placeholder="搜索名称、用途或编号" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);setStyleId('');}} />
-      {tab!=='simple' && <select aria-label="制造体系" value={category} onChange={e=>{setCategory(e.target.value);setPage(0);}}>
-        <option value="all">全部制造体系</option>{PRODUCT_CLASSES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+      <input aria-label={t('搜索盒型','Search boxes')} placeholder={t('搜索名称、用途或编号',tab==='simple'?'Search by name, use or ID':'Search in Chinese or by ID')} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);setStyleId('');}} />
+      {tab!=='simple' && <select aria-label={t('制造体系','Box type')} value={category} onChange={e=>{setCategory(e.target.value);setPage(0);}}>
+        <option value="all">{t('全部制造体系','All box types')}</option>{PRODUCT_CLASSES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
     </div>
     </div>
-    {tab!=='simple' && <details><summary>高级筛选</summary><div className="chooser-filters">
-      <select aria-label="结构家族" value={family} onChange={e=>{setFamily(e.target.value);setPage(0);}}><option value="all">全部结构家族</option>{STRUCTURAL_FAMILIES.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select>
-      <select aria-label="可用状态" value={availability} onChange={e=>{setAvailability(e.target.value);setPage(0);}}><option value="all">全部可用状态</option><option value="available">软件可创建</option><option value="planned">规划中 · 不可创建</option></select>
+    {tab!=='simple' && <details><summary>{t('高级筛选','Advanced filters · Chinese')}</summary><div className="chooser-filters">
+      <select aria-label={t('结构家族','Structure family')} value={family} onChange={e=>{setFamily(e.target.value);setPage(0);}}><option value="all">{t('全部结构家族','All families')}</option>{STRUCTURAL_FAMILIES.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select>
+      <select aria-label={t('可用状态','Availability')} value={availability} onChange={e=>{setAvailability(e.target.value);setPage(0);}}><option value="all">{t('全部可用状态','All statuses')}</option><option value="available">{t('软件可创建','Available')}</option><option value="planned">{t('规划中 · 不可创建','Planned · unavailable')}</option></select>
     </div></details>}
     <div className="chooser-body"><div className="chooser-list">
       <div className={`preset-grid${tab==='simple'?' featured-grid':''}`}>
         {entries.slice(page*8,page*8+8).map(e=><button key={e.id} className={`preset-card${entry===e?' selected':''}`} aria-pressed={entry===e} onClick={()=>select(e)}>
-          <BoxTypePreview tpl={e.tplId} label={e.name} height={group?112:108} mode="three" preview3dUrl={e.preview3dUrl} compact />
-          <strong>{e.name}</strong>{e.group && <span>{e.group.uses.join(' · ')}</span>}
+          <BoxTypePreview tpl={e.tplId} label={cardName(e)} height={group?112:108} mode="three" preview3dUrl={e.preview3dUrl} compact />
+          <strong>{cardName(e)}</strong>{e.group && <span>{t(e.group.uses.join(' · '),featured[e.group.id][1])}</span>}
         </button>)}
       </div>
-      {!entries.length && <p className="notice">没有匹配盒型，请调整筛选{tab==='simple'?'或切换到归档盒型':''}。</p>}
+      {!entries.length && <p className="notice">{t(`没有匹配盒型，请调整筛选${tab==='simple'?'或切换到归档盒型':''}。`,tab==='simple'?'No matches. Try a different search or open the archive.':'No matches. Try a different search or filter.')}</p>}
       {entries.length>8 && <div className="pagination">
-        <button className="button" disabled={!page} onClick={()=>setPage(p=>p-1)}>上一页</button><span>{page+1} / {Math.ceil(entries.length/8)} · {entries.length} 款</span>
-        <button className="button" disabled={(page+1)*8>=entries.length} onClick={()=>setPage(p=>p+1)}>下一页</button>
+        <button className="button" disabled={!page} onClick={()=>setPage(p=>p-1)}>{t('上一页','Previous')}</button><span>{page+1} / {Math.ceil(entries.length/8)} · {entries.length} {t('款','designs')}</span>
+        <button className="button" disabled={(page+1)*8>=entries.length} onClick={()=>setPage(p=>p+1)}>{t('下一页','Next')}</button>
       </div>}
       {group && <div className="style-choices">
-        {entry.variants.length>1 && <div role="group" aria-label="结构款型">{entry.variants.map(v=><button className="button" key={v.tpl} aria-pressed={tpl===v.tpl} onClick={()=>setSelected(v.tpl)}>{v.name}</button>)}</div>}
-        {(group.styles.length>1 || retain) && <div role="group" aria-label="尺寸款式">
-          {retain && <button className="button" aria-pressed={!style} onClick={()=>setStyleId('')}>保留当前尺寸</button>}
-          {group.styles.map(p=><button className="button" key={p.id} aria-pressed={style===p} onClick={()=>setStyleId(p.id)}>{p.name}</button>)}
+        {entry.variants.length>1 && <div role="group" aria-label={t('结构款型','Box style')}>{entry.variants.map(v=><button className="button" key={v.tpl} aria-pressed={tpl===v.tpl} onClick={()=>setSelected(v.tpl)}>{optionName(v)}</button>)}</div>}
+        {(group.styles.length>1 || retain) && <div role="group" aria-label={t('尺寸款式','Size preset')}>
+          {retain && <button className="button" aria-pressed={!style} onClick={()=>setStyleId('')}>{t('保留当前尺寸','Keep current size')}</button>}
+          {group.styles.map(p=><button className="button" key={p.id} aria-pressed={style===p} onClick={()=>setStyleId(p.id)}>{optionName(p)}</button>)}
         </div>}
-        {style?.support && <fieldset><legend>支撑物外尺寸 · mm</legend>{['轴向长','宽','高'].map((label,i)=><label key={label}>{label}<input type="number" min="0.1" step="0.1" value={support[i]} onChange={e=>setSupport(support.map((v,k)=>i===k?e.target.value:v))}/></label>)}</fieldset>}
-        {group.packing==='wrap' && <p>需有内盒或产品支撑。截面需有正余量，须试滑并核对糊口。</p>}
+        {style?.support && <fieldset><legend>{t('支撑物外尺寸','Inner box or product dimensions')} · mm</legend>{t(['轴向长','宽','高'],['Length','Width','Height']).map((label,i)=><label key={i}>{label}<input type="number" min="0.1" step="0.1" value={support[i]} onChange={e=>setSupport(support.map((v,k)=>i===k?e.target.value:v))}/></label>)}</fieldset>}
+        {group.packing==='wrap' && <p>{t('需有内盒或产品支撑。截面需有正余量，须试滑并核对糊口。','Use an inner box or product for support. Allow clearance, test the fit and check the glue seam.')}</p>}
       </div>}
     </div><aside className="preset-detail">{candidate && <>
-      <div className="segmented" role="group" aria-label="盒型预览方式">{[['three','成型'],['two','展开']].map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</div>
-      <BoxTypePreview tpl={tpl} label={candidate.name} height={176} mode={mode} parameters={box} change={change} preview3dUrl={previewUrl} />
-      <h3>{candidate.name}</h3>
-      {proportion && <p className="choice-size">{proportion.L} × {proportion.W} × {proportion.H} mm{retain && !style && mode==='three'?' · 成型为参考比例':''}</p>}
-      {issue && <p role="alert" className="fit-issue">{issue}</p>}
+      <div className="segmented" role="group" aria-label={t('盒型预览方式','Box preview')}>{[['three',t('成型','Folded')],['two',t('展开','Flat')]].map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</div>
+      <BoxTypePreview tpl={tpl} label={title} height={176} mode={mode} parameters={box} change={change} preview3dUrl={previewUrl} />
+      <h3>{title}</h3>
+      {proportion && <p className="choice-size">{proportion.L} × {proportion.W} × {proportion.H} mm{retain && !style && mode==='three'?t(' · 成型为参考比例',' · Approximate proportions'):''}</p>}
+      {issue && <p role="alert" className="fit-issue">{fitMessage(issue)}</p>}
       {change && <StructureImpact change={change} current={current} />}
-      {selectionStatus(tpl)==='candidate' && <p className="fit-issue">候选结构 · 装配待核定</p>}
-      <p>{group?.id==='carton' && !group.variants.find(v=>v.tpl===tpl)?.window ? '图文请避开插舌、糊口和折边。' : group?.avoid || candidate.summary}</p>
-      <details open={!group}><summary>材料与结构依据</summary>
+      {selectionStatus(tpl)==='candidate' && <p className="fit-issue">{t('候选结构 · 装配待核定','Candidate structure · assembly unverified')}</p>}
+      <p>{group?.id==='carton' && !group.variants.find(v=>v.tpl===tpl)?.window ? t('图文请避开插舌、糊口和折边。','Keep artwork clear of tabs, the glue flap and folds.') : group ? t(group.avoid,featured[group.id][2]) : candidate.summary}</p>
+      <details open={!group}><summary>{t('材料与结构依据','Materials and structure · Chinese')}</summary>
         <p>{candidate.materialSystems?.map(id=>MATERIAL_SYSTEMS.find(m=>m.id===id)?.name || id).join('、')} · {candidate.useCases?.join('、')}</p>
         <p>{candidate.summary}</p><p>{group?.assembly.join(' → ')}</p>{group && <p>不适用 · {group.exclude}</p>}
         <p className="muted">{candidate.sourceScope || '目录结构参考'}</p><p className="muted">{standardLabelOf(candidate)}</p>
@@ -121,16 +162,16 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
       </details>
     </>}</aside></div>
     <div className="chooser-footer">
-      {creating && <label>项目名称<input maxLength={60} placeholder={candidate?.name || '新项目'} value={name} onChange={e=>setName(e.target.value)} /></label>}
-      <button className="button primary" disabled={busy || !!issue || !box || candidate?.availability!=='available'} onClick={()=>onConfirm(tpl,name.trim() || candidate.name,{box,change})}>
-        {busy?'正在创建…':`${creating?'新建':'使用'} · ${candidate?.name || '请选择盒型'}`}
+      {creating && <label>{t('项目名称','Project name')}<input maxLength={60} placeholder={title || t('新项目','New project')} value={name} onChange={e=>setName(e.target.value)} /></label>}
+      <button className="button primary" disabled={busy || !!issue || !box || candidate?.availability!=='available'} onClick={()=>onConfirm(tpl,name.trim() || title,{box,change})}>
+        {busy?t('正在创建…','Creating…'):`${creating?t('新建','Create'):t('使用','Apply')} · ${title || t('请选择盒型','Choose a box')}`}
       </button>
     </div>
   </div>;
 }
 export function BoxTypeChooserDialog({onClose,creating,...props}) {
-  return <Dialog title={creating?'从什么盒子开始？':'选择包装结构'} wide onClose={onClose}>
-    {!creating && <p className="muted">切换会重新放置未锁定图稿，清除结构线编辑。确认前请检查朝向和避让区，应用后可撤销。</p>}
+  return <Dialog title={creating?t('从什么盒子开始？','Choose a box to start'):t('选择包装结构','Choose a box type')} wide onClose={onClose}>
+    {!creating && <p className="muted">{t('切换会重新放置未锁定图稿，清除结构线编辑。确认前请检查朝向和避让区，应用后可撤销。','Switching repositions unlocked artwork and clears dieline edits. Check orientation and margins first. You can undo the change.')}</p>}
     <BoxTypeChooser {...props} creating={creating} />
   </Dialog>;
 }

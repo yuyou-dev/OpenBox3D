@@ -193,3 +193,27 @@ test('the local picker reuses the shared algorithms and only accepts explicit ma
     assert.equal(api[name], masks[name], name);
   await assert.rejects(extractSemanticMaskCandidates({ sourceImage, files: [{}], mode: 'auto' }), /蒙版类型/);
 });
+
+test('a language link opens the requested edition and both briefs stay local and versioned', async () => {
+  const {initialLanguage, product} = await import('../src/config/product.js');
+  const {setLanguage} = await import('../src/ui/language.js');
+  assert.equal(initialLanguage('en','zh','zh-CN'),'en');
+  assert.equal(initialLanguage('zh','en','en-US'),'zh');
+  assert.equal(initialLanguage(null,'zh','en-US'),'zh');
+  assert.equal(initialLanguage('other',null,'en-GB'),'en');
+  assert.equal(initialLanguage(null,null,'zh-TW'),'zh');
+  const zh = product.designBrief();
+  assert.ok(zh.includes(product.version) && zh.includes('春涧') && zh.includes('烫金'));
+  try {
+    setLanguage('en');
+    const brief = product.designBrief();
+    assert.ok(brief.includes(product.version) && brief.includes('春涧') && brief.includes('gold foil'));
+    assert.doesNotMatch(brief,/data:|https?:|file:|\/home\//);
+    assert.match(product.briefNote,/agent/);
+    const target = {id:'main',role:'target',source:'data:image/png;base64,AAAA',purpose:'春涧'};
+    const english = referencePrompt([target],'en');
+    assert.equal(english,'Reference 1 · Main image · 春涧');
+    assert.doesNotMatch(english,/data:|base64/);
+  } finally { setLanguage('zh'); }
+  assert.equal(product.designBrief(),zh);
+});

@@ -23,9 +23,36 @@ import {manufacturingConnectionsOf} from '../manufacturing/connections.js';
 import { ruleReviewOf, RULE_REVIEW_LABELS } from '../manufacturing/ruleReview.js';
 import {manufacturingZonesOf} from '../manufacturing/overlays.js';
 import {ManufacturingEngineeringPanel} from './ManufacturingEngineeringPanel.jsx';
-import { BoxTypeChooserDialog } from './BoxTypeChooser.jsx';
+import { BoxTypeChooserDialog, fitMessage } from './BoxTypeChooser.jsx';
 import { ST, Block, Toggle, NumField, Note, KV, selectSt, btnSt } from './widgets.jsx';
-import { commitDimension } from './BoxDimensions.jsx';
+import { commitDimension, dimensionNotes, dimensionText } from './BoxDimensions.jsx';
+import {stockLabel, t as tr, templateLabel} from './language.js';
+
+const descriptions = {
+  '折叠彩盒':'Folding carton', '管式盒':'Tuck box', '抽拉与套筒':'Drawers and sleeves', '套合盒':'Lid and base',
+  '单片管式盒，顶底插口方向一致。':'One-piece carton with top and bottom flaps that tuck in on the same side.',
+  '单片管式盒，顶底插口方向相反。':'One-piece carton with top and bottom flaps that tuck in on opposite sides.',
+  '管式彩盒主展示面增加可调贯穿圆窗；保留母型开合结构，未包含窗膜粘接边或机械贴窗参数。':'Adjustable round window in the front panel. Film and its bonding area are excluded.',
+  '板边和相邻孔之间至少保留 5 mm 料桥，这是当前模板保守限制，不是行业通用公差或承重认证；须按材料、产品及设备打样核定。':'This template requires 5 mm of board around the window. Confirm the fit, crease positions and board allowance with a physical sample.',
+  '两端开口的四面套筒，可配内托或作为产品腰封。':'A four-sided sleeve with open ends. Use it with a tray or as a band.',
+  '折叠内托与卡纸套筒组合，不等同精装抽屉礼盒。':'A folding tray slides into a paperboard sleeve.',
+  '两片卡纸折叠托盘套合，不等同灰板精装天地盖。':'Two folded paperboard trays fit together as a lid and base.',
+  'ECMA A 类 · 结构待核对':'ECMA class A · Verification pending',
+  'ECMA A01.01.00.00 · 结构待核对':'ECMA A01.01.00.00 · Verification pending',
+  '功能变体 · 非独立标准编号':'Variant without a separate standard code',
+  '自定义结构 · 尚未映射标准':'Custom structure · Standard unassigned',
+  '卡纸':'Paperboard', '药品':'Pharmaceuticals', '电子':'Electronics', '日化':'Personal care', '美妆':'Cosmetics',
+  '食品':'Food', '礼赠':'Gifts', '零售包装':'Retail', '文创':'Stationery', '组合包装':'Sets',
+  '饰品':'Accessories', '小礼品':'Small gifts', '轻礼盒':'Light gifts', '服饰':'Apparel',
+  '轻薄彩盒/裱纸':'Light cartons and wraps', '折叠纸盒':'Folding cartons', '裱糊/卡盒':'Wraps and cartons', '素面环保':'Natural finish',
+  '展开尺寸':'Flat size', '含出血':'With bleed', '纸厚 t':'Stock thickness t', '板宽序列':'Panel widths', '盖深 / 插舌':'Flap / tab depth',
+  '套筒深度':'Sleeve depth', '端部':'Ends', '两端开口':'Both open', '套筒放量':'Sleeve allowance', '筒深':'Sleeve depth',
+  '盖内放量':'Lid allowance', '+1.0 mm/边':'+1.0 mm per side', '盖高':'Lid height',
+  '结构类型':'Structure', '母型功能变体 · 非新增标准编号':'Variant of the base carton', '贯穿孔 / 槽':'Cutouts',
+  '正面开窗直径':'Window diameter', '孔组横向偏移':'Horizontal offset', '孔组纵向偏移':'Vertical offset',
+  '理论核型通过':'Passed', '理论核型通过（有提示）':'Passed with warnings', '仅通用规则核对':'General rules only', '理论核型未通过':'Failed'
+};
+const describe = text => tr(text, descriptions[text] || text);
 
 const sizeBasis = [
   {id: 1, name: '成品尺寸（含纸和胶）'},
@@ -48,7 +75,7 @@ function FeatureEditor({spec, value}) {
       </select>
     </label>;
   }
-  return <NumField label={`${label} ${unit === 'deg' ? '°' : unit || ''}`} step={step} value={value}
+  return <NumField label={`${describe(label)} ${unit === 'deg' ? '°' : unit || ''}`} step={step} value={value}
     commitSame={key === 'tuckRootCut'} onCommit={change} />;
 }
 
@@ -94,18 +121,20 @@ export function StructureView() {
   ].concat(structuralSpecRowsOf(s,t), expansionEntry ? [
     { k: '结构类型', v: expansionEntry.standardCode ? `FEFCO ${expansionEntry.standardCode}` : '母型功能变体 · 非新增标准编号' },
     ...featureSpecs.map(p => ({ k: p.label, v: `${fmt(featureValues[p.key])} ${p.unit}` })),
-    ...(boardG.holes.length ? [{ k: '贯穿孔 / 槽', v: `${boardG.holes.length} 处 · 圆弧或多边形轮廓` }] : [])
+    ...(boardG.holes.length ? [{ k: '贯穿孔 / 槽', v: tr(`${boardG.holes.length} 处 · 圆弧或多边形轮廓`,`${boardG.holes.length} · Curves or polygons`) }] : [])
   ] : []);
   const review = useMemo(() => ruleReviewOf(s, boardG, t), [s, boardG, t]);
   const dieAudit = useMemo(() => dielineAuditOf(boardG), [boardG]);
   const clearanceIssues = dieAudit.issues.filter(i => ['DIE_SELF_INTERSECTION','DIE_MIN_CLEARANCE'].includes(i.code));
   const checks = [
-    { label: '参数化几何已生成', status: 'passed', note: `${boardG.cutN} 组切线 · ${boardG.creaseN} 组压痕` },
-    { label: '2D / 3D 面板同步契约', status: currentEntry?.validationSummary.softwareContract === 'passed' ? 'passed' : 'pending', note: currentEntry?.validationSummary.softwareContract === 'passed' ? '自动检查通过' : '尚未检查' },
-    { label: '理论核型（行业规则）', status: ['passed', 'passed-with-warnings'].includes(review.status) ? 'passed' : review.status === 'failed' ? 'failed' : 'pending', note: `${RULE_REVIEW_LABELS[review.status]} · ${review.counts.pass} 项通过${review.counts.warn ? ` · ${review.counts.warn} 项提示` : ''}${review.counts.fail ? ` · ${review.counts.fail} 项不合格` : ''}` },
-    { label: '裁切自交与刀距筛查', status: !dieAudit.checked ? 'pending' : clearanceIssues.some(i=>i.severity==='error') ? 'failed' : clearanceIssues.length ? 'pending' : 'passed', note: !dieAudit.checked ? '展示参考，不作刀模检查' : clearanceIssues.length ? clearanceIssues.map(i=>i.message).join('；') : '未发现内部自交或小于1 mm刀距；设备规则仍待核验' },
-    { label: '专家几何审核', status: 'pending', note: '未审核' },
-    { label: '实物打样', status: 'pending', note: '未打样' }
+    { label: tr('参数化几何已生成','Dieline generated'), status: 'passed', note: tr(`${boardG.cutN} 组切线 · ${boardG.creaseN} 组压痕`,`${boardG.cutN} cuts · ${boardG.creaseN} creases`) },
+    { label: tr('2D / 3D 面板同步契约','2D and 3D panel sync'), status: currentEntry?.validationSummary.softwareContract === 'passed' ? 'passed' : 'pending', note: currentEntry?.validationSummary.softwareContract === 'passed' ? tr('自动检查通过','Automatic check passed') : tr('尚未检查','Unchecked') },
+    { label: tr('理论核型（行业规则）','Design rules'), status: ['passed', 'passed-with-warnings'].includes(review.status) ? 'passed' : review.status === 'failed' ? 'failed' : 'pending', note: `${describe(RULE_REVIEW_LABELS[review.status])} · ${review.counts.pass}${tr(' 项通过',' passed')}${review.counts.warn ? ` · ${review.counts.warn}${tr(' 项提示',' warnings')}` : ''}${review.counts.fail ? ` · ${review.counts.fail}${tr(' 项不合格',' failed')}` : ''}` },
+    { label: tr('裁切自交与刀距筛查','Cut intersections and spacing'), status: !dieAudit.checked ? 'pending' : clearanceIssues.some(i=>i.severity==='error') ? 'failed' : clearanceIssues.length ? 'pending' : 'passed', note: !dieAudit.checked ? '展示参考，不作刀模检查' : clearanceIssues.length ? clearanceIssues.map(i=>tr(i.message,i.code==='DIE_MIN_CLEARANCE'
+      ? `Closest cut lines are ${i.distanceMm.toFixed(3)} mm apart, below ${i.minimumMm} mm. Check with your die maker.`
+      : `Cut intersections · ${i.count}. Correct the dieline before export.`)).join(tr('；',' ')) : tr('未发现内部自交或小于1 mm刀距；设备规则仍待核验','No self-intersections or gaps below 1 mm found. Check equipment limits separately.') },
+    { label: tr('专家几何审核','Expert review'), status: 'pending', note: tr('未审核','Pending') },
+    { label: tr('实物打样','Physical sample'), status: 'pending', note: tr('未打样','Pending') }
   ];
   const fitmentNote = {
     'fitment-divider': `当前固定为两片半深开槽、互插成四格；槽宽=t+装配余量，未扩展为可变井字格`,
@@ -113,7 +142,7 @@ export function StructureView() {
     'fitment-cushion': '当前为两件相同瓦楞 U 型端撑的几何结构；不根据外形推定缓冲或跌落性能'
   }[s.tpl];
   const expansionNote = expansionEntry ? `${expansionEntry.summary} ${expansionEntry.baseTpl ? `尺寸与装配沿用母型 ${expansionEntry.baseTpl} 的参数口径，开孔为本地工程变体，不声称获得新的 FEFCO 编号。` : '采用本款压线/开料基准制造尺寸，不等于保证的成品内尺寸；纸厚、压溃和配合补偿仅按当前款式明确公式处理，最终须核型。'} ${isRigid ? rigidLayer === 'wrap' ? '当前连续面纸只作裱糊排布示意，不进入生产导出。' : '当前为独立灰板开料参考，未包含面纸、里纸、包边和附件 BOM。' : ''} ${expansionEntry.manufacturingLimit || '当前参数范围仅是模板工程限制，不是行业统一公差；仍须按材料、刀模设备及实物装配打样核定。'}` : '';
-  const compNote = (boardG.rigidProduction?`独立裱纸与内贴；包边 ${boardG.rigidProduction.turnIn} mm。内托和内贴尺寸推定；裱纸矩形为原稿毛坯，蓝色定位参考线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为连续面纸裱糊展开示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，自动参考包边 ${fmt(g.wrapTurnIn)} mm；面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? '当前：W+t · L+t · W+t · L+2t，高度 H+t' : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? '当前：L 为套筒深度，W/H 为截面内尺寸' : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : '当前：盖/套筒按 +1mm/边 放量'));
+  const compNote = (boardG.rigidProduction?`独立裱纸与内贴；包边 ${boardG.rigidProduction.turnIn} mm。内托和内贴尺寸推定；裱纸矩形为原稿毛坯，蓝色定位参考线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为连续面纸裱糊展开示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，自动参考包边 ${fmt(g.wrapTurnIn)} mm；面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? tr('当前：W+t · L+t · W+t · L+2t，高度 H+t','Panels · W+t · L+t · W+t · L+2t, height H+t') : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? tr('当前：L 为套筒深度，W/H 为截面内尺寸','L is the sleeve depth. W and H are the inner opening dimensions.') : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : tr('当前：盖/套筒按 +1mm/边 放量','Lid or sleeve allowance · 1 mm per side')));
   const editable = canEditLineTypes(s, g), editOn = s.editMode && editable;
   const typeOvrCount = Object.keys(s.typeOvr).length;
   const selSegOk = editOn && s.selSeg != null && g.segs[s.selSeg];
@@ -130,23 +159,23 @@ export function StructureView() {
   return (<>
     <div className="structure-sidebar" style={{ width: 246, flex: 'none', background: "var(--surface)", borderRight: "1px solid var(--hairline)", overflowY: 'auto' }}>
       <Block>
-        <ST>当前包装结构</ST>
+        <ST>{tr('当前包装结构','Current structure')}</ST>
         <div style={{ border: "1px solid var(--hairline)", background: "var(--pink-soft)", borderRadius: 7, padding: '10px 11px' }}>
-          <div style={{ fontSize: 12, color: "var(--pink)", fontWeight: 700 }}>{currentClass?.name || '未知产品体系'} / {currentFamily?.name || '未知结构家族'}</div>
-          <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700 }}>{currentEntry?.name || `未知盒型 · ${s.tpl}`}</div>
-          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{currentEntry.summary}</div>}
-          <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{standardLabelOf(currentEntry)}</div>
-          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)" }}>材料体系：{currentEntry.materialSystems.map(id => materialSystemOf(id)?.name || id).join('、')}</div>}
-          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)" }}>适用：{currentEntry.useCases.join('、')}</div>}
+          <div style={{ fontSize: 12, color: "var(--pink)", fontWeight: 700 }}>{describe(currentClass?.name) || tr('未知产品体系','Unknown category')} / {describe(currentFamily?.name) || tr('未知结构家族','Unknown family')}</div>
+          <div style={{ marginTop: 4, fontSize: 13, fontWeight: 700 }}>{templateLabel(currentEntry?.name) || tr('未知盒型 · ','Unknown box type · ') + s.tpl}</div>
+          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{describe(currentEntry.summary)}</div>}
+          <div style={{ marginTop: 4, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{describe(standardLabelOf(currentEntry))}</div>
+          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)" }}>{tr('材料体系：','Material · ')}{currentEntry.materialSystems.map(id => describe(materialSystemOf(id)?.name) || id).join(tr('、',', '))}</div>}
+          {currentEntry && <div style={{ marginTop: 5, fontSize: 12, color: "var(--muted)" }}>{tr('适用：','Uses · ')}{currentEntry.useCases.map(describe).join(tr('、',', '))}</div>}
         </div>
-        <button onClick={() => setChooserOpen(true)} style={{ ...btnSt, width: '100%', marginTop: 8, padding: '8px 0', borderColor: "var(--pink)", color: "var(--pink)", fontWeight: 700 }}>更换包装结构</button>
+        <button onClick={() => setChooserOpen(true)} style={{ ...btnSt, width: '100%', marginTop: 8, padding: '8px 0', borderColor: "var(--pink)", color: "var(--pink)", fontWeight: 700 }}>{tr('更换包装结构','Change box type')}</button>
         <div style={{display:'flex',marginTop:6,gap:6}}>
-          <button style={btnSt} disabled={!store.histDepth()[0]} onClick={store.undo}>撤销</button>
-          <button style={btnSt} disabled={!store.histDepth()[1]} onClick={store.redo}>重做</button>
+          <button style={btnSt} disabled={!store.histDepth()[0]} onClick={store.undo}>{tr('撤销','Undo')}</button>
+          <button style={btnSt} disabled={!store.histDepth()[1]} onClick={store.redo}>{tr('重做','Redo')}</button>
         </div>
-        <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{currentEntry ? '参数化可用 · 专家审核未完成 · 实物打样未完成' : '未知结构 · 可用性与验证状态无法确认'}</div>
+        <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{currentEntry ? tr('参数化可用 · 专家审核未完成 · 实物打样未完成','Editable dimensions · Expert review and physical sample pending') : tr('未知结构 · 可用性与验证状态无法确认','Unknown structure · Availability and checks unconfirmed')}</div>
       </Block>
-      <div className="inspector-tabs segmented"><button aria-pressed={parameterTab === 'size'} onClick={() => setParameterTab('size')}>尺寸与基材</button><button aria-pressed={parameterTab === 'details'} onClick={() => setParameterTab('details')}>结构细节</button></div>
+      <div className="inspector-tabs segmented"><button aria-pressed={parameterTab === 'size'} onClick={() => setParameterTab('size')}>{tr('尺寸与基材','Size & stock')}</button><button aria-pressed={parameterTab === 'details'} onClick={() => setParameterTab('details')}>{tr('结构细节','Details')}</button></div>
       {parameterTab === 'size' && <Block>
         {moonLayout&&<div style={{marginBottom:14}}>
           <ST>扇匣装配展示</ST>
@@ -160,13 +189,13 @@ export function StructureView() {
           </div>
           <Note>{tubeOverview ? '按整盒装配关系展开。蓝色虚线只表示关联，不是切线或压痕；各件仍分别制造。' : '真实筒壁开料、圆盘及附件分别排布；设计、3D 贴图和导出始终采用此分件几何。'}</Note>
         </div>}
-        <ST>{parameterSpec.title}</ST>
-        {s.sleeveFit && <Note>支撑物 {s.sleeveFit.supportMm.join(' × ')} mm · 宽高余量 {+(s.W-s.sleeveFit.supportMm[1]).toFixed(2)} / {+(s.H-s.sleeveFit.supportMm[2]).toFixed(2)} mm，试滑后定稿。</Note>}
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, parameterSpec.dimensions.length)}, minmax(0, 1fr))`, gap: 7 }}>
-          {parameterSpec.dimensions.map(p => <NumField key={p.key} label={`${p.label} ${p.unit}`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
+        <ST>{dimensionText(parameterSpec.title)}</ST>
+        {s.sleeveFit && <Note>{tr('支撑物 ','Product ')}{s.sleeveFit.supportMm.join(' × ')} mm · {tr('宽高余量 ','W/H clearance ')}{+(s.W-s.sleeveFit.supportMm[1]).toFixed(2)} / {+(s.H-s.sleeveFit.supportMm[2]).toFixed(2)} mm{tr('，试滑后定稿。','. Test the fit before finalizing.')}</Note>}
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, parameterSpec.dimensions.length)}, minmax(0, 1fr))`, alignItems: 'end', gap: 7 }}>
+          {parameterSpec.dimensions.map(p => <NumField key={p.key} label={`${dimensionText(p.label)} ${p.unit}`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
         </div>
-        <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{parameterSpec.dimensions.map(p => `${p.label}：${p.meaning}`).join('；')}</div>
-        {expansionEntry && <Note>{expansionEntry.summary}<br />{expansionEntry.manufacturingLimit || '参数范围为当前模板草案限制；纸厚补偿、设备最小刀距及装配配合须核型打样。'}</Note>}
+        <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{dimensionNotes(parameterSpec.dimensions)}</div>
+        {expansionEntry && <Note>{describe(expansionEntry.summary)}<br />{describe(expansionEntry.manufacturingLimit) || '参数范围为当前模板草案限制；纸厚补偿、设备最小刀距及装配配合须核型打样。'}</Note>}
       </Block>}
       {parameterTab === 'details' && !!featureSpecs.length && <Block>
         <ST>{ropeBox ? '穿绳孔与提绳' : hasTuckRoot ? '插舌与根部裁切' : '盒型专属参数'}</ST>
@@ -184,19 +213,19 @@ export function StructureView() {
         </Note>}
         {ropeBox && <Note>前后长侧墙各 2 孔。孔边黄色虚线为 3 mm 图稿避让参考；8 mm 料桥与 5 mm 盖下间距为本模板草案下限。提绳仅示意，不含绳结、鸡眼、加固片和承重验证。</Note>}
       </Block>}
-      {s.parameterError && <div role="alert" style={{ padding: '10px 14px', color: "var(--danger)", background: "var(--pink-soft)", fontSize: 12, lineHeight: 1.5 }}>未应用：{s.parameterError}</div>}
+      {s.parameterError && <div role="alert" style={{ padding: '10px 14px', color: "var(--danger)", background: "var(--pink-soft)", fontSize: 12, lineHeight: 1.5 }}>{tr('未应用：','Change not applied. ')}{fitMessage(s.parameterError)}</div>}
       {parameterTab === 'size' && <Block>
-        <ST>材料规格</ST>
-        <select aria-label="材料规格" value={s.matId} onChange={e => {
+        <ST>{tr('材料规格','Stock')}</ST>
+        <select aria-label={tr('材料规格','Stock')} value={s.matId} onChange={e => {
           const matId = e.target.value;
           store.set(st => substratePatch(st, matId));
         }} style={selectSt}>
-          {materialOptions.map(mm => <option key={mm.id} value={mm.id}>{mm.name}{currentEntry && !currentEntry.materialSystems.includes(mm.materialSystemId) ? '（当前不兼容）' : ''}</option>)}
+          {materialOptions.map(mm => <option key={mm.id} value={mm.id}>{stockLabel(mm.name)}{currentEntry && !currentEntry.materialSystems.includes(mm.materialSystemId) ? tr('（当前不兼容）',' (incompatible)') : ''}</option>)}
         </select>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 7 }}>{isRigid ? '灰板芯厚' : isFitment ? '内件材料厚度' : '厚度'} t = <b style={{ color: "var(--pink)", fontFamily: "var(--mono)" }}>{t} mm</b> · {m.note}</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 7 }}>{isRigid ? tr('灰板芯厚','Core thickness') : isFitment ? tr('内件材料厚度','Insert thickness') : tr('厚度','Thickness')} t = <b style={{ color: "var(--pink)", fontFamily: "var(--mono)" }}>{t} mm</b> · {describe(m.note)}</div>
         {!g.displayOnly && !isFitment && s.bleed !== m.bleed &&
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>当前出血 {s.bleed} mm，材料建议 {m.bleed} mm。请按印厂要求核对。</div>}
-        {!materialCompatible && <div style={{ marginTop: 6, fontSize: 12, color: "var(--danger)", lineHeight: 1.5 }}>当前旧工程材料与该盒型的材料体系不一致，请改选兼容材料后再输出。</div>}
+          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{tr(`当前出血 ${s.bleed} mm，材料建议 ${m.bleed} mm。请按印厂要求核对。`, `Bleed is ${s.bleed} mm. This stock suggests ${m.bleed} mm. Check with your printer.`)}</div>}
+        {!materialCompatible && <div style={{ marginTop: 6, fontSize: 12, color: "var(--danger)", lineHeight: 1.5 }}>{tr('当前旧工程材料与该盒型的材料体系不一致，请改选兼容材料后再输出。','This stock is incompatible. Choose a compatible stock before exporting.')}</div>}
       </Block>}
       {wrapSupported && <Block>
         <ST>精装结构层</ST>
@@ -206,17 +235,17 @@ export function StructureView() {
         <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{boardG.rigidProduction ? '参数驱动的独立生产部件；推定尺寸随清单导出。' : rigidLayer === 'wrap' ? '默认显示连续面纸与灰板定位，观感接近折叠彩盒展开；这不是卡纸压痕刀版。' : '显示裁切后的独立灰板芯板，是当前 DXF/PDF 草案所依据的结构层。'}</div>
       </Block>}
       <Block>
-        <ST>工艺参数</ST>
+        <ST>{tr('工艺参数','Dieline settings')}</ST>
         <div style={{ display: 'grid', gridTemplateColumns: parameterSpec.construction.length ? '1fr 1fr' : '1fr', gap: 7 }}>
-          <NumField label="出血 mm" step={0.1} value={s.bleed} onCommit={commitDimension({ key: 'bleed', minimum: 0, maximum: 10 })} />
-          {parameterSpec.construction.map(p => <NumField key={p.key} label={`${p.label} mm`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
+          <NumField label={tr('出血 mm','Bleed mm')} step={0.1} value={s.bleed} onCommit={commitDimension({ key: 'bleed', minimum: 0, maximum: 10 })} />
+          {parameterSpec.construction.map(p => <NumField key={p.key} label={`${dimensionText(p.label)} mm`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
         </div>
-        {!!parameterSpec.construction.length && <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{parameterSpec.construction.map(p => `${p.label}：${p.meaning}`).join('；')}</div>}
+        {!!parameterSpec.construction.length && <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{dimensionNotes(parameterSpec.construction)}</div>}
       </Block>
       {parameterTab === 'details' && <Block>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <ST style={{ marginBottom: 0 }}>线型编辑</ST>
-          <Toggle label="线型编辑" disabled={!editable} on={editOn} onClick={() => store.set(st => ({ editMode: !st.editMode, selSeg: null }))} />
+          <ST style={{ marginBottom: 0 }}>{tr('线型编辑','Edit line types')}</ST>
+          <Toggle label={tr('线型编辑','Edit line types')} disabled={!editable} on={editOn} onClick={() => store.set(st => ({ editMode: !st.editMode, selSeg: null }))} />
         </div>
         {g.displayOnly && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.55 }}>{assemblyOverview ? '整体图仅作装配示意，不编辑或导出参考连接线。请通过参数调整真实部件。' : g.geometryKind==='projection'?'模塑形面仅提供尺寸投影，不存在可展平的切线与压痕。':'面纸层为自动排布示意，灰板定位线不是压痕，不能在线型编辑中改为切线。'}</div>}
         {ropeBox && <Note>穿绳孔保持为贯穿 CUT；请用参数调整，当前不开放节点和线型覆盖。</Note>}
@@ -227,7 +256,7 @@ export function StructureView() {
           <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.6 }}>点击线段后可切换为切线或压痕。已修改线型 <b style={{ color: "var(--pink)" }}>{typeOvrCount}</b> 处。</div>
           {selSegOk && (
             <div style={{ marginTop: 9, background: "var(--subtle)", border: "1px solid var(--hairline)", borderRadius: 6, padding: '9px 11px' }}>
-              <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 7 }}>选中线段 · 当前：{curSegT === 'cut' ? '切线' : '压痕'}</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 7 }}>选中线段 · 当前：{curSegT === 'cut' ? tr('切线','Cut') : tr('压痕','Crease')}</div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button onClick={() => store.set(st => ({ typeOvr: { ...st.typeOvr, [st.selSeg]: 'cut' } }))} style={{ ...btnSt, flex: 1, background: curSegT === 'cut' ? '#C8102E' : "var(--surface)", color: curSegT === 'cut' ? '#fff' : "var(--muted)" }}>切线</button>
                 <button onClick={() => store.set(st => ({ typeOvr: { ...st.typeOvr, [st.selSeg]: 'crease' } }))} style={{ ...btnSt, flex: 1, background: curSegT === 'crease' ? '#2E7D46' : "var(--surface)", color: curSegT === 'crease' ? '#fff' : "var(--muted)" }}>压痕</button>
@@ -238,24 +267,24 @@ export function StructureView() {
         </>)}
       </Block>}
       <div style={{ padding: 14 }}>
-        <Note><b style={{ color: "var(--ink)" }}>尺寸约定</b>　{parameterSpec.title}<br />{compNote}</Note>
+        <Note><b style={{ color: "var(--ink)" }}>{tr('尺寸约定','Dimensions')}</b>　{dimensionText(parameterSpec.title)}<br />{compNote}</Note>
       </div>
     </div>
 
     <SheetCanvas view="structure" g={g} manufacturingZones={visibleManufacturingZones} />
 
     <div className="structure-properties" style={{ width: 258, flex: 'none', background: "var(--surface)", borderLeft: "1px solid var(--hairline)", overflowY: 'auto' }}>
-      <div className="inspector-tabs segmented"><button aria-pressed={inspectionTab === 'overview'} onClick={() => setInspectionTab('overview')}>规格概览</button><button aria-pressed={inspectionTab === 'manufacturing'} onClick={() => setInspectionTab('manufacturing')}>制造校核</button></div>
-      {inspectionTab === 'overview' && <Block><ST>{assemblyOverview ? '整体展开 · 非生产排版' : g.geometryKind==='projection'?'模塑形面投影尺寸':g.displayOnly ? '面纸裱糊示意尺寸' : '制造参考尺寸 · 补偿待核型'}</ST>{specRows.map(r => <KV key={r.k} k={r.k} v={r.v} />)}</Block>}
+      <div className="inspector-tabs segmented"><button aria-pressed={inspectionTab === 'overview'} onClick={() => setInspectionTab('overview')}>{tr('规格概览','Overview')}</button><button aria-pressed={inspectionTab === 'manufacturing'} onClick={() => setInspectionTab('manufacturing')}>{tr('制造校核','Production')}</button></div>
+      {inspectionTab === 'overview' && <Block><ST>{assemblyOverview ? '整体展开 · 非生产排版' : g.geometryKind==='projection'?'模塑形面投影尺寸':g.displayOnly ? '面纸裱糊示意尺寸' : tr('制造参考尺寸 · 补偿待核型','Reference sizes · Verify allowances')}</ST>{specRows.map(r => <KV key={r.k} k={describe(r.k)} v={typeof r.v === 'string' ? describe(r.v) : r.v} />)}</Block>}
       {inspectionTab === 'manufacturing' && <><ManufacturingPanel s={s} g={boardG}/>
       <ManufacturingEngineeringPanel s={s} g={boardG} t={m.t} graph={manufacturingGraph}/></>}
       <Block>
-        <ST>{assemblyOverview ? '整盒装配参考' : g.geometryKind==='projection'?'模塑参考':g.displayOnly ? '裱糊参考' : '刀模统计'}</ST>
-        {assemblyOverview ? <><KV k="真实部件" v={`${g.overviewPartCount} 件`} /><Note>部件尺寸与分件图一致，仅改变展示位置。整图占位不是一张纸的开料尺寸。</Note></> : g.geometryKind==='projection'?<Note>一体模塑凹腔 · 不生成 DXF 刀模<br/>模具分型、收缩和抽滤孔须另行设计。</Note>:<><KV k={g.displayOnly ? '连续面纸' : '切线'} v={g.displayOnly ? `${g.wrapSheetCount} 张 · 非生产示意` : fmt(g.cutLen / 1000) + ' m · ' + g.cutN + ' 段'} /><KV k={g.displayOnly ? '灰板定位' : '压痕'} v={g.displayOnly ? `${g.boardCount} 块` : fmt(g.creaseLen / 1000) + ' m · ' + g.creaseN + ' 段'} /></>}
+        <ST>{assemblyOverview ? '整盒装配参考' : g.geometryKind==='projection'?'模塑参考':g.displayOnly ? '裱糊参考' : tr('刀模统计','Dieline totals')}</ST>
+        {assemblyOverview ? <><KV k="真实部件" v={`${g.overviewPartCount} 件`} /><Note>部件尺寸与分件图一致，仅改变展示位置。整图占位不是一张纸的开料尺寸。</Note></> : g.geometryKind==='projection'?<Note>一体模塑凹腔 · 不生成 DXF 刀模<br/>模具分型、收缩和抽滤孔须另行设计。</Note>:<><KV k={g.displayOnly ? '连续面纸' : tr('切线','Cut')} v={g.displayOnly ? `${g.wrapSheetCount} 张 · 非生产示意` : fmt(g.cutLen / 1000) + ' m · ' + g.cutN + tr(' 段',' segments')} /><KV k={g.displayOnly ? '灰板定位' : tr('压痕','Crease')} v={g.displayOnly ? `${g.boardCount} 块` : fmt(g.creaseLen / 1000) + ' m · ' + g.creaseN + tr(' 段',' segments')} /></>}
       </Block>
       <SheetDisplayPanel s={s} g={g} view="structure" />
       <div style={{ padding: 14 }}>
-        <ST>验证状态</ST>
+        <ST>{tr('验证状态','Checks')}</ST>
         {checks.map(c => (
           <div key={c.label} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '5px 0', fontSize: 12, color: "var(--ink)" }}>
             <div style={{ width: 6, height: 6, marginTop: 5, borderRadius: 99, background: c.status === 'passed' ? "var(--create)" : c.status === 'failed' ? "var(--danger)" : "var(--muted)", flex: 'none' }} />

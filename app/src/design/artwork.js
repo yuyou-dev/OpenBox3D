@@ -67,8 +67,9 @@ export function artworkThumbnail(img,maxSide=768) {
 }
 
 // 复制提示词时拼接的包装上下文：强制平面设计稿，杜绝盒子效果图/场景图/底板装裱/边框围边
-export function contextPrompt(tplName, matName, panel) {
+export function contextPrompt(tplName, matName, panel, language = 'zh') {
   const w = Math.round((panel[2] - panel[0]) * 10) / 10, h = Math.round((panel[3] - panel[1]) * 10) / 10;
+  if (language === 'en') return `Flat print artwork for the main panel of a ${tplName} box, ${w}×${h} mm on ${matName}. Extend the pattern continuously past all four edges for full bleed. No frames, borders, margins, cards, packaging mockups, photo scenes, shadows or perspective. Front view, high print resolution.`;
   return `用于${tplName}包装盒主面板的平面设计稿（平面印刷稿，不是效果图），面板尺寸 ${w}×${h}mm，${matName}材质。这张图就是印刷文件本身：图案内容必须连续铺满整个画面并从四条边自然延伸出去（全出血 edge-to-edge），画面四周边缘就是图案主体的一部分。严禁任何形式的边框与围边：装饰框、细线框、深色或纯色包边、白边、留白边距一律禁止；严禁承载图案的底板/卡片/衬纸/相框/装裱；这不是海报或卡片设计。严禁盒子/包装实物/场景/摄影感/3D 效果，严禁投影和阴影，正面平视、无透视，高分辨率印刷品质`;
 }
 
