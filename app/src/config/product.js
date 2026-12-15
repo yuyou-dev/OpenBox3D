@@ -44,7 +44,7 @@ export const product = {
       ' · Make an editable straight-tuck carton for 春涧 green tea. Emboss the gold foil title on the front and draw fine waves. Show both sides and a draft for review.');
   },
   get briefCopied() {
-    return t('已复制。粘贴到已连接本机工作台的助手对话中，发送需求。','Copied. Paste into your agent connected to the local workbench.');
+    return t('粘贴到已连接本机工作台的助手中。若内容不符，手动复制上方需求。','Paste into your connected agent. If the text differs, copy the brief above manually.');
   },
   get briefNote() {
     return live

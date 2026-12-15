@@ -18,7 +18,13 @@
   text-underline-offset:3px; text-decoration:underline; cursor:pointer;
 }
 .install-hint { display:block; flex-basis:100%; margin-top:6px; line-height:1.6; font-size:13px }
-.install-hint span { display:block; user-select:all; overflow-wrap:anywhere }
+.install-hint textarea {
+  display:block; width:100%; margin-top:6px; box-sizing:border-box;
+  padding:8px; resize:vertical; border:1px solid var(--hairline-dark);
+  border-radius:var(--control-radius); background:var(--surface); color:var(--ink);
+  font:inherit; user-select:text;
+}
+.dialog-content .control-actions:has(.install-hint) { flex-wrap:wrap }
 .home-start:has(> .sample-shelf) { margin:clamp(4px,3vh,28px) auto; row-gap:16px }
 .sample-shelf { grid-column:1/-1; width:100%; text-align:left; min-width:0 }
 .sample-shelf p { font-size:13px; margin:0 0 10px; line-height:1.6 }

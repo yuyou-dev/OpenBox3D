@@ -78,16 +78,25 @@ export function HomeLinks({onExample}) {
 }
 
 function InstallCopy({inline=false}) {
-  const [status,setStatus] = useState('');
+  const [result,setResult] = useState(null);
   const brief = t(installBrief, installBriefEn);
+  const state = result?.brief === brief && result;
   async function copy() {
-    try { await navigator.clipboard.writeText(brief); setStatus(brief); }
-    catch { setStatus('manual'); }
+    try { await navigator.clipboard.writeText(brief); setResult({brief, copied:true}); }
+    catch { setResult({brief, show:true}); }
   }
   return <>
     <button className={inline?'install-link':'button primary'} onClick={copy}>{t('复制安装提示词','Copy install prompt')}</button>
-    {status===brief && <span className="install-hint" role="status">{t('已复制。用编程助手打开核验过的发行目录，粘贴并发送。','Copied. Open the verified folder in your coding agent, then paste and send.')}</span>}
-    {status==='manual' && <span className="install-hint" role="status">{t('浏览器未允许复制，请手动选取这段话。','Copy was blocked. Select the prompt below and copy it manually.')}<span>{brief}</span></span>}
+    {state && <span className="install-hint">
+      <span role="status">{state.copied
+        ? t('用编程助手打开已核验的目录，粘贴后核对语言和版本再发送。','Open the verified folder in your coding agent. Paste and check the language and version before sending.')
+        : t('浏览器未允许复制，请手动复制下方原文。','Copy was blocked. Copy the prompt below manually.')}</span>
+      {state.copied && <button className="install-link" aria-expanded={!!state.show} onClick={()=>setResult({...state,show:!state.show})}>
+        {state.show ? t('收起原文','Hide prompt') : t('粘贴不符？查看原文并手动复制','Wrong text? View and copy manually')}
+      </button>}
+      {state.show && <textarea readOnly rows={5} aria-label={t('安装提示词原文','Full install prompt')} value={brief}
+        onFocus={e=>e.target.select()} onClick={e=>e.currentTarget.select()}/>}
+    </span>}
   </>;
 }
 

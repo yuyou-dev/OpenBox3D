@@ -28,7 +28,7 @@ change its title, show undo and
 reopen, and keep my files local.
 ```
 
-The [full prompt and guide](docs/agent/README.md) cover source checks, updates, removal and recovery. A fresh task may be needed for tool discovery. Check the local URL, plugin version and active project before approving edits. The demo shows real MCP calls using a prepared design. A new host may interpret the brief differently.
+If the pasted text differs, use **View and copy manually** below the install button or copy the block above. The [full prompt and guide](docs/agent/README.md) cover source checks, updates, removal and recovery. A fresh task may be needed for tool discovery. Check the local URL, plugin version and active project before approving edits. The demo shows real MCP calls using a prepared design. A new host may interpret the brief differently.
 
 ## Run locally
 
@@ -68,7 +68,7 @@ Follow the printed URL ending in `/OpenBox3D/`. Live uses the same editor and st
 
 ![Artwork view with the foil title selected, 25 editable layers and its linked emboss control](docs/assets/workbench.webp)
 
-Choose a structure, dimensions and stock. Edit text, artwork and linked finishes on the dieline. In **材质与预览**, fold the carton and inspect the paper, glare and seams. In **审稿**, compare the faces. Save a revision before opening **交付**.
+Choose a structure, dimensions and stock. Edit text, artwork and linked finishes on the dieline. In **3D & finish**, fold the carton and inspect the paper, glare and seams. In **Review**, compare the faces. Save a revision before opening **Export**.
 
 [![The real workbench folds and turns the carton under side light](docs/assets/fold.webp)](docs/assets/demo.mp4?raw=1)
 
