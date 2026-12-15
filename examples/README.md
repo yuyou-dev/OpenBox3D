@@ -49,9 +49,9 @@ Check layers **1 and 25**, leaving the other 23 untouched. The two wave images s
 > Design a muted violet fragrance drawer. Set MIST in spot gloss and reveal AFTER RAIN as the tray opens.<br>
 > 做一只低彩度紫色的雾庭香氛抽屉盒，给 MIST 上局部光油，拉开内盒后露出 AFTER RAIN。
 
-| Cover · 外套 | Side · 拉开 | Back · 背面 |
+| Cover · 外套 | Revised subtitle · 副标题改稿 | Back · 背面 |
 | --- | --- | --- |
-| ![Half-open fragrance carton](../docs/assets/mist.webp) | ![Extended drawer and tray](../docs/assets/mist-side.webp) | ![Fragrance notes on the back](../docs/assets/mist-back.webp) |
+| ![Half-open fragrance carton](../docs/assets/mist.webp) | ![BLOOM on the sleeve front, GARDEN on the side · 侧标保留 GARDEN](../docs/assets/mist-side.webp) | ![Fragrance notes on the back](../docs/assets/mist-back.webp) |
 
 ![Closed, half-open and extended drawer positions](../docs/assets/mist-openings.webp)
 
