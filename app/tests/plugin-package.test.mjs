@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { prepareLibrary } from '../server/paths.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { files, pluginHash, readJSON, selection, service, version } from '../../plugins/openbox3d/runtime.mjs';
@@ -168,4 +169,55 @@ test('modified bytes, extra files and links cannot be used as the reviewed plugi
     symlinkSync(path.join(sourcePlugin,'start.mjs'),start);
     assert.throws(() => pluginHash(clone),/Symbolic links/);
   }
+});
+
+test('host paths stay separate from the library and published application, including aliases',async t=>{
+  const {profile,library,env,plugin}=isolated(t);
+  const alias=path.join(env.HOME,'public');
+  symlinkSync(path.join(root,'app/public'),alias,'dir');
+  for (const dir of [library,profile,root,path.join(root,'dist/test'),path.join(alias,'test')]) {
+    env.CODEX_HOME=dir;
+    assert.throws(()=>plugin('preflight'),/private data|separate/);
+  }
+  await assert.rejects(prepareLibrary(path.join(alias,'test')),/private data/);
+  assert.ok(!existsSync(profile) && !existsSync(library));
+});
+
+test('an otherwise empty Finder folder starts without touching .DS_Store, never adopting user data',async t=>{
+  const {library,plugin}=isolated(t);
+  mkdirSync(library);
+  const finder=path.join(library,'.DS_Store');
+  mkdirSync(finder);
+  await assert.rejects(prepareLibrary(library),/已有其他文件/);
+  assert.throws(()=>plugin('configure'),/empty directory/);
+  rmSync(finder,{recursive:true});
+  writeFileSync(finder,'finder');
+  const foreign=path.join(library,'other');
+  writeFileSync(foreign,'work');
+  await assert.rejects(prepareLibrary(library),/已有其他文件/);
+  assert.equal(readFileSync(foreign,'utf8'),'work');
+  rmSync(foreign);
+  plugin('configure');
+  await prepareLibrary(library);
+  await prepareLibrary(library);
+  assert.equal(readFileSync(finder,'utf8'),'finder');
+  assert.deepEqual(readJSON(path.join(library,'.openbox3d-library.json')),{service,schema:2});
+});
+
+test('a truncated ownership record stops direct uninstall before removing the selection',t=>{
+  const {profile,plugin}=isolated(t);
+  plugin('configure');
+  const selectionFile=path.join(profile,'connection.json');
+  const selected=readFileSync(selectionFile);
+  for(const name of ['.openbox3d-profile.json','connection.previous.json']){
+    const file=path.join(profile,name);
+    const previous=existsSync(file)?readFileSync(file):null;
+    writeFileSync(file,'{');
+    assert.throws(()=>plugin('uninstall'),/JSON/);
+    assert.deepEqual(readFileSync(selectionFile),selected);
+    if(previous)writeFileSync(file,previous);
+    else rmSync(file);
+  }
+  plugin('uninstall');
+  assert.ok(!existsSync(selectionFile));
 });

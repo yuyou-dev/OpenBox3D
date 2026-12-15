@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { domains } from '../src/agent/capabilities.js';
+import { prepareInput } from '../server/agent-mcp.mjs';
 import { preparePlan, applyPlan } from '../server/agent-plans.mjs';
 import { creativeOperation } from '../server/creative/client.mjs';
 import { connectAgent } from '../server/agent-client.mjs';
@@ -22,6 +23,7 @@ async function main() {
   let input = {};
   if (file === '-') { let text = ''; for await (const chunk of process.stdin) text += chunk; input = JSON.parse(text); }
   else if (file) input = JSON.parse(await fs.readFile(file, 'utf8'));
+  if (command === 'prepare') input = prepareInput.parse(input);
   const agent = await connectAgent();
   const result = command === 'prepare' ? await preparePlan(agent,input) : command === 'apply' ? await applyPlan(agent,input) : command === 'creative' ? await creativeOperation(agent,input) : await agent.run(command,input);
   console.log(JSON.stringify(result, null, 2));

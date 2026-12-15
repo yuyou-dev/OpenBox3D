@@ -9,7 +9,7 @@ Use the tools from the `openbox3d` MCP server. Report in the user's language. Th
 
 ## 确定对象并连接工作台
 
-1. `box3d_status` 返回服务、`origin` 和 `client`。核对 `service=openbox3d`、`protocol=2`、服务和 `client.version`、`client.pluginVersion`、`client.workspace`、`client.dataDirectory`。发现另一套同名工具、旧版、未配置或服务离线，先核对用户选定发行目录的 `npm run plugin:preflight`。使用该目录按安装说明启动 `npm start`，再 `npm run plugin:check`。端口由本机服务报告。更新插件、切换工程库或服务重启后新开任务。禁止直接改工程库、猜端口或启用外部服务。
+1. `box3d_status` 返回服务、`origin` 和 `client`。核对 `service=openbox3d`、`protocol=2`、服务和 `client.version`、`client.pluginVersion`、`client.workspace`、`client.dataDirectory`。发现另一套同名工具、旧版、未配置或服务离线，先核对用户选定发行目录的 `npm run plugin:preflight`。使用该目录按安装说明启动 `npm start`。Codex 托管安装用 `npm run plugin:check`，仅配置标准 MCP 时用 `npm run plugin:check -- ./plugins/openbox3d`。端口由本机服务报告。更新插件、切换工程库或服务重启后新开任务。禁止直接改工程库、猜端口或启用外部服务。
 2. 先判意图。查询用 `box3d_projects`、`box3d_project`、`box3d_catalog`。全新包装用 `create`。给这盒增加图层、删除图层、换图、换材质或改尺寸都用 `edit`。明确要求另存或分案才用 `copy`。仅明确删除整个工程才用 `delete` 送回收站。若对象有歧义，先核对页面和项目。
 3. `box3d_context({})` 列出近期存活页面。Codex 优先复用内置浏览器中用户指定的标签页。对照工作台“连接详情”的完整 `sessionId` 及 `projectId`，不得从最近焦点猜测目标。用 `box3d_bind({sessionId,taskId,projectId})`，`taskId` 代表本次任务。页面被其他任务占用时请用户在页面解除。切工程、刷新、断开超过心跳期限或解绑后重新握手。
 4. 编辑前用 `box3d_context({bindingId})` 和 `box3d_project({id})` 读回选面、选层、修订、图层和面板。要求页面与已保存工程同一修订，`dirty` 和 `saving` 均为假。遇到本地未保存稿先保护，避免强刷、改写或拿旧文件替代。新建可先完成并打开 `openUrl` 再绑定，始终保留其他页面的草稿。

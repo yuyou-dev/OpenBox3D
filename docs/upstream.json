@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.2",
-  "sourceRevision": "87c25755a9d8851720985bb67de143aa35b1a0b0",
-  "profileSha256": "cb896cf669194fb3527e19af9aafb5ccbee3053a880575b0e85ebd509d4e686a",
-  "lockSha256": "bce14d5e932c15bb7c7d2fdc2d1385dcfc9a8b0d3e7177c2f91fbbf593b5dc05",
+  "version": "1.0.0-rc.3",
+  "sourceRevision": "0ffb5e813a8cc517d9eead7bcbf56e88abfe4439",
+  "profileSha256": "0f04f70b7a28257e802271108b76b98ae391a4406d4973231cdb5bb6f3f92849",
+  "lockSha256": "beb922acd535dcb22216eabb94eaf35f101a3515dbe0914a26c75a956f660088",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -32,7 +32,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "33a2d066bdc0dc5f8a1f89dc249f1ba0d5b46207216c12edc1cb89ce44ba07a9",
+  "treeSha256": "5bd3c77413593c5118af29ab7c584efafef06ffaee8fa67c942e7afe76559e7d",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2350,9 +2350,9 @@
     {
       "path": "app/scripts/box3d-agent.mjs",
       "source": "scripts/box3d-agent.mjs",
-      "sourceSha256": "f5bfbe0a0863b676ccf18eb8c243af4e9f2774ebebd34547a0925a92e9d98987",
-      "sha256": "8569f34d2750d1ba46c9273c50d29d76d4fe6f2d6e1cf0dd43cf29701ecc467a",
-      "bytes": 3152,
+      "sourceSha256": "7e8d8bba70118e259bf96908971c25438dd494974099f00dd0ff2ce6590e79e3",
+      "sha256": "17d8c3c9d31981c4bc8b60256ac325986b321aafc436a46ee1f2d80c76596b0f",
+      "bytes": 3272,
       "method": "edition",
       "license": "Local review only"
     },
@@ -2422,18 +2422,18 @@
     {
       "path": "app/server/agent-mcp.mjs",
       "source": "server/agent-mcp.mjs",
-      "sourceSha256": "7a117d12058b7763045c452b189beb6e5d49f576e7d073b17bcfe51d60e6e4e5",
-      "sha256": "8b2c6b927b7107d44a6ad478fec85c6a318c68dc976cfbd1fca82f905b374af5",
-      "bytes": 18094,
+      "sourceSha256": "9b515ce7459aa1e3c5d33dc33e1d5f7347ec75affec92dc43d52c275b8f185d0",
+      "sha256": "a3f3d7d5419488fc2059671e259ff696847a5df10427f965524639c402d314eb",
+      "bytes": 18371,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/server/agent-plans.mjs",
       "source": "server/agent-plans.mjs",
-      "sourceSha256": "4191bc342f6c83529138c35b6f0021aac5c8bffca5f971710d27c6788edff3d9",
-      "sha256": "4191bc342f6c83529138c35b6f0021aac5c8bffca5f971710d27c6788edff3d9",
-      "bytes": 9590,
+      "sourceSha256": "f615fb8b0936dde02c05d2cfd976e1f253b191914bac0c1646c5819bc8dde473",
+      "sha256": "f615fb8b0936dde02c05d2cfd976e1f253b191914bac0c1646c5819bc8dde473",
+      "bytes": 9652,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5059,9 +5059,9 @@
     {
       "path": "app/tests/agent-parameter-contract-regressions.test.mjs",
       "source": "tests/agent-parameter-contract-regressions.test.mjs",
-      "sourceSha256": "fff9cb9db25b3cba808b169fb15579607dbc43c1035e0c243f770c95c76439ca",
-      "sha256": "fff9cb9db25b3cba808b169fb15579607dbc43c1035e0c243f770c95c76439ca",
-      "bytes": 9431,
+      "sourceSha256": "a15f7b4f2f9d095e452c39873556a5d6b8a8e0e8a1353f735ee72803c9f31a70",
+      "sha256": "a15f7b4f2f9d095e452c39873556a5d6b8a8e0e8a1353f735ee72803c9f31a70",
+      "bytes": 11912,
       "method": "copy",
       "license": "Local review only"
     },

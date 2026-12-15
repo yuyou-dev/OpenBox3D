@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
+import { libraryEntry } from '../server/paths.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import { check, connection, pluginHash, profile, protocol, service, version } from '../../plugins/openbox3d/runtime.mjs';
@@ -23,7 +24,7 @@ const owned = value => value?.createdBy === 'OpenBox3D' && value.service === ser
   value.protocol === protocol && value.pluginSha256 && value.workspace && value.dataDirectory;
 
 function libraryState() {
-  const entries = existsSync(dataDir) ? readdirSync(dataDir).filter(name => name !== '.DS_Store') : [];
+  const entries = existsSync(dataDir) ? readdirSync(dataDir,{withFileTypes:true}).filter(libraryEntry).map(entry => entry.name) : [];
   if (!entries.length) return 'new';
   const marker = optional(path.join(dataDir,'.openbox3d-library.json'));
   if (marker?.service !== service || marker.schema !== protocol) return 'occupied by other data';
@@ -198,6 +199,9 @@ function uninstall() {
   const active = optional(connection);
   if (!prior && !active) return console.log('No managed installation. No changes.');
   check(isDeepStrictEqual(active, prior?.current.selection || selected) && active?.dataDirectory === dataDir, 'OWNER', 'The selection changed. Inspect this profile before uninstalling.');
+  // Read all ownership records before changing the host or disconnecting.
+  const removeBackup = owned(optional(backup));
+  const removeOwner = isDeepStrictEqual(optional(ownerFile), owner);
   if (prior) {
     managedCache(prior, {allowDisabled:true});
     for (const release of prior.releases) verifySnapshot(release);
@@ -206,9 +210,9 @@ function uninstall() {
     unlinkSync(manager);
   }
   writeConnection(null);
-  if (existsSync(backup) && owned(optional(backup))) unlinkSync(backup);
+  if (removeBackup) unlinkSync(backup);
   if (prior?.createdSources && existsSync(sources) && !readdirSync(sources).length) rmdirSync(sources);
-  if (isDeepStrictEqual(optional(ownerFile),owner)) {
+  if (removeOwner) {
     unlinkSync(ownerFile);
     if (!readdirSync(profile).length) rmdirSync(profile);
   }

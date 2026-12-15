@@ -72,7 +72,7 @@ const plan = await call('box3d_prepare', {
 
 Inspect the actual change set, including any linked relief. Only then apply `{planId:plan.planId,digest:plan.digest}`. Check `box3d_context({bindingId})` again for the same plan ID, applied revision and current revision. Read back the artwork and inspect the visible result. Keep local changes intact on conflicts. Repeat the full read and preflight if the source changed.
 
-编辑、复制和删除均需准确的 `bindingId/id/revision`。`updates` 局部改，`layers` 新增，`remove` 仅删除图层。`copy` 创建另一工程，`delete` 把整个工程移入回收站。每项独立撤销的操作单独规划。`synced` 表示已收到该修订，`synced-then-updated` 表示收到后已有后续变化。`pending` 和 `conflict` 不能视为同步。另查 `session.presentation`，区分后台、可见和细化完成。
+MCP 与命令行的计划输入拒绝未声明的字段。请用 edit/remove 删除图层。delete 仅接受 action、bindingId、id、revision，将整个工程移入回收站。编辑、复制和删除均需准确的 `bindingId/id/revision`。`updates` 局部改，`layers` 新增，`remove` 仅删除图层。`copy` 创建另一工程，`delete` 把整个工程移入回收站。每项独立撤销的操作单独规划。`synced` 表示已收到该修订，`synced-then-updated` 表示收到后已有后续变化。`pending` 和 `conflict` 不能视为同步。另查 `session.presentation`，区分后台、可见和细化完成。
 
 ## Images, materials and inspection · 素材、材质与观察
 

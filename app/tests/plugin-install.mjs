@@ -153,6 +153,18 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   await oldTaskBlocked();
   assert.equal(active(), a);
   assert.match(await plugin('check'), /"stdio": true/);
+  for (const name of ['connection.previous.json','.openbox3d-profile.json']) {
+    const record = path.join(profile,name);
+    const original = existsSync(record) ? readFileSync(record) : null;
+    const active = ['manager.json','connection.json'].map(name => path.join(profile,name));
+    const evidence = active.map(file=>readFileSync(file));
+    writeFileSync(record,'{');
+    await assert.rejects(plugin('uninstall'),/JSON/);
+    assert.deepEqual(active.map(file=>readFileSync(file)),evidence);
+    if (original) writeFileSync(record,original);
+    else rmSync(record);
+    assert.match(await plugin('check'),/"stdio": true/);
+  }
   // Simulate the user disabling only this plugin in the temporary test profile.
   const config = path.join(host, 'config.toml');
   const contents = readFileSync(config, 'utf8');

@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {realpathSync} from 'node:fs';
+import {existsSync, realpathSync} from 'node:fs';
 import {mkdir, readdir, readFile, writeFile, lstat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import path from 'node:path';
@@ -14,10 +14,31 @@ export const libraryIdentity = directory => ({
   workspaceId:hash(root), libraryId:hash(directory)
 });
 
+// Canonicalize existing parents, including macOS /tmp and symlinked folders.
+export function destination(directory) {
+  let parent = path.resolve(directory);
+  while (!existsSync(parent)) parent = path.dirname(parent);
+  return path.join(realpathSync(parent), path.relative(parent, directory));
+}
+
+export function checkPrivateDirectory(directory) {
+  const location = destination(directory);
+  const workspace = realpathSync(root);
+  const rel = path.relative(workspace, location);
+  const first = rel.split(path.sep)[0].toLowerCase();
+  if (!rel || ['app','public','dist','dist-pages','.git','node_modules','plugins','.agents','examples','docs'].includes(first)) {
+    throw Error('Keep private data outside application code and public assets. / 请将私有数据放在独立目录。');
+  }
+}
+
+// Finder can create this file as soon as the user opens a new folder.
+export const libraryEntry = entry => entry.name !== '.DS_Store' || !entry.isFile();
+
 export async function prepareLibrary(directory = DATA_DIR) {
+  checkPrivateDirectory(directory);
   await mkdir(directory, {recursive:true, mode:0o700});
   const name = '.openbox3d-library.json', marker = path.join(directory, name);
-  const names = await readdir(directory);
+  const names = (await readdir(directory, {withFileTypes:true})).filter(libraryEntry).map(entry => entry.name);
   if (!names.length) {
     await writeFile(marker, JSON.stringify({service:'openbox3d',schema:2}), {flag:'wx', mode:0o600});
     return;

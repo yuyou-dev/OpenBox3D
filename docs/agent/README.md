@@ -2,11 +2,11 @@
 
 [简体中文](zh-CN.md) · [Claude Code and Cursor](clients.md) · [Native tools](tools.md) · [Privacy and support](privacy.md)
 
-**Local candidate 1.0.0-rc.2** needs the corresponding application and plugin. Use the reviewed local copy for this candidate. The repository's default branch may contain a different version. This candidate has no public release or directory listing.
+**Local candidate 1.0.0-rc.3** needs the corresponding application and plugin. Use the reviewed local copy for this candidate. The repository's default branch may contain a different version. This candidate has no public release or directory listing.
 
 ## Paste this into your coding agent
 
-> Verify the source, version and checksum of OpenBox3D 1.0.0-rc.2, use my verified copy or download only from a confirmed release with an independently supplied checksum, follow docs/agent/README.md in a separate folder, preserve my projects and other plugins, start the local workbench, connect and check the matching plugin or stdio client, then make an editable tea carton titled 春涧 with waves, foil and raised type, show both sides, change just the front title to 春山, verify the page receipt and show me how to undo, export, reopen and uninstall without sharing my artwork, accepting terms or approving print on my behalf.
+> Verify the source, version and checksum of OpenBox3D 1.0.0-rc.3, use my verified copy or download only from a confirmed release with an independently supplied checksum, follow docs/agent/README.md in a separate folder, preserve my projects and other plugins, start the local workbench, connect and check the matching plugin or stdio client, then make an editable tea carton titled 春涧 with waves, foil and raised type, show both sides, change just the front title to 春山, verify the page receipt and show me how to undo, export, reopen and uninstall without sharing my artwork, accepting terms or approving print on my behalf.
 
 Open the verified folder in your agent first. When source verification is missing, obtain the trusted package or commit and its verification information before running project commands. Avoid installing an unverified default branch or a similarly named package. Your host may request permission for local commands. A new conversation may be needed to load the tools. A host without browser access can give you the workbench link.
 
@@ -46,6 +46,8 @@ Check `stdio: true`, versions, `entry`, `url`, the project library and `pages`. 
 > Design an editable 80 × 40 × 120 mm straight-tuck tea carton. Add a gold title 春涧 with raised lettering, fine green waves and an independent back label. Show me the folded front and back.
 
 For a reproducible first run, `npm run agent:smoke` reads the available tools and structure. To save a separate local draft, run `npm run agent:smoke -- --create`. **Each run with `--create` adds a new draft.** Open the returned `openUrl`. Check the title, pattern, linked relief and back text in the artwork and folded views.
+
+For a standard MCP setup without Codex, run `npm run plugin:check -- ./plugins/openbox3d` and `npm run agent:smoke -- --source`. Use `npm run agent:smoke -- --source --create` to save a new draft. The source check alone cannot verify discovery inside your chosen host.
 
 > Change only the front title from 春涧 to 春山. Preserve the foil, relief, pattern and back label.
 

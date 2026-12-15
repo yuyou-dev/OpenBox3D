@@ -5,7 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
-import {createAgentMcp} from '../server/agent-mcp.mjs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {createAgentMcp,prepareInput} from '../server/agent-mcp.mjs';
 import {createAgentClient} from '../server/agent-client.mjs';
 import {createDesign,editDesign,geometryOf,templateInfo} from '../src/agent/design.js';
 import {TPLS} from '../src/dieline/templates.js';
@@ -150,4 +152,47 @@ test('MCP tools/call 经正式 Agent 预检拒绝无效写入且有效短切进�
   assert.equal(persisted.digest,result.digest);
   assert.deepEqual(persisted.project.box,result.project.box);
   assert.ok(geometryOf(persisted.project).panels.length);
+});
+
+test('MCP 与命令行使用同一严格计划输入，整份移入回收站不能混用图层操作',async t=>{
+  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'box3d-explicit-action-'));
+  const project=createDesign({name:'明确操作',tpl:'ste',layers:[{kind:'text',content:'保留',x:42,y:40,size:8}]});
+  const agent={directory,async run(name) {
+    if(name==='check') return {ok:true};
+    if(name==='get') return {revision:'r',project};
+    throw Error('unexpected operation '+name);
+  }};
+  const server=createAgentMcp(async()=>agent),client=new Client({name:'action-boundary',version:'1'});
+  const [outgoing,incoming]=InMemoryTransport.createLinkedPair();
+  t.after(async()=>{await client.close();await server.close();await fs.rm(directory,{recursive:true,force:true});});
+  await server.connect(incoming);
+  await client.connect(outgoing);
+  const prepare=args=>client.callTool({name:'box3d_prepare',arguments:args});
+  const base={id:project.meta.id,revision:'r',bindingId:'page'};
+  const del={action:'delete',...base};
+  for(const args of [
+    {...del,removeLayerIds:[1]}, {action:'edit',...base,overwrite:false,name:'另存'},
+    {action:'edit',...base,preserves:{layerIds:[1]}}, {action:'create',tpl:'ste',layer:[{}]}
+  ]){
+    assert.equal(prepareInput.safeParse(args).success,false);
+    const result=await prepare(args);
+    assert.ok(result.isError);
+    assert.match(result.content[0].text,/unrecognized|unrecognised|unexpected/i);
+  }
+  const cli=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/box3d-agent.mjs',import.meta.url)),'prepare','-'],{
+    encoding:'utf8',input:JSON.stringify({...del,removeLayerIds:[1]}),
+    env:{PATH:process.env.PATH,HOME:directory,TMPDIR:directory}
+  });
+  assert.equal(cli.status,1);
+  assert.match(JSON.parse(cli.stdout).error,/removeLayerIds/);
+  for(const patch of [{unlinkFinishLayerIds:[1]},{preserve:{layerIds:[1]}},{materials:[]},
+    {remove:[1]},{updates:[]},{layers:[]},{box:{L:30}},{name:'标题'}]){
+    const result=await prepare({...del,...patch});
+    assert.ok(result.isError);
+    assert.match(result.content[0].text,/edit\/remove/);
+  }
+  assert.deepEqual(await fs.readdir(directory),[]);
+  const result=await prepare(del);
+  assert.equal(result.structuredContent?.summary.mode,'delete-to-trash',result.content[0].text);
+  assert.equal(result.structuredContent.applied,false);
 });

@@ -14,7 +14,9 @@ const fileOf = (directory, id) => {
 export async function preparePlan(agent, { action, ...input }) {
   if (!['create', 'edit', 'copy', 'delete'].includes(action)) throw Error('action 必须为 create、edit、copy 或 delete');
   if (action === 'create' && input.id) throw Error('新建不接受已有工程 id；修改当前工程请用 edit');
-  if (action === 'delete' && (input.remove?.length || input.updates?.length || input.layers?.length)) throw Error('删除图层请用 edit/remove，delete 只删除整个工程');
+  if (action === 'delete' && Object.keys(input).some(key => !['bindingId','id','revision'].includes(key))) {
+    throw Error('删除图层请用 edit/remove。delete 仅接受 bindingId、id、revision，将整个工程移入回收站');
+  }
   if (action !== 'create') await agent.run('check', { bindingId: input.bindingId, id: input.id, revision: input.revision });
   if (action === 'edit' && input.overwrite === false) throw Error('edit 始终修改当前工程，另存请使用 action:copy');
   if (input.materials) input.materials = await Promise.all(input.materials.map(async operation => {

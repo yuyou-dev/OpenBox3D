@@ -1,5 +1,6 @@
 // Registration snapshots contain only the repository catalog and plugin.
 // The installed entry point resolves the native MCP adapter from the selected app.
+import { checkPrivateDirectory, destination } from '../../server/paths.mjs';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,25 +29,14 @@ export function writeJSON(file, value) {
   renameSync(temp, file);
 }
 
-// Canonicalize existing parents, including macOS /tmp and symlinked folders.
-function destination(directory) {
-  let parent = path.resolve(directory);
-  while (!existsSync(parent)) parent = path.dirname(parent);
-  return path.join(realpathSync(parent), path.relative(parent, directory));
-}
-
 export function checkPaths() {
   for (const key of ['OPENBOX3D_DATA_DIR','OPENBOX3D_PROFILE','CODEX_HOME']) {
     check(!process.env[key] || path.isAbsolute(process.env[key]), 'PATH', key + ' must be an absolute path / 请使用绝对路径');
   }
-  for (const dest of [dataDir,profile]) {
-    for (const base of ['app/public','dist','dist-pages','.git','node_modules','plugins','.agents']) {
-      const rel = path.relative(destination(path.join(root,base)), destination(dest));
-      check(rel === '..' || rel.startsWith('..'+path.sep) || path.isAbsolute(rel),
-        'DIRECTORY', 'Keep private data outside public assets, plugin files, builds and Git. / 请将私有数据放在独立目录。');
-    }
-  }
-  check(destination(profile) !== destination(dataDir), 'DIRECTORY', 'Keep the profile and project library separate. / 连接配置与工程库请分开。');
+  const selected = [dataDir, profile, host].map(destination);
+  for (const directory of selected) checkPrivateDirectory(directory);
+  check(new Set(selected).size === selected.length, 'DIRECTORY',
+    'Keep the profile, project library and host separate. / 连接配置、工程库与宿主目录请分开。');
 }
 
 export const sameFolder = (left, right) => Boolean(left && right && existsSync(left) &&
