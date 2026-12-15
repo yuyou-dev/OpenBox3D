@@ -52,8 +52,9 @@ const listenHost='127.0.0.1';
 let stopping = false;
 const stopped = new Promise(resolve => {
   const stop = () => { stopping = true; resolve(); };
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
+  // 终端和 npm 可能先后转发同一信号。清理完成前不能让第二次信号中断解锁。
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
 });
 const lock = await acquireDirectoryLock(DATA_DIR);
 let vite, published = false;

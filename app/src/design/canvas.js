@@ -18,3 +18,11 @@ export function snapAxis(start, size, guides, threshold) {
   }
   return { offset, guide };
 }
+
+// 辅助线横跨展开图，并在两端各延伸 15 mm。
+export function snapGuideLines([left, top, right, bottom], { v, h }) {
+  const lines = [];
+  if (v != null) lines.push({ x1: v, y1: top - 15, x2: v, y2: bottom + 15 });
+  if (h != null) lines.push({ x1: left - 15, y1: h, x2: right + 15, y2: h });
+  return lines;
+}

@@ -1,5 +1,5 @@
 import { layerDomId } from '../design/identity.js';
-import { snapAxis, zoomAt } from '../design/canvas.js';
+import { snapAxis, snapGuideLines, zoomAt } from '../design/canvas.js';
 import {layoutNamespace} from '../layout/model.js';
 import {renderSnapshot} from '../../vendor/card-layout/v1/src/layout/index.mjs';
 import { panelIdentity } from '../design/layerNavigation.js';
@@ -426,9 +426,9 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
             })}
             {(g.groups || []).map(group=><text key={group.id} x={(group.bb[0]+group.bb[2])/2} y={group.bb[1]-5/k} textAnchor="middle" fontSize={12/k} fontWeight="700" fill="var(--ink)" pointerEvents="none">{group.name}</text>)}
             {snapG && (
-              <g>
-                {snapG.v != null && <line x1={snapG.v} y1={g.sbb[1] - 15} x2={snapG.v} y2={g.sbb[3] + 15} stroke="#d6318c" strokeWidth={1} strokeDasharray="4 3" style={{ vectorEffect: 'non-scaling-stroke' }} />}
-                {snapG.h != null && <line x1={g.sbb[0] - 15} y1={snapG.h} x2={g.sbb[3] + 15} y2={snapG.h} stroke="#d6318c" strokeWidth={1} strokeDasharray="4 3" style={{ vectorEffect: 'non-scaling-stroke' }} />}
+              <g stroke="#d6318c" strokeWidth={1} strokeDasharray="4 3">
+                {snapGuideLines(g.sbb, snapG).map((line, i) =>
+                  <line key={i} {...line} style={{ vectorEffect: 'non-scaling-stroke' }} />)}
               </g>
             )}
           </>)}

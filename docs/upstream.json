@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.9",
-  "sourceRevision": "51e2a1ff4a8781145d9dd05d306f5b940aac85e4",
-  "profileSha256": "ca3fb19b72d125163dbc132b832e7e1d1a5a44d3283955bba56f676d76073d69",
-  "lockSha256": "085f8064fadd95fe88b312204fd207e4452047ad3294084314bc23486a4658d8",
+  "version": "1.0.0-rc.10",
+  "sourceRevision": "d96aa98db04974d96fe699633e12cdabcd726d17",
+  "profileSha256": "9d952cd5cbf2f0c94e6a939e9f3a6ad87b9a46f7e30c61ed597b6ed0278f90a1",
+  "lockSha256": "b2cab8535dfa07bad24fe2b45c5d141d15167e27b3d477fa0563940cb5f3acc0",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -52,7 +52,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "667d8d5053e52d62f7dd0e335549db98f39d6f75916eedfe4a27ed1b4192992a",
+  "treeSha256": "5ecaeaa02b0b7d62f8a553e123d697ede6ff69cbd0a06b2fff5205b970da5472",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2586,9 +2586,9 @@
     {
       "path": "app/server/index.mjs",
       "source": "server/index.mjs",
-      "sourceSha256": "096dbd172e463eae699e5557dbe957e45232ba891c2d2379be7b0381414e6d77",
-      "sha256": "5227d9c6609a6c5e8e0638177f77e5836297507a70f9785018227f300b0331d5",
-      "bytes": 4356,
+      "sourceSha256": "8df65ea64803fdd20ea282d874b0c775392755d4a3cc5c26019bb7de362240dd",
+      "sha256": "4d08939504c5328a3c74986f51d24980836a2de8afb162f8bea9aed2259c16c4",
+      "bytes": 4459,
       "method": "edition",
       "license": "Local review only"
     },
@@ -2955,9 +2955,9 @@
     {
       "path": "app/src/design/canvas.js",
       "source": "src/design/canvas.js",
-      "sourceSha256": "fecfef6f422c70828e4865f668e68a1ab352d28464c476e7b4fee9ab5f08c51f",
-      "sha256": "fecfef6f422c70828e4865f668e68a1ab352d28464c476e7b4fee9ab5f08c51f",
-      "bytes": 742,
+      "sourceSha256": "e000bdc0e3e4ab274d591da8d2cabf9a71e0fddd00e45def6f9d1cd94e1faebd",
+      "sha256": "e000bdc0e3e4ab274d591da8d2cabf9a71e0fddd00e45def6f9d1cd94e1faebd",
+      "bytes": 1069,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4962,9 +4962,9 @@
     {
       "path": "app/src/ui/SheetCanvas.jsx",
       "source": "src/ui/SheetCanvas.jsx",
-      "sourceSha256": "d7317434e1c0635ed24f734e0523459a7c8bc5c3f2255ffa171c7a4f11f388e7",
-      "sha256": "b4e97dddea39e0577d943b30d7e63817f501522db2d4046cbd60d3401277ae61",
-      "bytes": 36598,
+      "sourceSha256": "6645c31f0cf21592ac39896868822eac389ee907c0ffd1fcfa7c07303228e74c",
+      "sha256": "70c160668497c7ded40b8155f642ace1aa13ddc786c2619a8ff0d9dd92724aac",
+      "bytes": 36402,
       "method": "edition",
       "license": "Local review only"
     },
@@ -5223,9 +5223,9 @@
     {
       "path": "app/tests/canvas.test.mjs",
       "source": "tests/canvas.test.mjs",
-      "sourceSha256": "4c9455f1c49867a74d3b70ba5cf64773adc8e10b6196906669a15dded7ae5544",
-      "sha256": "4c9455f1c49867a74d3b70ba5cf64773adc8e10b6196906669a15dded7ae5544",
-      "bytes": 904,
+      "sourceSha256": "79324afba413ae9fff4e10c4cddcec9c61e355b03e301bf5e322b0fda31fdb58",
+      "sha256": "79324afba413ae9fff4e10c4cddcec9c61e355b03e301bf5e322b0fda31fdb58",
+      "bytes": 1409,
       "method": "copy",
       "license": "Local review only"
     },
