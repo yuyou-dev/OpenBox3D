@@ -1,14 +1,84 @@
-# OpenBox3D
+# [![OpenBox3D · SUVA · Spring tea carton in the workbench, with a raised gold title beside its unfolded artwork](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three)
 
-[简体中文](docs/zh-CN/README.md)
+Describe a box. Edit the design. [简体中文](docs/zh-CN/README.md)<br>
+**[Try Live](https://yuyou-dev.github.io/OpenBox3D/)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)**
 
-A local packaging workbench from SUVA. Choose a carton, place editable artwork and inspect the folds, paper and print finishes. Your projects and assets stay in your local library.
+**Local preview.** Live links show the intended destination. The public site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). The workbench UI is in Chinese.
 
-本机包装设计工作台。选择盒型，调整尺寸与图层，检查折叠、纸张和工艺，下载可编辑工程与审阅文件。
+> Make an 80 × 40 × 120 mm tea carton called 春涧. Wrap fine green waves around the sides. Raise the gold title so it catches the light.
 
-Use Node.js 20.19 or 22.12+. From a verified local copy run `npm ci`, `npm run check` and `npm start`. Open the loopback URL printed by the server. Stop with Ctrl+C.
+Send that brief to a connected coding agent, or choose **试用春涧茶盒** on the home page. In **图稿** (Artwork), select the front title and change it to **春山**. The relief follows the text. Check that the back still reads **春涧**, then undo.
 
-[Agent setup](docs/agent/README.md) · [中文安装](docs/agent/zh-CN.md) · [Review status](docs/rights.md) · [Shared core](docs/upstream.json)
+![Close views of the original title, the revised title with emboss, and the revised title with foil alone](docs/assets/revision.webp)
+
+[Watch the 29-second demo](docs/assets/demo.mp4?raw=1) · [Captions](docs/assets/demo.vtt) · [Still frame](docs/assets/poster.webp) · [Follow the steps](examples/README.md#walkthrough)
+
+## Install with your agent
+
+Open your verified copy in a coding agent. Copy the entire code block into the conversation. This candidate is available for local review. It has no public download or plugin store listing.
+
+```text
+Verify OpenBox3D 1.0.0-rc.8,
+use docs/agent/README.md to
+install and test this copy
+and its plugin in isolation,
+keep my files and setup intact,
+make an editable 春涧 tea box,
+change its title, show undo and
+reopen, and keep my files local.
+```
+
+The [full prompt and guide](docs/agent/README.md) cover source checks, updates, removal and recovery. A fresh task may be needed for tool discovery. Check the local URL, plugin version and active project before approving edits. The demo shows real MCP calls using a prepared design. A new host may interpret the brief differently.
+
+## Run locally
+
+For manual editing, use Node.js 20.19+ on the 20 line or 22.12+, and npm. In the verified application folder run
+
+```sh
+npm run check:upstream
+npm ci
+npm run build
+npm start
+```
+
+Open the `127.0.0.1` address in the terminal. Choose **手动选盒型** to start from a structure or **导入工程** to open a copy. Return with **项目**. Press Ctrl+C in the terminal to stop. The default library lives in `~/.openbox3d/library-v2`. Keep a portable backup outside it. Manual editing needs no plugin, image service or Blender.
+
+## Preview Live
+
+Open [the Live workbench](https://yuyou-dev.github.io/OpenBox3D/) in a WebGL 2 browser. To preview this exact version before publication, use the verified local folder after `npm ci`.
+
+```sh
+npm run build:pages
+npm run preview
+```
+
+Follow the printed URL ending in `/OpenBox3D/`. Live uses the same editor and stores changes in this browser. The site address, port and browser profile identify the library. Download a **.boxproj** via **工程文件** before clearing site data or moving to another browser. Import it into the local app for agent tools and access to your local library.
+
+## Three designs to take apart
+
+| Tea · 春涧 | Fragrance · 雾庭 | Cacao · 折线 |
+| --- | --- | --- |
+| [![Gold title on a folded green tea carton](docs/assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) | [![A lavender drawer with the inner message showing](docs/assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) | [![Amber sleeve with a continuous rust-red band](docs/assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) |
+| Keep the foil. Remove just the relief. | Slide the tray out. Change only the subtitle. | Recolor one band across three faces. |
+| [Open](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three) · [Project](examples/tea.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three) · [Project](examples/mist.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three) · [Project](examples/cocoa.boxproj?raw=1) |
+
+[View the backs, dielines, prompts and reproducible design inputs](examples/README.md). On GitHub, use **Download raw file** if the file viewer opens.
+
+## From artwork to a review set
+
+![Artwork view with the foil title selected, 25 editable layers and its linked emboss control](docs/assets/workbench.webp)
+
+Choose a structure, dimensions and stock. Edit text, artwork and linked finishes on the dieline. In **材质与预览**, fold the carton and inspect the paper, glare and seams. In **审稿**, compare the faces. Save a revision before opening **交付**.
+
+[![The real workbench folds and turns the carton under side light](docs/assets/fold.webp)](docs/assets/demo.mp4?raw=1)
+
+The tea project exports a review PDF, a DXF dieline, separate foil and emboss PDFs and a diagnostic report. Other structures and finishes have different output options. [Check units, bleed, coverage and warnings](docs/delivery.md). The printer must verify the structure and physical proof before production.
+
+## Development and previous projects
+
+- [Native MCP tools](docs/agent/tools.md) · [Codex setup](docs/agent/README.md) · [Claude Code, Cursor and stdio](docs/agent/clients.md) · [Privacy](docs/agent/privacy.md)
+- [Run checks and contribute a structure](.github/CONTRIBUTING.md) · [Shared source inventory](docs/upstream.json) · [Submission checklist](.github/PULL_REQUEST_TEMPLATE.md)
+- **Earlier work.** Keep your original library and open files with the matching application. Import a copy of a supported project, then check dimensions, artwork and plates. Classic projects may need to be rebuilt. [Previous version](https://github.com/yuyou-dev/OpenBox3D/tree/d4c6ff6) · [Classic MIT notice](docs/Classic-MIT.txt)
 
 <!-- openbox3d:community -->
 ## Community
@@ -24,4 +94,6 @@ Updated 2026-12-15
 
 ## Use and attribution
 
-Local review build. No distribution approval or print sign-off.
+This is a local release candidate. The proposed free personal and ordinary single-computer design uses await approval. Hosted services, integration and resale would require separate permission. [Distribution status](docs/rights.md) · [License](LICENSE) · [Third-party notices](app/public/THIRD-PARTY-NOTICES.txt)
+
+Made by **SUVA**.
