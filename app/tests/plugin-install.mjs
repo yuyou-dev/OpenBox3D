@@ -90,7 +90,10 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   const project = path.join(a,'projects',draft.id+'.json');
   const before = sha(readFileSync(project));
   assert.match(await plugin('install'), /No changes/);
-  assert.match(await plugin('check'), /"stdio": true/);
+  const diagnostic = JSON.parse(await plugin('check'));
+  assert.equal(diagnostic.stdio,true);
+  assert.equal(diagnostic.pages.length,0);
+  assert.match(diagnostic.next,/workbench/);
   assert.deepEqual(await otherPlugin(), otherState);
   rmSync(path.join(cached, 'start.mjs'));
   await assert.rejects(plugin('check'), /Unexpected companion contents/);

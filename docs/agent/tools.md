@@ -12,7 +12,7 @@ The `openbox3d` server exposes the workbench's own parameter contract over MCP s
 | --- | --- |
 | `box3d_status` | Verify `service`, `protocol`, `version`, `instanceId`, `origin` and client workspace, data directory and plugin version. 核对服务与插件身份。 |
 | `box3d_context` | Without arguments, list current sessions. With `bindingId`, inspect the selected page, receipt, saved revision, view and unsaved state. 选页与回执。 |
-| `box3d_bind` | Bind one task using exact `sessionId`, `taskId` and `projectId` from the intended page. 明确目标，不凭焦点猜测。 |
+| `box3d_bind` | Bind one task using the intended page’s exact `sessionId` and `projectId`. Supply a distinct `taskId` for your current task. 明确目标，不凭焦点猜测。 |
 | `box3d_capabilities` | Read available domains, then call with `domain` and optional material `category`. 按领域查看参数用途、单位与范围。 |
 | `box3d_catalog` | Start with `scope:"featured"` and measured `needs`. Select `tpl`, then pass `box:{}` for geometry, bridges, openings and delivery. 查看精选、归档或完整目录。 |
 | `box3d_projects` | List locally saved projects. 列出本机工程。 |
@@ -72,7 +72,7 @@ const plan = await call('box3d_prepare', {
 
 Inspect the actual change set, including any linked relief. Only then apply `{planId:plan.planId,digest:plan.digest}`. Check `box3d_context({bindingId})` again for the same plan ID, applied revision and current revision. Read back the artwork and inspect the visible result. Keep local changes intact on conflicts. Repeat the full read and preflight if the source changed.
 
-MCP 与命令行的计划输入拒绝未声明的字段。请用 edit/remove 删除图层。delete 仅接受 action、bindingId、id、revision，将整个工程移入回收站。编辑、复制和删除均需准确的 `bindingId/id/revision`。`updates` 局部改，`layers` 新增，`remove` 仅删除图层。`copy` 创建另一工程，`delete` 把整个工程移入回收站。每项独立撤销的操作单独规划。`synced` 表示已收到该修订，`synced-then-updated` 表示收到后已有后续变化。`pending` 和 `conflict` 不能视为同步。另查 `session.presentation`，区分后台、可见和细化完成。
+MCP 与命令行的计划输入拒绝未声明的字段。新建时用 layers 提供完整图稿，保护与移除仅用于改稿或另存。请用 edit/remove 删除图层。delete 仅接受 action、bindingId、id、revision，将整个工程移入回收站。编辑、复制和删除均需准确的 `bindingId/id/revision`。`updates` 局部改，`layers` 新增，`remove` 仅删除图层。`copy` 创建另一工程，`delete` 把整个工程移入回收站。每项独立撤销的操作单独规划。`synced` 表示已收到该修订，`synced-then-updated` 表示收到后已有后续变化。`pending` 和 `conflict` 不能视为同步。另查 `session.presentation`，区分后台、可见和细化完成。
 
 ## Images, materials and inspection · 素材、材质与观察
 
@@ -83,7 +83,7 @@ MCP 与命令行的计划输入拒绝未声明的字段。请用 edit/remove 删
 | `box3d_import_image` | Import a specified local PNG, JPEG or WebP. Check actual transparency, size and digest. 只导入已授权文件。 |
 | `box3d_creative` | Use a bound page for real reference geometry, register a concept and assets, then stage a composition. 整盒创意与素材映射。 |
 | `box3d_materials` | List definitions or read a specific revision, provider and digest. 查看真实材质库。 |
-| `box3d_save_material` | Save a custom definition. Include the current library revision when updating. 写入自定义库，既有工程保留快照。 |
+| `box3d_save_material` | Save a custom definition. Include the current revision of that material when updating. 写入自定义库，既有工程保留快照。 |
 | `box3d_delete_material` | Remove a custom entry only on explicit request, with its current revision. 仅按明确要求删除自定义条目。 |
 | `box3d_preview` | Use `set/get` for temporary page controls. Compare one to four plans or saved revisions with `compose`, open its URL and retrieve files with `get` and `displayId`. 陈列与观察设置。 |
 | `box3d_render_material` | Request a bound page render with `start`. Use `get` and `commandId` for results. Check the actual views, masks and focused details. 绑定工作台实际验纹。 |
@@ -91,3 +91,11 @@ MCP 与命令行的计划输入拒绝未声明的字段。请用 edit/remove 删
 For a real selected title, add a relief operation to a plan with `materials:[{category:"emboss",mode:"overlay",direction:"up",target:{scope:"layers",layerIds:[titleId]}}]`. Read `finishLink.sourceLayerId` and the actual `print.plates`. For `preview` comparisons, use `items:[{planId,digest},{id,revision}]`, with one pair per item. For a saved project's close-up, use `{operation:"start",bindingId,projectId,revision,focus:{layerId,spanMm:24}}`. Keep the selected workbench available. The response contains `command.commandId`. Check the images before describing their appearance.
 
 更多操作说明见 [工作台](../../plugins/openbox3d/skills/workspace/SKILL.md)、[整体视觉](../../plugins/openbox3d/skills/composition/SKILL.md) 和 [材质](../../plugins/openbox3d/skills/finishes/SKILL.md)。API 响应、保存修订、网页回执、画面细化、真实文件和印厂验收分别核对。正式许可与签样需由有权人士决定。
+
+## Command line diagnostics · 命令行排障
+
+Run `npm run --silent plugin:check` after managed installation to get one JSON object. For a standard MCP selection, add `-- ./plugins/openbox3d`. Look at `pages` and `next` as well as `stdio`. A connected server can have no bound page.
+
+Use MCP with explicit binding, staging and review for interactive work. The separate `npm run agent` command exposes direct operations for diagnostics. Direct `create` and `edit` can write without the workbench handshake and reviewed plan. Do not substitute them for a bound task.
+
+日常改稿请走工作台绑定、预检和应用。排障命令 `npm run agent` 的直接新建及编辑可跳过页面握手与计划审阅，不应用于正常代改。

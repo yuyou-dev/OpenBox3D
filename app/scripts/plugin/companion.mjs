@@ -175,10 +175,11 @@ export async function diagnose(dir, status) {
     const {sessions} = await call('box3d_context');
     const pages = sessions.map(({sessionId,projectId,revision,view,selectedLayerId,dirty,saving,presentation,bindingId}) =>
       ({sessionId,projectId,revision,view,selectedLayerId,dirty,saving,presentation,bound:Boolean(bindingId)}));
+    const next = !pages.length ? 'Open the workbench URL to begin. / 打开工作台后再绑定。'
+      : !pages.some(page => page.bound) ? 'Open a fresh task and bind the intended tab. / 请在新任务绑定目标标签页。'
+      : 'Confirm the session, project and revision before editing. / 修改前请核对工作台、工程和修订。';
     console.log(JSON.stringify({service,version,protocol,url:actual.origin,instanceId:actual.instanceId,
       workspace:root,dataDirectory:dataDir,pluginVersion:actual.client.pluginVersion,
-      pluginSha256:identity.digest,entry:dir,stdio:true,tools:tools.map(tool => tool.name),pages}, null, 2));
-    if (!pages.length) console.log('Open the workbench URL to begin. / 打开工作台后再绑定。');
-    else if (!pages.some(page => page.bound)) console.log('Open a fresh task and bind the intended tab. / 请在新任务绑定目标标签页。');
+      pluginSha256:identity.digest,entry:dir,stdio:true,tools:tools.map(tool => tool.name),pages,next}, null, 2));
   } finally { await close(); }
 }
