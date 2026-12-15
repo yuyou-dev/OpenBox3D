@@ -562,15 +562,18 @@ export class BoxEngine {
     if (d && !d.moved && this.props.onLightSelect) this.props.onLightSelect(d.id); // 位移 <4px 视为点选
   }
   resize() {
+    // A detached tab can briefly report 1 × 0. It has no usable aspect ratio.
+    if (!this.props.photoFrame && this.el && (this.el.clientWidth<=1 || this.el.clientHeight<=1)) return;
     this.requestRender();
     const [w,h] = viewportSize(this);
     this.renderer.setSize(w, h, false);
     const aspect = w / h;
-    const narrower = aspect < this._viewportAspect;
+    const previous = this._viewportAspect;
     this._viewportAspect = aspect;
-    if (narrower && this.boxRoot && !this.props.reviewShot && !this._manualCamera && !this.props.photoFrame) {
-      if (this._fitGoal) this.frame(false,true);
-      else this.fitCurrentView();
+    const changed = previous !== undefined && aspect !== previous;
+    if (changed && this.boxRoot && !this.props.reviewShot && !this._manualCamera && !this.props.photoFrame) {
+      if (this._fitGoal || (assortmentOf(this.props.tpl)?.opening && this.num('fold',0)===100)) this.frame(false,true);
+      else if (aspect < previous || this._naturalFrame) this.fitCurrentView(this._naturalFrame);
     }
     if (this.camera.isOrthographicCamera) {
       const halfH = Math.max(1, this._orthoHeight || 100) / 2;
@@ -977,7 +980,13 @@ export class BoxEngine {
     const view = viewAngles({camera:{position},controls:{target}});
     const fit = projectedFrame(bounds,w/h,this.camera.fov,{...view,fill:.84});
     const distance = position.distanceTo(target);
+    this._naturalFrame = null;
     if (span != null ? span < fit.span : distance < fit.distance) {
+      // A temporary narrow fit must be reversible when the panel widens.
+      this._naturalFrame = {
+        eye:position.clone(), target:target.clone(),
+        height:span ?? 2*distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov)/2)
+      };
       target.copy(fit.target);
       position.copy(target).addScaledVector(fit.eye,Math.max(fit.distance,distance));
       if (span != null) span=fit.span;
@@ -993,8 +1002,17 @@ export class BoxEngine {
       this.camera.updateProjectionMatrix();
     }
   }
-  fitCurrentView() {
+  fitCurrentView(natural) {
     if (!this.boxRoot) return;
+    if (natural) {
+      this.camera.position.copy(natural.eye);
+      this.controls.target.copy(natural.target);
+      if (this.camera.isOrthographicCamera) {
+        this._orthoHeight = natural.height;
+        this.camera.zoom = 1;
+        this.syncOrthoFrustum();
+      }
+    }
     const bounds = new THREE.Box3().setFromObject(this.boxRoot);
     const span = this.camera.isOrthographicCamera ? this._orthoHeight/this.camera.zoom : null;
     const safe = this.containFrame(bounds,this.camera.position,this.controls.target,span);
@@ -1020,6 +1038,7 @@ export class BoxEngine {
     if(!this.boxRoot)return;
     this._manualCamera = false;
     if (this.props.reviewShot) return setProductView(this,reviewViews[this.props.reviewShot.view]);
+    this._naturalFrame = null;
     this.requestRender();
     const T = this.T;
     const bb = new T.Box3().setFromObject(this.boxRoot);

@@ -12,7 +12,7 @@ import { runtimeAssetUrl } from '../assets/assets.js';
 import { mapPoint, rotateVector, visualBoundsOf, designPanelName } from '../design/overview.js';
 import {ManufacturingOverlay} from './ManufacturingOverlay.jsx';
 import {DielineOverlay} from './DielineOverlay.jsx';
-import {cartonDetailEditsActive} from '../dieline/featureParameters.js';
+import {canEditLineTypes} from './lineEditing.js';
 
 // 缩放后的中心沿可见的旋转轴移动，保持对侧手柄不漂移。
 function resizedCenter(x, y, w, h, b, rot) {
@@ -38,7 +38,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
   const [snapG, setSnapG] = useState(null);
   const [dropPanel, setDropPanel] = useState(null);
   const k = s.k || 1;
-  const editOn = s.editMode && view === 'structure' && !g.displayOnly && s.tpl !== 'rigid-rope-handle' && !cartonDetailEditsActive(s);
+  const editOn = s.editMode && view === 'structure' && canEditLineTypes(s, g);
   const lineControls=!g.displayOnly||!!layout;
   const lineMode=editOn?'all':(['all','cut','crease','none'].includes(s.dielineDisplay)?s.dielineDisplay:'all');
   const hasImageDrag = e => Array.from((e.dataTransfer && e.dataTransfer.items) || []).some(it => it.kind === 'file' && /^image\/(png|jpeg|webp)$/i.test(it.type));

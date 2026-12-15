@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {canEditLineTypes} from '../src/ui/lineEditing.js';
+import {changeTemplate, initialBox} from '../src/dieline/templateChange.js';
+import {rigidManufacturingView} from '../src/dieline/rigidProduction.js';
 import {geomOf} from '../src/dieline/geom.js';
 import {previewKeysOf} from '../src/dieline/previewParameters.js';
 import {pageBoxes} from '../src/export/pdf.js';
@@ -43,4 +46,23 @@ test('扇匣可重新计算成品或沿用旧板芯；开合不污染缓存、�
   assert.throws(()=>geomOf({...box,parameterValues:{fanOpen:50,caddyOpen:30}},2),/完全展开/);
   assert.notEqual(geomOf({...box,parameterValues:{other:42}},2),g);
   assert.notEqual(previewKeysOf('ste',open).parameterKey,previewKeysOf('ste').parameterKey);
+});
+
+test('换型、还原或切换分件后，旧线型编辑状态不能锁死禁编刀版的显示', () => {
+  const state = {...initialBox('drawer'), layers:[], editMode:true, dielineDisplay:'none'};
+  const canEdit = (s, g) => s.editMode && canEditLineTypes(s, g);
+  const drawer = geomOf(state, .45);
+  assert.ok(canEdit(state, drawer));
+  for (const tpl of ['fefco-0205', 'paper-bag-floral-panels', 'rigid-rope-handle', 'ste']) {
+    const {box,g} = changeTemplate(state, tpl);
+    assert.equal(canEdit({...state,...box}, g), false, tpl);
+  }
+  assert.equal(canEdit(state, {...drawer,displayOnly:true}), false);
+  const rigid = {...initialBox('rigid-lid-base'), editMode:true};
+  assert.ok(canEdit(rigid, geomOf(rigid, 2)));
+  const wrapped = {...rigid, parameterValues:{...rigid.parameterValues,rigidProduction:1}};
+  const g = geomOf(wrapped, 2);
+  for (const side of ['paper','board']) assert.equal(canEdit(wrapped, rigidManufacturingView(g, side)), false);
+  assert.equal(state.dielineDisplay, 'none');
+  assert.ok(canEdit(state, drawer));
 });

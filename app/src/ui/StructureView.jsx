@@ -10,6 +10,7 @@ import { rigidWrapGeomOf } from '../dieline/rigidWrap.js';
 import { roundTubeOverviewGeomOf } from '../dieline/roundTubeOverview.js';
 import { parameterSpecOf } from '../dieline/parameterSpecs.js';
 import { featureSpecsOf, featureValuesOf, cartonDetailEditsActive } from '../dieline/featureParameters.js';
+import { canEditLineTypes } from './lineEditing.js';
 import { structuralSpecRowsOf } from '../dieline/structuralSpecRows.js';
 import { expansionEntryOf } from '../dieline/expansionRegistry.js';
 import { specialtyEntryOf, specialtyLimitOf } from '../dieline/specialtyRegistry.js';
@@ -121,14 +122,14 @@ export function StructureView() {
   }[s.tpl];
   const expansionNote = expansionEntry ? `${expansionEntry.summary} ${expansionEntry.baseTpl ? `尺寸与装配沿用母型 ${expansionEntry.baseTpl} 的参数口径，开孔为本地工程变体，不声称获得新的 FEFCO 编号。` : '采用本款压线/开料基准制造尺寸，不等于保证的成品内尺寸；纸厚、压溃和配合补偿仅按当前款式明确公式处理，最终须核型。'} ${isRigid ? rigidLayer === 'wrap' ? '当前连续面纸只作裱糊排布示意，不进入生产导出。' : '当前为独立灰板开料参考，未包含面纸、里纸、包边和附件 BOM。' : ''} ${expansionEntry.manufacturingLimit || '当前参数范围仅是模板工程限制，不是行业统一公差；仍须按材料、刀模设备及实物装配打样核定。'}` : '';
   const compNote = (boardG.rigidProduction?`独立裱纸与内贴；包边 ${boardG.rigidProduction.turnIn} mm。内托和内贴尺寸推定；裱纸矩形为原稿毛坯，蓝色定位参考线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为连续面纸裱糊展开示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，自动参考包边 ${fmt(g.wrapTurnIn)} mm；面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? '当前：W+t · L+t · W+t · L+2t，高度 H+t' : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? '当前：L 为套筒深度，W/H 为截面内尺寸' : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : '当前：盖/套筒按 +1mm/边 放量'));
-  const editOn = s.editMode && !g.displayOnly && !ropeBox && !expansionEntry && !specialty && !rootCutActive && !boardG.rigidProduction;
+  const editable = canEditLineTypes(s, g), editOn = s.editMode && editable;
   const typeOvrCount = Object.keys(s.typeOvr).length;
   const selSegOk = editOn && s.selSeg != null && g.segs[s.selSeg];
   const curSegT = selSegOk ? g.segs[s.selSeg].t : '';
   const changeTemplate = (tpl, name, {change}) => {
     if (change) {
       const entry = boxCatalogEntryOf(tpl);
-      store.set({ ...change.box, layers:change.layers, parameterError:'', selSeg:null, fitNonce:s.fitNonce+1,
+      store.set({ ...change.box, layers:change.layers, parameterError:'', editMode:false, selSeg:null, fitNonce:s.fitNonce+1,
         rigidSheetMode:entry.productClass==='rigid-set-up-box'?'wrap':s.rigidSheetMode,
         tubeSheetMode:entry.productClass==='paper-tube'?'overview':s.tubeSheetMode });
     }
@@ -218,7 +219,7 @@ export function StructureView() {
       {parameterTab === 'details' && <Block>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <ST style={{ marginBottom: 0 }}>线型编辑</ST>
-          <Toggle on={editOn} onClick={() => { if (!g.displayOnly && !ropeBox && !expansionEntry && !specialty && !rootCutActive && !boardG.rigidProduction) store.set(st => ({ editMode: !st.editMode, selSeg: null })); }} />
+          <Toggle label="线型编辑" disabled={!editable} on={editOn} onClick={() => store.set(st => ({ editMode: !st.editMode, selSeg: null }))} />
         </div>
         {g.displayOnly && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 8, lineHeight: 1.55 }}>{assemblyOverview ? '整体图仅作装配示意，不编辑或导出参考连接线。请通过参数调整真实部件。' : g.geometryKind==='projection'?'模塑形面仅提供尺寸投影，不存在可展平的切线与压痕。':'面纸层为自动排布示意，灰板定位线不是压痕，不能在线型编辑中改为切线。'}</div>}
         {ropeBox && <Note>穿绳孔保持为贯穿 CUT；请用参数调整，当前不开放节点和线型覆盖。</Note>}

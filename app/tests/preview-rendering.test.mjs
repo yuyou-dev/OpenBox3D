@@ -228,6 +228,25 @@ test('窄屏与大幅展开按当前视角容纳裁片，横屏不改已合适�
     };
     engine.resize();engine.frame();
     assert.ok(camera.position.distanceTo(new THREE.Vector3(342,252,342)) < 1e-9);
+    const original=camera.position.clone(),center=target.clone(),height=engine._orthoHeight;
+    const resize=(w,h)=>{el.clientWidth=w;el.clientHeight=h;engine.resize()};
+    for (const [w,h] of [[1,0],[0,1],[1,10],[10,1]]) {
+      resize(w,h);
+      assert.ok(camera.position.equals(original) && target.equals(center));
+    }
+    for (const [w,h] of [[190,850],[285,740],[245,740]]) {
+      resize(w,h);
+      assert.ok(extent()<=1);
+    }
+    resize(960,670);
+    assert.ok(camera.position.distanceTo(original)<1e-9 && target.distanceTo(center)<1e-9);
+    assert.equal(engine._orthoHeight,height);
+    engine.setView('side');
+    const side=camera.position.clone(), sideCenter=target.clone();
+    resize(95,1070);
+    resize(960,670);
+    assert.ok(camera.position.distanceTo(side)<1e-9 && target.distanceTo(sideCenter)<1e-9);
+    engine.frame();
     Object.assign(el,{clientWidth:390,clientHeight:680});
     engine.resize();
     assert.ok(extent()<1);
@@ -241,6 +260,8 @@ test('窄屏与大幅展开按当前视角容纳裁片，横屏不改已合适�
     engine._manualCamera=true;
     const before=camera.position.clone();
     el.clientWidth=310;engine.resize();
+    assert.equal(camera.position.distanceTo(before),0);
+    resize(1280,720);
     assert.equal(camera.position.distanceTo(before),0);
     root.geometry.dispose();root.material.dispose();
   }

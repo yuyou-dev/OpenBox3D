@@ -15,9 +15,9 @@ export function Block({ children, style }) {
   return <div style={{ padding: 14, borderBottom: "1px solid var(--hairline)", ...style }}>{children}</div>;
 }
 
-export function Toggle({ on, onClick, label = '切换' }) {
+export function Toggle({ on, onClick, label = '切换', disabled = false }) {
   return (
-    <button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} style={{ border: 0, padding: 0, ...{ cursor: 'pointer', width: 30, height: 16, borderRadius: 99, background: on ? C.brand : "var(--hairline)", position: 'relative', transition: 'background .15s', flex: 'none' } }}>
+    <button type="button" role="switch" disabled={disabled} aria-checked={!!on} aria-label={label} onClick={onClick} style={{ border: 0, padding: 0, ...{ cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? .5 : 1, width: 30, height: 16, borderRadius: 99, background: on ? C.brand : "var(--hairline)", position: 'relative', transition: 'background .15s', flex: 'none' } }}>
       <span style={{ position: 'absolute', top: 2, left: on ? 16 : 2, width: 12, height: 12, borderRadius: 99, background: 'var(--surface)', transition: 'left .15s' }} />
     </button>
   );

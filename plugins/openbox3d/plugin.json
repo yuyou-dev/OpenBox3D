@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openbox3d",
-  "version": "1.0.0-rc.5",
+  "version": "1.0.0-rc.6",
   "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
   "license": "SEE LICENSE IN LICENSE",
