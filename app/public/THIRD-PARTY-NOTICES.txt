@@ -1,4 +1,4 @@
-OpenBox3D | Classic and third-party notices
+﻿OpenBox3D | Classic and third-party notices
 ==========================================
 
 中文导读
