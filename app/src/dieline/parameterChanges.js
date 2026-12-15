@@ -3,6 +3,21 @@ import { sleeveFitIssue } from '../catalog/assortment.js';
 import { featureParameterError } from './featureParameters.js';
 import { geomOf } from './geom.js';
 import { containerOfLayer, containerById, reflowLayersToContainers } from '../design/containers.js';
+import { manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
+
+// 结构与图稿助手都按当前盒型的范围提交，再走同一套装配、零件和图层校验。
+export function dimensionPatch(state, {key,minimum,maximum}, value, thickness) {
+  if (!Number.isFinite(value)) return null;
+  const size = Math.min(maximum, Math.max(minimum, value));
+  return structureParameterPatch(state, {[key]: size}, thickness);
+}
+
+// 材料推荐出血只用于初始化。换基材按新厚度重算，不覆盖工程的独立出血值。
+export function substratePatch(state, matId) {
+  const before = manufacturingMaterialOf(state);
+  const after = manufacturingMaterialOf({...state, matId});
+  return structureParameterPatch(state, {matId}, before.t, after.t);
+}
 
 export function structureParameterPatch(state,patch,oldThickness,nextThickness=oldThickness) {
  try {

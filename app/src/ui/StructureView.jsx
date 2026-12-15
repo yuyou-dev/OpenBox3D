@@ -15,24 +15,17 @@ import { structuralSpecRowsOf } from '../dieline/structuralSpecRows.js';
 import { expansionEntryOf } from '../dieline/expansionRegistry.js';
 import { specialtyEntryOf, specialtyLimitOf } from '../dieline/specialtyRegistry.js';
 import {designOverviewOf,mapPoint} from '../design/overview.js';
-import { structureParameterPatch } from '../dieline/parameterChanges.js';
+import { structureParameterPatch, substratePatch } from '../dieline/parameterChanges.js';
 import { boxCatalogEntryOf, materialSystemOf, productClassOf, standardLabelOf, structuralFamilyOf } from '../catalog/boxCatalog.js';
 import { SheetCanvas } from './SheetCanvas.jsx';
 import { ManufacturingPanel } from './ManufacturingPanel.jsx';
-import {manufacturingMaterialOf} from '../manufacturing/materialProfile.js';
 import {manufacturingConnectionsOf} from '../manufacturing/connections.js';
 import { ruleReviewOf, RULE_REVIEW_LABELS } from '../manufacturing/ruleReview.js';
 import {manufacturingZonesOf} from '../manufacturing/overlays.js';
 import {ManufacturingEngineeringPanel} from './ManufacturingEngineeringPanel.jsx';
 import { BoxTypeChooserDialog } from './BoxTypeChooser.jsx';
 import { ST, Block, Toggle, NumField, Note, KV, selectSt, btnSt } from './widgets.jsx';
-
-const setNum = (key, min, max) => e => {
-  const v = parseFloat(e.target.value);
-  if (!isNaN(v)) store.set(st => {
-    return structureParameterPatch(st,{[key]:Math.min(max,Math.max(min,v))},store.mat().t);
-  });
-};
+import { commitDimension } from './BoxDimensions.jsx';
 
 const sizeBasis = [
   {id: 1, name: '成品尺寸（含纸和胶）'},
@@ -41,23 +34,22 @@ const sizeBasis = [
 
 function FeatureEditor({spec, value}) {
   const {key, label, unit, step} = spec;
-  function change(event) {
-    const raw = event.currentTarget.value;
-    if (!raw || !Number.isFinite(Number(raw))) return;
+  function change(next) {
     store.set(current => {
-      const values = { ...featureValuesOf(current), [key]: Number(raw) };
+      const values = { ...featureValuesOf(current), [key]: next };
       if (key === 'tuckRootCut') values.tuckRootCutMode = 'manual';
       return structureParameterPatch(current, {parameterValues: values}, store.mat().t);
     });
   }
   if (key === 'moonFanDimensionMode') {
     return <label style={{fontSize: 12}}>{label}
-      <select style={selectSt} aria-label={label} onChange={change} value={value}>
+      <select style={selectSt} aria-label={label} onChange={e => change(Number(e.target.value))} value={value}>
         {sizeBasis.map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
       </select>
     </label>;
   }
-  return <NumField label={`${label} ${unit === 'deg' ? '°' : unit || ''}`} step={step} value={value} onChange={change} />;
+  return <NumField label={`${label} ${unit === 'deg' ? '°' : unit || ''}`} step={step} value={value}
+    commitSame={key === 'tuckRootCut'} onCommit={change} />;
 }
 
 export function StructureView() {
@@ -171,7 +163,7 @@ export function StructureView() {
         <ST>{parameterSpec.title}</ST>
         {s.sleeveFit && <Note>支撑物 {s.sleeveFit.supportMm.join(' × ')} mm · 宽高余量 {+(s.W-s.sleeveFit.supportMm[1]).toFixed(2)} / {+(s.H-s.sleeveFit.supportMm[2]).toFixed(2)} mm，试滑后定稿。</Note>}
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, parameterSpec.dimensions.length)}, minmax(0, 1fr))`, gap: 7 }}>
-          {parameterSpec.dimensions.map(p => <NumField key={p.key} label={`${p.label} ${p.unit}`} value={s[p.key]} onChange={setNum(p.key, p.minimum, p.maximum)} />)}
+          {parameterSpec.dimensions.map(p => <NumField key={p.key} label={`${p.label} ${p.unit}`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
         </div>
         <div style={{ marginTop: 8, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{parameterSpec.dimensions.map(p => `${p.label}：${p.meaning}`).join('；')}</div>
         {expansionEntry && <Note>{expansionEntry.summary}<br />{expansionEntry.manufacturingLimit || '参数范围为当前模板草案限制；纸厚补偿、设备最小刀距及装配配合须核型打样。'}</Note>}
@@ -195,10 +187,15 @@ export function StructureView() {
       {s.parameterError && <div role="alert" style={{ padding: '10px 14px', color: "var(--danger)", background: "var(--pink-soft)", fontSize: 12, lineHeight: 1.5 }}>未应用：{s.parameterError}</div>}
       {parameterTab === 'size' && <Block>
         <ST>材料规格</ST>
-        <select aria-label="材料规格" value={s.matId} onChange={e => { const nm = MATS.find(x => x.id === e.target.value); store.set(st => {const patch={matId:nm.id,bleed:nm.bleed};return structureParameterPatch(st,patch,store.mat().t,manufacturingMaterialOf({...st,...patch}).t);}); }} style={selectSt}>
+        <select aria-label="材料规格" value={s.matId} onChange={e => {
+          const matId = e.target.value;
+          store.set(st => substratePatch(st, matId));
+        }} style={selectSt}>
           {materialOptions.map(mm => <option key={mm.id} value={mm.id}>{mm.name}{currentEntry && !currentEntry.materialSystems.includes(mm.materialSystemId) ? '（当前不兼容）' : ''}</option>)}
         </select>
         <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 7 }}>{isRigid ? '灰板芯厚' : isFitment ? '内件材料厚度' : '厚度'} t = <b style={{ color: "var(--pink)", fontFamily: "var(--mono)" }}>{t} mm</b> · {m.note}</div>
+        {!g.displayOnly && !isFitment && s.bleed !== m.bleed &&
+          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>当前出血 {s.bleed} mm，材料建议 {m.bleed} mm。请按印厂要求核对。</div>}
         {!materialCompatible && <div style={{ marginTop: 6, fontSize: 12, color: "var(--danger)", lineHeight: 1.5 }}>当前旧工程材料与该盒型的材料体系不一致，请改选兼容材料后再输出。</div>}
       </Block>}
       {wrapSupported && <Block>
@@ -211,8 +208,8 @@ export function StructureView() {
       <Block>
         <ST>工艺参数</ST>
         <div style={{ display: 'grid', gridTemplateColumns: parameterSpec.construction.length ? '1fr 1fr' : '1fr', gap: 7 }}>
-          <NumField label="出血 mm" value={s.bleed} onChange={setNum('bleed', 0, 10)} />
-          {parameterSpec.construction.map(p => <NumField key={p.key} label={`${p.label} mm`} value={s[p.key]} onChange={setNum(p.key, p.minimum, p.maximum)} />)}
+          <NumField label="出血 mm" step={0.1} value={s.bleed} onCommit={commitDimension({ key: 'bleed', minimum: 0, maximum: 10 })} />
+          {parameterSpec.construction.map(p => <NumField key={p.key} label={`${p.label} mm`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
         </div>
         {!!parameterSpec.construction.length && <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{parameterSpec.construction.map(p => `${p.label}：${p.meaning}`).join('；')}</div>}
       </Block>

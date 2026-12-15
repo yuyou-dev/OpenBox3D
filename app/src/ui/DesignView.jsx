@@ -24,7 +24,7 @@ import { uploadImage, dropImages } from '../design/images.js';
 import { SheetCanvas } from './SheetCanvas.jsx';
 import { AiPanel } from './AiPanel.jsx';
 import { SemanticCraftPanel } from './SemanticCraftPanel.jsx';
-import { ST, Block, inputSt, selectSt, btnSt } from './widgets.jsx';
+import { ST, Block, NumberInput, inputSt, selectSt, btnSt } from './widgets.jsx';
 import { DEMO_MODE } from '../config/runtime.js';
 import { designOverviewOf, rotateVector, visualBoundsOf } from '../design/overview.js';
 import { viewContractOf, viewContractLimitationsOf } from '../catalog/viewContracts.js';
@@ -78,7 +78,9 @@ export function DesignView({present,dirty}) {
   const layoutPending = viewContractOf(s.tpl)?.design.status === 'pending-adaptation';
   const hero = heroPanelOf(g);
   const creaseSegs = creaseSegsOf(g);
-  const upd = patch => store.set(st => ({ layers: st.layers.map(l => l.id === st.sel ? { ...l, ...patch, ...('locked' in patch ? {} : {heroPreset:undefined}) } : l) }));
+  const upd = patch => store.set(st => st.sel !== s.sel ? null : ({
+    layers: st.layers.map(l => l.id === s.sel ? { ...l, ...patch, ...('locked' in patch ? {} : {heroPreset:undefined}) } : l)
+  }));
   const sel = s.layers.find(l => l.id === s.sel);
   const resolution = sel?.kind==='image' ? dpiDetailsOf(sel) : null;
   const selWarns = sel ? warnsOf(sel, creaseSegs, g.sbb) : [];
@@ -148,7 +150,6 @@ export function DesignView({present,dirty}) {
     const local = layout ? layout.fromLayer(next) : next;
     upd({ x: local.x, y: local.y });
   };
-  const numIn = fn => e => { const v = parseFloat(e.target.value); if (!isNaN(v)) fn(v); };
   const imageScope = React.useRef();
   React.useLayoutEffect(() => {
     const scope = new AbortController();
@@ -192,23 +193,23 @@ export function DesignView({present,dirty}) {
           <small>{busy?'正在生成排版文件…':'RGB 转曲稿 · 未完成印厂核验'}</small>
           {exportError&&<p role="alert" className="error">{exportError}</p>}
         </Block>}
-        <fieldset disabled={sel.locked} style={{ display: 'contents' }}>
+        <fieldset key={JSON.stringify(sel.id)} disabled={sel.locked} style={{ display: 'contents' }}>
         {sel.kind === 'text' && <Block><ST>{sel.finishLink ? "文字内容 · 跟随原稿" : "文字内容"}</ST><input disabled={!!sel.finishLink} aria-label="文字内容" value={sel.content || ''} onChange={e => upd({ content: e.target.value })} style={{ ...inputSt, fontFamily: 'inherit' }} /></Block>}
         <Block>
           <ST>变换 · 原始刀版坐标</ST>
           <fieldset disabled={!!sel.finishLink} style={{display:"contents"}}>
           <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>当前面：{layerLocation(g, sel, overview).label}{layout ? ' · 画布排布不改存储坐标' : ''}</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 7, marginBottom: 10 }}>
-            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>X mm</div><input aria-label="X 毫米" type="number" step="0.5" value={Math.round(sel.x * 10) / 10} onChange={numIn(v => upd({ x: v }))} style={inputSt} /></div>
-            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>Y mm</div><input aria-label="Y 毫米" type="number" step="0.5" value={Math.round(sel.y * 10) / 10} onChange={numIn(v => upd({ y: v }))} style={inputSt} /></div>
-            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>旋转 °</div><input aria-label="旋转 度" type="number" step="1" value={sel.rot || 0} onChange={numIn(v => upd({ rot: ((v % 360) + 360) % 360 }))} style={inputSt} /></div>
+            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>X mm</div><NumberInput aria-label="X 毫米" step="0.5" value={Math.round(sel.x * 10) / 10} onCommit={v => upd({ x: v })} style={inputSt} /></div>
+            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>Y mm</div><NumberInput aria-label="Y 毫米" step="0.5" value={Math.round(sel.y * 10) / 10} onCommit={v => upd({ y: v })} style={inputSt} /></div>
+            <div><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>旋转 °</div><NumberInput aria-label="旋转 度" step="1" value={sel.rot || 0} onCommit={v => upd({ rot: ((v % 360) + 360) % 360 })} style={inputSt} /></div>
           </div>
           </fieldset>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>不透明度</div>
             <div style={{ fontFamily: "var(--mono)", fontSize: 12, color: "var(--pink)" }}>{Math.round((sel.opacity == null ? 1 : sel.opacity) * 100)}%</div>
           </div>
-          <input aria-label="不透明度 百分比" type="range" min="0" max="100" value={Math.round((sel.opacity == null ? 1 : sel.opacity) * 100)} onChange={numIn(v => upd({ opacity: Math.min(1, Math.max(0, v / 100)) }))} style={{ width: '100%', accentColor: "var(--pink)", margin: 0 }} />
+          <input aria-label="不透明度 百分比" type="range" min="0" max="100" value={Math.round((sel.opacity == null ? 1 : sel.opacity) * 100)} onChange={e => upd({ opacity: e.target.valueAsNumber / 100 })} style={{ width: '100%', accentColor: "var(--pink)", margin: 0 }} />
         </Block>
         <Block>
           <ST>对齐 · 所在面板</ST>
@@ -227,7 +228,7 @@ export function DesignView({present,dirty}) {
               <option value="JetBrains Mono">JetBrains Mono</option>
             </select>
             <div style={{ display: 'flex', gap: 7, marginBottom: 10 }}>
-              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>字号 mm</div><input aria-label="字号 毫米" type="number" step="0.5" value={sel.size} onChange={numIn(v => upd({ size: Math.min(60, Math.max(1.5, v)) }))} style={inputSt} /></div>
+              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>字号 mm</div><NumberInput aria-label="字号 毫米" step="0.5" value={sel.size} onCommit={v => upd({ size: Math.min(60, Math.max(1.5, v)) })} style={inputSt} /></div>
               <div style={{ flex: 'none', display: 'flex', alignItems: 'flex-end' }}><button onClick={() => upd({ weight: sel.weight === 700 ? 400 : 700 })} style={{ padding: '7px 12px', borderRadius: 5, border: "1px solid var(--hairline)", cursor: 'pointer', fontSize: 12, fontWeight: 700, background: sel.weight === 700 ? "var(--ink)" : "var(--surface)", color: sel.weight === 700 ? "var(--surface)" : "var(--ink)", whiteSpace: 'nowrap' }}>B 加粗</button></div>
             </div>
             <div style={{ display: 'flex', gap: 7 }}>
@@ -241,10 +242,10 @@ export function DesignView({present,dirty}) {
           <Block>
             <ST>尺寸 · mm</ST>
             <div style={{ display: 'flex', gap: 7 }}>
-              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>宽</div><input aria-label="宽度 毫米" disabled={!!sel.finishLink} type="number" value={sel.w} onChange={numIn(v => upd({ w: Math.max(2, v) }))} style={inputSt} /></div>
-              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>高</div><input aria-label="高度 毫米" disabled={!!sel.finishLink} type="number" value={sel.h} onChange={numIn(v => upd({ h: Math.max(1, v) }))} style={inputSt} /></div>
+              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>宽</div><NumberInput aria-label="宽度 毫米" disabled={!!sel.finishLink} value={sel.w} onCommit={v => upd({ w: Math.max(2, v) })} style={inputSt} /></div>
+              <div style={{ flex: 1 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>高</div><NumberInput aria-label="高度 毫米" disabled={!!sel.finishLink} value={sel.h} onCommit={v => upd({ h: Math.max(1, v) })} style={inputSt} /></div>
               {sel.kind === 'image' && !sel.imgSrc && (
-                <div style={{ flex: 1.2 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>素材宽 px</div><input aria-label="素材宽度 像素" disabled={!!sel.finishLink} type="number" step="100" value={sel.pxw} onChange={numIn(v => upd({ pxw: Math.max(50, v) }))} style={inputSt} /></div>
+                <div style={{ flex: 1.2 }}><div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>素材宽 px</div><NumberInput aria-label="素材宽度 像素" disabled={!!sel.finishLink} step="100" value={sel.pxw} onCommit={v => upd({ pxw: Math.max(50, v) })} style={inputSt} /></div>
               )}
             </div>
             {sel.pattern && <details className="preview-help">

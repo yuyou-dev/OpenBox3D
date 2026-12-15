@@ -79,11 +79,12 @@ export function useAgentWorkspace({ enabled, page, projectId, projectName, store
       const visible=frame.current;
       const presentation=document.hidden ? 'background'
         : visible?.presented && visible.layers===state.layers && visible.view===state.view ? visible.phase : 'pending';
+      const dirty = !!session && (session.dirty() || session.editing());
       const context = workspaceHeartbeat({
-        sessionId, projectName, presentation, lastAppliedPlanId: receipt?.planId || state.projectOriginal?.meta.agentPlanId, lastAppliedRevision:receipt?.revision, saving: session ? !session.canSync() && !session.dirty() : false, projectId: page === 'workspace' ? projectId : null,
+        sessionId, projectName, presentation, lastAppliedPlanId: receipt?.planId || state.projectOriginal?.meta.agentPlanId, lastAppliedRevision:receipt?.revision, saving: session ? !session.canSync() && !dirty : false, projectId: page === 'workspace' ? projectId : null,
         revision: savedRevisionOf(projectId), selectedLayerId: state.sel,
         selection:page==='workspace' && ['three','material','review'].includes(state.view) ? state.picked : null,
-        view: page === 'workspace' ? state.view : 'home', dirty: session?.dirty() || false, focused: document.hasFocus()
+        view: page === 'workspace' ? state.view : 'home', dirty, focused: document.hasFocus()
       });
       const response = await request('/api/agent/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(context) });
       if (!active || saveSession.current !== session) throw Error('工作台会话已变化');

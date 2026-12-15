@@ -1,5 +1,5 @@
 // 一个打开会话拥有保存状态；旧会话响应不能修改新文档。
-export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSaved, persistDraft, clearDraft, resumeState, persisted = true }) {
+export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSaved, persistDraft, clearDraft, resumeState, persisted = true, editing = () => false }) {
   // 热更新会重建 effect。只接回原对象，切换工程或重新打开均使用新的保存基线。
   const resume = resumeState === getState();
   let active = true, savedKey = resume ? null : keyOf(getState()), currentKey = savedKey, timer, pending = 0, accepting = false;
@@ -87,7 +87,7 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
       }
     } finally { copying = false; }
   }
-  const canSync = () => isCurrent() && !copying && !dirty() && pending === 0;
+  const canSync = () => isCurrent() && !copying && !dirty() && pending === 0 && !editing();
   function acceptRemote(doc, apply) {
     if (!canSync() || doc.meta.id !== meta.id) return false;
     accepting = true;
@@ -103,7 +103,7 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
     return unsaved;
   }
   if (resume) changed();
-  return { changed, commit, saveCopy, dirty, canSync, acceptRemote, dispose };
+  return { changed, commit, saveCopy, dirty, editing, canSync, acceptRemote, dispose };
 }
 
 export function copyProjectName(name) {

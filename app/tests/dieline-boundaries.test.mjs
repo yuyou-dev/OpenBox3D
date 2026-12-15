@@ -4,10 +4,42 @@ import {canEditLineTypes} from '../src/ui/lineEditing.js';
 import {changeTemplate, initialBox} from '../src/dieline/templateChange.js';
 import {rigidManufacturingView} from '../src/dieline/rigidProduction.js';
 import {geomOf} from '../src/dieline/geom.js';
+import {parameterSpecOf} from '../src/dieline/parameterSpecs.js';
+import {dimensionPatch, substratePatch} from '../src/dieline/parameterChanges.js';
 import {previewKeysOf} from '../src/dieline/previewParameters.js';
 import {pageBoxes} from '../src/export/pdf.js';
 import {projectBoxOf} from '../src/projects/validate.js';
 import {layout,compileMoonFan,applyMoonFanPose} from '../src/dieline/customMoonFanTemplates.js';
+
+test('尺寸只收完整数值，保留小数并按盒型边界重算刀版', () => {
+  for (const tpl of ['ste','rte','fefco-0202']) {
+    const box = {...initialBox(tpl), layers:[]};
+    const [length] = parameterSpecOf(tpl).dimensions;
+    const patch = n => dimensionPatch(box, length, n, .45);
+    for (const x of ['', null, NaN, Infinity]) assert.equal(patch(x), null);
+    assert.equal(patch(1).L, length.minimum);
+    assert.equal(patch(9999).L, length.maximum);
+    if (tpl === 'fefco-0202') continue;
+    const next = {...box, ...patch(120.5)};
+    assert.equal(next.L, 120.5);
+    assert.equal(box.L, 80);
+    const width = b => { const [min,,max] = geomOf(b,.45).sbb; return max-min; };
+    assert.equal(width(next) - width(box), 81);
+  }
+});
+
+test('换纸重算厚度但不替换自定出血，PDF 两侧各保留工程原值', () => {
+  for (const bleed of [0, 1, 3.5, 5]) {
+    const box = {...initialBox('ste'), matId:'sbs350', bleed, layers:[]};
+    const next = {...box, ...substratePatch(box, 'sbs400')};
+    assert.equal(next.matId, 'sbs400');
+    assert.equal(next.bleed, bleed);
+    const page = pageBoxes(next, geomOf(next, .5));
+    assert.equal(page.b, bleed);
+    assert.equal(page.Wmm, 256.5 + 2 * bleed);
+    assert.equal(page.Hmm, 233.5 + 2 * bleed);
+  }
+});
 
 test('把手工裁切节点移出毛坯后，PDF 仍留足四周页边，不截断刀线',()=>{
   const box={tpl:'ste',L:80,W:40,H:120,glue:14,bleed:3};

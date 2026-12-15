@@ -5,12 +5,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { store, useStore } from '../state/store.js';
 import { TPLS } from '../dieline/templates.js';
 import { heroPanelOf } from '../dieline/hero.js';
-import { parameterSpecOf } from '../dieline/parameterSpecs.js';
-import { structureParameterPatch } from '../dieline/parameterChanges.js';
+import { ArtworkDimensions } from './BoxDimensions.jsx';
 import { dpiDetailsOf } from '../design/layers.js';
 import { imageResolution, dpiLabel } from '../export/imageResolution.js';
 import { referencePrompt } from '../design/references.js';
-import { ST, Block, inputSt, selectSt, btnSt } from './widgets.jsx';
+import { ST, Block, inputSt, selectSt } from './widgets.jsx';
 import { SemanticCraftPanel } from './SemanticCraftPanel.jsx';
 import {
   readArtworkFile, dataUrlToImage, artworkPlacement, readingBox,
@@ -29,7 +28,6 @@ function ArtworkPanel({ g, addL }) {
   const s = store.get();
   const m = store.mat();
   const tplName = (TPLS.find(x => x.id === s.tpl) || TPLS[0]).name;
-  const parameterSpec = parameterSpecOf(s.tpl);
   const hero = heroPanelOf(g);
   const panel = readingBox(mainPanelBox(g),hero.up), safePanel = readingBox(hero.safeBox,hero.up);
 
@@ -103,12 +101,6 @@ function ArtworkPanel({ g, addL }) {
     } catch(e) { setError(e.message); }
   }
 
-  const setBoxDim = (key, min, max) => e => {
-    const value = Math.min(max, Math.max(min, Number(e.target.value)));
-    if (!Number.isFinite(value)) return;
-    store.set(st=>structureParameterPatch(st,{[key]:value},store.mat().t));
-  };
-
   const meta = {fontSize:12,lineHeight:1.55,color:'var(--muted)',margin:'7px 0'};
   const disabled = busy || stale || !!placedLayer;
   const estimate = preview && !placedLayer && (fit==='cover'?coverFit:containFit)(
@@ -118,20 +110,7 @@ function ArtworkPanel({ g, addL }) {
     <Block>
       {s.parameterError && <div role="alert" style={{ color: "var(--danger)", fontSize: 11, marginBottom: 8 }}>未应用：{s.parameterError}</div>}
       <ST>主面图稿</ST>
-      <div style={{ marginBottom: 9, padding: '9px 10px', border: "1px solid var(--hairline)", borderRadius: 6, background: "var(--pink-soft)" }}>
-        <div style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.55 }}>
-          <b style={{ color: "var(--ink)" }}>{tplName}主面板</b>　展开 {Math.round((panel[2] - panel[0]) * 10) / 10}×{Math.round((panel[3] - panel[1]) * 10) / 10} mm<br />
-          安全内容区 {Math.round((safePanel[2] - safePanel[0]) * 10) / 10}×{Math.round((safePanel[3] - safePanel[1]) * 10) / 10} mm（不是面板裁切尺寸）
-        </div>
-        <div style={{ marginTop: 5, fontSize: 9.5, color: "var(--pink)", fontWeight: 700 }}>{parameterSpec.title}</div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(3, parameterSpec.dimensions.length)}, minmax(0, 1fr))`, gap: 6, marginTop: 7 }}>
-          {parameterSpec.dimensions.map(p => (
-            <label key={p.key} title={p.meaning} style={{ fontSize: 9.5, color: "var(--muted)" }}>{p.label}<input type="number" min={p.minimum} max={p.maximum} step={p.step} value={s[p.key]} onChange={setBoxDim(p.key, p.minimum, p.maximum)} style={{ ...inputSt, marginTop: 3, marginBottom: 0, padding: '6px 7px' }} /></label>
-          ))}
-        </div>
-        <div style={{ marginTop: 6, fontSize: 9.5, color: "var(--muted)", lineHeight: 1.45 }}>{parameterSpec.dimensions.map(p => `${p.label}：${p.meaning}`).join('；')}</div>
-        <button onClick={() => store.set({ view: 'structure' })} style={{ ...btnSt, width: '100%', marginTop: 7, padding: '6px 0' }}>到结构页调整完整刀版参数</button>
-      </div>
+      <ArtworkDimensions s={s} tplName={tplName} panel={panel} safePanel={safePanel} />
       <textarea aria-label="主面设计需求"
         value={prompt}
         onChange={e => setPrompt(e.target.value)}

@@ -18,7 +18,7 @@ Send that brief to a connected coding agent, or choose **试用春涧茶盒** on
 Open your verified copy in a coding agent. Copy the entire code block into the conversation. This candidate is available for local review. It has no public download or plugin store listing.
 
 ```text
-Verify OpenBox3D 1.0.0-rc.10,
+Verify OpenBox3D 1.0.0-rc.11,
 use docs/agent/README.md to
 install and test this copy
 and its plugin in isolation,

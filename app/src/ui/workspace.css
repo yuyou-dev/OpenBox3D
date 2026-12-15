@@ -465,6 +465,9 @@ h1,h2,h3,p{
   white-space:nowrap}
 .workspace-document span{
   font-size:10px}
+.workspace-document .number-pending{display:none}
+.workspace:has(input[data-number-draft]) .workspace-document .muted{display:none}
+.workspace:has(input[data-number-draft]) .workspace-document .muted+.number-pending{display:block;color:var(--ink)}
 .workspace-actions{
   display:flex;
   gap:7px}

@@ -1,5 +1,6 @@
 // 全局基础控件；尺寸与颜色来自 workspace.css 设计变量。
 import React from 'react';
+import { draftKey } from './materialControls.jsx';
 
 export const C = { ink: "var(--ink)", brand: "var(--pink)", paper: "var(--subtle)", panel: "var(--surface)", bd: "var(--hairline)", bd2: "var(--hairline)", mut: "var(--muted)", dim: "var(--muted)" };
 
@@ -32,11 +33,25 @@ export function ToggleRow({ label, on, onClick }) {
   );
 }
 
-export function NumField({ label, value, onChange, step, style }) {
+// 只在离开输入框或回车时提交。中途的空值、负号和首位数字不应触发重排。
+export function NumberInput({ value, onCommit, commitSame = false, ...props }) {
+  const [draft, setDraft] = React.useState(null);
+  if (draft && draft.base !== value) setDraft(null);
+  function commit(e) {
+    const next = e.currentTarget.valueAsNumber;
+    setDraft(null);
+    if (draft && Number.isFinite(next) && (commitSame || next !== value)) onCommit(next);
+  }
+  return <input {...props} type="number" value={draft?.text ?? value} data-number-draft={draft ? '' : undefined}
+    onChange={e => setDraft({ base: value, text: e.currentTarget.value })}
+    onKeyDown={e => draftKey(e, draft, setDraft)} onBlur={commit} />;
+}
+
+export function NumField({ label, style, ...input }) {
   return (
     <div style={style}>
       <div style={{ fontSize: 12, color: C.mut, marginBottom: 3 }}>{label}</div>
-      <input aria-label={label} type="number" step={step} value={value} onChange={e => onChange(e)} style={inputSt} />
+      <NumberInput aria-label={label} {...input} style={inputSt} />
     </div>
   );
 }

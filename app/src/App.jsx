@@ -114,11 +114,16 @@ export function App() {
   const openSerial = useRef(0);
   const saveSession = useRef(null);
   const hotDraft = useRef();
-  const saveCurrent = () => saveSession.current?.commit() || Promise.resolve(null);
+  // 输入中的数字尚未写入工程。离开、保存或改选图层前先提交到所属对象。
+  const pendingNumber = () => document.querySelector('.workspace input[data-number-draft]');
+  const saveCurrent = () => {
+    pendingNumber()?.blur();
+    return saveSession.current?.commit() || Promise.resolve(null);
+  };
   useEffect(() => {
     if (DEMO_MODE || page !== 'workspace' || !project) return;
     const session = createSaveSession({ getState: store.get, keyOf: projectContentKey, save: saveProject, meta: project,
-      resumeState: hotDraft.current, persisted: !example,
+      resumeState: hotDraft.current, persisted: !example, editing: () => !!pendingNumber(),
       onStatus: (status, error) => { setSaveState(status); if (error || status === '已保存') setSaveError(error); },
       onSaved: doc => { setPreview(null); setProject(doc.meta); }, persistDraft, clearDraft });
     hotDraft.current = undefined;
@@ -269,12 +274,19 @@ export function App() {
   if (page === 'home') return <ProjectHome appliedPlanId={agentWorkspace.connection?.binding?.lastResult?.planId} codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={openExample} onRecover={importProject} />;
 
   return (
-    <div className="workspace">
+    <div className="workspace" onPointerDownCapture={e => {
+      const input = pendingNumber();
+      if (input && input !== e.target) input.blur();
+    }}>
       <header className="workspace-header">
         <div className="workspace-brand"><img src={product.logo} alt="" /><span className="product-mark">SUVA / {product.mark}</span></div>
         <button className="button" onClick={backHome}><IconHome size={16} />项目</button>
         <nav className="segmented" aria-label="工作区">{tabs.map(([id, label]) => <button key={id} aria-pressed={s.view === id || (id === 'three' && s.view === 'material')} onClick={() => store.set({ view: id, ...(id === 'three' ? { check: 'art' } : {}) })}>{label}</button>)}</nav>
-        <div className="workspace-document"><strong title={project?.name}>{project?.name || '未保存设计'}</strong><span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{saveState}</span></div>
+        <div className="workspace-document">
+          <strong title={project?.name}>{project?.name || '未保存设计'}</strong>
+          <span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{saveState}</span>
+          <span role="status" className="number-pending">回车应用 · Esc 取消</span>
+        </div>
         <div className="workspace-actions"><ThemeSwitch/><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection key={project?.id} workspace={agentWorkspace} projectId={project?.id} />}<button className="button" aria-label="保存" disabled={!project} onClick={saveCurrent}><IconDeviceFloppy size={16} /><span>保存</span></button><button className="button" aria-label="工程文件" disabled={!project} onClick={exportCurrent}><IconDownload size={16} /><span>工程文件</span></button></div>
       </header>
       <PanelSwitch view={s.view} panel={panel} setPanel={setPanel}/>
