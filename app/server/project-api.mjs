@@ -68,7 +68,7 @@ export function registerProjectApi(server, { directory = path.join(DATA_DIR, 'pr
       }
       const trashAction = req.method === 'POST' && url.pathname.match(/^\/api\/projects\/([\w-]+)\/trash$/);
       const id = trashAction ? trashAction[1] : decodeURIComponent(url.pathname.slice('/api/projects/'.length));
-      if (!validId(id)) throw fail('工程 ID 无效。');
+      if (!validId(id) || (id === 'trash' && req.method === 'PUT')) throw fail('工程 ID 无效。');
       if (req.method === 'GET') {
         const text = await fs.readFile(fileOf(id), 'utf8'), doc = JSON.parse(text); assertProject(doc, id);
         return send(res, 200, { ok: true, project: doc, revision: revisionOf(text) });

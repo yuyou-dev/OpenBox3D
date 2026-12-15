@@ -1,7 +1,17 @@
+import {browserLibrary, libraryRequest} from '../config/storage.js';
 import React, {useEffect,useState} from 'react';
 import {BATCH_LABELS,batchSummary,deliveryBatches,downloadBatch} from '../export/batch.js';
 
 const time = date => new Date(date).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+function SavedFile({file, onError}) {
+  if (!browserLibrary) return <a href={file.url} download={file.name}>{file.name}</a>;
+  const download = async () => {
+    onError('');
+    try { await browserLibrary.download(file); } catch (error) { onError(error.message); }
+  };
+  return <button className="button quiet" onClick={download}>{file.name}</button>;
+}
 
 function Batch({batch,revision}) {
   const [busy,setBusy]=useState(false), [error,setError]=useState('');
@@ -24,7 +34,7 @@ function Batch({batch,revision}) {
     {batch.failures.map(({name,reason},i)=><p key={i} className="delivery-block">未完成 · {name}{reason?' · '+reason:''}</p>)}
     {!current&&<p>{saved?'保存版本已变化，请重新导出本次修订。':'此批文件没有绑定保存修订，交付前请保存后重新导出。'}</p>}
     <div className="delivery-files">
-      {batch.files.map(file=><a key={file.id} href={file.url} download={file.name}>{file.name}</a>)}
+      {batch.files.map(file=><SavedFile key={file.id} file={file} onError={setError}/>)}
     </div>
   </article>;
 }
@@ -34,7 +44,7 @@ export function DeliveryHistory({projectId,revision,latest}) {
   useEffect(()=>{
     let active=true;
     setError('');
-    fetch('/api/exports?projectId='+encodeURIComponent(projectId))
+    libraryRequest('/api/exports?projectId='+encodeURIComponent(projectId))
       .then(res=>res.json())
       .then(result=>{
         if(!result.ok)throw Error(result.error || '交付记录读取失败');
@@ -69,7 +79,7 @@ export function DeliveryHistory({projectId,revision,latest}) {
       <summary>其他单独留存的文件 · {legacy.length} 份</summary>
       {legacy.map(a=><div key={a.id} className="delivery-history-row">
         <span>{time(a.createdAt)} · {a.revision?.slice(0,8)||'未记录修订'}</span>
-        <a href={a.url} download={a.name}>{a.name}</a>
+        <SavedFile file={a} onError={setError}/>
       </div>)}
     </details>}
   </section>;

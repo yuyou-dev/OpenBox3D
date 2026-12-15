@@ -1,3 +1,4 @@
+import {libraryRequest} from '../../config/storage.js';
 import { materialIdentity, materialSupportReport } from '../release.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { definitionOf, validateDefinition, materialEditPatch, editMaterialDefinition, captureMaterialDefinition } from '../library.js';
@@ -9,7 +10,7 @@ import { downloadFile } from '../../export/download.js';
 
 const names = { rope: '提绳配件', paper: '纸张', film: '覆膜', foil: '烫金', silver: '烫银', uv: '局部 UV', gloss: '局部亮面', emboss: '击凸 / 击凹', holo: '镭射', texture: '纹理压印', sanding: '磨砂', flock: '植绒', luminous: '夜光油墨', thermal: '温变油墨', composite: '复合预设' };
 async function api(route = '', method = 'GET', body, revision) {
-  const response = await fetch('/api/materials' + route, { method, headers: { 'Content-Type': 'application/json', ...(revision ? { 'If-Match': String(revision) } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const response = await libraryRequest('/api/materials' + route, { method, headers: { 'Content-Type': 'application/json', ...(revision ? { 'If-Match': String(revision) } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const result = await response.json(); if (!response.ok || !result.ok) throw Error(result.error || '材质库请求失败'); return result;
 }
 export function LibraryDialog({ onClose }) {

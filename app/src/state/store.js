@@ -219,7 +219,7 @@ export const store = {
   historyBoundary() { histLast = 0; }, // 整组导入前后调用，避免与连续编辑共用撤销帧。
   clearHistory() { histPast = []; histFuture = []; histLast = 0; },
   reset(patch = {}) {
-    
+
     histPast = []; histFuture = []; histLast = 0;
     state = { ...cloneInitial(), ...patch };
     listeners.forEach(l => l());

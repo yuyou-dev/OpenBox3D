@@ -47,9 +47,12 @@ export function App() {
   const s = useStore();
   const notifications = useNotifications();
   const [entryProject] = useState(() => DEMO_MODE ? '' : new URLSearchParams(location.search).get('project') || '');
+  const [entryExample] = useState(() => !entryProject && edition.readExample && new URLSearchParams(location.search).get('example'));
   const entryLoaded = useRef(false);
-  const [page, setPage] = useState(() => entryProject ? 'loading' : new URLSearchParams(location.search).has('view') ? 'workspace' : 'home');
+  const [page, setPage] = useState(() => entryProject || entryExample ? 'loading' : !edition.readExample && new URLSearchParams(location.search).has('view') ? 'workspace' : 'home');
   const [project, setProject] = useState(() => DEMO_MODE && new URLSearchParams(location.search).has('view') ? DEMO_PROJECT : null);
+  const [preview, setPreview] = useState(null);
+  const example = preview && preview.id === project?.id ? preview.key : '';
   const [saveState, setSaveState] = useState('');
   const [saveError, setSaveError] = useState('');
   const notificationScope = page === 'workspace' ? project?.id || null : null;
@@ -100,10 +103,11 @@ export function App() {
   }, [entryProject]);
 
   useEffect(() => {
-    if (DEMO_MODE || page === 'loading' || s.view === edition.workspace) return;
+    if (DEMO_MODE || edition.navigation || page === 'loading' || s.view === edition.workspace) return;
     const url = new URL(location.href);
     if (page === 'workspace' && project?.id) { url.searchParams.set('project', project.id); url.searchParams.set('view', s.view); }
     else if (page === 'home') { url.searchParams.delete('project'); url.searchParams.delete('view'); }
+    if (edition.readExample) url.searchParams.delete('example');
     history.replaceState(null, '', url);
   }, [page, project?.id, s.view]);
 
@@ -114,9 +118,9 @@ export function App() {
   useEffect(() => {
     if (DEMO_MODE || page !== 'workspace' || !project) return;
     const session = createSaveSession({ getState: store.get, keyOf: projectContentKey, save: saveProject, meta: project,
-      resumeState: hotDraft.current,
+      resumeState: hotDraft.current, persisted: !example,
       onStatus: (status, error) => { setSaveState(status); if (error || status === '已保存') setSaveError(error); },
-      onSaved: doc => setProject(doc.meta), persistDraft, clearDraft });
+      onSaved: doc => { setPreview(null); setProject(doc.meta); }, persistDraft, clearDraft });
     hotDraft.current = undefined;
     saveSession.current = session;
     const unsubscribe = store.subscribe(session.changed);
@@ -182,33 +186,67 @@ export function App() {
       setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
     } catch (e) { reportProjectError(e); }
   };
-  const openProject = async id => {
+  const openProject = async (id, requestedView) => {
     const serial = ++openSerial.current;
     try {
-      const doc = await openProjectWithDraft(id), loaded = await projectStateOf(doc, matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design');
+      const doc = await openProjectWithDraft(id);
+      const view = WORKSPACES.some(([key])=>key===requestedView) ? requestedView
+        : matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design';
+      const loaded = await projectStateOf(doc, view);
       if(serial !== openSerial.current) return;
       store.reset(loaded);
       setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
-    } catch (e) { reportProjectError(e); }
+      return true;
+    } catch (e) { if (serial === openSerial.current) reportProjectError(e); return false; }
   };
-  const importProject = async (read = chooseProjectFile, view) => {
+  const importProject = async (read = chooseProjectFile, view, exampleKey) => {
     const serial = ++openSerial.current;
     try {
       const doc = await read();
       if (!doc || serial !== openSerial.current) return;
-      const loaded = await projectStateOf(doc, view || (matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design'));
+      const loaded = await projectStateOf(doc, view || (matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design'), {importing:true});
       if (serial !== openSerial.current) return;
       store.reset(loaded);
       if (DEMO_MODE) {
         setProject({ ...DEMO_PROJECT, name: `${doc.meta.name}（演示）` }); setSaveState('仅本次打开'); setPage('workspace');
         return;
       }
+      if (exampleKey && product.live) {
+        setPreview({id:doc.meta.id, key:exampleKey});
+        setProject(doc.meta); setSaveState('编辑后保存副本'); setSaveError(''); setPage('workspace');
+        return true;
+      }
       const saved = await saveProject(store.get(), { name: doc.meta.name });
       if (serial !== openSerial.current) return;
       store.set({ projectId: saved.meta.id, projectOriginal: saved });
-      setProject(saved.meta); setSaveState('已导入'); setPage('workspace');
-    } catch (e) { reportProjectError(e); }
+      setProject(saved.meta); setSaveState('已导入'); setSaveError(''); setPage('workspace');
+      return true;
+    } catch (e) { if (serial === openSerial.current) reportProjectError(e); return false; }
   };
+  function openExample(key, view) {
+    const tab = WORKSPACES.some(([name])=>name===view) ? view : 'three';
+    return importProject(()=>edition.readExample(key),tab,key);
+  }
+  useEffect(() => {
+    if (!entryExample) return;
+    openExample(entryExample,new URLSearchParams(location.search).get('view'))
+      .then(ok => { if (ok === false) setPage('home'); });
+  },[entryExample]);
+  const navigation = useRef(null);
+  useEffect(() => {
+    if (!edition.navigation) return;
+    navigation.current = edition.navigation();
+    return () => navigation.current.disconnect();
+  },[]);
+  useEffect(() => {
+    if (page==='loading') return;
+    navigation.current?.update({
+      route:page==='workspace' ? {id:project?.id,example,view:s.view} : {},
+      save:()=>saveSession.current?.canSync() || saveCurrent(),
+      open:openProject, preview:openExample, home:()=>setPage('home'),
+      cancel:()=>{ openSerial.current++; }
+    });
+  },[page,project?.id,example,s.view]);
   const dirty = saveSession.current?.dirty() || saveState==='保存中…';
   const backHome = async () => {
     // Reading a clean project must not invalidate pending plans or signed revisions.
@@ -218,7 +256,7 @@ export function App() {
 
   if (page === 'loading') return <div className="loading-screen" role="status"><img src={product.logo} alt="" /><h1>盒子工作台</h1><p>正在打开工程与图层…</p></div>;
   if (s.view === edition.workspace && edition.Workspace) return <edition.Workspace />;
-  if (page === 'home') return <ProjectHome codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={importProject} />;
+  if (page === 'home') return <ProjectHome codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={openExample} onRecover={importProject} />;
 
   return (
     <div className="workspace">

@@ -1,4 +1,6 @@
-const uploadCache = new Map();
+import {libraryRequest} from '../config/storage.js';
+// Coalesce concurrent writes only. A previous save cannot prove the file is still available.
+const uploadsInFlight = new Map();
 
 export function isDataImage(value) {
   return /^data:image\/(?:png|jpeg|webp);base64,/i.test(String(value || ''));
@@ -30,16 +32,16 @@ export function isLocalProjectAssetUrl(value) {
 }
 
 export function runtimeAssetUrl(value) {
-  if (isLocalProjectAssetUrl(value) || isDataImage(value)) return value;
+  if (isDataImage(value) || (import.meta.env?.MODE !== 'pages' && isLocalProjectAssetUrl(value))) return value;
   throw Error('素材必须随工程携带或已入本机库。请在原工作台重新下载便携工程，原文件已保留。');
 }
 
 export async function uploadDataImage(dataUrl) {
   if (!isDataImage(dataUrl)) return dataUrl;
-  if (uploadCache.has(dataUrl)) return uploadCache.get(dataUrl);
+  if (uploadsInFlight.has(dataUrl)) return uploadsInFlight.get(dataUrl);
   const task = (async () => {
     const blob = await fetch(dataUrl).then(response => response.blob());
-    const response = await fetch('/api/project/assets', {
+    const response = await libraryRequest('/api/project/assets', {
       method: 'POST',
       headers: { 'Content-Type': blob.type },
       body: blob
@@ -52,12 +54,11 @@ export async function uploadDataImage(dataUrl) {
     }
     return body.asset.url;
   })();
-  uploadCache.set(dataUrl, task);
+  uploadsInFlight.set(dataUrl, task);
   try {
     return await task;
-  } catch (error) {
-    uploadCache.delete(dataUrl);
-    throw error;
+  } finally {
+    uploadsInFlight.delete(dataUrl);
   }
 }
 
@@ -82,7 +83,7 @@ export const blobDataUrl = blob => new Promise((resolve, reject) => {
 async function portableAssetUrl(value) {
   if (isDataImage(value)) return value;
   if (!isLocalProjectAssetUrl(value)) throw Error('素材不可用，请重新嵌入后导出。');
-  const response = await fetch(runtimeAssetUrl(value));
+  const response = await libraryRequest(runtimeAssetUrl(value));
   if (!response.ok) throw new Error(`工程素材读取失败（HTTP ${response.status}）`);
   return blobDataUrl(await response.blob());
 }

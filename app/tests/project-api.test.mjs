@@ -19,6 +19,10 @@ test('权威修订、校验、首次/最新删除恢复及故障安全', async (
   const trash=revision=>fetch(`${base}/sample/trash`,{method:'POST',headers:revision?{'If-Match':revision}:{}});
   const del=revision=>fetch(`${base}/sample`,{method:'DELETE',headers:revision?{'If-Match':revision}:{}});
   try {
+    const reserved=doc();
+    reserved.meta.id='trash';
+    assert.equal((await fetch(base+'/trash',{method:'PUT',body:JSON.stringify(reserved)})).status,400);
+    assert.deepEqual((await (await fetch(base)).json()).projects,[]);
     const first=await (await put(doc())).json(); assert.ok(first.revision);
     const unchanged = doc();
     unchanged.meta.updatedAt = 'different';

@@ -80,7 +80,12 @@ export function WorkspaceConnection({ workspace: { message, messageTone, connect
       </section>}
       {message && <p role="status" className={needsAttention ? 'error' : 'muted'}>{message}</p>}
       {projectId && <CreativePanel {...creative} />}
-      <details className="codex-connection-details"><summary ref={connectionSummary}>连接详情</summary><dl><dt>工作台</dt><dd>{sessionId}</dd>{binding && <><dt>任务</dt><dd>{binding.taskId}</dd></>}</dl>
+      <details className="codex-connection-details"><summary ref={connectionSummary}>连接详情</summary>
+        <dl>
+          <dt>工作台</dt><dd>{sessionId}</dd>
+          {projectId && <><dt>工程 ID</dt><dd>{projectId}</dd><dt>保存修订</dt><dd>{revision || '尚未保存'}</dd></>}
+          {binding && <><dt>任务</dt><dd>{binding.taskId}</dd></>}
+        </dl>
         {binding && <button className="button" disabled={releasing || offline} onClick={async () => { setReleasing(true); try { await release(); connectionSummary.current?.focus(); } finally { setReleasing(false); } }}>{releasing ? '正在解除…' : '解除绑定'}</button>}
       </details>
     </Dialog>}

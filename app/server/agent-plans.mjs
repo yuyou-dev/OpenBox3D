@@ -14,6 +14,9 @@ const fileOf = (directory, id) => {
 export async function preparePlan(agent, { action, ...input }) {
   if (!['create', 'edit', 'copy', 'delete'].includes(action)) throw Error('action 必须为 create、edit、copy 或 delete');
   if (action === 'create' && input.id) throw Error('新建不接受已有工程 id；修改当前工程请用 edit');
+  if (action === 'create' && (input.updates?.length || input.remove?.length || input.unlinkFinishLayerIds?.length || Object.keys(input.preserve || {}).length)) {
+    throw Error('新建请用 layers 定义完整图稿。修改、移除、解除关联或保护已有图层请用 edit 或 copy');
+  }
   if (action === 'delete' && Object.keys(input).some(key => !['bindingId','id','revision'].includes(key))) {
     throw Error('删除图层请用 edit/remove。delete 仅接受 bindingId、id、revision，将整个工程移入回收站');
   }

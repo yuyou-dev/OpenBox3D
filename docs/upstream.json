@@ -1,38 +1,55 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.3",
-  "sourceRevision": "0ffb5e813a8cc517d9eead7bcbf56e88abfe4439",
-  "profileSha256": "0f04f70b7a28257e802271108b76b98ae391a4406d4973231cdb5bb6f3f92849",
+  "version": "1.0.0-rc.4",
+  "sourceRevision": "4a0c93c530a8e564ddad307bdc50e5776ac8b431",
+  "profileSha256": "06c0f018f8b54fd45a8b41aafaad67e5a0bf88fc331a10a6e27ed6b971a25965",
   "lockSha256": "beb922acd535dcb22216eabb94eaf35f101a3515dbe0914a26c75a956f660088",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
+    "app/scripts/community.mjs",
     "app/scripts/openbox3d-clients.mjs",
     "app/scripts/openbox3d-plugin.mjs",
     "app/scripts/openbox3d-smoke.mjs",
     "app/scripts/plugin/client.mjs",
     "app/scripts/plugin/companion.mjs",
+    "app/scripts/preview.mjs",
+    "app/scripts/site.mjs",
     "app/scripts/verify-upstream.mjs",
     "app/server/paths.mjs",
     "app/server/review.mjs",
     "app/src/agent/version.js",
+    "app/src/config/community.js",
     "app/src/config/install.js",
     "app/src/config/product.js",
     "app/src/config/runtime.js",
     "app/src/config/storage.js",
     "app/src/design/ai.js",
     "app/src/design/references.js",
+    "app/src/live/catalogs.js",
+    "app/src/live/drafts.js",
+    "app/src/live/files.js",
+    "app/src/live/library.js",
+    "app/src/live/materials.js",
+    "app/src/live/navigation.js",
+    "app/src/live/projects.js",
+    "app/src/live/storage.js",
     "app/src/ui/AiPanel.jsx",
     "app/src/ui/EditionTools.jsx",
+    "app/src/ui/GroupInvite.jsx",
     "app/src/ui/ImageReferences.jsx",
+    "app/src/ui/LiveRecovery.jsx",
     "app/src/ui/SemanticCraftPanel.jsx",
+    "app/src/ui/edition.css",
+    "app/tests/community.test.mjs",
+    "app/tests/live-library.test.mjs",
     "app/tests/plugin-install.mjs",
     "app/tests/plugin-package.test.mjs",
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "5bd3c77413593c5118af29ab7c584efafef06ffaee8fa67c942e7afe76559e7d",
+  "treeSha256": "d70b0cba39e7987ba8c8a97aa54855acadfb2b23a339c2e45ddddc4fb5cc91de",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2422,18 +2439,18 @@
     {
       "path": "app/server/agent-mcp.mjs",
       "source": "server/agent-mcp.mjs",
-      "sourceSha256": "9b515ce7459aa1e3c5d33dc33e1d5f7347ec75affec92dc43d52c275b8f185d0",
-      "sha256": "a3f3d7d5419488fc2059671e259ff696847a5df10427f965524639c402d314eb",
-      "bytes": 18371,
+      "sourceSha256": "d2ee45dc99cdb8bc66a53b7c65c655235674bf6ea2e23d6661c3d187da37f960",
+      "sha256": "8a3824a44f1eb8654162db42736dc913db91064a46fc3d876947f8755b393b36",
+      "bytes": 18392,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/server/agent-plans.mjs",
       "source": "server/agent-plans.mjs",
-      "sourceSha256": "f615fb8b0936dde02c05d2cfd976e1f253b191914bac0c1646c5819bc8dde473",
-      "sha256": "f615fb8b0936dde02c05d2cfd976e1f253b191914bac0c1646c5819bc8dde473",
-      "bytes": 9652,
+      "sourceSha256": "45b56a42786a475ab8bc6c6aab335ac2555c9daf709ccfd978bf84a64ab2cb80",
+      "sha256": "45b56a42786a475ab8bc6c6aab335ac2555c9daf709ccfd978bf84a64ab2cb80",
+      "bytes": 9951,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2656,18 +2673,18 @@
     {
       "path": "app/server/project-api.mjs",
       "source": "server/project-api.mjs",
-      "sourceSha256": "89ef1cf54d59bc1a7911ed7b7d7349c4d2f055df3d2fb5e48ebb6c77fafdf656",
-      "sha256": "89ef1cf54d59bc1a7911ed7b7d7349c4d2f055df3d2fb5e48ebb6c77fafdf656",
-      "bytes": 6533,
+      "sourceSha256": "b1ae0ce5a21274ffd6e299f1f58a14a4e32372ba499e951dd86a07a51b358641",
+      "sha256": "b1ae0ce5a21274ffd6e299f1f58a14a4e32372ba499e951dd86a07a51b358641",
+      "bytes": 6577,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/App.jsx",
       "source": "src/App.jsx",
-      "sourceSha256": "e07eeb4f41dacace0103df28697259e0c53ff25f8eed07bea15a1dcbd1588d95",
-      "sha256": "e07eeb4f41dacace0103df28697259e0c53ff25f8eed07bea15a1dcbd1588d95",
-      "bytes": 15635,
+      "sourceSha256": "d2adc56db0b7568842e6d93b7dd36d92a70a42679d7be07e63dda8575339e67b",
+      "sha256": "d2adc56db0b7568842e6d93b7dd36d92a70a42679d7be07e63dda8575339e67b",
+      "bytes": 17604,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2719,9 +2736,9 @@
     {
       "path": "app/src/agent/useExportFiles.js",
       "source": "src/agent/useExportFiles.js",
-      "sourceSha256": "941b56efc317121cb317fc8d149ae03238d3623e23ac83b92278ba914405a38a",
-      "sha256": "941b56efc317121cb317fc8d149ae03238d3623e23ac83b92278ba914405a38a",
-      "bytes": 1316,
+      "sourceSha256": "a1a6a5163e926aec6411e3ed594f2980684731a0cb0be6f822889a9320fb2b06",
+      "sha256": "a1a6a5163e926aec6411e3ed594f2980684731a0cb0be6f822889a9320fb2b06",
+      "bytes": 2230,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2737,9 +2754,9 @@
     {
       "path": "app/src/agent/workspace/WorkspaceConnection.jsx",
       "source": "src/agent/workspace/WorkspaceConnection.jsx",
-      "sourceSha256": "aefcab950b237f21c1b533e5d31afbc7a8f2915bd5c2ff3e564863c8b02f7190",
-      "sha256": "aefcab950b237f21c1b533e5d31afbc7a8f2915bd5c2ff3e564863c8b02f7190",
-      "bytes": 7642,
+      "sourceSha256": "c99c88e77304f8eff71ae602183d2d91eddff385d141563617dbbbb1f673565b",
+      "sha256": "c99c88e77304f8eff71ae602183d2d91eddff385d141563617dbbbb1f673565b",
+      "bytes": 7809,
       "method": "copy",
       "license": "Local review only"
     },
@@ -2773,9 +2790,9 @@
     {
       "path": "app/src/assets/assets.js",
       "source": "src/assets/assets.js",
-      "sourceSha256": "ab092396b91eb2dcfc69d49f7b5b6d9ed342a7b3a96b59df1b2a7024ee4552c8",
-      "sha256": "2bbb422dce08c913cf706d0588c10e48adafe7db973c1d8b3623be0ac209b32f",
-      "bytes": 4171,
+      "sourceSha256": "8cbd19596247f7a7dabec77ae9a5c9b8545fe1ebad0d501dec2fae3c5ddaa677",
+      "sha256": "20c8fc3159b2c4b73aca236b47822e7f4a6b765f3f128bba93fa22688d67f206",
+      "bytes": 4372,
       "method": "edition",
       "license": "Local review only"
     },
@@ -3493,9 +3510,9 @@
     {
       "path": "app/src/export/batch.js",
       "source": "src/export/batch.js",
-      "sourceSha256": "ac73b27e72bff28dde0b3c8e4e81327393391a3038df99a3b461d509592bfbed",
-      "sha256": "ac73b27e72bff28dde0b3c8e4e81327393391a3038df99a3b461d509592bfbed",
-      "bytes": 5928,
+      "sourceSha256": "78706fb9bfb47aa4ce210c76bf22fb62472428e42d826195c5bdd89da3567cb4",
+      "sha256": "78706fb9bfb47aa4ce210c76bf22fb62472428e42d826195c5bdd89da3567cb4",
+      "bytes": 5999,
       "method": "copy",
       "license": "Local review only"
     },
@@ -3529,9 +3546,9 @@
     {
       "path": "app/src/export/download.js",
       "source": "src/export/download.js",
-      "sourceSha256": "6a5d77673d5231732bdf0132638d0287372332c7c2634a5d5ad2658817a079be",
-      "sha256": "6a5d77673d5231732bdf0132638d0287372332c7c2634a5d5ad2658817a079be",
-      "bytes": 419,
+      "sourceSha256": "0c7009da358c762d473c4039fc88d9f128564f6104c9fca50781c82ea110a469",
+      "sha256": "0c7009da358c762d473c4039fc88d9f128564f6104c9fca50781c82ea110a469",
+      "bytes": 429,
       "method": "copy",
       "license": "Local review only"
     },
@@ -3620,7 +3637,7 @@
       "path": "app/src/interop/capabilities.js",
       "source": "src/interop/capabilities.js",
       "sourceSha256": "cb98570ce70d5c75ec9ef876efb7ca9c92a6cc6551b5263c0439df5ecc6bdd3e",
-      "sha256": "d8e4b012535a2739c00a944a1f52badcc0fbf9140f38ab5e0065437666fcdd88",
+      "sha256": "e1818cd23a92a97452f9cfe6298c4c7240687f16fd3574484ef511eca7662561",
       "bytes": 575,
       "method": "edition",
       "license": "Local review only"
@@ -3988,9 +4005,9 @@
     {
       "path": "app/src/materials/ui/LibraryDialog.jsx",
       "source": "src/materials/ui/LibraryDialog.jsx",
-      "sourceSha256": "6efba3b39b79f613329e285d69cd46359168a26a451fdc211157af6ca002ee9c",
-      "sha256": "6efba3b39b79f613329e285d69cd46359168a26a451fdc211157af6ca002ee9c",
-      "bytes": 13907,
+      "sourceSha256": "ab005ea3ea6b967b5494d705b1db72b6d111a175a32bd15505bfa04329c7c05e",
+      "sha256": "ab005ea3ea6b967b5494d705b1db72b6d111a175a32bd15505bfa04329c7c05e",
+      "bytes": 13972,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4087,27 +4104,27 @@
     {
       "path": "app/src/projects/projects.js",
       "source": "src/projects/projects.js",
-      "sourceSha256": "a22cecd5e92151000aa72673c34e2163a1af7aa09853cfa4b8cc7089ba037dfe",
-      "sha256": "8568296654d3ca3244f93476690ff20b4b522fc9543b43f8ea9ddf9bd454f7a3",
-      "bytes": 11248,
+      "sourceSha256": "05f845f6884e62fd1e41f6965c4dc578c719dd04b029a557857d15029fa933ad",
+      "sha256": "f8f692e562c78e2cc2df605d968b5b6808b448bc68f053135da4b864cc7e1b5f",
+      "bytes": 12445,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/src/projects/saveSession.js",
       "source": "src/projects/saveSession.js",
-      "sourceSha256": "4d1564f1689f547cd5d43e2a30bf138d7393ecd0cde0e5a907550608c5775af2",
-      "sha256": "4d1564f1689f547cd5d43e2a30bf138d7393ecd0cde0e5a907550608c5775af2",
-      "bytes": 3843,
+      "sourceSha256": "596f1c68b8573e59b3580942d70cdc20e2c5d75e52152b82acd97f0d89859b75",
+      "sha256": "596f1c68b8573e59b3580942d70cdc20e2c5d75e52152b82acd97f0d89859b75",
+      "bytes": 4600,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/projects/thumbnail.js",
       "source": "src/projects/thumbnail.js",
-      "sourceSha256": "b733f016c907087b35341fc69c7d2e99973051f012e9d4eb83896cdf708dc01f",
-      "sha256": "b733f016c907087b35341fc69c7d2e99973051f012e9d4eb83896cdf708dc01f",
-      "bytes": 7033,
+      "sourceSha256": "360895f8f2f69f4979cf6dd05c6af5beb41ccdac2156735381ca74f88e08e89a",
+      "sha256": "360895f8f2f69f4979cf6dd05c6af5beb41ccdac2156735381ca74f88e08e89a",
+      "bytes": 7067,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4636,9 +4653,9 @@
     {
       "path": "app/src/render3d/studioShot.js",
       "source": "src/render3d/studioShot.js",
-      "sourceSha256": "5c436feb93e62c39236507e0c0e3d25a1a03538e4535d0dbfc953b2b36b89cac",
-      "sha256": "5c436feb93e62c39236507e0c0e3d25a1a03538e4535d0dbfc953b2b36b89cac",
-      "bytes": 3563,
+      "sourceSha256": "d2111bcd8648d7b44ae587ff71dbc6010cc408f08fe3885dfa114889d6e96a9b",
+      "sha256": "d2111bcd8648d7b44ae587ff71dbc6010cc408f08fe3885dfa114889d6e96a9b",
+      "bytes": 3716,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4673,8 +4690,8 @@
       "path": "app/src/state/store.js",
       "source": "src/state/store.js",
       "sourceSha256": "56a736f5b3a8cb66e640e843954113e20bd74365e9290286c4f53fdb6247d57c",
-      "sha256": "bcbf5b4c1896521009cafc95be34e9fc0f5d57cfd418cfad19a1230701979d36",
-      "bytes": 14647,
+      "sha256": "b152f312ab9b68ea0ea0208dd8c0cadc51a6f3cec3e82a831f7cfb96abcaf709",
+      "bytes": 14643,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4690,18 +4707,18 @@
     {
       "path": "app/src/status/notifications.js",
       "source": "src/status/notifications.js",
-      "sourceSha256": "1abf4794ce7380c9d0b424c58078be7644520b4e7378f54796dfabe9ae862a6a",
-      "sha256": "1abf4794ce7380c9d0b424c58078be7644520b4e7378f54796dfabe9ae862a6a",
-      "bytes": 3949,
+      "sourceSha256": "8b860822cda59e8bb7a469dadd34107ea67e248c579c150fccdf3c635c287d05",
+      "sha256": "8b860822cda59e8bb7a469dadd34107ea67e248c579c150fccdf3c635c287d05",
+      "bytes": 4042,
       "method": "copy",
       "license": "Local review only"
     },
     {
       "path": "app/src/ui/BlenderOutput.jsx",
       "source": "src/ui/BlenderOutput.jsx",
-      "sourceSha256": "279a4192fc6453824ee662d6fe1df9afc8baf43a9d8d7bf2f797f6618f6aa466",
-      "sha256": "4d018c91b10c4f0f7a409c73efa9814b37ec042d3c7499768be5f42abc336d53",
-      "bytes": 7940,
+      "sourceSha256": "dd7b70d6d2286e47a9f9381369b5525b48284b88daaf138a9c341aed23e0c8a4",
+      "sha256": "fd4c3b3141e093bafb582d60d12b22b0355ea3262397e494d6997af4417b4d14",
+      "bytes": 8162,
       "method": "edition",
       "license": "Local review only"
     },
@@ -4735,9 +4752,9 @@
     {
       "path": "app/src/ui/DeliveryHistory.jsx",
       "source": "src/ui/DeliveryHistory.jsx",
-      "sourceSha256": "a12d712e28b8e798137b9115b51f5fbd23c493ec9208a34b0d16f5a6ff09e240",
-      "sha256": "a12d712e28b8e798137b9115b51f5fbd23c493ec9208a34b0d16f5a6ff09e240",
-      "bytes": 4005,
+      "sourceSha256": "369996d6cb50fd11043bca05882169c589fc582058cac4b4eab23bc3055ffd3e",
+      "sha256": "369996d6cb50fd11043bca05882169c589fc582058cac4b4eab23bc3055ffd3e",
+      "bytes": 4422,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4861,9 +4878,9 @@
     {
       "path": "app/src/ui/ProjectHome.jsx",
       "source": "src/ui/ProjectHome.jsx",
-      "sourceSha256": "0425f10efb4ce8da4e875ecabfbdea9eb1b317c4f89b6b88f88b4b39f6ebf8e9",
-      "sha256": "0425f10efb4ce8da4e875ecabfbdea9eb1b317c4f89b6b88f88b4b39f6ebf8e9",
-      "bytes": 7265,
+      "sourceSha256": "b966a0a1e145e172ba6a8837c66315c3abe1824e7156d59ec6d06ba89220a839",
+      "sha256": "b966a0a1e145e172ba6a8837c66315c3abe1824e7156d59ec6d06ba89220a839",
+      "bytes": 7562,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4933,9 +4950,9 @@
     {
       "path": "app/src/ui/ThreeView.jsx",
       "source": "src/ui/ThreeView.jsx",
-      "sourceSha256": "77b94db46391660cbca432fa1dc1470d2f02f2a6209b6cc486b4c9f630002bed",
-      "sha256": "a6f0ba6e08d4f1e0eb6f87690798e089fdb73fbaea539692a6743a8d109fd9fe",
-      "bytes": 21503,
+      "sourceSha256": "d2f9ae995ce61305b4f35a8ba8a2e4a2333e49f185917212a72d7475be3da111",
+      "sha256": "4d31bc89aafa6a99d0ff55d2ad1210bd343b76920e4399bf9cadbfb635f41752",
+      "bytes": 21648,
       "method": "edition",
       "license": "Local review only"
     },
@@ -5059,9 +5076,9 @@
     {
       "path": "app/tests/agent-parameter-contract-regressions.test.mjs",
       "source": "tests/agent-parameter-contract-regressions.test.mjs",
-      "sourceSha256": "a15f7b4f2f9d095e452c39873556a5d6b8a8e0e8a1353f735ee72803c9f31a70",
-      "sha256": "a15f7b4f2f9d095e452c39873556a5d6b8a8e0e8a1353f735ee72803c9f31a70",
-      "bytes": 11912,
+      "sourceSha256": "446c10496ea9176c89970559eb1ce5ac93de8a62d5c2c4ce6c7710afcba422bc",
+      "sha256": "446c10496ea9176c89970559eb1ce5ac93de8a62d5c2c4ce6c7710afcba422bc",
+      "bytes": 12583,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5482,18 +5499,18 @@
     {
       "path": "app/tests/project-api.test.mjs",
       "source": "tests/project-api.test.mjs",
-      "sourceSha256": "c5daff6fff33929d1bf99d9024120a233baa64b7dd88f69bced2dd9e901ac42a",
-      "sha256": "31872db04f76b0a62978bafcff3160c1cc71d9de1b5e05becabfcdebbaa518b5",
-      "bytes": 4203,
+      "sourceSha256": "dce3d1135c83a948887ceebccd4b4173c3f3c4af1288598b069f1ebfc15707e3",
+      "sha256": "3e50e0cf43425d54f2f583cd67d62824428052b9fca2e31ac9a073e33997529d",
+      "bytes": 4433,
       "method": "edition",
       "license": "Local review only"
     },
     {
       "path": "app/tests/project-boundaries.test.mjs",
       "source": "tests/project-boundaries.test.mjs",
-      "sourceSha256": "ff23802944d44beca24b49dd7fa3eff017876e6d2917e9da0b8f5021f8b81797",
-      "sha256": "ff23802944d44beca24b49dd7fa3eff017876e6d2917e9da0b8f5021f8b81797",
-      "bytes": 2643,
+      "sourceSha256": "c4999531cd1d7d8146690413ed501040d02e8531676aae1a470bec07439d3128",
+      "sha256": "c4999531cd1d7d8146690413ed501040d02e8531676aae1a470bec07439d3128",
+      "bytes": 5193,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5545,9 +5562,9 @@
     {
       "path": "app/tests/save-session.test.mjs",
       "source": "tests/save-session.test.mjs",
-      "sourceSha256": "d2cfd764f99903eea52e8d72400bc09b88381cda8a3f88ef3b4b01812b3039c6",
-      "sha256": "d2cfd764f99903eea52e8d72400bc09b88381cda8a3f88ef3b4b01812b3039c6",
-      "bytes": 8138,
+      "sourceSha256": "17835b8675caa9d5586dcc237564db81f37f54be6ce73bc90f255433412cad69",
+      "sha256": "17835b8675caa9d5586dcc237564db81f37f54be6ce73bc90f255433412cad69",
+      "bytes": 11124,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5735,8 +5752,8 @@
       "path": "app/vite.config.js",
       "source": "vite.config.js",
       "sourceSha256": "bdc51d6223749e73beee0b09e658539a3b1877e7441937ceca34b47e8da3e970",
-      "sha256": "7b861a6fb954d00c9362f420da0ae5324264bba6fd9a1e6dfe12734ce46b0ef0",
-      "bytes": 1138,
+      "sha256": "411ee62b36a49666b7763aa84ce1c1bb787e57233d2d00a1a4a0d4c85fdce7c2",
+      "bytes": 1285,
       "method": "edition",
       "license": "Local review only"
     }

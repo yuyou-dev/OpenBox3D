@@ -1,5 +1,5 @@
 // 一个打开会话拥有保存状态；旧会话响应不能修改新文档。
-export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSaved, persistDraft, clearDraft, resumeState }) {
+export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSaved, persistDraft, clearDraft, resumeState, persisted = true }) {
   // 热更新会重建 effect。只接回原对象，切换工程或重新打开均使用新的保存基线。
   const resume = resumeState === getState();
   let active = true, savedKey = resume ? null : keyOf(getState()), currentKey = savedKey, timer, pending = 0, accepting = false;
@@ -7,9 +7,15 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
   const isCurrent = () => active && getState().projectId === meta.id;
   const dirty = () => currentKey !== savedKey;
   function markClean() {
-    onStatus('已保存', '');
-    if (draftToken != null) clearDraft(meta.id, draftToken);
+    onStatus(persisted ? '已保存' : '尚未存入项目库', '');
+    const token = draftToken;
     draftToken = undefined;
+    if (token == null) return;
+    function failed(error) {
+      if (isCurrent() && !dirty() && draftToken == null) onStatus(persisted ? '已保存' : '尚未存入项目库', (persisted ? '工程已保存，' : '') + '清理草稿失败：' + error.message);
+    }
+    try { Promise.resolve(clearDraft(meta.id, token)).catch(failed); }
+    catch (error) { failed(error); }
   }
   function changed() {
     if (accepting || !isCurrent()) return;
@@ -20,13 +26,19 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
     // 写入尚未开始时，撤销回保存点只需撤掉定时器和本会话草稿。
     if (!dirty() && !pending && !copying) { markClean(); return; }
     onStatus('有修改', '');
-    try { draftToken = persistDraft(state, meta); } catch (e) { onStatus('草稿保存失败', e.message); }
+    try {
+      draftToken = persistDraft(state, meta, (token, error) => {
+        if (isCurrent() && dirty() && draftToken === token) onStatus('草稿保存失败', error.message);
+      });
+    } catch (e) { onStatus('草稿保存失败', e.message); }
     if (!copying) timer = setTimeout(() => { commit(); }, 800);
   }
   function commit() {
     clearTimeout(timer);
     if (!isCurrent() || copying) return Promise.resolve(null);
-    if (!dirty() && !pending) return Promise.resolve({ meta });
+    // An untouched example has a clean baseline, but its first explicit save
+    // must still create the user's copy. Browsing it should perform no writes.
+    if (persisted && !dirty() && !pending) return Promise.resolve({ meta });
     const snapshot = getState(), key = keyOf(snapshot);
     pending++;
     onStatus('保存中…', '');
@@ -34,9 +46,10 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
       if (!isCurrent() || copying) return null;
       // 排队期间，上一笔可能已保存相同快照，也可能刚把保存点改为别的版本。
       let doc = { meta };
-      if (key !== savedKey) {
+      if (!persisted || key !== savedKey) {
         doc = await save(snapshot, meta);
         if (!isCurrent()) return null;
+        persisted = true;
         meta = doc.meta; savedKey = key;
         currentKey = keyOf(getState());
         onSaved(doc);

@@ -1,7 +1,7 @@
 import {hasCoverage} from '../design/artworkStatus.js';
 import { isDataImage, isLocalProjectAssetUrl } from '../assets/assets.js';
 import { HOSTED_MODE } from '../config/runtime.js';
-import { storageScope } from '../config/storage.js';
+import { storageScope, libraryRequest } from '../config/storage.js';
 import { embDirOf } from '../design/emboss.js';
 import { layerPolygon } from '../design/layerFootprint.js';
 import { loadLayerFonts } from '../design/layerFonts.js';
@@ -20,7 +20,7 @@ async function loadImage(src, crop, signal) {
   let url;
   if (!isDataImage(src)) {
     if (!isLocalProjectAssetUrl(src)) throw Error('仅预览工程内的图片');
-    const response = await fetch(src, { signal, redirect: 'error', cache: HOSTED_MODE ? 'no-store' : 'default' });
+    const response = await libraryRequest(src, { signal, redirect: 'error', cache: HOSTED_MODE ? 'no-store' : 'default' });
     if (!response.ok) throw Error('无法读取工程素材');
     url = URL.createObjectURL(await response.blob());
   }
@@ -128,7 +128,7 @@ export async function projectThumbnail(id, revision, signal) {
   try {
     signal.throwIfAborted();
     // readProject 会改变编辑器的写入基准，列表预览必须独立读取并核对列表修订。
-    const response = await fetch('/api/projects/' + encodeURIComponent(id), { signal, redirect: 'error' });
+    const response = await libraryRequest('/api/projects/' + encodeURIComponent(id), { signal, redirect: 'error' });
     if (!response.ok) return null;
     const result = await response.json();
     if (!result.ok || result.revision !== revision || result.project.meta.id !== id) return null;

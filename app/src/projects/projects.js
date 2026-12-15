@@ -1,4 +1,4 @@
-import {storageScope} from '../config/storage.js';
+import {storageScope, browserLibrary, libraryRequest} from '../config/storage.js';
 import {hydrateLayoutLayer} from '../layout/hydrate.js';
 import { nextLayerId } from '../design/identity.js';
 import { getOutputSink } from '../export/download.js';
@@ -92,7 +92,15 @@ export function projectFieldsOf(raw) {
   };
 }
 
-export async function projectStateOf(raw, view = 'design') {
+function requireImages(layers) {
+  const missing = layers.filter(layer => layer.imgSrc && !layer.img);
+  if (missing.length) {
+    const ids = missing.map(layer => '#' + layer.id).join('、');
+    throw Error('图层 ' + ids + ' 的图片缺失或无法读取。原文件已保留，请在原工作台替换图片后重新下载便携工程。');
+  }
+}
+
+export async function projectStateOf(raw, view = 'design', {importing = false} = {}) {
   const fields = projectFieldsOf(raw);
   const resolvedBox = {...raw.box,parameterValues:fields.parameterValues,manufacturing:fields.manufacturing};
   if(fields.manufacturing)geomOf(resolvedBox,manufacturingMaterialOf(resolvedBox).t);
@@ -102,6 +110,8 @@ export async function projectStateOf(raw, view = 'design') {
     const img = await imageOf(clean.imgSrc);
     return img ? { ...clean, img } : clean;
   }));
+  // Existing damaged projects remain repairable. A new import must be self-contained.
+  if (importing) requireImages(layers);
   return {
     ...fields,
     layers,
@@ -117,7 +127,7 @@ export async function projectStateOf(raw, view = 'design') {
 }
 
 async function request(url, options) {
-  const res = await fetch(url, options);
+  const res = await libraryRequest(url, options);
   const body = await res.json();
   if (!res.ok || !body.ok) throw new Error(body.error || '工程操作失败。');
   return body;
@@ -158,7 +168,7 @@ async function prepareReviewedAssets(state,prepare){
 export function saveProject(state, meta) {
   const snapshot = { ...state, layers: state.layers.map(layer => ({ ...layer })) };
   const task = writes.tail.catch(() => {}).then(async () => {
-    const prepared=await prepareReviewedAssets(snapshot,prepareProjectAssets);
+    const prepared=await prepareReviewedAssets(snapshot,browserLibrary ? preparePortableProjectAssets : prepareProjectAssets);
     const project = makeProject(prepared, meta);
     assertProject(project);
     const result = await request('/api/projects/' + encodeURIComponent(project.meta.id), {
@@ -174,6 +184,7 @@ export function saveProject(state, meta) {
 }
 
 export async function downloadProject(state, meta) {
+  requireImages(state.layers);
   const output = getOutputSink(); // 素材异步打包期间切换工程，也使用发起时的输出身份。
   const prepared=await prepareReviewedAssets(state,preparePortableProjectAssets);
   const project = makeProject(prepared, meta);
@@ -223,12 +234,14 @@ export const restoreProject = id => request('/api/projects/trash/' + encodeURICo
 
 // 本机浏览器草稿按 origin 隔离；服务随机端口变化时不会自动跨端口发现。
 const draftKey = id => storageScope + 'box3d.draft.v1.' + id;
-export function persistDraft(state, meta) {
+export function persistDraft(state, meta, onError) {
+  if (browserLibrary) return browserLibrary.persistDraft(meta, () => makeProject(state, meta), onError);
   const token = crypto.randomUUID();
   localStorage.setItem(draftKey(meta.id), JSON.stringify({ token, baseUpdatedAt: meta.updatedAt, savedAt: new Date().toISOString(), project: makeProject(state, meta) }));
   return token;
 }
 export function clearDraft(id, token) {
+  if (browserLibrary) return browserLibrary.clearDraft(id, token);
   const key = draftKey(id);
   const raw = localStorage.getItem(key);
   if (!raw) return;
@@ -236,16 +249,25 @@ export function clearDraft(id, token) {
   if ((current.token ?? current.savedAt) === token) localStorage.removeItem(key);
 }
 export function readDraft(id) {
+  if (browserLibrary) return browserLibrary.readDraft(id);
   const raw = localStorage.getItem(draftKey(id));
   if (!raw) return null;
-  const draft = JSON.parse(raw); assertProject(draft.project); return draft;
+  const draft = JSON.parse(raw); assertProject(draft.project,id); return draft;
 }
 
 export async function openProjectWithDraft(id) {
-  const doc = await readProject(id), draft = readDraft(id);
-  if (!draft || !window.confirm('发现此端口已持久化的本机草稿。是否作为新工程副本恢复？正式工程保持不变。')) return doc;
-  const state = await projectStateOf(draft.project, 'design');
-  const copy = await saveProject(state, { name: doc.meta.name + '（恢复草稿）' });
-  clearDraft(id, draft.token ?? draft.savedAt);
+  const doc = await readProject(id);
+  let draft, copy;
+  try {
+    draft = await readDraft(id);
+    if (!draft || !window.confirm('此浏览器有一份未完成的草稿。是否恢复为新工程副本？取消可打开已保存版本。')) return doc;
+    const state = await projectStateOf(draft.project, 'design', {importing:true});
+    copy = await saveProject(state, { name: doc.meta.name + '（恢复草稿）' });
+  } catch (error) {
+    window.alert('未能恢复草稿，未清除草稿记录。将打开已保存版本。原因：' + error.message);
+    return doc;
+  }
+  try { await clearDraft(id, draft.token ?? draft.savedAt); }
+  catch (error) { window.alert('已恢复为副本，旧草稿未能清理：' + error.message); }
   return copy;
 }

@@ -2,6 +2,7 @@
 export const NOTIFICATION_KINDS = {
   'export.running': { title: '正在保存交付文件', tone: 'progress', duration: 0 },
   'export.saved': { title: '交付文件已保存', tone: 'success', duration: 6000 },
+  'export.backup': { title: '备份未写入交付记录', tone: 'error', duration: 10000 },
   'export.partial': { title: '部分文件未生成', tone: 'error', duration: 8000 },
   'export.failed': { title: '交付文件保存失败', tone: 'error', duration: 8000 },
   'save.failed': { title: '工程保存需要处理', tone: 'error', duration: 8000 },

@@ -1,7 +1,7 @@
-function browserDownload(blob, name) {
+export function browserDownload(blob, name) {
   const a = document.createElement('a'), url = URL.createObjectURL(blob);
   a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 let sink = browserDownload;
 export function setOutputSink(handler) { sink = handler || browserDownload; }

@@ -1,3 +1,4 @@
+import {LOCAL_BLENDER} from '../config/runtime.js';
 import {Box3,Vector3} from 'three';
 import {generateBoxGLB} from './gltfExport.js';
 
@@ -38,6 +39,7 @@ export async function photograph(engine,signal) {
 // The inspection renderer already settled its own camera and may have a
 // temporary high-density panel atlas. Do not refit or resample that frame.
 export async function renderStudioFrame(engine,camera,signal) {
+  if (!LOCAL_BLENDER) throw Error('请下载工程文件并在本机工作台中调用 Blender。');
   const shot=studioShot(engine,camera);
   const background=engine.scene.background;
   const plate=background.isColor?background.getStyle():background.image;

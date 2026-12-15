@@ -179,6 +179,18 @@ test('MCP 与命令行使用同一严格计划输入，整份移入回收站不�
     assert.ok(result.isError);
     assert.match(result.content[0].text,/unrecognized|unrecognised|unexpected/i);
   }
+  for(const patch of [{updates:[{id:1,patch:{content:'不应忽略'}}]},{unlinkFinishLayerIds:[1]},
+    {remove:[1]},{preserve:{layerIds:[1]}}]){
+    const result=await prepare({action:'create',tpl:'ste',name:'新建',...patch});
+    assert.ok(result.isError);
+    assert.match(result.content[0].text,/edit 或 copy/);
+  }
+  const {tools}=await client.listTools();
+  for(const name of ['prepare','import_image','render_material','apply','delete_material']){
+    const {annotations}=tools.find(tool=>tool.name==='box3d_'+name);
+    assert.equal(annotations.readOnlyHint,false);
+    assert.equal(annotations.destructiveHint,['apply','delete_material'].includes(name));
+  }
   const cli=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/box3d-agent.mjs',import.meta.url)),'prepare','-'],{
     encoding:'utf8',input:JSON.stringify({...del,removeLayerIds:[1]}),
     env:{PATH:process.env.PATH,HOME:directory,TMPDIR:directory}

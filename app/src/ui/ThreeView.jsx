@@ -1,7 +1,7 @@
 import { layerDomId } from '../design/identity.js';
 import {ReviewControls, initialReview} from './ReviewControls.jsx';
 import {assortmentOf} from '../catalog/assortment.js';
-import {HOSTED_MODE} from '../config/runtime.js';
+import {HOSTED_MODE, LOCAL_BLENDER} from '../config/runtime.js';
 import {CyclesButton} from './CyclesButton.jsx';
 import { pickArtwork } from '../render3d/pickArtwork.js';
 import { layerNameOf } from '../design/layers.js';
@@ -214,7 +214,8 @@ export function ThreeView({previewSlot,present}) {
           {STAGES.map(st => <option key={st.id} value={st.id}>{st.name}</option>)}
         </select>
         <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6 }}>影棚效果用于快速校样；地面场景可独立切换。</div>
-        {!HOSTED_MODE && <CyclesButton engineRef={engRef} disabled={foldPlaying} artwork={preview.bakeKey} scene={coverKey+(opening??'')} fold={s.fold} />}
+        {LOCAL_BLENDER && <CyclesButton engineRef={engRef} disabled={foldPlaying} artwork={preview.bakeKey} scene={coverKey+(opening??'')} fold={s.fold} />}
+        {!LOCAL_BLENDER && !HOSTED_MODE && <p className="muted">下载工程后，可在本机工作台用 Cycles 拍摄。</p>}
         <SceneLights s={s} />
       </Block>
 </details><details className="preview-help preview-mapping"><summary>贴图映射说明</summary><p>展开图与 3D 一比一映射；棋盘格为20mm，用于检查密度与拉伸。工艺按图层位置烘焙。</p></details></aside>}

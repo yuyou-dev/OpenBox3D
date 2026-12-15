@@ -1,3 +1,4 @@
+import {libraryRequest} from '../config/storage.js';
 // A batch captures its own project, revision and output callback before asynchronous
 // rendering begins. Switching the active tab cannot redirect a late file.
 export const BATCH_LABELS = {
@@ -16,7 +17,7 @@ export function batchWarning(report) {
 }
 
 export async function saveExportFile(blob, name, params) {
-  const response = await fetch('/api/exports?' + new URLSearchParams({name, ...params}), {
+  const response = await libraryRequest('/api/exports?' + new URLSearchParams({name, ...params}), {
     method:'POST', headers:{'Content-Type':blob.type}, body:blob
   });
   const result = await response.json();
@@ -91,7 +92,7 @@ export async function batchArchive(files) {
   const parts = [];
   const zip = new Zip((error, bytes) => { if (error) throw error; parts.push(bytes); });
   for (const file of files) {
-    const res = await fetch(file.url);
+    const res = await libraryRequest(file.url);
     if (!res.ok) throw Error('无法下载 '+file.name);
     const member = new ZipPassThrough(file.name);
     zip.add(member);

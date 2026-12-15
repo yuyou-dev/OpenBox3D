@@ -55,3 +55,56 @@ test('未知纸张不套用第一款纸厚，非法手动节点或线型无法�
     assert.throws(()=>geometryOf(p),err);
   }
 });
+
+test('坏图片不得当成成功导入或备份，已有项目仍能打开并替换图片',async t=>{
+  const {downloadProject}=await import('../src/projects/projects.js');
+  const doc=sample(), layer=doc.design.layers[0];
+  Object.assign(layer,{kind:'image',imgSrc:'data:image/png;base64,AA=='});
+  const source=structuredClone(doc);
+  const previous=globalThis.Image;
+  globalThis.Image=class {set src(url){queueMicrotask(()=>this.onerror());}};
+  t.after(()=>{if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;});
+  const error=new RegExp('#'+layer.id+'.*图片.*原文件已保留');
+  await assert.rejects(projectStateOf(doc,'design',{importing:true}),error);
+  const state=await projectStateOf(doc);
+  assert.equal(state.layers[0].imgSrc,layer.imgSrc);
+  await assert.rejects(downloadProject(state,doc.meta),error);
+  assert.deepEqual(doc,source);
+});
+
+test('无法校验的草稿不遮挡已保存版本，也不在打开时清除草稿', async t=>{
+  const {openProjectWithDraft}=await import('../src/projects/projects.js');
+  const saved=sample(), invalid=structuredClone(saved);
+  invalid.design.layers[0].panelId='unavailable-fixture';
+  const alerts=[],original=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=original;delete globalThis.localStorage;delete globalThis.window;});
+  globalThis.fetch=async (_,init)=>{
+    assert.equal(init,undefined);
+    return Response.json({ok:true,revision:'abc',project:saved});
+  };
+  globalThis.window={alert:msg=>alerts.push(msg)};
+  for (const text of ['{',JSON.stringify({project:invalid})]) {
+    globalThis.localStorage={getItem:()=>text};
+    assert.deepEqual(await openProjectWithDraft(saved.meta.id),saved);
+    assert.match(alerts.at(-1),/未能恢复草稿.*已保存版本/);
+  }
+  assert.equal(alerts.length,2);
+});
+
+test('相同图稿只合并同时写入的请求，再次导入可恢复丢失的素材',async t=>{
+  const {uploadDataImage}=await import('../src/assets/assets.js');
+  const image='data:image/png;base64,AQID',original=globalThis.fetch;
+  let writes=0;
+  t.after(()=>{globalThis.fetch=original;});
+  globalThis.fetch=async (input,init)=>{
+    if (input===image) return original(input);
+    assert.equal(input,'/api/project/assets');
+    assert.equal(init.method,'POST');
+    writes++;
+    return Response.json({ok:true,asset:{url:'same-image'}});
+  };
+  await Promise.all([uploadDataImage(image),uploadDataImage(image)]);
+  assert.equal(writes,1);
+  assert.equal(await uploadDataImage(image),'same-image');
+  assert.equal(writes,2);
+});

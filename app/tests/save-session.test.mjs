@@ -174,3 +174,74 @@ test('副本写入失败或原会话结束时，保留草稿和编辑现场，�
     assert.deepEqual(state,{projectId:'s',value:2});
   }
 });
+
+test('异步草稿失败只提示本次编辑，已保存的工程与清理错误分开报告',async t=>{
+  let state={projectId:'demo',value:0}, status, generation=0;
+  const failures=[];
+  const session=createSaveSession({
+    meta:{id:'demo'},getState:()=>state,keyOf:s=>s.value,
+    save:async snapshot=>({meta:{id:'demo'},value:snapshot.value}),
+    onStatus:(label,error)=>{status=[label,error]},onSaved(){},
+    persistDraft(_s,_m,onError){
+      const token=++generation;
+      failures.push(()=>onError(token,Error('draft: '+token)));
+      return token;
+    },
+    clearDraft:async()=>{throw Error('cleanup')},
+  });
+  t.after(()=>session.dispose());
+  state={...state,value:1};session.changed();
+  state={...state,value:2};session.changed();
+  failures[0]();
+  assert.deepEqual(status,['有修改','']);
+  failures[1]();
+  assert.deepEqual(status,['草稿保存失败','draft: 2']);
+  const saved=await session.commit();
+  assert.equal(saved.value,2);assert.equal(session.dirty(),false);
+  assert.deepEqual(status,['已保存','工程已保存，清理草稿失败：cleanup']);
+  failures[1]();
+  assert.equal(status[0],'已保存');
+  state={...state,value:3};session.changed();session.dispose();
+  failures[2]();
+  assert.deepEqual(status,['有修改','']);
+});
+
+test('未入库的模板预览不创建工程，首次显式保存或编辑才写入个人副本', async t => {
+  for (const edit of [false,true]) {
+    let state = {projectId:'copy', value:0};
+    const writes = [], status = [];
+    const session = createSaveSession({
+      getState:()=>state, keyOf:s=>s.value, meta:{id:'copy'}, persisted:false,
+      save:async (snapshot,meta)=>{ writes.push([meta.id,snapshot.value]); return {meta}; },
+      onStatus:s=>status.push(s), onSaved:()=>{}, persistDraft:()=> 'token', clearDraft:()=>{}
+    });
+    t.after(session.dispose);
+    state = {...state, view:'review'}; session.changed();
+    assert.equal(session.canSync(), true);
+    state = {...state, value:1}; session.changed();
+    if (!edit) {
+      state = {...state, value:0}; session.changed();
+      assert.equal(status.at(-1),'尚未存入项目库');
+    }
+    assert.deepEqual(writes,[]);
+    await Promise.all([session.commit(), session.commit()]);
+    await session.commit();
+    assert.deepEqual(writes,[['copy',Number(edit)]]);
+    assert.equal(status.at(-1),'已保存');
+  }
+});
+
+test('首次保存副本失败，可以重试同一份内容', async t => {
+  let attempts = 0;
+  const statuses = [], state = {projectId:'copy'};
+  const session = createSaveSession({
+    getState:()=>state, keyOf:()=>0, meta:{id:'copy'}, persisted:false,
+    save:async (_,meta)=>{ if (!attempts++) throw Error('空间不足'); return {meta}; },
+    onStatus:s=>statuses.push(s), onSaved:()=>{}
+  });
+  t.after(session.dispose);
+  assert.equal(await session.commit(), null);
+  assert.equal(statuses.at(-1),'保存失败');
+  assert.equal((await session.commit()).meta.id,'copy');
+  assert.equal(attempts,2);
+});

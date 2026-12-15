@@ -4,7 +4,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BoxPreview } from '../render3d/BoxPreview.jsx';
 import { generateBoxGLB } from '../render3d/gltfExport.js';
 import { btnSt } from './widgets.jsx';
-import { HOSTED_MODE } from '../config/runtime.js';
+import { LOCAL_BLENDER } from '../config/runtime.js';
+const downloadOnly = !LOCAL_BLENDER;
 
 function BlenderJob({ snapshot, onNotice, onDone }) {
   const engineRef = useRef(null);
@@ -22,9 +23,9 @@ function BlenderJob({ snapshot, onNotice, onDone }) {
         if (cancelled) return;
         const { buffer, hasAnimation } = await generateBoxGLB(engineRef.current, { meters: true, animation: snapshot.animation, blenderStill: snapshot.render });
         if (cancelled) return;
-        if (buffer.byteLength > 100 * 1024 * 1024) throw new Error('当前过程动画/模型超过本机 100 MB 交接上限。请改用成型或当前过程态；动画未导入。');
-        if(HOSTED_MODE){
-          downloadGLB(buffer,`box3d-${snapshot.animation?'animation':'model'}.glb`);
+        if (LOCAL_BLENDER && buffer.byteLength > 100 * 1024 * 1024) throw new Error('当前过程动画/模型超过本机 100 MB 交接上限。请改用成型或当前过程态；动画未导入。');
+        if(downloadOnly){
+          downloadGLB(buffer,`openbox3d-${snapshot.animation?'animation':'model'}.glb`);
           onDone({ok:true,text:'已发起 GLB 下载，保存后可在本机 Blender 中打开。'});
           return;
         }
@@ -66,10 +67,10 @@ export function BlenderOutput({ s, m }) {
   useEffect(()=>()=>{if(image)URL.revokeObjectURL(image);},[image]);
   const start = async (render=false) => {
     if (pending.current) return;
-    setImage(null);pending.current = true; setBusy(true); setFailed(false); setNotice('正在检查本机 Blender…');
+    setImage(null);pending.current = true; setBusy(true); setFailed(false); setNotice(downloadOnly ? '正在准备 GLB…' : '正在检查本机 Blender…');
     try {
       if (s.layers.some(l => l.visible !== false && l.kind === 'image' && !l.img)) throw new Error('设计图片尚未加载完成，请先在设计页加载图片。');
-      if(!HOSTED_MODE){
+      if(LOCAL_BLENDER){
       const response = await fetch('/api/blender/status');
       if (!response.ok) throw new Error('本地 Blender 接口不可用，请通过 npm start 启动。');
       const status = await response.json();
@@ -90,15 +91,16 @@ export function BlenderOutput({ s, m }) {
     setNotice(value.text); setFailed(!value.ok); setSnapshot(null); setBusy(false); pending.current = false;
   };
   return <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--hairline)" }}>
-    <div style={{ fontWeight: 700, marginBottom: 9 }}>{HOSTED_MODE?'GLB 模型与动画下载':'Blender 模型查看 · 本机'}</div>
+    <div style={{ fontWeight: 700, marginBottom: 9 }}>{downloadOnly?'GLB 模型与动画下载':'Blender 模型查看 · 本机'}</div>
     <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, marginBottom: 9 }}>
       模型状态
       <select value={pose} onChange={e => setPose(e.target.value)} disabled={busy} style={{ padding: '5px 8px', border: "1px solid var(--hairline)", borderRadius: 5 }}>
         <option value="animation">折叠 / 装配过程（6 秒）</option><option value="closed">成型状态</option><option value="current">当前过程态（{Math.round(s.fold)}%）</option>
       </select>
     </label>
-    <button data-testid="open-blender" onClick={()=>start()} disabled={busy} style={{ ...btnSt, width: '100%', padding: '9px 0', color: "var(--pink)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy && !snapshot?.render ? '正在打开…' : HOSTED_MODE?'下载 GLB':'在 Blender 中打开'}</button>
-    {!HOSTED_MODE&&<>
+    <button data-testid="open-blender" onClick={()=>start()} disabled={busy} style={{ ...btnSt, width: '100%', padding: '9px 0', color: "var(--pink)", fontWeight: 700, opacity: busy ? 0.6 : 1 }}>{busy && !snapshot?.render ? '正在打开…' : downloadOnly?'下载 GLB':'在 Blender 中打开'}</button>
+    {downloadOnly && <p>要调用本机 Blender 或 Cycles，请下载工程文件，在本机工作台导入。</p>}
+    {LOCAL_BLENDER&&<>
       <button onClick={()=>start(true)} disabled={busy} style={{...btnSt,width:'100%',marginTop:8,padding:'9px 0'}}>{snapshot?.render?'正在渲染…':'Cycles 渲染成型图'}</button>
       <div style={{fontSize:11,lineHeight:1.6,color:'var(--muted)',marginTop:6}}>固定成型状态 · 独立侧光影棚 · 1260 × 945 PNG。使用本机 Blender，镜头与灯光独立于工作台。</div>
       {image&&<a href={image} download="box3d-cycles.png"><img src={image} alt="下载 Cycles 成型图" style={{display:'block',width:'100%',marginTop:8,borderRadius:6}} /></a>}
