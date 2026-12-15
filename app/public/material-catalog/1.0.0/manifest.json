@@ -1,0 +1,468 @@
+{
+  "schema": "box3d-interop-bundle",
+  "schemaVersion": 1,
+  "provider": {
+    "id": "box3d-material-lab",
+    "version": "0.2.0",
+    "sourceCommit": "f47e296081b145b02cd7861b710abaec076e2c3b"
+  },
+  "release": {
+    "id": "material-catalog",
+    "version": "1.0.0"
+  },
+  "entries": [
+    {
+      "id": "paper-coated-gloss",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-coated-gloss.json",
+      "digest": "sha256:72e14c43dee129e448dc8f333bee625e9e2ed0d7837b4410846dee07a9da9a12"
+    },
+    {
+      "id": "paper-coated-matt",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-coated-matt.json",
+      "digest": "sha256:267a5b3c84748874ad45106da8cfeef8180723b40b9c75e7248b25a60dfba0d0"
+    },
+    {
+      "id": "paper-white-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-white-card.json",
+      "digest": "sha256:6adf73d4d56e59a74e328507abddd0a4d17371b2396c51b5be53b6798af501ec"
+    },
+    {
+      "id": "paper-white-grayback",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-white-grayback.json",
+      "digest": "sha256:0c16f20e588a1e8d693033445bce61ac601aeed6061778bc4f1ffb4b4d81dc50"
+    },
+    {
+      "id": "paper-coated-white-back",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-coated-white-back.json",
+      "digest": "sha256:4b39a4ffe910daa56ba3501f9f884d9e27dabdcf5cebb41b010b97b5a24280e1"
+    },
+    {
+      "id": "paper-offset",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-offset.json",
+      "digest": "sha256:2801a9d1272f64fea8a99caf52ed5a1fe2e2ffa4b67870429dd990655fa5ea32"
+    },
+    {
+      "id": "paper-ivory-uncoated",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-ivory-uncoated.json",
+      "digest": "sha256:0d269437142a3a7b8d23e2ec4728863dfd723efd831fd91f1f1c1b9b89335a83"
+    },
+    {
+      "id": "paper-super-smooth",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-super-smooth.json",
+      "digest": "sha256:1a84422f35f96920916003b70c54dc1a663bafd9db0d36e80d2fa3c86669547f"
+    },
+    {
+      "id": "paper-cotton-art",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-cotton-art.json",
+      "digest": "sha256:b9f91c3dd60a904530796b3bc1c43aaff1fbeb355f5cf17e2a6e5fc27cbb683d"
+    },
+    {
+      "id": "paper-kraft-natural",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-kraft-natural.json",
+      "digest": "sha256:274dbbc9dff063d74e8b69d5ff36ccdb22019753cc7c688ab73433eedf2f1573"
+    },
+    {
+      "id": "paper-kraft-white",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-kraft-white.json",
+      "digest": "sha256:913a805739fc14bde9bb374292d28d6a7a3fb3376541b2a834f5697197a3db3f"
+    },
+    {
+      "id": "paper-black-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-black-card.json",
+      "digest": "sha256:03e2a32e2b1d8da616e8485ff0c163ad346f9bc1e29f91ba430335384aa28a0c"
+    },
+    {
+      "id": "paper-color-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-color-card.json",
+      "digest": "sha256:921245d1beee2312ad42519850f8afebff6dc0123d50caff8f3802ac15953e95"
+    },
+    {
+      "id": "paper-silver-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-silver-card.json",
+      "digest": "sha256:42c76dd19058b469e526a8749cb6b28c0c1d6484010cf894ea6ccd678f89ff58"
+    },
+    {
+      "id": "paper-gold-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-gold-card.json",
+      "digest": "sha256:de0433e41cfb9100a712b9f9acb95bbf9b6b66001de411f318cc22167ce85b78"
+    },
+    {
+      "id": "paper-holo-card",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-holo-card.json",
+      "digest": "sha256:5586f5156c8130d5bbb4aae4812bbf63593b5a00ae27eb1d1b3d7aff01d13a2b"
+    },
+    {
+      "id": "paper-pearlescent",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-pearlescent.json",
+      "digest": "sha256:8cbfadbb61e126652a4a1e3517e566bd0a9751c832b8dc1498831fb4e6d24af7"
+    },
+    {
+      "id": "paper-soft-touch-paper",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-soft-touch-paper.json",
+      "digest": "sha256:137f97d80532fd90c68f1662b848d04d9bc390317cb241eebed224ef8dd7bc41"
+    },
+    {
+      "id": "paper-linen-paper",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-linen-paper.json",
+      "digest": "sha256:b5b989a52f370ebd8c975dd39abb8dfadd7121437e3a7d9d37354dc9b2d36aa0"
+    },
+    {
+      "id": "paper-laid-paper",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-laid-paper.json",
+      "digest": "sha256:46eec18727457e9cc334641bf19624b8ee70126e9ef7f1d9e97850248a245fb0"
+    },
+    {
+      "id": "paper-leatherette",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-leatherette.json",
+      "digest": "sha256:0d2f84ac04546f0f04dc6b1532b976850c5d4abefc1bf4d3b97c8ab004adacba"
+    },
+    {
+      "id": "paper-vellum",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/paper-vellum.json",
+      "digest": "sha256:3c512dca2b4e06bd4a53d314990167365cafed424140b64e1cf6893d8c97222f"
+    },
+    {
+      "id": "film-none",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-none.json",
+      "digest": "sha256:97091de4444e2e0046e03fccd07e4dde7f0c9ccb376911f593eac857a55ec82c"
+    },
+    {
+      "id": "film-gloss",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-gloss.json",
+      "digest": "sha256:a185e10007e9ab356c36cb6e003e8e2cdc4d67f7e767ac905fa1ed2160ced7b9"
+    },
+    {
+      "id": "film-matte",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-matte.json",
+      "digest": "sha256:394faeeda0575b83f52229945df929f7ac3abce2831c2bf02a98495416d5d2cd"
+    },
+    {
+      "id": "film-soft",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-soft.json",
+      "digest": "sha256:23de5537531879790dc81ef45223f14b8acc0c5d59025e588286129485624cfe"
+    },
+    {
+      "id": "film-anti-scratch",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-anti-scratch.json",
+      "digest": "sha256:0f70c9f052b00998e668a0ef358687cdc97601f7002b69e07fa4a7f5903c4d53"
+    },
+    {
+      "id": "film-holo-film",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/film-holo-film.json",
+      "digest": "sha256:bdaef8e27b99592cbbad395699edaa8220324e78166189425e965c702d9393c4"
+    },
+    {
+      "id": "finish-foil",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-foil.json",
+      "digest": "sha256:83d88e10ce414b0b36e0d95e5baf842dab86cf660624e1ca29f2294a7dc79fbd"
+    },
+    {
+      "id": "finish-silver",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-silver.json",
+      "digest": "sha256:78663be9530fee2cf89c923f5b434dcf16d0dd8ac515c03573c4357f27fbad07"
+    },
+    {
+      "id": "finish-holo",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-holo.json",
+      "digest": "sha256:fe0fa9b8eaf8bc52ad6ecfa2586ea9d1cedf1dc334ab095b237c2e87a40ef586"
+    },
+    {
+      "id": "finish-uv",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-uv.json",
+      "digest": "sha256:6a25530c1cf272d070d861ce2bb4ef92ca37d9360699bfe0ca9adc71ea147119"
+    },
+    {
+      "id": "finish-gloss",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-gloss.json",
+      "digest": "sha256:e74c89c82108964a1d4cff35fbe714d32a1a2d46ac198040ce9e54944d523d98"
+    },
+    {
+      "id": "finish-emboss-up",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-emboss-up.json",
+      "digest": "sha256:75c0ec70a9912f3c39f3090270bc99870f55085dd3c580a298b9e0ed174e4f2c"
+    },
+    {
+      "id": "finish-emboss-down",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-emboss-down.json",
+      "digest": "sha256:1e54c1c34ee5feb38cf551494295740699265b075e0d9386b54d30c855c97347"
+    },
+    {
+      "id": "finish-texture",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-texture.json",
+      "digest": "sha256:45275d803c7072c1a51ec5f179e4a3aa90a38dbeca8ead31aecef9dd4f3bfd92"
+    },
+    {
+      "id": "finish-sanding",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-sanding.json",
+      "digest": "sha256:1ac765b637d5c712949ca62f4d275cb2d28852d64220ff9ce85c832be6d0f0d1"
+    },
+    {
+      "id": "finish-flock",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-flock.json",
+      "digest": "sha256:3afd4ce1cac8e0cbb854916f6ca9b4d44b47f5ed2b7454b93faa920f1a5a4b50"
+    },
+    {
+      "id": "finish-luminous",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-luminous.json",
+      "digest": "sha256:f3bb721770d149932394daef97bcd6ccf1c86daa9422257b01f365620a80b991"
+    },
+    {
+      "id": "finish-thermal",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/finish-thermal.json",
+      "digest": "sha256:d1dd6777ed1638862592e31d44b810660dcf785e4401b981f25b780ed1d23f6c"
+    },
+    {
+      "id": "comp-gloss-art",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-gloss-art.json",
+      "digest": "sha256:d775f785752a9b51f0239c1070d145236ba1cea64f438d03a33a1a3bd63f94e9"
+    },
+    {
+      "id": "comp-matt-art",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-matt-art.json",
+      "digest": "sha256:0a39b7980bf999b2e7b5cef2609792e5c43d3333d936958a3882cb0dcd4c7d4a"
+    },
+    {
+      "id": "comp-gold-whitecard",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-gold-whitecard.json",
+      "digest": "sha256:7ab830e6bfd746bd81091627a8159e2b3936c93a66778839c36139e7f10a071f"
+    },
+    {
+      "id": "comp-matt-gold-black",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-matt-gold-black.json",
+      "digest": "sha256:d2df6aa7ca70ba81baead896ce5245bc222d762540da133108f29610742feae3"
+    },
+    {
+      "id": "comp-silver-kraft",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-silver-kraft.json",
+      "digest": "sha256:bb404539b1a4688d79362f7738437ea7293eb77414d3d713ce85b8f863a1df05"
+    },
+    {
+      "id": "comp-holo-whitecard",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-holo-whitecard.json",
+      "digest": "sha256:d9511fbaf0f3f7fdf7054ba16662faec92be6dabc2adcf2be928c7e2c9d31cf5"
+    },
+    {
+      "id": "comp-pearl-soft",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-pearl-soft.json",
+      "digest": "sha256:52038a95b481be669db4b1dad948a79b82e636e218eeec4bebb74854420bc3cc"
+    },
+    {
+      "id": "comp-silvercard-cool",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-silvercard-cool.json",
+      "digest": "sha256:f54d32c9440c52da020e6130c46f8d90d57cc7ef3f43e397d665f966ab144fe7"
+    },
+    {
+      "id": "comp-holo-film-art",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-holo-film-art.json",
+      "digest": "sha256:d3948489ae7a7f58034e68f0db4b7111f6b83855c53a4e41750d13e387c29d1e"
+    },
+    {
+      "id": "comp-ivory-linen",
+      "kind": "material",
+      "schema": "box3d-material-definition",
+      "schemaVersion": 1,
+      "revision": 1,
+      "path": "entries/comp-ivory-linen.json",
+      "digest": "sha256:69bea8592f2dbf76bff80145b2f6e85ca143718c0e6ecebb1ac09cd25a05a430"
+    }
+  ],
+  "assets": [],
+  "requires": [],
+  "extensions": {}
+}

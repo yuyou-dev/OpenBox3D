@@ -1,0 +1,171 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { files, pluginHash, readJSON, selection, service, version } from '../../plugins/openbox3d/runtime.mjs';
+import { root, sourceIdentity, sourcePlugin } from '../scripts/plugin/companion.mjs';
+
+const read = file => readFileSync(path.join(root,file),'utf8');
+
+function isolated(t) {
+  const home = mkdtempSync(path.join(tmpdir(),'openbox3d-profile-'));
+  t.after(() => rmSync(home,{recursive:true,force:true}));
+  const profile = path.join(home,'选择 profile'), library = path.join(home,'library A');
+  // This suite never invokes an installed Codex or starts a service.
+  const env = {HOME:home,PATH:home,TMPDIR:home,CODEX_HOME:path.join(home,'codex'),
+    OPENBOX3D_PROFILE:profile,OPENBOX3D_DATA_DIR:library};
+  const run = (...args) => execFileSync(process.execPath,args,{cwd:home,encoding:'utf8',env,stdio:['ignore','pipe','pipe']});
+  const script = (name,...args) => run(path.join(root,'app/scripts/openbox3d-'+name+'.mjs'),...args);
+  const plugin = (...args) => script('plugin',...args);
+  return {home,profile,library,env,run,script,plugin};
+}
+
+test('catalog, portable and compatibility manifests, reviewed skills and native tools agree', () => {
+  const identity = sourceIdentity(root);
+  assert.equal(identity.version,version);
+  assert.match(identity.digest,/^[a-f0-9]{64}$/);
+  const pkg = readJSON(path.join(sourcePlugin,'plugin.json'));
+  const {review,interface:ui} = pkg.extensions['com.openai'];
+  assert.equal(ui.displayName,'OpenBox3D');
+  assert.ok(ui.shortDescription.length <= 30 && ui.defaultPrompt.length <= 3);
+  assert.equal(ui.brandColor,'#be1248');
+  const icon = readFileSync(path.join(sourcePlugin,ui.logo));
+  assert.equal(icon.subarray(1,4).toString(),'PNG');
+  assert.deepEqual([icon.readUInt32BE(16),icon.readUInt32BE(20)],[512,512]);
+  const names = new Set([...read('app/server/agent-mcp.mjs').matchAll(/\btool\(\s*['"](box3d_[a-z_]+)['"]/g)].map(m => m[1]));
+  const docs = read('docs/agent/tools.md');
+  assert.ok(names.size > 0);
+  for (const name of names) assert.ok(docs.includes('`'+name+'`'),name);
+  for (const item of review.test_cases.positive) {
+    assert.ok(item.prompt && item.expected_behavior && item.description);
+    for (const name of item.tools_triggered.split(', ')) assert.ok(names.has(name),name);
+  }
+  assert.equal(review.test_cases.positive.length,5);
+  assert.equal(review.test_cases.negative.length,3);
+  for (const name of ['workspace','composition','finishes']) {
+    const text = read('plugins/openbox3d/skills/'+name+'/SKILL.md');
+    assert.ok(text.startsWith('---\nname: '+name+'\ndescription: "'));
+    for (const [tool] of text.matchAll(/\bbox3d_[a-z_]+/g)) assert.ok(names.has(tool),tool);
+  }
+  assert.ok(files.includes('runtime.mjs'));
+});
+
+test('offline preflight, explicit selection, client settings, move, restore and removal stay isolated',t=>{
+  const {home,profile,library,env,script,plugin} = isolated(t);
+  const connection = () => readJSON(path.join(profile,'connection.json'));
+  assert.match(plugin('preflight'),/openbox3d@openbox3d/);
+  assert.ok(!existsSync(profile) && !existsSync(env.CODEX_HOME));
+  assert.match(plugin('configure'),/Workspace selected/);
+  assert.match(plugin('configure'),/already selected/);
+  assert.deepEqual(connection(),selection(root,library,pluginHash(sourcePlugin)));
+  for (const name of ['claude','cursor','generic']) {
+    const settings = JSON.parse(script('clients',name));
+    const server = name === 'generic' ? settings : settings.mcpServers[service];
+    assert.equal(server.command,process.execPath);
+    assert.deepEqual(server.args,[path.join(sourcePlugin,'start.mjs')]);
+    assert.deepEqual(server.env,{OPENBOX3D_PROFILE:profile});
+    assert.equal(server.type,name === 'cursor' ? undefined : 'stdio');
+  }
+  env.OPENBOX3D_DATA_DIR = path.join(home,'资料 B');
+  assert.throws(() => plugin('configure'),/different checkout or library/);
+  plugin('configure','--replace');
+  assert.equal(connection().dataDirectory,env.OPENBOX3D_DATA_DIR);
+  plugin('restore');
+  assert.equal(connection().dataDirectory,library);
+  assert.throws(() => plugin('uninstall'),/selection changed/);
+  env.OPENBOX3D_DATA_DIR = library;
+  plugin('uninstall');
+  assert.ok(!existsSync(profile) && !existsSync(env.CODEX_HOME) && !existsSync(library));
+});
+
+test('foreign profiles, occupied folders, relative paths and public output paths are left untouched',t=>{
+  const {profile,library,env,plugin} = isolated(t);
+  for (const key of ['OPENBOX3D_PROFILE','OPENBOX3D_DATA_DIR','CODEX_HOME']) {
+    const value = env[key];
+    env[key] = 'relative';
+    assert.throws(() => plugin('preflight'),/absolute path/);
+    env[key] = value;
+  }
+  env.OPENBOX3D_PROFILE = path.join(root,'dist','public');
+  assert.throws(() => plugin('preflight'),/private data/);
+  env.OPENBOX3D_PROFILE = profile;
+  mkdirSync(profile);
+  mkdirSync(library);
+  writeFileSync(path.join(library,'.DS_Store'),'');
+  for (const name of ['connection.json','manager.json']) {
+    const file = path.join(profile,name);
+    for (const invalid of ['null','false','""','0','{}',JSON.stringify({createdBy:'OpenBox3D',service,protocol:1})]) {
+      writeFileSync(file,invalid);
+      assert.throws(() => plugin('configure','--replace'));
+      assert.equal(readFileSync(file,'utf8'),invalid);
+    }
+    rmSync(file);
+  }
+  const existing = path.join(library,'existing.project');
+  writeFileSync(existing,'user data');
+  assert.throws(() => plugin('configure','--replace'),/empty directory/);
+  assert.equal(readFileSync(existing,'utf8'),'user data');
+  rmSync(existing);
+  plugin('configure');
+  plugin('uninstall');
+  assert.ok(existsSync(profile) && existsSync(path.join(library,'.DS_Store')));
+});
+
+test('the guard pins the selected instance and rejects stale tasks without network I/O',async t=>{
+  const {profile,library,plugin} = isolated(t);
+  plugin('configure');
+  // Load a fresh copy of the entry module with this test process's own profile.
+  const previous = process.env.OPENBOX3D_PROFILE;
+  process.env.OPENBOX3D_PROFILE = profile;
+  let runtime;
+  try { runtime = await import('../../plugins/openbox3d/runtime.mjs?isolated'); }
+  finally {
+    if (previous === undefined) delete process.env.OPENBOX3D_PROFILE;
+    else process.env.OPENBOX3D_PROFILE = previous;
+  }
+  const {connection,descriptor,resolveSelection,sha} = runtime;
+  const selected = readJSON(connection);
+  mkdirSync(library);
+  const info = {...selected,workspaceId:sha(realpathSync(root)),libraryId:sha(realpathSync(library)),
+    pid:123,instanceId:'test',origin:'http://127.0.0.1:1'};
+  const publish = extra => writeFileSync(path.join(library,'.service.json'),JSON.stringify({...info,...extra}));
+  const {checkSelection} = resolveSelection();
+  assert.throws(checkSelection,/OFFLINE/);
+  for (const bad of [{origin:'http://localhost:1'},{service:'foreign'},{version:'0'},{protocol:1},
+    {workspaceId:'other'},{libraryId:'other'}]) {
+    publish(bad);
+    assert.throws(() => descriptor(selected));
+  }
+  publish({});
+  checkSelection();
+  publish({instanceId:'restarted'});
+  assert.throws(checkSelection,/INSTANCE/);
+  const fresh = resolveSelection();
+  fresh.checkSelection();
+  writeFileSync(connection+'.new',JSON.stringify(selected));
+  renameSync(connection+'.new',connection);
+  assert.throws(fresh.checkSelection,/CONFIG/);
+  writeFileSync(connection,JSON.stringify({...selected,pluginSha256:'mismatch'}));
+  assert.throws(() => resolveSelection(),/CONFIG/);
+});
+
+test('modified bytes, extra files and links cannot be used as the reviewed plugin',t=>{
+  const {home} = isolated(t);
+  const clone = path.join(home,'copy');
+  cpSync(sourcePlugin,clone,{recursive:true});
+  const digest = pluginHash(clone);
+  const start = path.join(clone,'start.mjs');
+  writeFileSync(start,'changed');
+  assert.notEqual(pluginHash(clone),digest);
+  const extra = path.join(clone,'extra');
+  writeFileSync(extra,'keep');
+  assert.throws(() => pluginHash(clone),/Unexpected companion/);
+  rmSync(extra);
+  if (process.platform !== 'win32') {
+    rmSync(start);
+    symlinkSync(path.join(sourcePlugin,'start.mjs'),start);
+    assert.throws(() => pluginHash(clone),/Symbolic links/);
+  }
+});

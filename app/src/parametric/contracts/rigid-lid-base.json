@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "id": "rigid-lid-base",
+  "version": "1.1.0",
+  "parameters": [
+    {
+      "id": "L",
+      "kind": "number",
+      "unit": "mm",
+      "label": "底盒内宽 L",
+      "meaning": "底盒左右内壁之间的净宽",
+      "role": "inside-dimension",
+      "default": 160,
+      "minimum": 60,
+      "maximum": 600,
+      "step": 1
+    },
+    {
+      "id": "W",
+      "kind": "number",
+      "unit": "mm",
+      "label": "底盒内深 W",
+      "meaning": "底盒前后内壁之间的净深",
+      "role": "inside-dimension",
+      "default": 110,
+      "minimum": 50,
+      "maximum": 500,
+      "step": 1
+    },
+    {
+      "id": "H",
+      "kind": "number",
+      "unit": "mm",
+      "label": "底盒墙高 H",
+      "meaning": "底板至底盒墙顶的内部高度",
+      "role": "inside-dimension",
+      "default": 55,
+      "minimum": 20,
+      "maximum": 200,
+      "step": 1
+    },
+    {
+      "id": "glue",
+      "kind": "number",
+      "unit": "mm",
+      "label": "盒盖墙高",
+      "meaning": "精装上盖四片墙板的开料高度",
+      "role": "manufacturing",
+      "default": 30,
+      "minimum": 18,
+      "maximum": 120,
+      "step": 1
+    },
+    {
+      "id": "t",
+      "kind": "number",
+      "unit": "mm",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.01,
+      "label": "材料厚度 t",
+      "meaning": "绑定当前正式材料的名义厚度；不是新增独立工艺层或压溃补偿",
+      "role": "material"
+    },
+    {
+      "id": "rigidProduction",
+      "kind": "number",
+      "unit": "1",
+      "label": "裱纸与内件（0关 / 1开）",
+      "meaning": "独立裱纸、内贴和三格内托；旧工程默认关闭",
+      "role": "manufacturing",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1
+    },
+    {
+      "id": "wrapTurnIn",
+      "kind": "number",
+      "unit": "mm",
+      "label": "面纸包边",
+      "meaning": "从侧面外缘向内包入的展开长度；含越过板厚的部分",
+      "role": "manufacturing",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 40,
+      "step": 0.1
+    },
+    {
+      "id": "linerInset",
+      "kind": "number",
+      "unit": "mm",
+      "label": "内贴收进（推定）",
+      "meaning": "内贴相对底板四边收进；上下内贴同值",
+      "role": "manufacturing",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "id": "insertClearance",
+      "kind": "number",
+      "unit": "mm",
+      "label": "内托单侧间隙（推定）",
+      "meaning": "内托外壁与底盒内壁之间的名义间隙",
+      "role": "manufacturing",
+      "default": 1,
+      "minimum": 0.2,
+      "maximum": 10,
+      "step": 0.1
+    },
+    {
+      "id": "insertThickness",
+      "kind": "number",
+      "unit": "mm",
+      "label": "内托板厚（推定）",
+      "meaning": "内托底板和隔板的独立结构厚度，未由外盒板厚推定为实测值",
+      "role": "manufacturing",
+      "default": 2.5,
+      "minimum": 0.5,
+      "maximum": 5,
+      "step": 0.1
+    },
+    {
+      "id": "insertHeight",
+      "kind": "number",
+      "unit": "mm",
+      "label": "内托总高（推定）",
+      "meaning": "包括底板厚度，须低于底盒口",
+      "role": "manufacturing",
+      "default": 35,
+      "minimum": 8,
+      "maximum": 150,
+      "step": 0.1
+    },
+    {
+      "id": "insertLeftPercent",
+      "kind": "number",
+      "unit": "1",
+      "label": "左格净宽占比（推定 %）",
+      "meaning": "扣除侧墙和中隔板后，左格占可用净宽的百分比",
+      "role": "manufacturing",
+      "default": 58,
+      "minimum": 20,
+      "maximum": 80,
+      "step": 1
+    },
+    {
+      "id": "insertTopPercent",
+      "kind": "number",
+      "unit": "1",
+      "label": "右上格净深占比（推定 %）",
+      "meaning": "扣除侧墙和横隔板后，右上格占可用净深的百分比",
+      "role": "manufacturing",
+      "default": 55,
+      "minimum": 20,
+      "maximum": 80,
+      "step": 1
+    },
+    {
+      "id": "lidOpen",
+      "kind": "number",
+      "unit": "1",
+      "label": "移盖展示（%）",
+      "meaning": "可拆上盖的翻放展示姿态；不改变开料，不代表铰链",
+      "role": "feature",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100,
+      "step": 1
+    }
+  ],
+  "derived": [
+    {
+      "id": "clearance",
+      "unit": "mm",
+      "expression": {
+        "value": 0.8,
+        "unit": "mm"
+      }
+    },
+    {
+      "id": "lidInnerWidth",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  },
+                  {
+                    "ref": "t"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "clearance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lidInnerDepth",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "W"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  },
+                  {
+                    "ref": "t"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "clearance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lidHeight",
+      "unit": "mm",
+      "expression": {
+        "ref": "glue"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "positive-thickness",
+      "expression": {
+        "op": "gt",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "value": 0,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "材料厚度须大于 0 mm"
+    }
+  ]
+}

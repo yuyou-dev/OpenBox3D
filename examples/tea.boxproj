@@ -12,9 +12,17 @@
     "L": 80,
     "W": 40,
     "H": 120,
-    "glue": 12,
     "matId": "sbs350",
     "bleed": 3,
+    "glue": 14,
+    "parameterValues": {
+      "tuckRootCut": 0,
+      "tuckSideInset": 1,
+      "tuckShoulderRise": 0.5,
+      "tuckCornerRadius": 2,
+      "tuckRootReturnCut": 0.5,
+      "tuckRootCutMode": "auto"
+    },
     "ovr": {},
     "typeOvr": {}
   },

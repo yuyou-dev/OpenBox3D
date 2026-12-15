@@ -1,0 +1,16 @@
+{
+  "schema": "box3d-code-snapshot",
+  "version": "1.0.0",
+  "provider": "box3d-card-studio",
+  "sourceCommit": "555b78aded74e956e040a1fb70175a040ccfd08a",
+  "files": {
+    "rigs.json": "b9e6d67dd704c299d53fbe2d4c405a27053223255e62809c8c424b502f8ff45d",
+    "motion.mjs": "841120ed9ce03d94d50de153da063516b616e32f828b446637cbc3394a34ae48",
+    "foil-surface.mjs": "c170b3b19f6ba5df6336637296f00858769176a58bc495aab5cb0df092b726fe"
+  },
+  "extraction": {
+    "rigs.json": "src/render/material-lab/lighting.mjs: STUDIO_RIGS data only",
+    "motion.mjs": "src/render/pbr-observation.mjs",
+    "foil-surface.mjs": "src/render/material-lab/foil-surface.mjs"
+  }
+}

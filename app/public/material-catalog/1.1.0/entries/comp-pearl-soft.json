@@ -1,0 +1,148 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "comp-pearl-soft",
+    "revision": 2,
+    "name": "珠光 + 触感膜",
+    "category": "composite",
+    "parameters": {
+      "paper3d": "pearlescent",
+      "film3d": "soft",
+      "paperTint3d": "",
+      "surfaceRoughness": 0.42,
+      "grainStrength": 0.3,
+      "grainScale": 7,
+      "filmClearcoat3d": 0.18,
+      "filmClearcoatRoughness3d": 0.72,
+      "filmRoughnessFactor3d": 1.12,
+      "filmSheen3d": 0.48,
+      "foilColor3d": "#ffdb91",
+      "silverColor3d": "#faf7f2",
+      "holoColor3d": "#edf1f6",
+      "foilMetalness3d": 1,
+      "foilRoughness3d": 0.22,
+      "holoMetalness3d": 0.8470588235294118,
+      "holoRoughness3d": 0.15,
+      "iridescence3d": 0,
+      "holoStrength3d": 0.9,
+      "holoSpan3d": 0.5,
+      "holoRainbow3d": 0,
+      "uvClearcoat3d": 1,
+      "uvRoughness3d": 0.05,
+      "glossRoughness3d": 0.08,
+      "embSharpness3d": 0.85,
+      "embNormalStrength3d": 1.2,
+      "embDisplacementStrength3d": 0.35,
+      "embDepth": 0.3,
+      "embBoost": false,
+      "embModel3d": "heightfield",
+      "embEdgeWidth3d": 0.6,
+      "embProfile3d": "smooth",
+      "embHeightSource3d": "outline",
+      "embPolish3d": 0.25,
+      "texPattern3d": "linen",
+      "texDepth3d": 0.06,
+      "texScale3d": 3,
+      "sandRoughness3d": 0.85,
+      "sandGrain3d": 0.6,
+      "flockColor3d": "#7a2434",
+      "flockSheen3d": 0.7,
+      "lumColor3d": "#8cff9e",
+      "lumStrength3d": 1.2,
+      "thermColdColor3d": "#2b4fd8",
+      "thermHotColor3d": "#e8f0ff",
+      "thermState3d": 0
+    },
+    "description": "",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": 0.3,
+    "basisWeightGsm": 250,
+    "basis": "design",
+    "source": {
+      "kind": "lab-preset",
+      "path": "src/materials/papers.js",
+      "note": "现有实验室预设的设计参考值，非厂商牌号数据或实測值。"
+    }
+  },
+  "processRequirements": {
+    "channels": [],
+    "operations": [
+      {
+        "type": "substrate-selection",
+        "instruction": "选择具体纸料牌号，记录克重、实测厚度、纸纹方向及印刷适性。"
+      },
+      {
+        "type": "lamination",
+        "instruction": "确认膜材牌号、胶黏/温度工艺、折叠、后续烫箔与胶合兼容。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      },
+      {
+        "code": "physical-design-reference",
+        "severity": "warning",
+        "message": "纸厚与克重来自实验室设计参考值，未测量；结构设计需按具体纸料实测值复核。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "not-reviewed",
+    "sources": []
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": {
+      "sheen": 0.35,
+      "specularIntensity": 1,
+      "metalBase": 0,
+      "transmission": 0,
+      "holoBase": 0,
+      "baseRelief": null,
+      "id": "pearlescent",
+      "name": "珠光纸（星彩）",
+      "group": "特种纸",
+      "color": "#f2eee6",
+      "roughness": 0.42,
+      "grain": "fine",
+      "grainStrength": 0.3,
+      "grainMm": 7,
+      "core": "#ddd5c4",
+      "gsm": 250,
+      "caliperMm": 0.3
+    },
+    "film": {
+      "id": "soft",
+      "name": "触感膜",
+      "clearcoat": 0.18,
+      "clearcoatRoughness": 0.72,
+      "roughnessFactor": 1.12,
+      "sheen": 0.48,
+      "specularIntensity": 1,
+      "iridescence": 0
+    },
+    "finish": null
+  }
+}

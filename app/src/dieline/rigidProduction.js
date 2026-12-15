@@ -1,0 +1,85 @@
+// 天地盖的裱纸、内贴与三格内托。数字为名义尺寸，纸/胶厚不折算成已验证公差。
+export const rigidProductionEnabled = s => s.tpl === 'rigid-lid-base' && s.parameterValues?.rigidProduction === 1;
+const spec = (key,label,meaning,minimum,maximum,value,step=.1,unit='mm') => ({key,label,meaning,minimum,maximum,default:value,step,unit,role:'feature'});
+export const RIGID_PRODUCTION_SPECS = [
+  spec('rigidProduction','裱纸与内件（0关 / 1开）','独立裱纸、内贴和三格内托；旧工程默认关闭',0,1,0,1,'count'),
+  spec('wrapTurnIn','面纸包边','从侧面外缘向内包入的展开长度；含越过板厚的部分',5,40,20),
+  spec('linerInset','内贴收进（推定）','内贴相对底板四边收进；上下内贴同值',0,10,1),
+  spec('insertClearance','内托单侧间隙（推定）','内托外壁与底盒内壁之间的名义间隙',.2,10,1),
+  spec('insertThickness','内托板厚（推定）','内托底板和隔板的独立结构厚度，未由外盒板厚推定为实测值',.5,5,2.5),
+  spec('insertHeight','内托总高（推定）','包括底板厚度，须低于底盒口',8,150,35),
+  spec('insertLeftPercent','左格净宽占比（推定 %）','扣除侧墙和中隔板后，左格占可用净宽的百分比',20,80,58,1,'count'),
+  spec('insertTopPercent','右上格净深占比（推定 %）','扣除侧墙和横隔板后，右上格占可用净深的百分比',20,80,55,1,'count'),
+  spec('lidOpen','移盖展示（%）','可拆上盖的翻放展示姿态；不改变开料，不代表铰链',0,100,0,1,'count')
+];
+export function rigidProductionOf(s,t) {
+  if(!rigidProductionEnabled(s))return null;
+  const v={...Object.fromEntries(RIGID_PRODUCTION_SPECS.map(p=>[p.key,p.default])),...s.parameterValues};
+  const L=s.L,W=s.W,H=s.H,L2=L+2*t+.8,W2=W+2*t+.8, parts=[];
+  const add=(id,name,w,h,kind,extra={})=>{const p={id,name,w,h,kind,...extra};parts.push(p);return p;};
+  for(const [prefix,l,w,h] of [['lid',L2,W2,s.glue],['base',L,W,H]]) {
+    const faceW=l+2*t,faceH=w+2*t,side=h+t,margin=side+v.wrapTurnIn;
+    add(`${prefix}-wrap`,`${prefix==='lid'?'上盖':'底盒'}裱纸`,faceW+2*margin,faceH+2*margin,'wrap',{faceW,faceH,side,turn:v.wrapTurnIn,margin,thicknessSource:'unknown'});
+    add(`${prefix}-liner`,`${prefix==='lid'?'上盖':'底盒'}内贴（尺寸推定）`,l-2*v.linerInset,w-2*v.linerInset,'liner',{inset:v.linerInset,dimensionSource:'assumed'});
+  }
+  const c=v.insertClearance,q=v.insertThickness,iw=L-2*c,id=W-2*c,ih=v.insertHeight, wallH=ih-q;
+  const left=(iw-3*q)*v.insertLeftPercent/100,right=iw-3*q-left,top=(id-3*q)*v.insertTopPercent/100,bottom=id-3*q-top;
+  const insert={x:c,y:c,w:iw,d:id,h:ih,t:q,left,right,top,bottom,dimensionSource:'assumed',construction:'粘接式直板三格内托；材料、接合方式和全部尺寸推定，未核验缓冲性能'};
+  add('insert-floor','内托底板（推定）',iw,id,'insert',{thickness:q});
+  for(const side of ['front','back'])add(`insert-${side}`,`内托${side==='front'?'前':'后'}墙（推定）`,iw,wallH,'insert',{thickness:q});
+  for(const side of ['left','right'])add(`insert-${side}`,`内托${side==='left'?'左':'右'}墙（推定）`,id-2*q,wallH,'insert',{thickness:q});
+  add('insert-divider','内托纵隔板（推定）',id-2*q,wallH,'insert',{thickness:q});
+  add('insert-cross','内托右横隔板（推定）',right,wallH,'insert',{thickness:q});
+  return {schemaVersion:1,turnIn:v.wrapTurnIn,linerInset:v.linerInset,insert,parts,assumptions:['底盒尺寸、套合总间隙 0.8 mm、内贴尺寸、三格内托材料/尺寸/接合均待实测','裱纸为原稿矩形毛坯；角部修切及搭口做法尚无原始刀模，不把定位参考线作为刀线','纸张克重不推算纸厚；胶层、伸缩补偿、纹向及烫金机公差待工厂核定']};
+}
+export function rigidProductionError(s,t) {
+  if(s.tpl==='rigid-lid-base'){
+    if(![0,1].includes(s.parameterValues?.rigidProduction??0))return '裱纸与内件只接受 0（关）或 1（开）';
+    if((s.parameterValues?.lidOpen??0)>0&&!rigidProductionEnabled(s))return '移盖展示须先启用裱纸与内件';
+  }
+  const p=rigidProductionOf(s,t);if(!p)return '';
+  const i=p.insert;
+  if(p.parts.some(p=>p.w<=0||p.h<=0)||Math.min(i.left,i.right,i.top,i.bottom)<5)return '内托各格净尺寸至少 5 mm；请调整间隙、板厚和分格比例';
+  if(i.h>s.H-1)return '内托总高须比底盒墙高至少低 1 mm';
+  if(p.turnIn<=t)return '包边长度须大于板厚，以保留内翻粘接区';
+  if(Object.keys(s.ovr||{}).length||Object.keys(s.typeOvr||{}).length)return '裱纸与内件模式请使用参数编辑，不支持手动刀线覆盖';
+  return '';
+}
+export function appendRigidProduction(ctx,o,s,t) {
+  const p=rigidProductionOf(s,t);if(!p)return;
+  // 保留十块旧灰板及其原坐标；新部件另排，旧工程可无损对照。
+  let x=0,y=o.sbb[3]+28,rowH=0;
+  for(const part of p.parts){
+    if(x&&x+part.w>780){x=0;y+=rowH+18;rowH=0;}
+    Object.assign(part,{x,y});const pts=ctx.rect(x,y,part.w,part.h);
+    ctx.panel(pts,{panelId:part.id,label:part.name,role:'design',surface:part.kind==='liner'?'inside':'outside',productionKind:part.kind});ctx.cut([...pts,pts[0]]);
+    ctx.safeR(x,y,part.w,part.h);ctx.label(x+part.w/2,y+part.h/2,part.name,3);
+    if(part.kind==='wrap')for(const d of [part.turn,part.margin,part.w-part.margin,part.w-part.turn])ctx.reference([[x+d,y],[x+d,y+part.h]]);
+    if(part.kind==='wrap')for(const d of [part.turn,part.margin,part.h-part.margin,part.h-part.turn])ctx.reference([[x,y+d],[x+part.w,y+d]]);
+    x+=part.w+18;rowH=Math.max(rowH,part.h);
+  }
+  o.rigidProduction=p;
+}
+// 独立生产页仍来自 geomOf 的同一个部件。全局坐标不变，避免重新缩放/移动画稿。
+export function rigidPartGeometry(g,part) {
+  const panel=g.panels.find(p=>p.panelId===part.id),pts=panel.pts,path='M'+pts.map(p=>p.join(' ')).join('L')+'Z';
+  return {...g,rigidProduction:undefined,panels:[panel],fills:[pts],holes:[],segs:[{t:'cut',pts:[...pts,pts[0]]}],sbb:[part.x,part.y,part.x+part.w,part.y+part.h],vbb:[part.x,part.y,part.x+part.w,part.y+part.h],cutPath:path,fillPath:path,holePath:'',creasePath:'',referencePath:'',safePath:'',labels:[],dims:[],safes:[],arcRuns:[],cutN:1,creaseN:0,cutLen:2*(part.w+part.h),creaseLen:0};
+}
+// 折成盒时，纸张的正面朝向。base 与 lid 共用局部坐标，翻盒由装配树负责。
+export function rigidWrapPoint(part,t,point,edge='top') {
+  const [x,y,z]=point,u=x+t,v=part.faceH-(y+t),drop=t-z;
+  let px=u,py=v;
+  if(edge==='near')py=part.faceH+drop;
+  if(edge==='far')py=-drop;
+  if(edge==='xmin')px=-drop;
+  if(edge==='xmax')px=part.faceW+drop;
+  return [part.x+part.margin+px,part.y+part.margin+py];
+}
+
+export function rigidManufacturingView(g,kind) {
+  if(!g.rigidProduction)return g;
+  const paperIds=new Set(g.rigidProduction.parts.filter(p=>p.kind!=='insert').map(p=>p.id)),panels=g.panels.filter(p=>paperIds.has(p.panelId)===(kind==='paper'));
+  const pts=panels.flatMap(p=>p.pts),sbb=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
+  const path=panels.map(p=>'M'+p.pts.map(q=>q.join(' ')).join('L')+'Z').join(' ');
+  return {...g,productionView:kind,panels,fills:panels.map(p=>p.pts),segs:panels.map(p=>({t:'cut',pts:[...p.pts,p.pts[0]]})),sbb,vbb:[sbb[0]-10,sbb[1]-10,sbb[2]+10,sbb[3]+10],cutPath:path,fillPath:path,creasePath:'',safePath:'',safes:[],dims:[],labels:panels.map(p=>({x:(p.pts[0][0]+p.pts[2][0])/2,y:(p.pts[0][1]+p.pts[2][1])/2,name:p.label||p.panelId,fs:3})),referencePath:kind==='paper'?g.referencePath:'',cutN:panels.length,creaseN:0,cutLen:panels.reduce((n,p)=>n+2*(p.pts[2][0]-p.pts[0][0]+p.pts[2][1]-p.pts[0][1]),0),creaseLen:0};
+}

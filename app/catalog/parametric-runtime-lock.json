@@ -1,0 +1,663 @@
+{
+  "schemaVersion": 1,
+  "purpose": "local-runtime-drift-check",
+  "scope": "五款试点共用 2D/3D 静态依赖闭包；任一依赖变化会共同失效。不代表制造审核、发布签名或旧工程回放。",
+  "entryPoints": [
+    "src/dieline/geom.js",
+    "src/render3d/fold.js"
+  ],
+  "externalDependencies": {
+    "three": "0.184.0"
+  },
+  "files": [
+    {
+      "file": "src/design/panelSpace.js",
+      "digest": "sha256:0f62d7e0866b5332b1501c1fbba800d06bb3ac486329e8eea1d78a3302e53f91"
+    },
+    {
+      "file": "src/dieline/cartonFamilyTemplates.js",
+      "digest": "sha256:c65f41810b62f5331492bd312344840ffae76c1a35827b31ea08519a2166f156"
+    },
+    {
+      "file": "src/dieline/cartonPanelGraph.js",
+      "digest": "sha256:c4844a4a3b709ea5c171c63d12cb639d70264379f5e2f8049093b0383c9229d2"
+    },
+    {
+      "file": "src/dieline/cartonProfiles.js",
+      "digest": "sha256:b2e76d636455dec9facf1d0e8bc85087d241535588178a5e8283f0fb7d4cf6f6"
+    },
+    {
+      "file": "src/dieline/cartonTubeFamily.js",
+      "digest": "sha256:ecc6c6fd988f9de2b92b3ba2c5b584c0f5b253e4f4606f40bd5ad6902efb9de2"
+    },
+    {
+      "file": "src/dieline/compositeBagTemplates.js",
+      "digest": "sha256:0711b4291e003fb14d99db8e3c7cac4f388a3224c2f658e426e8e1a22b73b08e"
+    },
+    {
+      "file": "src/dieline/cupSleeveTemplates.js",
+      "digest": "sha256:ec77eeb7b138b30b358c16320a362067517755427a8fa4b9c1d0864174038860"
+    },
+    {
+      "file": "src/dieline/customDiamondDrawerTemplates.js",
+      "digest": "sha256:ad6313b49a448c3168349eb890c86df5de017d3af5a6e82ae7de0c7035ac3da1"
+    },
+    {
+      "file": "src/dieline/customDiamondRoundTemplates.js",
+      "digest": "sha256:fb24d36465a63ad05366972f748acde069ba81ac6de15031a0fdba552f0eaa59"
+    },
+    {
+      "file": "src/dieline/customDiamondRoundTuckTemplates.js",
+      "digest": "sha256:e029ea95f67b673ebee2f7dffbaf42bd6349717cc29724ee94f14fafb36d246b"
+    },
+    {
+      "file": "src/dieline/customDiamondSquareTemplates.js",
+      "digest": "sha256:4966e6df9dbf5dc52981a560f8cac5e9a96c98c58b6f4426c279daa436ac8e7a"
+    },
+    {
+      "file": "src/dieline/customDiamondSquareTuckTemplates.js",
+      "digest": "sha256:49df7a483704b0c2b846707a9046502f4a8add3ecdbad8b0760e19e919202ce1"
+    },
+    {
+      "file": "src/dieline/customMoonFanTemplates.js",
+      "digest": "sha256:966a83c44e43ffe6ec44faac4990ab02e3618a4715ded27ec3271a78ac17f0ca"
+    },
+    {
+      "file": "src/dieline/expansionFeatures.js",
+      "digest": "sha256:25251faf375b19536b248fa00d399d5d1cbc94a8fd6ea905c2318254d25d4451"
+    },
+    {
+      "file": "src/dieline/expansionFolders.js",
+      "digest": "sha256:28e422bf5f56225cd9a76eea8763c6884340135cf3e6ac26c0f212d09d774279"
+    },
+    {
+      "file": "src/dieline/expansionRegistry.js",
+      "digest": "sha256:1896e82537cb193aabe7e33d9eb59b9d89ff778c0b83ddfc08d8e2f414335d4a"
+    },
+    {
+      "file": "src/dieline/expansionSlotted.js",
+      "digest": "sha256:22735a2c07e7d6423d80d9bb85e83d98b8961e498bbd468b9e034a11bac61488"
+    },
+    {
+      "file": "src/dieline/expansionTelescope.js",
+      "digest": "sha256:62f68b74db2007dc8598969fd28b7d5ed741fd3140612e4df0efef0f531c5c8d"
+    },
+    {
+      "file": "src/dieline/featureParameters.js",
+      "digest": "sha256:e6c706c3a7c628bf08f67ccb4efa6263cc4c381320a3c5e1c248f3ba72c6e285"
+    },
+    {
+      "file": "src/dieline/geom.js",
+      "digest": "sha256:776997919134777c42127f11032daee250ae87c49253f5dcd0e2b19b1c70f316"
+    },
+    {
+      "file": "src/dieline/heartRigidTemplates.js",
+      "digest": "sha256:da7f90e8bbeb40c9527784bbab02f5071b4f3808b30e990ecf32c210bffc6e0d"
+    },
+    {
+      "file": "src/dieline/moonFanManufacturingProfile.js",
+      "digest": "sha256:bee66af644f8bd983455149df6c7cfbe57297e0acf60971e47debc0c7e0531a0"
+    },
+    {
+      "file": "src/dieline/panelBoundaryLines.js",
+      "digest": "sha256:6c1f19253bf62505edd2b1dceb95b43064b3dcf605632e649f9675bf32275629"
+    },
+    {
+      "file": "src/dieline/paperBagTemplates.js",
+      "digest": "sha256:6065380e37b56988453021143626071b9a3a62fa38a4c217a1d2b9c721db494c"
+    },
+    {
+      "file": "src/dieline/plannedBagTemplates.js",
+      "digest": "sha256:21c7cdfe9e4f2c1ac417daa83f2961f6c40056b02be72cbd91430b31fcb449fa"
+    },
+    {
+      "file": "src/dieline/plannedCartonTemplates.js",
+      "digest": "sha256:fd1700ed8a9b5d3296413855e9fcf18435c4288f216437167768bcf485f165fd"
+    },
+    {
+      "file": "src/dieline/plannedCaseTemplates.js",
+      "digest": "sha256:236d21b8fcab208dcba7bbab999d532fed2e0126f26f3fb9d826ecb18090904d"
+    },
+    {
+      "file": "src/dieline/plannedFitmentTemplates.js",
+      "digest": "sha256:326baec922db539462f8ee886eae6cb12a1dc961e062f8240a51b230a792a005"
+    },
+    {
+      "file": "src/dieline/plannedPanelTools.js",
+      "digest": "sha256:588a5fc63e6fa4d97c1b21b224636481df3cfdc1e8f07642f91f3f2a18093a03"
+    },
+    {
+      "file": "src/dieline/plannedRigidTemplates.js",
+      "digest": "sha256:cc97c8f568d0427ec2a62927e55fac6bda41ed1e98ddbd4f34514e3f9a912335"
+    },
+    {
+      "file": "src/dieline/plannedTubeTemplates.js",
+      "digest": "sha256:17946cafdc38d6d095f6b609b75c9c638c906e610ef054f24e33cd09ff61b6e0"
+    },
+    {
+      "file": "src/dieline/previewParameters.js",
+      "digest": "sha256:b4551b781545389331da0bb5ce637fa8d5d7fa69d0e6115c2198f5eb0fd037ba"
+    },
+    {
+      "file": "src/dieline/rigidProduction.js",
+      "digest": "sha256:8a94644a8f26f99db381d1fbbb77fd4f487532b88c8358283e327bfe57ce9cd8"
+    },
+    {
+      "file": "src/dieline/roundTubeTemplates.js",
+      "digest": "sha256:49336adb06b9a8bda868b1940e074785c6b537da4e895e9ce7d63395eed2e958"
+    },
+    {
+      "file": "src/dieline/slottedDimensions.js",
+      "digest": "sha256:aea8ca3e8fd3e3148fcf82e62c9745f3811fbef18865993cc9c7c65f09143b2f"
+    },
+    {
+      "file": "src/dieline/specialtyRegistry.js",
+      "digest": "sha256:9da8eca3b59c204b68bec78ecab403e353ca6f050fcae4ff1995c3e84cf63b84"
+    },
+    {
+      "file": "src/dieline/templates.js",
+      "digest": "sha256:3d3c254d54749b89ed573e7c648eb11bff8c7316a0348320cbaa6f444758f4d0"
+    },
+    {
+      "file": "src/dieline/trayFit.js",
+      "digest": "sha256:6c89f9ed1bed5e19ccf39ea0f3d8d7a5452424f3672b77d26e018f268ba0b72b"
+    },
+    {
+      "file": "src/parametric/contracts/fitment-cup-sleeve.json",
+      "digest": "sha256:3b16ce8b062a7f44b4e15d13ab378ede7515c4df5da9c66e9ea160d0b9da4713"
+    },
+    {
+      "file": "src/parametric/contracts/fitment-interlocking-lattice.json",
+      "digest": "sha256:cc411c9417af1759121554624cf46e8f2530421d5ba044a60e4e56b62ddfe066"
+    },
+    {
+      "file": "src/parametric/contracts/paper-bag-rope.json",
+      "digest": "sha256:7cee640968064c957443f3612c8fd0cd4b186f704459a40509b537826f35524d"
+    },
+    {
+      "file": "src/parametric/contracts/paper-tube-shaker.json",
+      "digest": "sha256:b5b3d2c66590564a48189bece04333dc18646680c032d75d2993b876bfe3cc4c"
+    },
+    {
+      "file": "src/parametric/contracts/rigid-lid-base.json",
+      "digest": "sha256:179dbbe73d3d7a2dea4c131e4de1cf4d2e55349dc4a3b58c766165701c57e3ac"
+    },
+    {
+      "file": "src/parametric/evaluate.js",
+      "digest": "sha256:a42e2d306966450ad47a0ecc531c3917fedd58754e06a2cef2fbade416708b25"
+    },
+    {
+      "file": "src/parametric/runtime.js",
+      "digest": "sha256:1c1d177fe004dd927148474495901f6e000e18e28b017b46678a6b8ead211488"
+    },
+    {
+      "file": "src/render3d/autoLidFold.js",
+      "digest": "sha256:2a45685dc8a56c14ed8cc0ebc9f2e1f0008991622a0f55483f451f47b1e9e024"
+    },
+    {
+      "file": "src/render3d/autoLidGeometry.js",
+      "digest": "sha256:0149dce34e77550766c26daf6b05129e6846afda74ac568523b78d1318b7fb56"
+    },
+    {
+      "file": "src/render3d/cartonBodyBend.js",
+      "digest": "sha256:caad088f347d0a5926b165926108ee9567fd0f5dd7e10832f2868aa99a180201"
+    },
+    {
+      "file": "src/render3d/creaseMesh.js",
+      "digest": "sha256:70cbb3abe8aaddc6a257414abd00127744158e271dc598f98012bce3dc5e0e1d"
+    },
+    {
+      "file": "src/render3d/cupSleeveFold.js",
+      "digest": "sha256:bd6d849a114a6efdd431f93ebe6ff8583bf4aac6437f89085a498b86aa38747c"
+    },
+    {
+      "file": "src/render3d/fold.js",
+      "digest": "sha256:b52e1efdbb8b81d7642da78881191ffe676a155465e887d93d0b2fb89bbb3740"
+    },
+    {
+      "file": "src/render3d/moonFanFinishing.js",
+      "digest": "sha256:2293a93ec42ae43a741a35381ac462043cafeb457740c3742321a2145bde88e0"
+    },
+    {
+      "file": "src/render3d/paperBagCreases.js",
+      "digest": "sha256:f4f3f5b379c77ae16348c3f940e25f6db1398e2618b1adbb1bd44d8bbd0b1328"
+    },
+    {
+      "file": "src/render3d/paperBagFold.js",
+      "digest": "sha256:0a9e892e888d339fa59194761c9c20b8d4b66d272cf3e7ac84fee77aa9f1e4f3"
+    },
+    {
+      "file": "src/render3d/plannedCaseHardware.js",
+      "digest": "sha256:97db94f10098e505e0862a11c04677f61453ec09d4ab945bc1c40bbe0dc9e787"
+    },
+    {
+      "file": "src/render3d/plannedFitmentFold.js",
+      "digest": "sha256:be073c908d549d415428a697c4321c9f289fa305c1ba1fac7bcc36289b957586"
+    },
+    {
+      "file": "src/render3d/rigidBookCover.js",
+      "digest": "sha256:c6465a45b2725db1241e4043f8d8823ef07a34d8805ea5b01af576b0e64503b7"
+    },
+    {
+      "file": "src/render3d/rigidInteriors.js",
+      "digest": "sha256:04ba017857a2c95dbb17c4d6ffe9d5d686a42e4c5994a81454ec23d9e9ed6bcc"
+    },
+    {
+      "file": "src/render3d/rigidTrayCover.js",
+      "digest": "sha256:d6b5115e3f8c4931a1f69b96f973b73c91660334f80d34990f61ede8752892d2"
+    },
+    {
+      "file": "src/render3d/ropePath.js",
+      "digest": "sha256:0b777494b32b34f2183a6ad464289d464776ef94ec6a02cefd5aa22a210c82ee"
+    },
+    {
+      "file": "src/render3d/roundTubeFold.js",
+      "digest": "sha256:bfae6aa67dee05b07a89d48a7f67ed434aeb6b9ab1863d1a2568a0deed1d0874"
+    },
+    {
+      "file": "src/render3d/sharedCreaseFold.js",
+      "digest": "sha256:6065d3f0616f8d48a0bb1e09abd76688495850f3213055c7eedfe17efeb8e41d"
+    },
+    {
+      "file": "src/render3d/trayFold.js",
+      "digest": "sha256:622174512ca72068f78223b1e8835edb690b8234377df141b212a2d1820504c1"
+    }
+  ],
+  "templates": [
+    {
+      "templateId": "fitment-cup-sleeve",
+      "contract": {
+        "id": "fitment-cup-sleeve",
+        "version": "1.0.0",
+        "digest": "sha256:3b16ce8b062a7f44b4e15d13ab378ede7515c4df5da9c66e9ea160d0b9da4713",
+        "file": "src/parametric/contracts/fitment-cup-sleeve.json"
+      },
+      "generator": {
+        "id": "box3d:generator:fitment-cup-sleeve",
+        "version": "1.0.0",
+        "digest": "sha256:11b40c4d9ec174a36147e13168cc397f966b4c83620f549d5421661be02d0c63",
+        "files": [
+          "src/design/panelSpace.js",
+          "src/dieline/cartonFamilyTemplates.js",
+          "src/dieline/cartonPanelGraph.js",
+          "src/dieline/cartonProfiles.js",
+          "src/dieline/cartonTubeFamily.js",
+          "src/dieline/compositeBagTemplates.js",
+          "src/dieline/cupSleeveTemplates.js",
+          "src/dieline/customDiamondDrawerTemplates.js",
+          "src/dieline/customDiamondRoundTemplates.js",
+          "src/dieline/customDiamondRoundTuckTemplates.js",
+          "src/dieline/customDiamondSquareTemplates.js",
+          "src/dieline/customDiamondSquareTuckTemplates.js",
+          "src/dieline/customMoonFanTemplates.js",
+          "src/dieline/expansionFeatures.js",
+          "src/dieline/expansionFolders.js",
+          "src/dieline/expansionRegistry.js",
+          "src/dieline/expansionSlotted.js",
+          "src/dieline/expansionTelescope.js",
+          "src/dieline/featureParameters.js",
+          "src/dieline/geom.js",
+          "src/dieline/heartRigidTemplates.js",
+          "src/dieline/moonFanManufacturingProfile.js",
+          "src/dieline/panelBoundaryLines.js",
+          "src/dieline/paperBagTemplates.js",
+          "src/dieline/plannedBagTemplates.js",
+          "src/dieline/plannedCartonTemplates.js",
+          "src/dieline/plannedCaseTemplates.js",
+          "src/dieline/plannedFitmentTemplates.js",
+          "src/dieline/plannedPanelTools.js",
+          "src/dieline/plannedRigidTemplates.js",
+          "src/dieline/plannedTubeTemplates.js",
+          "src/dieline/previewParameters.js",
+          "src/dieline/rigidProduction.js",
+          "src/dieline/roundTubeTemplates.js",
+          "src/dieline/slottedDimensions.js",
+          "src/dieline/specialtyRegistry.js",
+          "src/dieline/templates.js",
+          "src/dieline/trayFit.js",
+          "src/parametric/contracts/fitment-cup-sleeve.json",
+          "src/parametric/contracts/fitment-interlocking-lattice.json",
+          "src/parametric/contracts/paper-bag-rope.json",
+          "src/parametric/contracts/paper-tube-shaker.json",
+          "src/parametric/contracts/rigid-lid-base.json",
+          "src/parametric/evaluate.js",
+          "src/parametric/runtime.js",
+          "src/render3d/autoLidFold.js",
+          "src/render3d/autoLidGeometry.js",
+          "src/render3d/cartonBodyBend.js",
+          "src/render3d/creaseMesh.js",
+          "src/render3d/cupSleeveFold.js",
+          "src/render3d/fold.js",
+          "src/render3d/moonFanFinishing.js",
+          "src/render3d/paperBagCreases.js",
+          "src/render3d/paperBagFold.js",
+          "src/render3d/plannedCaseHardware.js",
+          "src/render3d/plannedFitmentFold.js",
+          "src/render3d/rigidBookCover.js",
+          "src/render3d/rigidInteriors.js",
+          "src/render3d/rigidTrayCover.js",
+          "src/render3d/ropePath.js",
+          "src/render3d/roundTubeFold.js",
+          "src/render3d/sharedCreaseFold.js",
+          "src/render3d/trayFold.js"
+        ]
+      }
+    },
+    {
+      "templateId": "fitment-interlocking-lattice",
+      "contract": {
+        "id": "fitment-interlocking-lattice",
+        "version": "1.0.0",
+        "digest": "sha256:cc411c9417af1759121554624cf46e8f2530421d5ba044a60e4e56b62ddfe066",
+        "file": "src/parametric/contracts/fitment-interlocking-lattice.json"
+      },
+      "generator": {
+        "id": "box3d:generator:fitment-interlocking-lattice",
+        "version": "1.0.0",
+        "digest": "sha256:11b40c4d9ec174a36147e13168cc397f966b4c83620f549d5421661be02d0c63",
+        "files": [
+          "src/design/panelSpace.js",
+          "src/dieline/cartonFamilyTemplates.js",
+          "src/dieline/cartonPanelGraph.js",
+          "src/dieline/cartonProfiles.js",
+          "src/dieline/cartonTubeFamily.js",
+          "src/dieline/compositeBagTemplates.js",
+          "src/dieline/cupSleeveTemplates.js",
+          "src/dieline/customDiamondDrawerTemplates.js",
+          "src/dieline/customDiamondRoundTemplates.js",
+          "src/dieline/customDiamondRoundTuckTemplates.js",
+          "src/dieline/customDiamondSquareTemplates.js",
+          "src/dieline/customDiamondSquareTuckTemplates.js",
+          "src/dieline/customMoonFanTemplates.js",
+          "src/dieline/expansionFeatures.js",
+          "src/dieline/expansionFolders.js",
+          "src/dieline/expansionRegistry.js",
+          "src/dieline/expansionSlotted.js",
+          "src/dieline/expansionTelescope.js",
+          "src/dieline/featureParameters.js",
+          "src/dieline/geom.js",
+          "src/dieline/heartRigidTemplates.js",
+          "src/dieline/moonFanManufacturingProfile.js",
+          "src/dieline/panelBoundaryLines.js",
+          "src/dieline/paperBagTemplates.js",
+          "src/dieline/plannedBagTemplates.js",
+          "src/dieline/plannedCartonTemplates.js",
+          "src/dieline/plannedCaseTemplates.js",
+          "src/dieline/plannedFitmentTemplates.js",
+          "src/dieline/plannedPanelTools.js",
+          "src/dieline/plannedRigidTemplates.js",
+          "src/dieline/plannedTubeTemplates.js",
+          "src/dieline/previewParameters.js",
+          "src/dieline/rigidProduction.js",
+          "src/dieline/roundTubeTemplates.js",
+          "src/dieline/slottedDimensions.js",
+          "src/dieline/specialtyRegistry.js",
+          "src/dieline/templates.js",
+          "src/dieline/trayFit.js",
+          "src/parametric/contracts/fitment-cup-sleeve.json",
+          "src/parametric/contracts/fitment-interlocking-lattice.json",
+          "src/parametric/contracts/paper-bag-rope.json",
+          "src/parametric/contracts/paper-tube-shaker.json",
+          "src/parametric/contracts/rigid-lid-base.json",
+          "src/parametric/evaluate.js",
+          "src/parametric/runtime.js",
+          "src/render3d/autoLidFold.js",
+          "src/render3d/autoLidGeometry.js",
+          "src/render3d/cartonBodyBend.js",
+          "src/render3d/creaseMesh.js",
+          "src/render3d/cupSleeveFold.js",
+          "src/render3d/fold.js",
+          "src/render3d/moonFanFinishing.js",
+          "src/render3d/paperBagCreases.js",
+          "src/render3d/paperBagFold.js",
+          "src/render3d/plannedCaseHardware.js",
+          "src/render3d/plannedFitmentFold.js",
+          "src/render3d/rigidBookCover.js",
+          "src/render3d/rigidInteriors.js",
+          "src/render3d/rigidTrayCover.js",
+          "src/render3d/ropePath.js",
+          "src/render3d/roundTubeFold.js",
+          "src/render3d/sharedCreaseFold.js",
+          "src/render3d/trayFold.js"
+        ]
+      }
+    },
+    {
+      "templateId": "paper-bag-rope",
+      "contract": {
+        "id": "paper-bag-rope",
+        "version": "1.0.0",
+        "digest": "sha256:7cee640968064c957443f3612c8fd0cd4b186f704459a40509b537826f35524d",
+        "file": "src/parametric/contracts/paper-bag-rope.json"
+      },
+      "generator": {
+        "id": "box3d:generator:paper-bag-rope",
+        "version": "1.0.0",
+        "digest": "sha256:11b40c4d9ec174a36147e13168cc397f966b4c83620f549d5421661be02d0c63",
+        "files": [
+          "src/design/panelSpace.js",
+          "src/dieline/cartonFamilyTemplates.js",
+          "src/dieline/cartonPanelGraph.js",
+          "src/dieline/cartonProfiles.js",
+          "src/dieline/cartonTubeFamily.js",
+          "src/dieline/compositeBagTemplates.js",
+          "src/dieline/cupSleeveTemplates.js",
+          "src/dieline/customDiamondDrawerTemplates.js",
+          "src/dieline/customDiamondRoundTemplates.js",
+          "src/dieline/customDiamondRoundTuckTemplates.js",
+          "src/dieline/customDiamondSquareTemplates.js",
+          "src/dieline/customDiamondSquareTuckTemplates.js",
+          "src/dieline/customMoonFanTemplates.js",
+          "src/dieline/expansionFeatures.js",
+          "src/dieline/expansionFolders.js",
+          "src/dieline/expansionRegistry.js",
+          "src/dieline/expansionSlotted.js",
+          "src/dieline/expansionTelescope.js",
+          "src/dieline/featureParameters.js",
+          "src/dieline/geom.js",
+          "src/dieline/heartRigidTemplates.js",
+          "src/dieline/moonFanManufacturingProfile.js",
+          "src/dieline/panelBoundaryLines.js",
+          "src/dieline/paperBagTemplates.js",
+          "src/dieline/plannedBagTemplates.js",
+          "src/dieline/plannedCartonTemplates.js",
+          "src/dieline/plannedCaseTemplates.js",
+          "src/dieline/plannedFitmentTemplates.js",
+          "src/dieline/plannedPanelTools.js",
+          "src/dieline/plannedRigidTemplates.js",
+          "src/dieline/plannedTubeTemplates.js",
+          "src/dieline/previewParameters.js",
+          "src/dieline/rigidProduction.js",
+          "src/dieline/roundTubeTemplates.js",
+          "src/dieline/slottedDimensions.js",
+          "src/dieline/specialtyRegistry.js",
+          "src/dieline/templates.js",
+          "src/dieline/trayFit.js",
+          "src/parametric/contracts/fitment-cup-sleeve.json",
+          "src/parametric/contracts/fitment-interlocking-lattice.json",
+          "src/parametric/contracts/paper-bag-rope.json",
+          "src/parametric/contracts/paper-tube-shaker.json",
+          "src/parametric/contracts/rigid-lid-base.json",
+          "src/parametric/evaluate.js",
+          "src/parametric/runtime.js",
+          "src/render3d/autoLidFold.js",
+          "src/render3d/autoLidGeometry.js",
+          "src/render3d/cartonBodyBend.js",
+          "src/render3d/creaseMesh.js",
+          "src/render3d/cupSleeveFold.js",
+          "src/render3d/fold.js",
+          "src/render3d/moonFanFinishing.js",
+          "src/render3d/paperBagCreases.js",
+          "src/render3d/paperBagFold.js",
+          "src/render3d/plannedCaseHardware.js",
+          "src/render3d/plannedFitmentFold.js",
+          "src/render3d/rigidBookCover.js",
+          "src/render3d/rigidInteriors.js",
+          "src/render3d/rigidTrayCover.js",
+          "src/render3d/ropePath.js",
+          "src/render3d/roundTubeFold.js",
+          "src/render3d/sharedCreaseFold.js",
+          "src/render3d/trayFold.js"
+        ]
+      }
+    },
+    {
+      "templateId": "paper-tube-shaker",
+      "contract": {
+        "id": "paper-tube-shaker",
+        "version": "1.0.0",
+        "digest": "sha256:b5b3d2c66590564a48189bece04333dc18646680c032d75d2993b876bfe3cc4c",
+        "file": "src/parametric/contracts/paper-tube-shaker.json"
+      },
+      "generator": {
+        "id": "box3d:generator:paper-tube-shaker",
+        "version": "1.0.0",
+        "digest": "sha256:11b40c4d9ec174a36147e13168cc397f966b4c83620f549d5421661be02d0c63",
+        "files": [
+          "src/design/panelSpace.js",
+          "src/dieline/cartonFamilyTemplates.js",
+          "src/dieline/cartonPanelGraph.js",
+          "src/dieline/cartonProfiles.js",
+          "src/dieline/cartonTubeFamily.js",
+          "src/dieline/compositeBagTemplates.js",
+          "src/dieline/cupSleeveTemplates.js",
+          "src/dieline/customDiamondDrawerTemplates.js",
+          "src/dieline/customDiamondRoundTemplates.js",
+          "src/dieline/customDiamondRoundTuckTemplates.js",
+          "src/dieline/customDiamondSquareTemplates.js",
+          "src/dieline/customDiamondSquareTuckTemplates.js",
+          "src/dieline/customMoonFanTemplates.js",
+          "src/dieline/expansionFeatures.js",
+          "src/dieline/expansionFolders.js",
+          "src/dieline/expansionRegistry.js",
+          "src/dieline/expansionSlotted.js",
+          "src/dieline/expansionTelescope.js",
+          "src/dieline/featureParameters.js",
+          "src/dieline/geom.js",
+          "src/dieline/heartRigidTemplates.js",
+          "src/dieline/moonFanManufacturingProfile.js",
+          "src/dieline/panelBoundaryLines.js",
+          "src/dieline/paperBagTemplates.js",
+          "src/dieline/plannedBagTemplates.js",
+          "src/dieline/plannedCartonTemplates.js",
+          "src/dieline/plannedCaseTemplates.js",
+          "src/dieline/plannedFitmentTemplates.js",
+          "src/dieline/plannedPanelTools.js",
+          "src/dieline/plannedRigidTemplates.js",
+          "src/dieline/plannedTubeTemplates.js",
+          "src/dieline/previewParameters.js",
+          "src/dieline/rigidProduction.js",
+          "src/dieline/roundTubeTemplates.js",
+          "src/dieline/slottedDimensions.js",
+          "src/dieline/specialtyRegistry.js",
+          "src/dieline/templates.js",
+          "src/dieline/trayFit.js",
+          "src/parametric/contracts/fitment-cup-sleeve.json",
+          "src/parametric/contracts/fitment-interlocking-lattice.json",
+          "src/parametric/contracts/paper-bag-rope.json",
+          "src/parametric/contracts/paper-tube-shaker.json",
+          "src/parametric/contracts/rigid-lid-base.json",
+          "src/parametric/evaluate.js",
+          "src/parametric/runtime.js",
+          "src/render3d/autoLidFold.js",
+          "src/render3d/autoLidGeometry.js",
+          "src/render3d/cartonBodyBend.js",
+          "src/render3d/creaseMesh.js",
+          "src/render3d/cupSleeveFold.js",
+          "src/render3d/fold.js",
+          "src/render3d/moonFanFinishing.js",
+          "src/render3d/paperBagCreases.js",
+          "src/render3d/paperBagFold.js",
+          "src/render3d/plannedCaseHardware.js",
+          "src/render3d/plannedFitmentFold.js",
+          "src/render3d/rigidBookCover.js",
+          "src/render3d/rigidInteriors.js",
+          "src/render3d/rigidTrayCover.js",
+          "src/render3d/ropePath.js",
+          "src/render3d/roundTubeFold.js",
+          "src/render3d/sharedCreaseFold.js",
+          "src/render3d/trayFold.js"
+        ]
+      }
+    },
+    {
+      "templateId": "rigid-lid-base",
+      "contract": {
+        "id": "rigid-lid-base",
+        "version": "1.1.0",
+        "digest": "sha256:179dbbe73d3d7a2dea4c131e4de1cf4d2e55349dc4a3b58c766165701c57e3ac",
+        "file": "src/parametric/contracts/rigid-lid-base.json"
+      },
+      "generator": {
+        "id": "box3d:generator:rigid-lid-base",
+        "version": "1.0.0",
+        "digest": "sha256:11b40c4d9ec174a36147e13168cc397f966b4c83620f549d5421661be02d0c63",
+        "files": [
+          "src/design/panelSpace.js",
+          "src/dieline/cartonFamilyTemplates.js",
+          "src/dieline/cartonPanelGraph.js",
+          "src/dieline/cartonProfiles.js",
+          "src/dieline/cartonTubeFamily.js",
+          "src/dieline/compositeBagTemplates.js",
+          "src/dieline/cupSleeveTemplates.js",
+          "src/dieline/customDiamondDrawerTemplates.js",
+          "src/dieline/customDiamondRoundTemplates.js",
+          "src/dieline/customDiamondRoundTuckTemplates.js",
+          "src/dieline/customDiamondSquareTemplates.js",
+          "src/dieline/customDiamondSquareTuckTemplates.js",
+          "src/dieline/customMoonFanTemplates.js",
+          "src/dieline/expansionFeatures.js",
+          "src/dieline/expansionFolders.js",
+          "src/dieline/expansionRegistry.js",
+          "src/dieline/expansionSlotted.js",
+          "src/dieline/expansionTelescope.js",
+          "src/dieline/featureParameters.js",
+          "src/dieline/geom.js",
+          "src/dieline/heartRigidTemplates.js",
+          "src/dieline/moonFanManufacturingProfile.js",
+          "src/dieline/panelBoundaryLines.js",
+          "src/dieline/paperBagTemplates.js",
+          "src/dieline/plannedBagTemplates.js",
+          "src/dieline/plannedCartonTemplates.js",
+          "src/dieline/plannedCaseTemplates.js",
+          "src/dieline/plannedFitmentTemplates.js",
+          "src/dieline/plannedPanelTools.js",
+          "src/dieline/plannedRigidTemplates.js",
+          "src/dieline/plannedTubeTemplates.js",
+          "src/dieline/previewParameters.js",
+          "src/dieline/rigidProduction.js",
+          "src/dieline/roundTubeTemplates.js",
+          "src/dieline/slottedDimensions.js",
+          "src/dieline/specialtyRegistry.js",
+          "src/dieline/templates.js",
+          "src/dieline/trayFit.js",
+          "src/parametric/contracts/fitment-cup-sleeve.json",
+          "src/parametric/contracts/fitment-interlocking-lattice.json",
+          "src/parametric/contracts/paper-bag-rope.json",
+          "src/parametric/contracts/paper-tube-shaker.json",
+          "src/parametric/contracts/rigid-lid-base.json",
+          "src/parametric/evaluate.js",
+          "src/parametric/runtime.js",
+          "src/render3d/autoLidFold.js",
+          "src/render3d/autoLidGeometry.js",
+          "src/render3d/cartonBodyBend.js",
+          "src/render3d/creaseMesh.js",
+          "src/render3d/cupSleeveFold.js",
+          "src/render3d/fold.js",
+          "src/render3d/moonFanFinishing.js",
+          "src/render3d/paperBagCreases.js",
+          "src/render3d/paperBagFold.js",
+          "src/render3d/plannedCaseHardware.js",
+          "src/render3d/plannedFitmentFold.js",
+          "src/render3d/rigidBookCover.js",
+          "src/render3d/rigidInteriors.js",
+          "src/render3d/rigidTrayCover.js",
+          "src/render3d/ropePath.js",
+          "src/render3d/roundTubeFold.js",
+          "src/render3d/sharedCreaseFold.js",
+          "src/render3d/trayFold.js"
+        ]
+      }
+    }
+  ]
+}

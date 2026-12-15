@@ -1,8 +1,6 @@
 // Lightformer 风格可编辑程序化穹顶：穹顶渐变 3 色 + 柔光箱列表（矩形 w×h / energy HDR 发光强度 / tint / azimuth / elevation，朝向球心）→ PMREM
-// 由 lighting.js 旧 proceduralEnvironment/canvasGradient 迁入；DOME_PRESETS 复刻旧 CONFIG 三组（含背景幕 bg），保证旧视觉可复现
 import * as THREE from 'three';
-
-import {normalizeDomeSpec} from './studioSpecs.js';
+import { normalizeDomeSpec } from './studioPresets.js';
 
 export function canvasGradient(colors, radial = false) {
   const c = document.createElement('canvas'); c.width = radial ? 1024 : 4; c.height = radial ? 1024 : 128;

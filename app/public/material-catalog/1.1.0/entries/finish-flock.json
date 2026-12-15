@@ -1,0 +1,94 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-flock",
+    "revision": 1,
+    "name": "植绒",
+    "category": "flock",
+    "parameters": {
+      "flockColor3d": "#7a2434",
+      "flockSheen3d": 0.7
+    },
+    "description": "绒面效果：高粗糙 + 绒光 + 细噪声。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "flock",
+    "channels": [
+      "color",
+      "rough",
+      "sheen"
+    ],
+    "operations": [
+      {
+        "type": "flocking",
+        "instruction": "独立植绒/胶黏区域；确认绒毛、胶黏剂、落绒、折叠和涂层兼容。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "documented-family",
+    "sources": [
+      {
+        "id": "flocktex-packaging",
+        "publisher": "Flock Tex",
+        "title": "Packaging flocked materials",
+        "url": "https://flocktex.com/packaging",
+        "scope": "植绒纸板可用于折叠纸盒和盒内衬，部分产品支持丝印、胶印、烫箔；不证明任意纸墨绒组合。",
+        "accessedOn": "2026-09-29",
+        "kind": "manufacturer-documentation"
+      }
+    ]
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "flock",
+      "name": "植绒",
+      "channels": [
+        "color",
+        "rough",
+        "sheen"
+      ],
+      "note": "绒面效果：高粗糙 + 绒光 + 细噪声。"
+    }
+  }
+}

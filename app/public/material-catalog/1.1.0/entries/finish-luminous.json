@@ -1,0 +1,97 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-luminous",
+    "revision": 1,
+    "name": "夜光油墨",
+    "category": "luminous",
+    "parameters": {
+      "lumColor3d": "#8cff9e",
+      "lumStrength3d": 1.2
+    },
+    "description": "自发光；暗环境下明显。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "luminous",
+    "channels": [
+      "color",
+      "emissive"
+    ],
+    "operations": [
+      {
+        "type": "phosphorescent-ink",
+        "instruction": "独立蓄光油墨色版；确认颜料/基墨、充光及余辉曲线、涂布量。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      },
+      {
+        "code": "phosphorescence-preview",
+        "severity": "warning",
+        "message": "恒定自发光只作蓄光效果预览，不代表持续发光、亮度或余辉时长。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "documented-family",
+    "sources": [
+      {
+        "id": "nazdar-phosphorescent",
+        "publisher": "Nazdar",
+        "title": "Phosphorescent Powders technical data sheet",
+        "url": "https://www.nazdar.com/Portals/0/TDS/NAZDAR_Phosphorescent_Powders.pdf",
+        "scope": "蓄光颜料可配合若干 UV 和溶剂型透明油墨丝印；发光依赖充光、颜料含量和时间，需油墨与承印物预试。",
+        "accessedOn": "2026-09-29",
+        "kind": "manufacturer-documentation"
+      }
+    ]
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "luminous",
+      "name": "夜光油墨",
+      "channels": [
+        "color",
+        "emissive"
+      ],
+      "note": "自发光；暗环境下明显。"
+    }
+  }
+}

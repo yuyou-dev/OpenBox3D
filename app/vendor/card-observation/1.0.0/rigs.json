@@ -1,0 +1,697 @@
+[
+  {
+    "id": "studio",
+    "name": "中性影棚",
+    "toneMapping": "aces",
+    "exposure": 1.08,
+    "envIntensity": 1.288,
+    "dome": {
+      "colors": [
+        "#c0c0c0",
+        "#626262",
+        "#242424"
+      ],
+      "bg": [
+        "#dfdfdf",
+        "#c9c9c9",
+        "#b3b3b3"
+      ],
+      "softboxes": [
+        {
+          "w": 5,
+          "h": 78,
+          "energy": 2.6,
+          "tint": "#ffffff",
+          "azimuth": 103,
+          "elevation": -5,
+          "distance": 48
+        },
+        {
+          "w": 44,
+          "h": 62,
+          "energy": 0.55,
+          "tint": "#ffffff",
+          "azimuth": 53,
+          "elevation": 16,
+          "distance": 48
+        },
+        {
+          "w": 5,
+          "h": 78,
+          "energy": 2.6,
+          "tint": "#ffffff",
+          "azimuth": -103,
+          "elevation": -5,
+          "distance": 48
+        },
+        {
+          "w": 44,
+          "h": 62,
+          "energy": 0.55,
+          "tint": "#ffffff",
+          "azimuth": -53,
+          "elevation": 16,
+          "distance": 48
+        },
+        {
+          "w": 65,
+          "h": 35,
+          "energy": 1.2,
+          "tint": "#ffffff",
+          "azimuth": 90,
+          "elevation": 68,
+          "distance": 48
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光",
+        "type": "directional",
+        "on": true,
+        "intensity": 2.8,
+        "color": "#ffffff",
+        "azimuth": 30,
+        "elevation": 54,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.224,
+        "color": "#ffffff",
+        "azimuth": 155.2,
+        "elevation": 27.6,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "rim",
+        "name": "轮廓光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.42,
+        "color": "#ffffff",
+        "azimuth": -77,
+        "elevation": 50.2,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.112,
+        "color": "#ffffff",
+        "groundColor": "#646464"
+      }
+    ],
+    "shadow": {
+      "softness": 20,
+      "opacity": 0.23
+    }
+  },
+  {
+    "id": "white",
+    "name": "电商白棚",
+    "toneMapping": "neutral",
+    "exposure": 1.05,
+    "envIntensity": 0.9,
+    "dome": {
+      "colors": [
+        "#e8e8e8",
+        "#a5a5a5",
+        "#525252"
+      ],
+      "bg": [
+        "#f4f4f4",
+        "#e3e3e3",
+        "#cdcdcd"
+      ],
+      "softboxes": [
+        {
+          "w": 72,
+          "h": 64,
+          "energy": 2.2,
+          "tint": "#ffffff",
+          "azimuth": 40.6,
+          "elevation": 68.2,
+          "distance": 49.6
+        },
+        {
+          "w": 40,
+          "h": 28,
+          "energy": 1,
+          "tint": "#ffffff",
+          "azimuth": 143.7,
+          "elevation": 20.8,
+          "distance": 45.1
+        },
+        {
+          "w": 36,
+          "h": 18,
+          "energy": 0.45,
+          "tint": "#ffffff",
+          "azimuth": 19.4,
+          "elevation": 22.6,
+          "distance": 39.1
+        },
+        {
+          "w": 50,
+          "h": 3.2,
+          "energy": 9,
+          "tint": "#ffffff",
+          "azimuth": 162.1,
+          "elevation": 27.6,
+          "distance": 36.7
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光",
+        "type": "directional",
+        "on": true,
+        "intensity": 2,
+        "color": "#ffffff",
+        "azimuth": 35,
+        "elevation": 50,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.5,
+        "color": "#ffffff",
+        "azimuth": -50,
+        "elevation": 30,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "rim",
+        "name": "轮廓光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.4,
+        "color": "#ffffff",
+        "azimuth": -140,
+        "elevation": 55,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "top",
+        "name": "顶光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.8,
+        "color": "#ffffff",
+        "azimuth": 45,
+        "elevation": 82.3,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.1,
+        "color": "#ffffff",
+        "groundColor": "#646464"
+      }
+    ],
+    "shadow": {
+      "softness": 14,
+      "opacity": 0.16
+    }
+  },
+  {
+    "id": "dark-craft",
+    "name": "深色工艺",
+    "toneMapping": "aces",
+    "exposure": 1.14,
+    "envIntensity": 1.1,
+    "dome": {
+      "colors": [
+        "#77736b",
+        "#292724",
+        "#090908"
+      ],
+      "bg": [
+        "#45433f",
+        "#252421",
+        "#11110f"
+      ],
+      "softboxes": [
+        {
+          "w": 72,
+          "h": 64,
+          "energy": 1.7,
+          "tint": "#fffbf2",
+          "azimuth": 40.6,
+          "elevation": 68.2,
+          "distance": 49.6
+        },
+        {
+          "w": 40,
+          "h": 28,
+          "energy": 0.42,
+          "tint": "#fffbf2",
+          "azimuth": 143.7,
+          "elevation": 20.8,
+          "distance": 45.1
+        },
+        {
+          "w": 36,
+          "h": 18,
+          "energy": 0.25,
+          "tint": "#fffbf2",
+          "azimuth": 19.4,
+          "elevation": 22.6,
+          "distance": 39.1
+        },
+        {
+          "w": 50,
+          "h": 3.2,
+          "energy": 8.5,
+          "tint": "#fffbf2",
+          "azimuth": 162.1,
+          "elevation": 27.6,
+          "distance": 36.7
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光",
+        "type": "directional",
+        "on": true,
+        "intensity": 2.05,
+        "color": "#fff6e9",
+        "azimuth": 30,
+        "elevation": 54,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.55,
+        "color": "#e6edf7",
+        "azimuth": 155.2,
+        "elevation": 27.6,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "rim",
+        "name": "轮廓光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.65,
+        "color": "#ffffff",
+        "azimuth": -77,
+        "elevation": 50.2,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.25,
+        "color": "#f2f3f2",
+        "groundColor": "#68645d"
+      }
+    ],
+    "shadow": {
+      "softness": 17,
+      "opacity": 0.28
+    }
+  },
+  {
+    "id": "warm",
+    "name": "暖调精品",
+    "toneMapping": "agx",
+    "exposure": 1.04,
+    "envIntensity": 0.9,
+    "dome": {
+      "colors": [
+        "#e3d9c8",
+        "#8f8271",
+        "#38322a"
+      ],
+      "bg": [
+        "#efe7da",
+        "#dcd0be",
+        "#c2b3a0"
+      ],
+      "softboxes": [
+        {
+          "w": 72,
+          "h": 64,
+          "energy": 1.8,
+          "tint": "#ffedd8",
+          "azimuth": 40.6,
+          "elevation": 68.2,
+          "distance": 49.6
+        },
+        {
+          "w": 40,
+          "h": 28,
+          "energy": 0.7,
+          "tint": "#ffedd8",
+          "azimuth": 143.7,
+          "elevation": 20.8,
+          "distance": 45.1
+        },
+        {
+          "w": 36,
+          "h": 18,
+          "energy": 0.3,
+          "tint": "#ffedd8",
+          "azimuth": 19.4,
+          "elevation": 22.6,
+          "distance": 39.1
+        },
+        {
+          "w": 50,
+          "h": 3.2,
+          "energy": 6,
+          "tint": "#ffedd8",
+          "azimuth": 162.1,
+          "elevation": 27.6,
+          "distance": 36.7
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光（暖）",
+        "type": "directional",
+        "on": true,
+        "intensity": 2.2,
+        "color": "#ffd9a4",
+        "azimuth": 40,
+        "elevation": 48,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光（冷）",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.3,
+        "color": "#cfe0ff",
+        "azimuth": -55,
+        "elevation": 28,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "rim",
+        "name": "轮廓光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.55,
+        "color": "#ffe9c9",
+        "azimuth": -120,
+        "elevation": 50,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "top",
+        "name": "顶光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.5,
+        "color": "#ffffff",
+        "azimuth": 45,
+        "elevation": 82.3,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.06,
+        "color": "#f2f3f2",
+        "groundColor": "#68645d"
+      }
+    ],
+    "shadow": {
+      "softness": 18,
+      "opacity": 0.26
+    }
+  },
+  {
+    "id": "cool-metal",
+    "name": "冷调金属",
+    "toneMapping": "aces",
+    "exposure": 1.02,
+    "envIntensity": 0.85,
+    "dome": {
+      "colors": [
+        "#dde2e8",
+        "#878e97",
+        "#33363b"
+      ],
+      "bg": [
+        "#e8ebef",
+        "#d3d8de",
+        "#b6bcc4"
+      ],
+      "softboxes": [
+        {
+          "w": 72,
+          "h": 64,
+          "energy": 1.9,
+          "tint": "#f2f6ff",
+          "azimuth": 40.6,
+          "elevation": 68.2,
+          "distance": 49.6
+        },
+        {
+          "w": 40,
+          "h": 28,
+          "energy": 0.75,
+          "tint": "#f2f6ff",
+          "azimuth": 143.7,
+          "elevation": 20.8,
+          "distance": 45.1
+        },
+        {
+          "w": 36,
+          "h": 18,
+          "energy": 0.35,
+          "tint": "#f2f6ff",
+          "azimuth": 19.4,
+          "elevation": 22.6,
+          "distance": 39.1
+        },
+        {
+          "w": 50,
+          "h": 3.2,
+          "energy": 7,
+          "tint": "#f2f6ff",
+          "azimuth": 162.1,
+          "elevation": 27.6,
+          "distance": 36.7
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光",
+        "type": "directional",
+        "on": true,
+        "intensity": 2.5,
+        "color": "#f4f7ff",
+        "azimuth": 25,
+        "elevation": 62,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.2,
+        "color": "#dfe8f5",
+        "azimuth": -55,
+        "elevation": 30,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "rim",
+        "name": "轮廓光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.85,
+        "color": "#ffffff",
+        "azimuth": -140,
+        "elevation": 60,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "top",
+        "name": "顶光",
+        "type": "directional",
+        "on": true,
+        "intensity": 1,
+        "color": "#ffffff",
+        "azimuth": 45,
+        "elevation": 82.3,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.05,
+        "color": "#f2f3f2",
+        "groundColor": "#68645d"
+      }
+    ],
+    "shadow": {
+      "softness": 12,
+      "opacity": 0.2
+    }
+  },
+  {
+    "id": "showcase",
+    "name": "纸白展示",
+    "toneMapping": "neutral",
+    "exposure": 1,
+    "envIntensity": 1,
+    "pointerLamp": 0.55,
+    "followFace": true,
+    "dome": {
+      "colors": [
+        "#ffffff",
+        "#6e6e6c",
+        "#4a4a48"
+      ],
+      "bg": [
+        "#f6f6f5",
+        "#efefed",
+        "#e2e2df"
+      ],
+      "softboxes": [
+        {
+          "w": 26,
+          "h": 16,
+          "energy": 2.6,
+          "tint": "#ffffff",
+          "azimuth": 120,
+          "elevation": 14,
+          "distance": 48
+        },
+        {
+          "w": 4.5,
+          "h": 50,
+          "energy": 2.4,
+          "tint": "#ffffff",
+          "azimuth": 74,
+          "elevation": 0,
+          "distance": 48
+        },
+        {
+          "w": 80,
+          "h": 6,
+          "energy": 0.6,
+          "tint": "#ffffff",
+          "azimuth": 90,
+          "elevation": -32,
+          "distance": 48
+        },
+        {
+          "w": 60,
+          "h": 30,
+          "energy": 1.4,
+          "tint": "#ffffff",
+          "azimuth": 90,
+          "elevation": 62,
+          "distance": 48
+        }
+      ]
+    },
+    "lights": [
+      {
+        "id": "key",
+        "name": "主光",
+        "type": "directional",
+        "on": true,
+        "intensity": 3,
+        "color": "#ffffff",
+        "azimuth": 110,
+        "elevation": 38,
+        "distance": 400,
+        "shadow": true
+      },
+      {
+        "id": "fill",
+        "name": "辅光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.6,
+        "color": "#ffffff",
+        "azimuth": 60,
+        "elevation": 12,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "top",
+        "name": "顶光",
+        "type": "directional",
+        "on": true,
+        "intensity": 0.5,
+        "color": "#ffffff",
+        "azimuth": 90,
+        "elevation": 75,
+        "distance": 400,
+        "shadow": false
+      },
+      {
+        "id": "hemi",
+        "name": "环境补光",
+        "type": "hemi",
+        "on": true,
+        "intensity": 0.45,
+        "color": "#ffffff",
+        "groundColor": "#d9d9d6"
+      }
+    ],
+    "shadow": {
+      "softness": 22,
+      "opacity": 0.14
+    }
+  }
+]

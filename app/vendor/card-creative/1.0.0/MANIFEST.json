@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "provider": "Box3D-Card-Studio",
+  "sourceCommit": "96010c6a257fcd095d6b72b4624b86e31ac8af74",
+  "files": [
+    {
+      "path": "font-ready.mjs",
+      "sourcePath": "src/render/font-ready.mjs",
+      "sha256": "29bbc6f32c7123df69927c2d597c9624b88863b0d7e4e01414db194486d437bd"
+    },
+    {
+      "path": "svg-image.mjs",
+      "sourcePath": "src/render/svg-image.mjs",
+      "sha256": "c5c8541d0d9bf08f8a2d41934f8f7d18be36bbfd071d791602a5a47a9dabd9e8"
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 node_modules/
 dist/
+dist-pages/
 data/
 outputs/
 .tmp/
 .DS_Store
 *.local
-/app/node_modules
-dist-pages/
+.env
+.env.*
+/public/
+*.log
+__pycache__/

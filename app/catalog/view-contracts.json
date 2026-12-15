@@ -1,0 +1,1559 @@
+{
+  "version": 1,
+  "units": "mm",
+  "scope": "软件开发准入规范；不是 ECMA/FEFCO 认证或制造审核",
+  "requirements": [
+    "稳定 panelId、部件归属、内外面与画面上方向；主视觉不按最大面积猜测",
+    "geomOf 是生产权威；展示映射仅平移/旋转，逆变换存在、等尺度、无镜像",
+    "整体展示完整保留面和孔；间隙不可印刷，参考线不可进入 CUT/CREASE",
+    "设计拖入/跨面移动/吸附/裁剪/旋转/对齐/撤销/改参/保存重开必须验收",
+    "非对称图稿在结构、设计、3D 起点/中间/终点核对方向、接缝和外表面",
+    "能力、软件检查、浏览器验收、专家核型与打样独立；缺失不得默认 passed",
+    "按 docs/development/manufacturing-contract.md 逐款声明粘接区、粘舌、插锁、功能开口、装配连接及纸厚/碰撞；缺失和未测不记通过，现有同步检查不证明制造可行",
+    "内部粘接定位及内外配对须保留；涂胶/禁印/装配参考与 CUT/CREASE 分离，辅助线不得进入彩稿或隐式导出为压痕"
+  ],
+  "evidenceStates": [
+    "not-run",
+    "passed",
+    "failed",
+    "not-applicable"
+  ],
+  "families": {
+    "folding-carton": {
+      "name": "折叠彩盒",
+      "structure": [
+        "真实纸片和共边压痕，逐件标明糊口/插舌/孔槽",
+        "可多片组合；不得把视觉邻接冒充真实连续纸"
+      ],
+      "design": [
+        "复用刀版面板语义，按件连续排版，主视觉不得跨隐蔽糊口"
+      ],
+      "forming": [
+        "按真实折线折叠；曲面和锁底近似须单独说明"
+      ],
+      "manufacturing": [
+        "纸厚补偿、插接配合和开合方向；验证粘接与装填"
+      ]
+    },
+    "corrugated-case": {
+      "name": "瓦楞纸箱",
+      "structure": [
+        "单片/多片与摇盖搭接明确，保留真孔和锁舌"
+      ],
+      "design": [
+        "展开视图保留面板邻接、外面和楞向，不误接独立套件"
+      ],
+      "forming": [
+        "折叠、套合和滚壁分别描述，穿插近似不得冒充碰撞验证"
+      ],
+      "manufacturing": [
+        "材料楞向、压溃、纸厚和运输承重独立审核"
+      ]
+    },
+    "rigid-set-up-box": {
+      "name": "灰板裱纸精装盒",
+      "structure": [
+        "区分灰板、裱纸、里纸和五金；整体示意与真实裁件分别提供"
+      ],
+      "design": [
+        "按底盒/上盖/门/抽屉装配关系排列，保留真实尺寸和间隙",
+        "面纸未建模时明确仅盒胚参考，不称完整裱纸生产展开"
+      ],
+      "forming": [
+        "分件装配或软连接折叠，不能用整张卡纸折法替代"
+      ],
+      "manufacturing": [
+        "灰板厚、包边、铰链间隙和盖盒配合；五金单独验收"
+      ]
+    },
+    "paper-bag": {
+      "name": "礼品手提纸袋",
+      "structure": [
+        "袋身、侧褶、翻口、封底、提手及补强件对应，孔位实际贯通"
+      ],
+      "design": [
+        "袋身连续纸面与独立补强件分清，正背面及袋底方向明确"
+      ],
+      "forming": [
+        "制袋折底/撑开为明确阶段，提手不伪装为纸片"
+      ],
+      "manufacturing": [
+        "纸纹、糊口、补强、提手受力和重复提拿需打样"
+      ]
+    },
+    "paper-tube": {
+      "name": "卷制圆筒纸盒",
+      "structure": [
+        "矩形筒壁与独立端盖/环/塞等完整；关联虚线非 CUT/CREASE"
+      ],
+      "design": [
+        "按轴向装配关系排列，标明筒身首选展示区和圆周接缝"
+      ],
+      "forming": [
+        "矩形真实连续卷曲后装配端件，不以开盖代替卷曲"
+      ],
+      "manufacturing": [
+        "内外径、壁厚、套合间隙和材料独立；不是多层螺旋卷管仿真"
+      ]
+    },
+    "fitment-accessory": {
+      "name": "内件与附件",
+      "structure": [
+        "区分折叠纸件、插接件、圆台围套和模塑形面"
+      ],
+      "design": [
+        "非营销内件说明主视觉不适用；插槽、孔和承托方向明确"
+      ],
+      "forming": [
+        "折叠/互插/曲面成型分别验证，模塑只提供形面预览"
+      ],
+      "manufacturing": [
+        "模塑不可展平，禁止虚假刀版；缓冲强度/收缩/工装需专业验证"
+      ]
+    }
+  },
+  "templates": {
+    "paper-bag-rope": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-tube-lid-base": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "paper-tube-shoulder": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rte": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "ste": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "auto-bottom": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "lock-bottom": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "open-sleeve": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "pillow": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "curve-form",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "lidbase": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "drawer": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "hex": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "cyl": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-rte-window": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-ste-window": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-auto-window": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0201": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "mailer": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0427": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0200": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0202": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0203": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0204": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0205": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0206": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0209": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0210": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0211": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0212": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0300": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0301": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0302": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0306": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0310": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0312": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0313": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0401": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0402": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0404": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0407": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0409": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "corrugated-retail-display": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "corrugated-0201-grip": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "corrugated-0201-vent": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "rigid-lid-base": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-rope-handle": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-drawer": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-book-magnetic": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-shoulder-neck": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-collapsible": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-lid-window": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-book-window": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-drawer-pull-hole": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "rigid-drawer-ribbon": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "fitment-divider": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-folded-insert": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-cushion": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0901": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0904": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0907": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-insert-round": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-bag-twisted": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-bag-flat-handle": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-seal-end": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-hanging-panel": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-cup-sleeve": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "curve-form",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-gable-lock": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-scissor-lock": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-rosette": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-buffer-end": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-four-corner-tray": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-six-corner-hinged": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-roll-end-tray": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-tapered-clamshell": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-basket-carrier": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-bottle-wrap": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-triangular-prism": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "carton-sandwich-wedge": {
+      "family": "folding-carton",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0421": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0436": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0504": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0711": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0713": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fefco-0801": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "rigid-double-door": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "底盒、左右门/书脊及门缝止挡按真实面板整体排列；展示间隙非印刷区域，不是连续面纸刀模。灰板以外的裱纸、里纸和胶层尚未输出，制造配合仍须核型打样。"
+      ]
+    },
+    "rigid-opposed-drawers": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "左右抽屉、中央外套、隔板及四条止挡完整排列；内部件不等于里纸。展示不是单张裱纸开料，配合、软连接、里纸与胶层须另行核定。"
+      ]
+    },
+    "rigid-friction-hinged": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "底盒、翻盖、纸质插锁舌与接收夹层按真实面板排列并保留槽孔；关联线非压痕。灰板、纸舌分别标识，裱纸、里纸、胶层与摩擦配合仍须制造核定。"
+      ]
+    },
+    "rigid-case-handle": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "上下硬壳按真实板件整体排列并保留全部五金安装孔；采购五金不虚构为可印刷纸件。独立裱纸、里纸、胶层及五金配合和承重未通过生产验收。"
+      ]
+    },
+    "rigid-octagonal": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "真实八边底/盖板各与八片墙板按对应边整体排列；保留切角和实际边长，展示间隙不等于裱纸铰接尺寸。不是一片卡纸刀模，裱纸、里纸及盖盒公差仍须另核。"
+      ]
+    },
+    "paper-bag-diecut": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-bag-sos": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-bag-v-bottom": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-bag-return-mailer": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "paper-tube-push-up": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "paper-tube-plug-cap": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "paper-tube-membrane": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "paper-tube-shaker": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "paper-tube-telescope": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+      ]
+    },
+    "fitment-bottle-collar": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-interlocking-lattice": {
+      "family": "fitment-accessory",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "slot-and-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "沿用真实源刀版排布；多件仍可分开，不宣称新增整体排列已适配。"
+      ]
+    },
+    "fitment-molded-pulp": {
+      "family": "fitment-accessory",
+      "structureStrategy": "molded-projection",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "molded-preview",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "不可展平；仅投影与形面预览，不提供刀模 DXF。"
+      ]
+    },
+    "custom-diamond-counter-round": {
+      "family": "paper-tube",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "roll-and-assemble",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "整体展开由五件真实分件平移组成，保留尺寸与孔；装配关联线非 CUT/CREASE，不代表一张纸连续折叠。中心孔及手机偏置须按实机核定。",
+        "胶区与装配定位为非印刷辅助信息；双层盖、固定底面与接缝属于制造件，不含独立托盘。",
+        "圆筒采用卷曲后装配演示，非多层螺旋卷管仿真；拼缝胶接与承重仍需打样。",
+        "软件同步、完整浏览器设计操作、镜头取景、抗滑和实物承重分别验证；本声明不提供生产认证。"
+      ]
+    },
+    "custom-diamond-counter-square": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "盒身为一片连续 B 楞纸板：底面、四墙、四角粘舌由真实共边压线连接；两层开孔顶盖独立裁切后粘合，不含独立托盘。",
+        "源刀版保留八条真实折线、四角胶舌及中心贯通孔；胶区和接收定位是非印刷辅助信息，不混入 CUT/CREASE。",
+        "3D 沿真实铰链逐段折起，厚角采用退让近似；楞材压溃、回弹、胶接强度与全程实体碰撞另验。",
+        "摄像头位于机身角部，机身偏置放置；32/42 mm 开孔与16 mm偏置均为待实测初值，不是已验证手机夹持或计数性能。"
+      ]
+    },
+    "custom-diamond-counter-square-tuck": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "一张E楞展开板包含围筒盒身、侧糊口、反插两端盖及正面连体折回加强层；孔在正面主板中央，放倒后朝上拍摄，背板用于放钻石，不含独立托盘。",
+        "四面围筒和上下反插盖均由真共边压线连接；拍摄时放倒，端盖成为侧面取放口，正面孔不是侧拍开孔。",
+        "外板32mm孔与加强层42mm孔必须在折回后同轴；胶区、插舌和接收定位是非印刷辅助信息，与CUT/CREASE分开。",
+        "端口开启为预览动作，不能改变真实刀线尺寸或图稿UV；几何折叠不等于压溃、摩擦锁持、全程碰撞或承重认证。",
+        "手机角部镜头要求机身偏置放置；孔尺寸、折回加强层夹持、相机视野、钻石取放和稳定性均须实机验证。"
+      ]
+    },
+    "custom-diamond-counter-round-tuck": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "一张E楞展开板包含围筒盒身、侧糊口、反插两端盖及正面连体折回加强层；孔在正面主板中央，放倒后朝上拍摄，背板用于放钻石，不含独立托盘。",
+        "截面为八棱近圆：前后平面110mm、左右平面70mm、45°倒角投影65mm，对应斜板宽约91.92mm；默认截面240×200mm、筒轴240mm，不是完整圆筒。",
+        "外板32mm孔与加强层42mm孔必须在折回后同轴；胶区、插舌和接收定位是非印刷辅助信息，与CUT/CREASE分开。",
+        "仅一条围筒侧缝G1，另有连体加强层四区内面粘接G2；两处工序均需胶接。端盖开启仅预览，前板保持成型，真实刀线与UV不变；插舌保持力和胶层厚度未核定。",
+        "手机角部镜头要求机身偏置放置；孔尺寸、折回加强层夹持、相机视野、钻石取放和稳定性均须实机验证。"
+      ]
+    },
+    "custom-diamond-counter-drawer": {
+      "family": "corrugated-case",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "crease-fold",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "两张真实裁片分别构成固定外套与开放抽屉；外套顶部中央方孔及连体折回加强层扩孔用于手机俯拍，抽屉底面直接放钻石。",
+        "外套加强层与抽屉底面、四墙及四角粘舌沿各自真实共边压线折叠；分件刀版不是一张连片纸，装配示意不替代真实开料。",
+        "外层32mm方孔与加强层42mm扩孔为待实测初值；摄像头位于机身角部，手机偏置放在固定顶部，不能把机身居中误当镜头居中。",
+        "drawerOpen为仅预览抽拉动作，100%时抽屉沿+Z拉出65%外套深度，保留约35%底面搭接；外套及手机承托面保持固定，开度不改变生产轮廓、孔位或图稿UV。",
+        "外套侧糊口一组、抽屉四角四组、顶加强层四段，共九组宽面胶接；胶区与接收定位是非印刷制造辅助，与CUT/CREASE分离，顶层胶区避开摄像头孔。",
+        "底板承滑与侧墙导向按名义纸厚留隙，未设计物理止挡；抽拉时搭接比例不构成止脱或满载稳定保证，手机承载、摩擦、胶层、压溃和计数效果仍需实物打样。"
+      ]
+    },
+    "custom-moon-fan": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "assembly-overview",
+      "design": {
+        "strategy": "assembly-overview",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "结构与设计默认按两瓣及六食匣关联展示，106片完整、仅平移旋转；可切回真实分件开料，显示间隙及关联线不印刷。",
+        "106片灰板分件参考开料，18段扇骨弧围，真实直线裁边；不冒称真圆弧刀模或一张纸折扇。",
+        "外底背面是上半匣主视觉，展开后朝桌面；内部6个独立带盖食匣底部胶接固定。",
+        "fanOpen仅改变直径铰链翻展姿态；caddyOpen仅在完全展开后揭盖，刀版与UV不变。",
+        "3D补充连续外裱、内里、包口和等长自由布桥；0.16mm纸+0.04mm胶、0.22mm布为起样假设，未生成独立裱纸生产裁版。铰链采用直切留缝，周向板端按转角退让，非统一45°。磁件、提带仍另设计打样。",
+        "wrapFinish仅切换成品包覆与灰板核查，不改106灰板刀线；软桥和纸层运动属于离散软件检查，未核验裱糊工艺、耐折与承重。",
+        "DXF与72dpi RGB仅作灰板开料/设计评审参考，生产PDF、分版和AR禁用。"
+      ]
+    },
+    "custom-heart-lid-base": {
+      "family": "rigid-set-up-box",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "board-assembly",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "原创48段心形围板与独立底盖板装配；连续弯曲围板、裱纸及内托未建模，端接和公差须核型打样。"
+      ]
+    },
+    "paper-bag-floral-panels": {
+      "family": "paper-bag",
+      "structureStrategy": "source-dieline",
+      "design": {
+        "strategy": "source-layout",
+        "status": "implemented-review-required"
+      },
+      "formingStrategy": "fold-and-glue",
+      "outputPolicy": "runtime-gated",
+      "limitations": [
+        "三件独立开料，饰片刚性装配；底糊/胶接/承重仍待实样，非折底动力学。"
+      ]
+    }
+  }
+}

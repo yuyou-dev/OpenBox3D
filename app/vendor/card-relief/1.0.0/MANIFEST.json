@@ -1,0 +1,24 @@
+{
+  "schema": "box3d-code-snapshot",
+  "version": "1.0.0",
+  "provider": "box3d-card-studio",
+  "sourceCommit": "555b78aded74e956e040a1fb70175a040ccfd08a",
+  "sourceState": "working-tree (owner-authorized, byte hashes identify exact snapshot)",
+  "files": {
+    "relief.mjs": {
+      "source": "src/render/material-lab/relief.mjs",
+      "sha256": "497a7c04f4264db88412e6a70dce8392a504a16ba2d4703238efca13a41cc1ed"
+    },
+    "lowpass.mjs": {
+      "source": "src/render/material-lab/bake.mjs: lowpassHeights",
+      "sha256": "4ebd498a214c4c4f0aec28b0193a1f460bd18be2cda8129a288b3d2187ff9296"
+    }
+  },
+  "reviewedWorkingFiles": {
+    "src/render/material-lab/relief.mjs": "497a7c04f4264db88412e6a70dce8392a504a16ba2d4703238efca13a41cc1ed",
+    "src/render/material-lab/bake.mjs": "b4a684d1ef680e81963f7dc9f738d7d18840f5e491aed4702325e93de0104ea3",
+    "src/render/material-lab/geometry.mjs": "6b839b8000b03d9e7bee47adc1e6fde738f6913ae555307f7ad7bb68702d67fa",
+    "src/render/pbr-resolution.mjs": "ab1be744f6c1d279fc41e4baad843065b4bd31b17aa43f027662b00a11e0f363"
+  },
+  "adaptation": "AA contour and lowpass imported; Pro retains 240 segment cap and atlas budget instead of the Card 640 card mesh."
+}

@@ -1,0 +1,1767 @@
+{
+  "schema": "box3d-rule-review",
+  "schemaVersion": 1,
+  "profile": "engineering-rules-v1",
+  "basis": "默认尺寸 × 默认材料；行业规则推导，未经专家核型或实物打样",
+  "templates": {
+    "paper-bag-floral-panels": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "custom-heart-lid-base": {
+      "status": "partial",
+      "size": {
+        "L": 210,
+        "W": 190,
+        "H": 60,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-rope": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-twisted": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-flat-handle": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-lid-base": {
+      "status": "passed",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-shoulder": {
+      "status": "passed",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-seal-end": {
+      "status": "passed",
+      "size": {
+        "L": 90,
+        "W": 45,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "carton-hanging-panel": {
+      "status": "passed",
+      "size": {
+        "L": 90,
+        "W": 45,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 13,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fitment-cup-sleeve": {
+      "status": "partial",
+      "size": {
+        "L": 85,
+        "W": 75,
+        "H": 55,
+        "t": 1.1
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-gable-lock": {
+      "status": "partial",
+      "size": {
+        "L": 120,
+        "W": 70,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-scissor-lock": {
+      "status": "partial",
+      "size": {
+        "L": 120,
+        "W": 70,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-rosette": {
+      "status": "partial",
+      "size": {
+        "L": 120,
+        "W": 70,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-buffer-end": {
+      "status": "partial",
+      "size": {
+        "L": 120,
+        "W": 70,
+        "H": 140,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-four-corner-tray": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 110,
+        "H": 40,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-six-corner-hinged": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 110,
+        "H": 40,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-roll-end-tray": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 110,
+        "H": 40,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-tapered-clamshell": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 110,
+        "H": 40,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-basket-carrier": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 110,
+        "H": 70,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-bottle-wrap": {
+      "status": "partial",
+      "size": {
+        "L": 210,
+        "W": 130,
+        "H": 170,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-triangular-prism": {
+      "status": "partial",
+      "size": {
+        "L": 90,
+        "W": 65,
+        "H": 160,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-sandwich-wedge": {
+      "status": "partial",
+      "size": {
+        "L": 110,
+        "W": 90,
+        "H": 95,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0421": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0436": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0504": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0711": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0713": {
+      "status": "passed",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0801": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 80,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "rigid-double-door": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 150,
+        "H": 65,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-opposed-drawers": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 150,
+        "H": 65,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-friction-hinged": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 150,
+        "H": 65,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-case-handle": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 150,
+        "H": 65,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-octagonal": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 150,
+        "H": 65,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-diecut": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 8,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-sos": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 8,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-v-bottom": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 8,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-bag-return-mailer": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 80,
+        "H": 280,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 8,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-push-up": {
+      "status": "passed",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-plug-cap": {
+      "status": "passed",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-membrane": {
+      "status": "passed",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-shaker": {
+      "status": "partial",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 3,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "paper-tube-telescope": {
+      "status": "partial",
+      "size": {
+        "L": 100,
+        "W": 40,
+        "H": 160,
+        "t": 2
+      },
+      "counts": {
+        "pass": 3,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-bottle-collar": {
+      "status": "partial",
+      "size": {
+        "L": 140,
+        "W": 80,
+        "H": 55,
+        "t": 0.35
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-interlocking-lattice": {
+      "status": "partial",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 60,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-molded-pulp": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 120,
+        "H": 35,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 0,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "custom-diamond-counter-round": {
+      "status": "partial",
+      "size": {
+        "L": 260,
+        "W": 40,
+        "H": 200,
+        "t": 3
+      },
+      "counts": {
+        "pass": 3,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "custom-diamond-counter-square": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 240,
+        "H": 200,
+        "t": 3
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "custom-diamond-counter-round-tuck": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 200,
+        "H": 240,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "custom-diamond-counter-square-tuck": {
+      "status": "passed-with-warnings",
+      "size": {
+        "L": 240,
+        "W": 240,
+        "H": 200,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 2,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": [
+        {
+          "id": "T-top-back-dust",
+          "title": "顶防尘翼深度",
+          "status": "warn",
+          "measured": "35 mm",
+          "expected": "60–119.3 mm（不超过开口半长）"
+        },
+        {
+          "id": "T-bottom-front-dust",
+          "title": "底防尘翼深度",
+          "status": "warn",
+          "measured": "35 mm",
+          "expected": "60–119.3 mm（不超过开口半长）"
+        }
+      ]
+    },
+    "custom-diamond-counter-drawer": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 240,
+        "H": 200,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "custom-moon-fan": {
+      "status": "partial",
+      "size": {
+        "L": 320,
+        "W": 40,
+        "H": 44,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0205": {
+      "status": "partial",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0206": {
+      "status": "partial",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0209": {
+      "status": "partial",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0210": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 12,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0211": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 12,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0212": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 1
+      },
+      "findings": []
+    },
+    "fefco-0300": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 60,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0301": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 60,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0302": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 60,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0306": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 80,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0310": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 140,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0312": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 140,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0313": {
+      "status": "passed",
+      "size": {
+        "L": 260,
+        "W": 180,
+        "H": 140,
+        "t": 3
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0401": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0402": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0404": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0407": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0901": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 120,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0904": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0907": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 160,
+        "H": 50,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-lid-window": {
+      "status": "passed",
+      "size": {
+        "L": 160,
+        "W": 110,
+        "H": 55,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-book-window": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 120,
+        "H": 50,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-drawer-pull-hole": {
+      "status": "passed",
+      "size": {
+        "L": 180,
+        "W": 100,
+        "H": 60,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-drawer-ribbon": {
+      "status": "passed",
+      "size": {
+        "L": 180,
+        "W": 100,
+        "H": 60,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-rte-window": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 14,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-ste-window": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 14,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "carton-auto-window": {
+      "status": "passed",
+      "size": {
+        "L": 90,
+        "W": 50,
+        "H": 140,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "corrugated-0201-grip": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "corrugated-0201-vent": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 180,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-insert-round": {
+      "status": "partial",
+      "size": {
+        "L": 160,
+        "W": 100,
+        "H": 30,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0202": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 150,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0204": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 150,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-rope-handle": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 140,
+        "H": 140,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rte": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 14,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "ste": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 14,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "mailer": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0200": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 150,
+        "t": 3
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0201": {
+      "status": "passed",
+      "size": {
+        "L": 250,
+        "W": 180,
+        "H": 150,
+        "t": 3
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0203": {
+      "status": "passed",
+      "size": {
+        "L": 220,
+        "W": 130,
+        "H": 140,
+        "t": 3
+      },
+      "counts": {
+        "pass": 9,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0409": {
+      "status": "partial",
+      "size": {
+        "L": 350,
+        "W": 200,
+        "H": 50,
+        "t": 3
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fefco-0427": {
+      "status": "passed",
+      "size": {
+        "L": 240,
+        "W": 180,
+        "H": 60,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "corrugated-retail-display": {
+      "status": "partial",
+      "size": {
+        "L": 300,
+        "W": 220,
+        "H": 180,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-lid-base": {
+      "status": "passed",
+      "size": {
+        "L": 160,
+        "W": 110,
+        "H": 55,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-drawer": {
+      "status": "passed",
+      "size": {
+        "L": 180,
+        "W": 100,
+        "H": 45,
+        "t": 2
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-book-magnetic": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 120,
+        "H": 50,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-shoulder-neck": {
+      "status": "partial",
+      "size": {
+        "L": 150,
+        "W": 100,
+        "H": 50,
+        "t": 2.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "rigid-collapsible": {
+      "status": "partial",
+      "size": {
+        "L": 220,
+        "W": 160,
+        "H": 70,
+        "t": 2
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-divider": {
+      "status": "partial",
+      "size": {
+        "L": 180,
+        "W": 120,
+        "H": 70,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-folded-insert": {
+      "status": "partial",
+      "size": {
+        "L": 160,
+        "W": 100,
+        "H": 30,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "fitment-cushion": {
+      "status": "partial",
+      "size": {
+        "L": 240,
+        "W": 100,
+        "H": 60,
+        "t": 1.5
+      },
+      "counts": {
+        "pass": 4,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "lidbase": {
+      "status": "passed",
+      "size": {
+        "L": 180,
+        "W": 120,
+        "H": 45,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 7,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "drawer": {
+      "status": "passed",
+      "size": {
+        "L": 180,
+        "W": 100,
+        "H": 40,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 8,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "auto-bottom": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "lock-bottom": {
+      "status": "passed",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.5
+      },
+      "counts": {
+        "pass": 11,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "open-sleeve": {
+      "status": "partial",
+      "size": {
+        "L": 160,
+        "W": 100,
+        "H": 38,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "pillow": {
+      "status": "partial",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 6,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "cyl": {
+      "status": "partial",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    },
+    "hex": {
+      "status": "partial",
+      "size": {
+        "L": 80,
+        "W": 40,
+        "H": 120,
+        "t": 0.45
+      },
+      "counts": {
+        "pass": 5,
+        "warn": 0,
+        "fail": 0,
+        "na": 0
+      },
+      "findings": []
+    }
+  }
+}

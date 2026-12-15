@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-tube-shaker",
+  "version": "1.0.0",
+  "parameters": [
+    {
+      "id": "L",
+      "kind": "number",
+      "unit": "mm",
+      "label": "主体纸管内径 D",
+      "meaning": "连续正圆内孔直径，不是围卷中性层直径",
+      "minimum": 35,
+      "maximum": 300,
+      "default": 100,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "H",
+      "kind": "number",
+      "unit": "mm",
+      "label": "主体管壁高 H",
+      "meaning": "纸管轴向管壁高度，不含独立端件",
+      "minimum": 50,
+      "maximum": 650,
+      "default": 160,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "glue",
+      "kind": "number",
+      "unit": "mm",
+      "label": "端部套件高",
+      "meaning": "端部连接件的轴向高度，不是糊口宽",
+      "minimum": 10,
+      "maximum": 120,
+      "default": 25,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "fitClearance",
+      "kind": "number",
+      "unit": "mm",
+      "label": "单边径向配合隙",
+      "meaning": "滑动件外径与承接内径之间每侧的名义间隙；非直径总放量",
+      "minimum": 0.1,
+      "maximum": 2,
+      "default": 0.4,
+      "step": 0.1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "dispenseHoleDiameter",
+      "kind": "number",
+      "unit": "mm",
+      "label": "撒粉孔直径",
+      "meaning": "上下两层孔板的真圆孔直径",
+      "minimum": 2,
+      "maximum": 10,
+      "default": 4,
+      "step": 0.5,
+      "role": "manufacturing"
+    },
+    {
+      "id": "dispenseRadius",
+      "kind": "number",
+      "unit": "mm",
+      "label": "孔组节圆半径",
+      "meaning": "六个孔中心相对圆罐轴线的距离",
+      "minimum": 10,
+      "maximum": 90,
+      "default": 24,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "shutterAngle",
+      "kind": "number",
+      "unit": "deg",
+      "label": "旋转遮孔角",
+      "meaning": "上层孔板相对固定孔板的角位移；0度对孔，30度关闭",
+      "minimum": 0,
+      "maximum": 30,
+      "default": 20,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "plateGap",
+      "kind": "number",
+      "unit": "mm",
+      "label": "旋盖轴向间隙",
+      "meaning": "固定孔板与旋转孔板间的轴向净隙",
+      "minimum": 0.1,
+      "maximum": 2,
+      "default": 0.4,
+      "step": 0.1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "t",
+      "kind": "number",
+      "unit": "mm",
+      "default": 2,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.01,
+      "label": "材料厚度 t",
+      "meaning": "绑定当前正式材料的名义厚度；不是新增独立工艺层或压溃补偿",
+      "role": "material"
+    }
+  ],
+  "derived": [
+    {
+      "id": "holeRadius",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "dispenseHoleDiameter"
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shutterRadians",
+      "unit": "rad",
+      "expression": {
+        "op": "toRad",
+        "args": [
+          {
+            "ref": "shutterAngle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sifterRadius",
+      "unit": "mm",
+      "expression": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "value": 2,
+                "unit": "1"
+              }
+            ]
+          },
+          {
+            "ref": "fitClearance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "holeCount",
+      "unit": "1",
+      "expression": {
+        "value": 6,
+        "unit": "1"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "positive-thickness",
+      "expression": {
+        "op": "gt",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "value": 0,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "材料厚度须大于 0 mm"
+    },
+    {
+      "id": "end-height",
+      "expression": {
+        "op": "lt",
+        "args": [
+          {
+            "ref": "glue"
+          },
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "H"
+              },
+              {
+                "value": 2,
+                "unit": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "端部连接高度须小于主体管高一半"
+    },
+    {
+      "id": "tube-wall",
+      "expression": {
+        "op": "lt",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "value": 10,
+                "unit": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "纸管壁厚须小于内径 1/10"
+    },
+    {
+      "id": "sifter-edge",
+      "expression": {
+        "op": "lte",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "dispenseRadius"
+              },
+              {
+                "ref": "holeRadius"
+              }
+            ]
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "ref": "L"
+                  },
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  }
+                ]
+              },
+              {
+                "value": 6,
+                "unit": "mm"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "撒粉孔须保留外圈 6 mm"
+    },
+    {
+      "id": "shutter-closure",
+      "expression": {
+        "op": "lt",
+        "args": [
+          {
+            "ref": "dispenseHoleDiameter"
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  },
+                  {
+                    "ref": "dispenseRadius"
+                  }
+                ]
+              },
+              {
+                "op": "sin",
+                "args": [
+                  {
+                    "value": 0.2617993877991494,
+                    "unit": "rad"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "message": "旋转 30 度后上下孔不得仍然重叠"
+    }
+  ]
+}

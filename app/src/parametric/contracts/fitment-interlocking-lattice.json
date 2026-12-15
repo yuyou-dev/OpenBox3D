@@ -1,0 +1,252 @@
+{
+  "schemaVersion": 1,
+  "id": "fitment-interlocking-lattice",
+  "version": "1.0.0",
+  "parameters": [
+    {
+      "id": "L",
+      "kind": "number",
+      "unit": "mm",
+      "label": "六边孔对边距",
+      "meaning": "正六边形单孔两相对平直壁间距，不是总衬架长",
+      "minimum": 40,
+      "maximum": 180,
+      "default": 80,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "H",
+      "kind": "number",
+      "unit": "mm",
+      "label": "衬架立壁高",
+      "meaning": "折条与横向锁条的立起高度",
+      "minimum": 25,
+      "maximum": 180,
+      "default": 60,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "glue",
+      "kind": "number",
+      "unit": "mm",
+      "label": "闭环接头宽",
+      "meaning": "每根六边折条末端的粘合搭接宽",
+      "minimum": 6,
+      "maximum": 25,
+      "default": 12,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "cellCount",
+      "kind": "integer",
+      "unit": "1",
+      "label": "连续孔腔数",
+      "meaning": "沿横向依次排列的六边孔数量",
+      "minimum": 1,
+      "maximum": 6,
+      "default": 2,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "slotClearance",
+      "kind": "number",
+      "unit": "mm",
+      "label": "插槽总宽放量",
+      "meaning": "相对两层材料总厚的插槽宽度增加量",
+      "minimum": 0.2,
+      "maximum": 3,
+      "default": 0.6,
+      "step": 0.1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "railEndMargin",
+      "kind": "number",
+      "unit": "mm",
+      "label": "锁条端部余长",
+      "meaning": "横向锁条在首尾孔腔之外各伸出的长度",
+      "minimum": 6,
+      "maximum": 35,
+      "default": 15,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "t",
+      "kind": "number",
+      "unit": "mm",
+      "default": 1.5,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.01,
+      "label": "材料厚度 t",
+      "meaning": "绑定当前正式材料的名义厚度；不是新增独立工艺层或压溃补偿",
+      "role": "material"
+    }
+  ],
+  "derived": [
+    {
+      "id": "sideLength",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "L"
+          },
+          {
+            "op": "sqrt",
+            "args": [
+              {
+                "value": 3,
+                "unit": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "halfHeight",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "H"
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slotWidth",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "value": 2,
+                "unit": "1"
+              },
+              {
+                "ref": "t"
+              }
+            ]
+          },
+          {
+            "ref": "slotClearance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "railLength",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "cellCount"
+              },
+              {
+                "ref": "L"
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "value": 2,
+                "unit": "1"
+              },
+              {
+                "ref": "railEndMargin"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "physicalPieceCount",
+      "unit": "1",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "ref": "cellCount"
+          },
+          {
+            "value": 1,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wallCount",
+      "unit": "1",
+      "expression": {
+        "value": 6,
+        "unit": "1"
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "positive-thickness",
+      "expression": {
+        "op": "gt",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "value": 0,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "材料厚度须大于 0 mm"
+    },
+    {
+      "id": "joint-half-side",
+      "expression": {
+        "op": "lt",
+        "args": [
+          {
+            "ref": "glue"
+          },
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "sideLength"
+              },
+              {
+                "value": 2,
+                "unit": "1"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "闭环接头宽须小于六边边长一半"
+    }
+  ]
+}

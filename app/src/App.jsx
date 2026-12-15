@@ -1,122 +1,244 @@
-import React,{Suspense,lazy,useEffect,useMemo,useRef,useState} from 'react'
-import {store,useStore} from './state/store.js'
-import {Home,Dialogs} from './ui/Home.jsx'
-import {Brand,Notice,t,dialog,title,layerName,finish,typed} from './ui/common.jsx'
-import {Dimensions,Lines} from './ui/Structure.jsx'
-import {Layers,Inspector,Hotkeys,addImages} from './ui/Artwork.jsx'
-import {Delivery} from './ui/Delivery.jsx'
-import {SheetCanvas} from './ui/SheetCanvas.jsx'
-import {geomOf} from './dieline/geom.js'
-import {attempt,changeView,navigate,save,heartbeat} from './projects/session.js'
-import {download,pack} from './projects/projects.js'
+import {createPreviewSlot} from './render3d/previewSlot.js';
+import {ThemeSwitch, PanelSwitch} from './ui/WorkspaceTools.jsx';
+import {changeText} from './agent/workspace/change.js';
+import { NotificationButton, useNotifications } from './status/Notifications.jsx';
+import { SAVE_STATUS_TONES } from './status/notifications.js';
+import { createSaveSession } from './projects/saveSession.js';
+import { WorkspaceConnection } from './agent/workspace/WorkspaceConnection.jsx';
+import { useAgentWorkspace } from './agent/useAgentWorkspace.js';
+import { useExportFiles } from './agent/useExportFiles.js';
+import { WORKSPACES } from './ui/workspaceConfig.js';
+import { PreviewLoading } from './ui/PreviewLoading.jsx';
+import { IconHome, IconDownload, IconDeviceFloppy } from '@tabler/icons-react';
+// 工程首页 + 工作台外壳：项目持久化、顶栏、四个工作区与状态栏
+import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { store, useStore } from './state/store.js';
+import { geomOf, creaseSegsOf } from './dieline/geom.js';
+import { rigidWrapGeomOf } from './dieline/rigidWrap.js';
+import { rigidManufacturingView } from './dieline/rigidProduction.js';
+import { roundTubeOverviewGeomOf } from './dieline/roundTubeOverview.js';
+import { TPLS } from './dieline/templates.js';
+import { initialBox } from './dieline/templateChange.js';
+import { primaryTemplate } from './catalog/assortment.js';
+import { boxCatalogEntryOf } from './catalog/boxCatalog.js';
+import { specialtyEntryOf } from './dieline/specialtyRegistry.js';
+import { artworkStatusOf } from './design/artworkStatus.js';
+import { warnsOf } from './design/layers.js';
+import { ProjectHome } from './ui/ProjectHome.jsx';
+import { edition } from './ui/EditionTools.jsx';
+import { product } from './config/product.js';
+import { persistDraft, clearDraft, openProjectWithDraft, chooseProjectFile, downloadProject, projectStateOf, projectContentKey, saveProject } from './projects/projects.js';
+import { DEMO_MODE } from './config/runtime.js';
 
-const load=name=>lazy(()=>import('./ui/Preview.jsx').then(m=>({default:m[name]})))
-const Model=load('Model'),Materials=load('Materials'),Observation=load('Observation')
-const views={
-  structure:[t('Structure','结构'),Dimensions,Lines,t('Dimensions','尺寸'),t('Lines','刀线')],
-  design:[t('Artwork','图稿'),Layers,Inspector,t('Layers','图层'),t('Edit','编辑')],
-  three:['3D',Materials,Observation,t('Surface','纸张'),t('Inspect','观察')],
-  output:[t('Export','交付')]
-}
-const {set}=store
-function Panel({side,label,children,open}){
-  const ref=useRef()
-  useEffect(()=>{
-    if(!open||!matchMedia('(max-width: 1050px)').matches)return
-    const trigger=document.querySelector('footer [aria-controls="panel-'+side+'"]')
-    ref.current.focus({preventScroll:true})
-    return ()=>trigger?.focus({preventScroll:true})
-  },[open])
-  return <aside id={'panel-'+side} className={side+(open?' open':'')} aria-label={label}>
-    <button className="mobile close" ref={ref} onClick={()=>set({drawer:null})}>{t('Done','完成')} ×</button>
-    {children}
-  </aside>
-}
+const StructureView = lazy(() => import('./ui/StructureView.jsx').then(m => ({ default: m.StructureView })));
+const DesignView = lazy(() => import('./ui/DesignView.jsx').then(m => ({ default: m.DesignView })));
+const ThreeView = lazy(() => import('./ui/ThreeView.jsx').then(m => ({ default: m.ThreeView })));
+const OutputView = lazy(() => import('./ui/OutputView.jsx').then(m => ({ default: m.OutputView })));
 
-function Stage(){
-  const s=useStore(),{view,drawer,focus}=s
-  const [keep,retain]=useState(false)
-  const active=view==='three'
+const DEMO_PROJECT = {
+  id: 'box3d-demo',
+  name: '包装工程演示',
+  createdAt: '',
+  updatedAt: '',
+  thumbnail: ''
+};
+
+export function App() {
+  const s = useStore();
+  const notifications = useNotifications();
+  const [entryProject] = useState(() => DEMO_MODE ? '' : new URLSearchParams(location.search).get('project') || '');
+  const entryLoaded = useRef(false);
+  const [page, setPage] = useState(() => entryProject ? 'loading' : new URLSearchParams(location.search).has('view') ? 'workspace' : 'home');
+  const [project, setProject] = useState(() => DEMO_MODE && new URLSearchParams(location.search).has('view') ? DEMO_PROJECT : null);
+  const [saveState, setSaveState] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const notificationScope = page === 'workspace' ? project?.id || null : null;
+  const previewSlot = React.useMemo(()=>notificationScope ? createPreviewSlot() : null, [notificationScope]);
+  useEffect(()=>()=>previewSlot?.clear(), [previewSlot]);
+  useEffect(() => notifications.setScope(notificationScope), [notificationScope, notifications]);
   useEffect(()=>{
-    if(active)retain(true)
-    else if(keep){
-      const timer=setTimeout(()=>retain(false),30000)
-      return ()=>clearTimeout(timer)
+    if(!s.editError)return;
+    notifications.publish({id:'layer-protection',scope:notificationScope,kind:'action.failed',message:s.editError});
+    store.set({editError:''});
+  },[s.editError,notificationScope,notifications]);
+  const reportProjectError = error => notifications.publish({ id: 'project-operation', scope: null, kind: 'project.failed', message: error.message, actions: [{ label: '知道了', run: () => notifications.resolve('project-operation', null) }] });
+  const m = store.mat();
+  const g = geomOf(s, m.t);
+  const fmt = v => Math.round(v * 10) / 10;
+  const tplName = (TPLS.find(x => x.id === s.tpl) || TPLS[0]).name;
+  const currentProductClass = boxCatalogEntryOf(s.tpl)?.productClass;
+  const rigidOutput = currentProductClass === 'rigid-set-up-box';
+  const fitmentOutput = currentProductClass === 'fitment-accessory';
+  const specialtyOutput = !!specialtyEntryOf(s.tpl);
+  const statusG = s.view === 'structure' && g.rigidProduction ? rigidManufacturingView(g, s.rigidSheetMode === 'board' ? 'board' : 'paper') : s.view === 'structure' && currentProductClass === 'paper-tube' && s.tubeSheetMode !== 'parts' ? roundTubeOverviewGeomOf(s, m.t) : s.view === 'structure' && rigidOutput && !specialtyOutput && s.rigidSheetMode !== 'board' ? rigidWrapGeomOf(s, m.t) : g;
+  const sw = statusG.sbb[2] - statusG.sbb[0], sh = statusG.sbb[3] - statusG.sbb[1];
+  const creaseSegs = creaseSegsOf(g);
+  const artwork=artworkStatusOf(s.layers);
+  const warnN = s.layers.filter(l=>l.visible!==false && l.opacity!==0).reduce((a, l) => a + warnsOf(l, creaseSegs, g.sbb).length, 0);
+  const workStatus = s.view==='output' ? '详见项目参数与导出检查'
+    : artwork.kind!=='artwork' ? artwork.label : warnN ? `图稿警示 ${warnN} 条` : '图稿基础检查通过';
+  const tabs = WORKSPACES;
+  const [panel,setPanel] = useState('');
+  useEffect(()=>setPanel(''),[s.view,project?.id]);
+
+  useEffect(() => {
+    if (!entryProject || entryLoaded.current) return;
+    let active = true;
+    const rawView = new URLSearchParams(location.search).get('view');
+    const requestedView = rawView === 'lab' ? 'three' : rawView;
+    const view = ['structure','design','material','three','review','output'].includes(requestedView) ? requestedView : 'design';
+    (async () => {
+      try {
+        const doc = await openProjectWithDraft(entryProject), loaded = await projectStateOf(doc, view);
+        if (!active) return;
+        entryLoaded.current = true;
+        // 素材解码完成并绑定保存身份后才进入工作台，避免初始空盒覆盖工程。
+        store.reset(loaded); setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
+      } catch (e) { if (active) { setPage('home'); reportProjectError(e); } }
+    })();
+    return () => { active = false; };
+  }, [entryProject]);
+
+  useEffect(() => {
+    if (DEMO_MODE || page === 'loading' || s.view === edition.workspace) return;
+    const url = new URL(location.href);
+    if (page === 'workspace' && project?.id) { url.searchParams.set('project', project.id); url.searchParams.set('view', s.view); }
+    else if (page === 'home') { url.searchParams.delete('project'); url.searchParams.delete('view'); }
+    history.replaceState(null, '', url);
+  }, [page, project?.id, s.view]);
+
+  const openSerial = useRef(0);
+  const saveSession = useRef(null);
+  const hotDraft = useRef();
+  const saveCurrent = () => saveSession.current?.commit() || Promise.resolve(null);
+  useEffect(() => {
+    if (DEMO_MODE || page !== 'workspace' || !project) return;
+    const session = createSaveSession({ getState: store.get, keyOf: projectContentKey, save: saveProject, meta: project,
+      resumeState: hotDraft.current,
+      onStatus: (status, error) => { setSaveState(status); if (error || status === '已保存') setSaveError(error); },
+      onSaved: doc => setProject(doc.meta), persistDraft, clearDraft });
+    hotDraft.current = undefined;
+    saveSession.current = session;
+    const unsubscribe = store.subscribe(session.changed);
+    const leaving = e => { if (!session.canSync()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', leaving);
+    return () => {
+      const unsaved = session.dispose();
+      if (import.meta.hot) hotDraft.current = unsaved;
+      unsubscribe();
+      window.removeEventListener('beforeunload', leaving);
+      if (saveSession.current === session) saveSession.current = null;
+    };
+  }, [page, project?.id]);
+  const exportCurrent = async () => {
+    const scope = project?.id || null, id = `export:${crypto.randomUUID()}`;
+    try { await downloadProject(store.get(), project); }
+    catch (error) { notifications.publish({ id, scope, kind: 'export.failed', message: error.message,
+      actions: [{ label: '知道了', run: () => notifications.resolve(id, scope) }] }); }
+  };
+  const recoveryActions = scope => [
+    { label: '保存副本', run: () => {
+      if (store.get().projectId !== scope) return;
+      return saveSession.current?.saveCopy(project.name + '（副本）', doc => {
+        notifications.resolve('save', scope);
+        store.set({ projectId: doc.meta.id, projectOriginal: doc });
+        setProject(doc.meta);
+      });
+    } },
+    { label: '下载当前工程', run: exportCurrent },
+  ];
+  const agentWorkspace = useAgentWorkspace({ enabled: !DEMO_MODE && !product.live, page, projectId: project?.id, projectName: project?.name, store, saveSession,
+    onConflict: message => notifications.publish({ id: 'save', scope: project.id, kind: 'sync.conflict', message, actions: recoveryActions(project.id) }),
+    onSynced: (result, show) => {
+      notifications.resolve('save', project.id);
+      notifications.publish({id:'synced',scope:project.id,kind:'sync.applied',
+        message: result ? project.name+' · '+result.revision.slice(0,8)+' · '+changeText(result.change) : '已接收外部保存版本',
+        actions:result?.change?[{label:'查看差异',run:show}]:[]});
     }
-  },[active,keep])
-  const g=useMemo(()=>geomOf(s,store.mat().t),[s.tpl,s.matId,s.L,s.W,s.H,s.glue,s.bleed,s.ovr,s.typeOvr])
-  const [,Left,Right,left,right]=views[view]
-  return <Suspense fallback={<div className="center">{t('Preparing studio…','正在准备影棚…')}</div>}>
-    <div className={'stage'+(focus?' focus':'')} hidden={view==='output'}>
-      {Left&&<Panel key={view+'-L'} side="left" label={left} open={drawer==='left'}><Left g={g}/></Panel>}
-      <div className="workspace">
-        {(active||keep)&&<div className="model" hidden={!active}><Model s={s} active={active}/></div>}
-        {['design','structure'].includes(view)&&<SheetCanvas g={g} view={view} onImageDrop={addImages}/>}
-        {drawer&&<button className="mobile scrim" aria-label={t('Close panel','收起面板')} onClick={()=>set({drawer:null})}/>}
-      </div>
-      {Right&&<Panel key={view+'-R'} side="right" label={right} open={drawer==='right'}><Right g={g}/></Panel>}
-    </div>
-    {view==='output'&&<Delivery/>}
-  </Suspense>
-}
+  });
+  useExportFiles(!DEMO_MODE, notificationScope);
+  useEffect(() => {
+    if (!project || page !== 'workspace') return;
+    const scope = project.id;
+    if (!saveError) { notifications.resolve('save', scope); return; }
+    notifications.publish({ id: 'save', scope, kind: 'save.failed', message: saveError,
+      actions: [{ label: '重试保存', run: saveCurrent }, ...recoveryActions(scope)] });
+  }, [saveError, project?.id, page, notifications]);
 
-function Editor(){
-  const s=useStore()
-  const [undo,redo]=store.histDepth()
-  const [,Left,,left,right]=views[s.view]
-  const layer=s.layers.find(l=>l.id===s.sel)
-  const picked=s.view==='three' && s.hit
-  const duplicate=layer&&s.layers.some(l=>l.id!==layer.id&&layerName(l)===layerName(layer))
-  const caption=layer&&(duplicate?'#'+typed(layer.id)+' ':'')+layerName(layer)
-  const target=layer&&[t('Edit','编辑'),caption,layer.panelId||t('Sheet','整版'),finish[layer.finish||'none']].join(' · ')
-  const editPicked=()=>{changeView('design');set({drawer:'right'});heartbeat()}
-  const backup=()=>download(pack(s))
-  const archive=t('Download project','下载工程')
-  const status=s.saveError?t('Not saved','未保存'):s.saving?t('Saving','保存中'):s.dirty?t('Edited','已修改'):
-    s.example?t('Sample · edit a copy','示例 · 编辑会创建副本'):
-    s.id?(__LOCAL__?t('Saved locally','本机已保存'):t('Saved in browser','浏览器已保存')):''
-  return <div className={s.focus?'editor reviewing':'editor'} inert={s.loading?'':undefined} aria-busy={!!s.loading}>
-    <header>
-      <Brand/>
-      <input className="name" maxLength={80} value={s.name} aria-label={t('Project name','工程名')} onChange={e=>set({name:e.target.value},'name')}/>
-      <nav>{Object.entries(views).map(([key,[name]])=><button key={key} aria-pressed={s.view===key} onClick={()=>{changeView(key);heartbeat()}}>{name}</button>)}</nav>
-      <div className="actions row">
-        <button aria-label={t('Undo','撤销')} title={t('Undo','撤销')} disabled={!undo} onClick={store.undo}>↶</button>
-        <button aria-label={t('Redo','重做')} title={t('Redo','重做')} disabled={!redo} onClick={store.redo}>↷</button>
-        <button className={s.bindingId?'bound':'soft'} onClick={()=>dialog('agent')}>{s.bindingId?'● ':''}Agent</button>
-        <button className="primary backup" onClick={backup} title={archive} aria-label={archive}>↓<span> .boxproj</span></button>
-        <button aria-label={t('Help','帮助')} onClick={()=>dialog('help')}>?</button>
-      </div>
-    </header>
-    {s.saveError&&<div className="problem" role="alert">{s.saveError} <button onClick={attempt(()=>save())}>{t('Retry','重试')}</button>
-      <button onClick={attempt(()=>save(true))}>{t('Save copy','另存副本')}</button><button onClick={backup}>{archive}</button>
-      <button onClick={()=>{if(confirm(t('Discard unsaved changes and return home?','放弃未保存的改动并回到首页？'))){store.set({dirty:false});navigate()}}}>{t('Discard','放弃改动')}</button></div>}
-    {s.conflict&&!s.saveError&&<div className="problem">{t('Newer revision available. Save a copy or reopen.','有更新版本，请另存副本或重开。')}</div>}
-    <Stage/>
-    <footer>
-      {Left&&<button className="mobile" aria-controls="panel-left" aria-expanded={s.drawer==='left'} onClick={()=>set({drawer:'left'})}>{left}</button>}
-      <span className="wide">{title(s.tpl)} · {s.L} × {s.W} × {s.H} mm</span>
-      {layer&&<span className="wide selection">{layer.panelId||t('Sheet','整版')} / {caption}</span>}
-      <span className="mobile selection" aria-live="polite">
-        {layer&&(s.view==='three'||s.view==='design')
-          ? <button title={target} aria-label={target} onClick={editPicked}><span>{caption}</span> ↗</button>
-          : picked?.panelId}
-      </span>
-      <span className="spacer"/>
-      {s.change&&<button className="edit-summary" onClick={()=>dialog('agent')}>{t('Agent edit','Agent 改稿')}</button>}
-      <span className="save-state" title={s.revision}>{status} <span>{s.revision?.slice(0,8)}</span></span>
-      <button className="wide" onClick={attempt(()=>save(!!s.id))}>{t('Save copy','另存副本')}</button>
-      {s.id&&<button className="wide" onClick={()=>navigate({id:s.id,previous:true})}>{t('Previous as copy','上版副本')}</button>}
-      {Left&&<button className="mobile" aria-controls="panel-right" aria-expanded={s.drawer==='right'} onClick={()=>set({drawer:'right'})}>{right}</button>}
-    </footer>
-  </div>
-}
-export function App(){
-  const s=useStore()
-  useEffect(()=>{
-    document.addEventListener('keydown',Hotkeys)
-    return ()=>document.removeEventListener('keydown',Hotkeys)
-  },[])
-  useEffect(()=>{document.title=(s.name?s.name+' · ':'')+'OpenBox3D · Made by SUVA'},[s.name])
-  return <>{s.view==='home'?<Home/>:<Editor key={s.instance}/>}<Notice/><Dialogs/>{s.loading&&<div className="busy" role="status">{t('Opening…','正在打开…')}</div>}</>
+  const createProject = async (tplId=primaryTemplate, name, {box}={}) => {
+    const entry = boxCatalogEntryOf(tplId);
+    if (entry?.availability !== 'available') return;
+    const serial = ++openSerial.current;
+    store.reset({ ...(box || initialBox(tplId)), view:'structure', foldFromQuery:false, sel:null, selSeg:null, editMode:false, uiCrop:false });
+    if (DEMO_MODE) {
+      setProject({ ...DEMO_PROJECT, name: `${entry.name}演示` }); setSaveState('演示版'); setPage('workspace');
+      return;
+    }
+    const stamp = new Date().toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' });
+    try {
+      const doc = await saveProject(store.get(), { name: name || `${entry.name} ${stamp}` });
+      if (serial !== openSerial.current) return;
+      store.set({ projectId: doc.meta.id, projectOriginal: doc });
+      setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
+    } catch (e) { reportProjectError(e); }
+  };
+  const openProject = async id => {
+    const serial = ++openSerial.current;
+    try {
+      const doc = await openProjectWithDraft(id), loaded = await projectStateOf(doc, matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design');
+      if(serial !== openSerial.current) return;
+      store.reset(loaded);
+      setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
+    } catch (e) { reportProjectError(e); }
+  };
+  const importProject = async (read = chooseProjectFile, view) => {
+    const serial = ++openSerial.current;
+    try {
+      const doc = await read();
+      if (!doc || serial !== openSerial.current) return;
+      const loaded = await projectStateOf(doc, view || (matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design'));
+      if (serial !== openSerial.current) return;
+      store.reset(loaded);
+      if (DEMO_MODE) {
+        setProject({ ...DEMO_PROJECT, name: `${doc.meta.name}（演示）` }); setSaveState('仅本次打开'); setPage('workspace');
+        return;
+      }
+      const saved = await saveProject(store.get(), { name: doc.meta.name });
+      if (serial !== openSerial.current) return;
+      store.set({ projectId: saved.meta.id, projectOriginal: saved });
+      setProject(saved.meta); setSaveState('已导入'); setPage('workspace');
+    } catch (e) { reportProjectError(e); }
+  };
+  const dirty = saveSession.current?.dirty() || saveState==='保存中…';
+  const backHome = async () => {
+    // Reading a clean project must not invalidate pending plans or signed revisions.
+    if (!DEMO_MODE && project && !saveSession.current?.canSync() && !(await saveCurrent())) return;
+    setPage('home');
+  };
+
+  if (page === 'loading') return <div className="loading-screen" role="status"><img src={product.logo} alt="" /><h1>盒子工作台</h1><p>正在打开工程与图层…</p></div>;
+  if (s.view === edition.workspace && edition.Workspace) return <edition.Workspace />;
+  if (page === 'home') return <ProjectHome codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={importProject} />;
+
+  return (
+    <div className="workspace">
+      <header className="workspace-header">
+        <div className="workspace-brand"><img src={product.logo} alt="" /><span className="product-mark">SUVA / {product.mark}</span></div>
+        <button className="button" onClick={backHome}><IconHome size={16} />项目</button>
+        <nav className="segmented" aria-label="工作区">{tabs.map(([id, label]) => <button key={id} aria-pressed={s.view === id || (id === 'three' && s.view === 'material')} onClick={() => store.set({ view: id, ...(id === 'three' ? { check: 'art' } : {}) })}>{label}</button>)}</nav>
+        <div className="workspace-document"><strong title={project?.name}>{project?.name || '未保存设计'}</strong><span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{saveState}</span></div>
+        <div className="workspace-actions"><ThemeSwitch/><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection key={project?.id} workspace={agentWorkspace} projectId={project?.id} />}<button className="button" aria-label="保存" disabled={!project} onClick={saveCurrent}><IconDeviceFloppy size={16} /><span>保存</span></button><button className="button" aria-label="工程文件" disabled={!project} onClick={exportCurrent}><IconDownload size={16} /><span>工程文件</span></button></div>
+      </header>
+      <PanelSwitch view={s.view} panel={panel} setPanel={setPanel}/>
+      <div className="workspace-content" data-view={s.view} data-panel={panel}><Suspense fallback={s.view === 'three' || s.view === 'material' || s.view === 'review' ? <div className="preview-startup"><PreviewLoading /></div> : <p className="notice">正在加载工作区…</p>}>
+        {s.view === 'structure' && <StructureView />}
+        {s.view === 'design' && <DesignView present={agentWorkspace.present} dirty={dirty} />}
+        {(s.view === 'three' || s.view === 'material' || s.view === 'review') && <ThreeView present={agentWorkspace.present} previewSlot={previewSlot} key={notificationScope}/>}
+        {s.view === 'output' && <OutputView dirty={dirty} />}
+      </Suspense></div>
+
+      <footer className="workspace-status"><span>{tplName} · {m.name} · {fmt(sw)} × {fmt(sh)} mm</span><span>{workStatus} · 制造待核型</span></footer>
+      {edition.Notice && <edition.Notice />}
+    </div>
+  );
 }

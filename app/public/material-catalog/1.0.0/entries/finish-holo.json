@@ -1,0 +1,90 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-holo",
+    "revision": 1,
+    "name": "镭射",
+    "category": "holo",
+    "parameters": {
+      "holoColor3d": "#edf1f6",
+      "holoRoughness3d": 0.15,
+      "holoMetalness3d": 0.8470588235294118,
+      "holoStrength3d": 0.9,
+      "holoSpan3d": 0.5,
+      "holoRainbow3d": 0
+    },
+    "description": "随观察角度呈现虹彩。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "holo",
+    "channels": [
+      "color",
+      "metal",
+      "rough",
+      "iridescence"
+    ],
+    "operations": [
+      {
+        "type": "holographic-foil",
+        "instruction": "独立全息箔区域；确认全息图案、方向、箔材与套准。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "not-reviewed",
+    "sources": []
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "holo",
+      "name": "镭射",
+      "channels": [
+        "color",
+        "metal",
+        "rough",
+        "iridescence"
+      ],
+      "note": "随观察角度呈现虹彩。"
+    }
+  }
+}

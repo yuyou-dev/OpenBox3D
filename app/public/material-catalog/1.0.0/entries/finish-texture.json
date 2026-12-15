@@ -1,0 +1,91 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-texture",
+    "revision": 1,
+    "name": "压纹纹理",
+    "category": "texture",
+    "parameters": {
+      "texPattern3d": "linen",
+      "texDepth3d": 0.06,
+      "texScale3d": 3
+    },
+    "description": "莱妮纹 / 皮纹 / 拉丝等整版或局部纹理。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "texture",
+    "channels": [
+      "relief"
+    ],
+    "operations": [
+      {
+        "type": "patterned-embossing",
+        "instruction": "独立纹理/模具图稿，标注纹理周期、方向和预览深度；以纸张和模具试样确认。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "documented-family",
+    "sources": [
+      {
+        "id": "gmund-blind-embossing",
+        "publisher": "Gmund",
+        "title": "Blind embossing",
+        "url": "https://www.gmund.com/en_int/printing-techniques/blind-embossing/",
+        "scope": "纸张可通过模具加压产生凸起或凹陷；不证明本预设深度、纸种与设备组合已验证。",
+        "accessedOn": "2026-09-29",
+        "kind": "manufacturer-documentation"
+      }
+    ]
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "texture",
+      "name": "压纹纹理",
+      "channels": [
+        "relief"
+      ],
+      "note": "莱妮纹 / 皮纹 / 拉丝等整版或局部纹理。"
+    }
+  }
+}

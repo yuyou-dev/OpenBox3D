@@ -1,0 +1,96 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-thermal",
+    "revision": 1,
+    "name": "温变油墨",
+    "category": "thermal",
+    "parameters": {
+      "thermColdColor3d": "#2b4fd8",
+      "thermHotColor3d": "#e8f0ff",
+      "thermState3d": 0
+    },
+    "description": "thermState3d 在冷色与热色之间切换预览。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "thermal",
+    "channels": [
+      "color"
+    ],
+    "operations": [
+      {
+        "type": "thermochromic-ink",
+        "instruction": "独立温变油墨色版；确认触发温区、可逆性、耐光和冷/热态实物色样。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      },
+      {
+        "code": "thermal-state-not-temperature",
+        "severity": "warning",
+        "message": "thermState3d 是 0–1 视觉状态，不是摄氏温度。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "documented-family",
+    "sources": [
+      {
+        "id": "matsui-chromicolor",
+        "publisher": "Matsui International",
+        "title": "Thermochromic Chromicolor inks",
+        "url": "https://www.matsui-color.com/thermochromic/",
+        "scope": "温变颜料、水性油墨与凹印油墨具有温区及冷/热态特性；本预设两种 RGB 颜色及连续插值不是油墨配方或温度标定。",
+        "accessedOn": "2026-09-29",
+        "kind": "manufacturer-documentation"
+      }
+    ]
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "thermal",
+      "name": "温变油墨",
+      "channels": [
+        "color"
+      ],
+      "note": "thermState3d 在冷色与热色之间切换预览。"
+    }
+  }
+}

@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-bag-rope",
+  "version": "1.0.0",
+  "parameters": [
+    {
+      "id": "L",
+      "kind": "number",
+      "unit": "mm",
+      "label": "主面宽 L",
+      "meaning": "袋身主面两条纵向压线中心距，不保证净内宽",
+      "minimum": 100,
+      "maximum": 600,
+      "default": 220,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "W",
+      "kind": "number",
+      "unit": "mm",
+      "label": "侧褶展开宽 W",
+      "meaning": "一侧两半侧褶的总展开宽；每半侧褶 W/2",
+      "minimum": 40,
+      "maximum": 240,
+      "default": 80,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "H",
+      "kind": "number",
+      "unit": "mm",
+      "label": "袋身高 H",
+      "meaning": "袋口折线至下部主横折线之间的距离，不含 F/F1",
+      "minimum": 100,
+      "maximum": 650,
+      "default": 280,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "glue",
+      "kind": "number",
+      "unit": "mm",
+      "label": "纵向糊口 G",
+      "meaning": "展开左侧筒身接头宽；不是胶水涂布宽度",
+      "minimum": 12,
+      "maximum": 40,
+      "default": 20,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "topTurnInDepth",
+      "kind": "number",
+      "unit": "mm",
+      "label": "上折边 F",
+      "meaning": "袋口向内翻折的加固边深度",
+      "minimum": 20,
+      "maximum": 100,
+      "default": 40,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "bottomFoldDepth",
+      "kind": "number",
+      "unit": "mm",
+      "label": "下折边 F1",
+      "meaning": "下部主横折线以下的底糊区域；斜压线另向袋身延伸 W/2",
+      "minimum": 25,
+      "maximum": 180,
+      "default": 60,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "sideSeamTopChamfer",
+      "kind": "number",
+      "unit": "mm",
+      "label": "糊口端部退让",
+      "meaning": "糊口游离边在上下端各退让的纵向距离，不是角度",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 5,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "holePitch",
+      "kind": "number",
+      "unit": "mm",
+      "label": "双孔中心距",
+      "meaning": "每个长主面两孔中心的横向距离",
+      "minimum": 30,
+      "maximum": 400,
+      "default": 110,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "holeTopInset",
+      "kind": "number",
+      "unit": "mm",
+      "label": "孔中心距袋口",
+      "meaning": "袋口折线往袋身方向至孔中心；折口孔关于袋口折线镜像",
+      "minimum": 8,
+      "maximum": 70,
+      "default": 20,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "holeDiameter",
+      "kind": "number",
+      "unit": "mm",
+      "label": "穿绳孔直径",
+      "meaning": "真圆贯穿孔直径，不沿用参考图含混的 R",
+      "minimum": 3,
+      "maximum": 14,
+      "default": 6,
+      "step": 0.5,
+      "role": "manufacturing"
+    },
+    {
+      "id": "ropeDiameter",
+      "kind": "number",
+      "unit": "mm",
+      "label": "提绳直径",
+      "meaning": "仅用于预览；未包含绳结、鸡眼和下料补偿",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 3,
+      "step": 0.5,
+      "role": "manufacturing"
+    },
+    {
+      "id": "ropeRise",
+      "kind": "number",
+      "unit": "mm",
+      "label": "提绳露出高",
+      "meaning": "预览最高点高出袋口的高度，不是下料绳长",
+      "minimum": 25,
+      "maximum": 180,
+      "default": 80,
+      "step": 1,
+      "role": "manufacturing"
+    }
+  ],
+  "derived": [
+    {
+      "id": "halfGusset",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "W"
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bodyHeight",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "topTurnInDepth"
+              },
+              {
+                "ref": "H"
+              }
+            ]
+          },
+          {
+            "ref": "bottomFoldDepth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sheetWidth",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "glue"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  },
+                  {
+                    "ref": "L"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "value": 2,
+                "unit": "1"
+              },
+              {
+                "ref": "W"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "holeRadius",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "holeDiameter"
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leftHoleX",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "ref": "holePitch"
+              }
+            ]
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rightHoleX",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "ref": "holePitch"
+              }
+            ]
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "turnHoleY",
+      "unit": "mm",
+      "expression": {
+        "op": "sub",
+        "args": [
+          {
+            "ref": "topTurnInDepth"
+          },
+          {
+            "ref": "holeTopInset"
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "bottom-diagonal-room",
+      "expression": {
+        "op": "gte",
+        "args": [
+          {
+            "ref": "L"
+          },
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "W"
+              },
+              {
+                "value": 20,
+                "unit": "mm"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "主面宽须至少比侧褶宽大 20 mm，以保留底糊斜折区"
+    },
+    {
+      "id": "bottom-overlap",
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "gt",
+            "args": [
+              {
+                "ref": "bottomFoldDepth"
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "ref": "halfGusset"
+                  },
+                  {
+                    "value": 5,
+                    "unit": "mm"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "lte",
+            "args": [
+              {
+                "ref": "bottomFoldDepth"
+              },
+              {
+                "ref": "W"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "下折边须大于 W/2 + 5 mm 且不大于 W，保证底糊搭接而不越过对侧"
+    },
+    {
+      "id": "top-bottom-zone-clearance",
+      "expression": {
+        "op": "lt",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "ref": "topTurnInDepth"
+                  },
+                  {
+                    "ref": "halfGusset"
+                  }
+                ]
+              },
+              {
+                "value": 10,
+                "unit": "mm"
+              }
+            ]
+          },
+          {
+            "ref": "H"
+          }
+        ]
+      },
+      "message": "袋身高度不足以分开袋口加固区和底糊斜折区"
+    },
+    {
+      "id": "hole-turn-bridge",
+      "expression": {
+        "op": "gte",
+        "args": [
+          {
+            "op": "min",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "holeTopInset"
+                  },
+                  {
+                    "ref": "holeRadius"
+                  }
+                ]
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "turnHoleY"
+                  },
+                  {
+                    "ref": "holeRadius"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": 5,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "孔与袋口折线、折口切边须各保留至少 5 mm 料桥"
+    },
+    {
+      "id": "hole-side-bridge",
+      "expression": {
+        "op": "and",
+        "args": [
+          {
+            "op": "gte",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "leftHoleX"
+                  },
+                  {
+                    "ref": "holeRadius"
+                  }
+                ]
+              },
+              {
+                "value": 8,
+                "unit": "mm"
+              }
+            ]
+          },
+          {
+            "op": "gte",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "ref": "holePitch"
+                  },
+                  {
+                    "ref": "holeDiameter"
+                  }
+                ]
+              },
+              {
+                "value": 8,
+                "unit": "mm"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "孔到主面侧压线及孔间须至少保留 8 mm 料桥"
+    },
+    {
+      "id": "rope-fit",
+      "expression": {
+        "op": "gte",
+        "args": [
+          {
+            "ref": "holeDiameter"
+          },
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "ropeDiameter"
+              },
+              {
+                "value": 1,
+                "unit": "mm"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "穿绳孔直径须比提绳预览直径至少大 1 mm"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 // 设计容器：面板命中、旧图层归属、参数变化重映射。容器几何始终来自 geomOf。
 import { bboxOf } from './layers.js';
 
-export const bboxOfPts = pts => pts.reduce((b, p) => [
-  Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])
-], [Infinity, Infinity, -Infinity, -Infinity]);
+import { bboxOfPts } from './panelSpace.js';
+import { placeLayer } from './panelPlacement.js';
+export { bboxOfPts } from './panelSpace.js';
 
 export function pointInPolygon(pt, pts) {
   let inside = false;
@@ -18,6 +18,7 @@ export function pointInPolygon(pt, pts) {
 export const heroContainerOf = g => (g.panels || []).find(p => p.role === 'hero' && p.surface === 'outside') || null;
 export const containerById = (g, id) => id == null ? null : (g.panels || []).find(p => p.panelId === id) || null;
 export const clipPtsOf = (panels, layer) => {
+  if (layer?.scope === 'sheet') return null;
   const panel = layer && layer.panelId != null ? (panels || []).find(p => p.panelId === layer.panelId) : null;
   return panel ? panel.pts : null;
 };
@@ -31,6 +32,8 @@ export function containerAt(g, pt) {
 }
 
 export function containerOfLayer(g, layer) {
+  // 明确标记的整版图层跨面连续；不按中心点猜成某一个盒面。
+  if (layer.scope === 'sheet') return null;
   const bound = containerById(g, layer.panelId);
   if (bound) return bound;
   const b = bboxOf(layer), hit = containerAt(g, [b[0] + b[2] / 2, b[1] + b[3] / 2]);
@@ -47,44 +50,35 @@ export const bindLayersToContainers = (layers, g) => layers.map(l => bindLayerTo
 const round = v => Math.round(v * 1000) / 1000;
 const panelBox = panel => bboxOfPts(panel.pts);
 
-// Use only defined image and shape bounds. Font metrics can depend on the viewer.
-export function outsideFace(layer, panel) {
-  if (!panel || layer.panelId == null || layer.kind === 'text') return false;
-  const [x, y, w, h] = bboxOf(layer), [left, top, right, bottom] = panelBox(panel);
-  const r = (layer.rot || 0) * Math.PI / 180;
-  const c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
-  const dx = (w * c + h * s) / 2, dy = (w * s + h * c) / 2;
-  const u = x + w / 2, v = y + h / 2;
-  return u + dx <= left || u - dx >= right || v + dy <= top || v - dy >= bottom;
-}
-
 // 保留图层在旧容器内的相对中心；尺寸统一缩放，避免盒型参数变化时破坏宽高比。
 export function reflowLayersToContainers(layers, oldG, nextG) {
   const nextHero = heroContainerOf(nextG);
   return layers.map(raw => {
-    if (raw.panelId == null) return raw;
+    if (raw.locked) {
+      if (raw.scope!=='sheet' && raw.panelId!=null && !containerById(nextG,raw.panelId))
+        throw Error(`锁定图层 ${raw.id} 的面 ${raw.panelId} 在新结构中不存在，请先解锁并转移`);
+      return raw;
+    }
+    if(raw.placement) return placeLayer(raw,nextG);
     const layer = bindLayerToContainer(raw, oldG);
     const from = containerOfLayer(oldG, layer);
     const to = containerById(nextG, from && from.panelId) || nextHero;
     if (!from || !to) return layer;
     const a = panelBox(from), b = panelBox(to);
-    if (from.panelId === to.panelId && a.every((v, i) => v === b[i])) return raw;
-    // A sparse legacy layer has no reliable center. Keep missing fields and do not create artwork.
-    const fields = layer.kind === 'text' ? [layer.size] : [layer.w, layer.h];
-    if (![layer.x, layer.y, ...fields].every(Number.isFinite)) return { ...layer, panelId: to.panelId };
+    if (from.panelId===to.panelId && a.every((v,i)=>v===b[i])) return raw;
     const aw = Math.max(1e-6, a[2] - a[0]), ah = Math.max(1e-6, a[3] - a[1]);
     const bw = Math.max(1e-6, b[2] - b[0]), bh = Math.max(1e-6, b[3] - b[1]);
     const lb = bboxOf(layer), nx = (lb[0] + lb[2] / 2 - a[0]) / aw, ny = (lb[1] + lb[3] / 2 - a[1]) / ah;
     const cx = b[0] + nx * bw, cy = b[1] + ny * bh, scale = Math.min(bw / aw, bh / ah);
-    const resize = value => scale === 1 ? value : round(value * scale);
     if (layer.kind === 'text') {
-      const size = resize(layer.size);
+      const size = (layer.size ?? 5) * scale;
       return {
         ...layer, panelId: to.panelId, x: round(cx),
-        y: round(cy + size * 0.345), size, heroPreset: undefined
+        y: round(cy + size * 0.345),
+        size: size === 0 ? 0 : round(Math.max(1.5, size)), heroPreset: undefined
       };
     }
-    const w = resize(layer.w), h = resize(layer.h);
-    return { ...layer, panelId: to.panelId, x: round(cx - w / 2), y: round(cy - h / 2), w, h, heroPreset: undefined };
+    const w = layer.w * scale, h = layer.h * scale;
+    return { ...layer, panelId: to.panelId, x: round(cx - w / 2), y: round(cy - h / 2), w: round(w), h: round(h), heroPreset: undefined };
   });
 }

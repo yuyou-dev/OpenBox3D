@@ -11,20 +11,21 @@
       "maps": {
         "diff": {
           "file": "beige_wall_001_diff_1k.jpg",
-          "bytes": 32282,
-          "md5": "118b996c1a3081b0d01744a7014f2e35",
+          "bytes": 32896,
+          "md5": "91d8b394450ff125b4d673eae5b8b6ec",
           "sourceMd5": "a99610d7d72ec6fb20ae991ad69b3eb7"
         },
         "nor_gl": {
           "file": "beige_wall_001_nor_gl_1k.jpg",
-          "bytes": 152756,
-          "md5": "13d6195dff9e69e8b7f9243fd4c22f5e",
+          "bytes": 153370,
+          "md5": "e6119589de1d9e36aaefe3d88401527c",
           "sourceMd5": "2f5fc5b63c425b359089468f4d719ef5"
         },
         "arm": {
           "file": "beige_wall_001_arm_1k.jpg",
-          "bytes": 87358,
-          "md5": "665a2f0a2669e423ecdab3719a396739"
+          "bytes": 87262,
+          "md5": "d76c0b54b4c61cb594fee72e33c794da",
+          "sourceMd5": "665a2f0a2669e423ecdab3719a396739"
         }
       }
     },
@@ -35,19 +36,21 @@
       "maps": {
         "diff": {
           "file": "checkered_pavement_tiles_diff_1k.jpg",
-          "bytes": 630470,
-          "md5": "1832ece8bbb4f9a9f5223799bc76be50",
+          "bytes": 631084,
+          "md5": "ed352bede9e10f5d46013954e87b4edc",
           "sourceMd5": "2cbdcaa72c9ea6311961b6d8b9c5b50a"
         },
         "nor_gl": {
           "file": "checkered_pavement_tiles_nor_gl_1k.jpg",
-          "bytes": 276757,
-          "md5": "b577b48ff54bbe646cc0cdf432d36f8e"
+          "bytes": 276693,
+          "md5": "1840a3e11b5bfa46077522856b22e3c6",
+          "sourceMd5": "b577b48ff54bbe646cc0cdf432d36f8e"
         },
         "arm": {
           "file": "checkered_pavement_tiles_arm_1k.jpg",
-          "bytes": 543257,
-          "md5": "d89e0ec6f19b93f1dfcd58152f346ff7"
+          "bytes": 543161,
+          "md5": "16c4df9f1fc513fa77612431935c54b9",
+          "sourceMd5": "d89e0ec6f19b93f1dfcd58152f346ff7"
         }
       }
     },
@@ -58,19 +61,21 @@
       "maps": {
         "diff": {
           "file": "wood_table_001_diff_1k.jpg",
-          "bytes": 215573,
-          "md5": "56652a7339b16a76afad20d3585f66ea"
+          "bytes": 215509,
+          "md5": "59056e40533f8ba01d245087994142b8",
+          "sourceMd5": "56652a7339b16a76afad20d3585f66ea"
         },
         "nor_gl": {
           "file": "wood_table_001_nor_gl_1k.jpg",
-          "bytes": 51165,
-          "md5": "7a5fa34c259c497acd160522e9bf6993",
+          "bytes": 51779,
+          "md5": "f8c2d3a20422b9e2d5f092b49c2e1e4f",
           "sourceMd5": "6360e09967add8baecaa5ecc55fb5e03"
         },
         "arm": {
           "file": "wood_table_001_arm_1k.jpg",
-          "bytes": 214520,
-          "md5": "b39a1587c9b99e3104baedae8d5dfa48"
+          "bytes": 214424,
+          "md5": "ef36bc750c49e7b95e202753cb23dbe6",
+          "sourceMd5": "b39a1587c9b99e3104baedae8d5dfa48"
         }
       }
     },
@@ -93,8 +98,9 @@
         },
         "arm": {
           "file": "crepe_satin_arm_1k.jpg",
-          "bytes": 885141,
-          "md5": "24dd6dcd2066040d516d0282f3261d72"
+          "bytes": 884979,
+          "md5": "03a865c3c0e6f63c28d621db6f790dcd",
+          "sourceMd5": "24dd6dcd2066040d516d0282f3261d72"
         }
       }
     },
@@ -105,20 +111,21 @@
       "maps": {
         "diff": {
           "file": "painted_plaster_wall_diff_1k.jpg",
-          "bytes": 685898,
-          "md5": "c7562ea38407c97a262fdab6ca340f74",
+          "bytes": 686512,
+          "md5": "91f2d26a38563e071e4cfa24fcd5248f",
           "sourceMd5": "15ba8c1f63a5ab412b1eabe31728540a"
         },
         "nor_gl": {
           "file": "painted_plaster_wall_nor_gl_1k.jpg",
-          "bytes": 899633,
-          "md5": "e420f445624ab6b1d509ea5979e9ebff",
+          "bytes": 900247,
+          "md5": "6d473a02de8a590ff2e133ff1d8f8db6",
           "sourceMd5": "43fff290583dbdfc9bfa088a2750e840"
         },
         "arm": {
           "file": "painted_plaster_wall_arm_1k.jpg",
-          "bytes": 511105,
-          "md5": "a4c1ff7470669daec9e274d915471246"
+          "bytes": 511009,
+          "md5": "6bc5028fe935e5713512214e2d9feefd",
+          "sourceMd5": "a4c1ff7470669daec9e274d915471246"
         }
       }
     },
@@ -129,20 +136,21 @@
       "maps": {
         "diff": {
           "file": "climbing_wall_base_diff_1k.jpg",
-          "bytes": 386422,
-          "md5": "0f7b1663f37b62d55786f79ca5aa684b",
+          "bytes": 387036,
+          "md5": "fc900ef2a650fd0051b0eca98d2f1c81",
           "sourceMd5": "6098b0fa8db763137a39e730b264f96c"
         },
         "nor_gl": {
           "file": "climbing_wall_base_nor_gl_1k.jpg",
-          "bytes": 713796,
-          "md5": "c9d37a451d314100d6bb09685b08f3b4",
+          "bytes": 714410,
+          "md5": "a5aaf36f795bdb2e9477343c92e671a9",
           "sourceMd5": "4892e5b46d437713245aae896e00083a"
         },
         "arm": {
           "file": "climbing_wall_base_arm_1k.jpg",
-          "bytes": 437770,
-          "md5": "7081902cd329ea67113dc555e5812139"
+          "bytes": 437608,
+          "md5": "31c57c4205d119bc7400233754d3549c",
+          "sourceMd5": "7081902cd329ea67113dc555e5812139"
         }
       }
     },
@@ -165,8 +173,9 @@
         },
         "arm": {
           "file": "stretch_poplin_arm_1k.jpg",
-          "bytes": 736391,
-          "md5": "36128ff8195846a6337bb1a13ba18d73"
+          "bytes": 736229,
+          "md5": "f8da06529ed19f84f50d9bbeb231d771",
+          "sourceMd5": "36128ff8195846a6337bb1a13ba18d73"
         }
       }
     }

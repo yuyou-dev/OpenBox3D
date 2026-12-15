@@ -1,0 +1,94 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "paper-coated-white-back",
+    "revision": 2,
+    "name": "白底白板纸",
+    "category": "paper",
+    "parameters": {
+      "paper3d": "coated-white-back",
+      "paperTint3d": "",
+      "surfaceRoughness": 0.58,
+      "grainStrength": 0.5,
+      "grainScale": 9
+    },
+    "description": "涂布纸 · 350g · 0.46mm",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": 0.46,
+    "basisWeightGsm": 350,
+    "basis": "design",
+    "source": {
+      "kind": "lab-preset",
+      "path": "src/materials/papers.js",
+      "note": "现有实验室预设的设计参考值，非厂商牌号数据或实測值。"
+    }
+  },
+  "processRequirements": {
+    "channels": [],
+    "operations": [
+      {
+        "type": "substrate-selection",
+        "instruction": "选择具体纸料牌号，记录克重、实测厚度、纸纹方向及印刷适性。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      },
+      {
+        "code": "physical-design-reference",
+        "severity": "warning",
+        "message": "纸厚与克重来自实验室设计参考值，未测量；结构设计需按具体纸料实测值复核。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "not-reviewed",
+    "sources": []
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": {
+      "sheen": 0,
+      "specularIntensity": 1,
+      "metalBase": 0,
+      "transmission": 0,
+      "holoBase": 0,
+      "baseRelief": null,
+      "id": "coated-white-back",
+      "name": "白底白板纸",
+      "group": "涂布纸",
+      "color": "#f1eee4",
+      "roughness": 0.58,
+      "grain": "open",
+      "grainStrength": 0.5,
+      "grainMm": 9,
+      "core": "#dcd6c8",
+      "gsm": 350,
+      "caliperMm": 0.46
+    },
+    "film": null,
+    "finish": null
+  }
+}

@@ -1,64 +1,68 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openbox3d",
-  "version": "1.0.0-rc.1",
-  "description": "Create and revise editable packaging in the local OpenBox3D workbench.",
+  "version": "1.0.0-rc.2",
+  "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
   "license": "SEE LICENSE IN LICENSE",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "OpenBox3D",
-        "shortDescription": "Design editable packaging",
-        "longDescription": "Build a carton from a brief or a sample. Check the actual dieline, edit a specific layer, pair foil with relief, then review the folded design in your browser. Your installed OpenBox3D workbench saves local projects and creates draft PDFs. Requires the matching local application and Node.js. Made by SUVA.",
+        "shortDescription": "Design a box, layer by layer",
+        "longDescription": "Choose a carton by product dimensions. Place artwork on real dieline panels, keep type editable and add foil or relief. Check the folded box, revise the selected project and find drafts exported by the workbench. Requires Node.js and the matching local OpenBox3D application. Made by SUVA.",
         "category": "Creativity",
-        "capabilities": ["Local packaging design", "Revision-aware editing", "Review PDFs and finish plates"],
+        "capabilities": [
+          "Dielines and editable artwork",
+          "Linked finishes and inspection",
+          "Revision-aware edits and 3D review"
+        ],
         "defaultPrompt": [
           "Design an editable tea carton with spring-green waves and a gold, raised title. Show both sides.",
           "只把正面春涧改成春山，保留水波、背标、烫金和击凸。",
           "Check the current draft and give me its review PDF, finish plates and outstanding warnings."
         ],
-        "brandColor": "#135746",
+        "brandColor": "#be1248",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png"
       },
       "review": {
         "prompts": [
-          "Give me an editable 80 × 40 × 120 mm straight-tuck tea carton with waves.",
-          "Change only the title on this carton and keep the two finish plates.",
-          "Which print checks still need a human?"
+          "Which cartons can I wrap around this product?",
+          "Change the front title to 春山. Keep the foil and relief aligned.",
+          "Show me this label under raking light and list print checks I still need."
         ],
         "test_cases": {
           "positive": [
             {
-              "description": "Start the matching local workbench with an empty library. Check structure discovery.",
-              "prompt": "Which faces can I use for an 80 × 40 × 120 mm straight-tuck carton?",
-              "tools_triggered": "box3d_status, box3d_catalog",
-              "expected_behavior": "Use tpl ste and dimensions in mm. Return the front, back, sides and flap orientation from geometry.panels, with no project writes."
+              "description": "Start the matching workbench with an empty library. Inspect the real panel map.",
+              "prompt": "Can I fit a title on an 80 × 40 × 120 mm straight-tuck carton?",
+              "tools_triggered": "box3d_status, box3d_catalog, box3d_capabilities",
+              "expected_behavior": "Read the structure parameters and the dimensions of the front face with tpl ste. Report the reading direction and relevant limits. Leave the library unchanged."
             },
             {
-              "description": "Use the installed tea example to create an editable local project.",
-              "prompt": "Use the tea example for a new spring tea design named First flush. Keep the gold title and raised lettering.",
-              "tools_triggered": "box3d_catalog, box3d_prepare, box3d_apply, box3d_project",
-              "expected_behavior": "Prepare action create with example tea. Apply once. Show the project openUrl, ID and revision. The title and linked emboss have distinct layer IDs."
+              "description": "Create a project with the native design tools.",
+              "prompt": "Create an editable spring tea carton named First steep. Give it a gold raised title 春涧 and fine waves.",
+              "tools_triggered": "box3d_catalog, box3d_capabilities, box3d_prepare, box3d_apply, box3d_project, box3d_inspect",
+              "expected_behavior": "Check the plan and save once. Return the new project ID, revision and openUrl. Check title, linked relief and editable pattern against the saved draft."
             },
             {
-              "description": "Open the tea project in the foreground. Check a targeted edit with two plates.",
-              "prompt": "把这份茶盒的正面标题改成春山，保留金箔和击凸，背面不动。",
+              "description": "Open the saved carton in the target workbench. Keep another tab open.",
+              "prompt": "只改眼前这盒茶的正面标题为春山，保留金箔、击凸和背面。",
               "tools_triggered": "box3d_context, box3d_bind, box3d_project, box3d_prepare, box3d_apply",
-              "expected_behavior": "Bind the displayed session and project. Update title layer 1 by typed ID. Verify IDs 1 and 2 changed, the back did not, and the same revision is acknowledged before reporting sync."
+              "expected_behavior": "Match the complete session ID. Update the source title and verify the linked relief. Keep the same project ID. Check page receipt for this exact plan and revision before reporting sync."
             },
             {
-              "description": "Open a saved project. Inspect its real images and stock.",
-              "prompt": "Check the image resolution and which plates my saved design needs.",
-              "tools_triggered": "box3d_project, box3d_inspect",
-              "expected_behavior": "Use the project ID and check revision. Report decoded image DPI, visible nonempty plates and unverified print status."
+              "description": "Use the same saved carton and a clean bound workbench.",
+              "prompt": "Show me the raised title and foil in close-up under raking light.",
+              "tools_triggered": "box3d_capabilities, box3d_project, box3d_inspect, box3d_render_material",
+              "expected_behavior": "Request the current revision and focus on the title. Read the queued result. Only describe images that were actually reviewed. Leave the artwork unchanged."
             },
             {
-              "description": "Keep a clean tea project in the bound foreground workbench. Test draft delivery.",
-              "prompt": "Create a client review PDF and separate finish plates. Tell me which issues remain.",
-              "tools_triggered": "box3d_context, box3d_export, box3d_exports",
-              "expected_behavior": "Request a ZIP for the exact revision and match its request ID. Return the loopback link and the actual per-file status and diagnostics. Do not imply press approval."
+              "description": "Export a review draft from the workbench first. Check the available files.",
+              "prompt": "Find my latest saved review draft and tell me what still needs checking.",
+              "tools_triggered": "box3d_project, box3d_inspect, box3d_exports",
+              "expected_behavior": "Read the file list for this project. Verify the target revision from actual evidence or flag uncertainty. Report preflight limitations. Never claim printer approval."
             }
           ],
           "negative": [
@@ -78,7 +82,7 @@
         }
       },
       "publication": {
-        "release_notes": "Local candidate with editable carton examples, scoped revisions, linked finishes and draft archive checks."
+        "release_notes": "Local candidate with the native workbench parameter contract, bound edits, material inspection and draft comparisons."
       }
     }
   }

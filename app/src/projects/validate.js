@@ -1,138 +1,105 @@
-import { MATS, TPLS } from '../dieline/templates.js';
+import {sleeveFitIssue} from '../catalog/assortment.js';
+import {assertLayoutLayer} from '../layout/model.js';
+import { assertLayerFields } from '../design/layerParameters.js';
+import { MATS } from '../dieline/templates.js';
+import { assertMaterialParameters } from '../materials/parameters.js';
+import { assertMaterialSource } from '../materials/library.js';
+import { normalizeManufacturing, manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
 import { geomOf } from '../dieline/geom.js';
-import { FIN } from '../design/layers.js';
-
-function requireValue(ok, message) {
-  if (!ok) throw new Error(message);
+// v1 共享边界；保留扩展字段，不改变原始坐标和单位。
+import { parameterSpecOf } from '../dieline/parameterSpecs.js';
+import { assertFeatureParameters, defaultFeatureValuesOf } from '../dieline/featureParameters.js';
+import { normalizeRig } from '../render3d/rig.js';
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const invalid = (field, message) => { throw Object.assign(new Error(`${field}: ${message}`), { status: 400 }); };
+// 各入口按同一份有效参数读取旧稿。保留原始文档，缺省出血不代填印刷规格。
+export function projectBoxOf(box) {
+  const parameterValues={...defaultFeatureValuesOf(box.tpl),...box.parameterValues};
+  // 扇匣的首版文件未保存尺寸口径，原稿中的 L 和 H 为灰板尺寸。
+  if (box.tpl==='custom-moon-fan') parameterValues.moonFanDimensionMode=box.parameterValues?.moonFanDimensionMode??0;
+  return {...box, parameterValues, bleed:box.bleed ?? 0, ovr:box.ovr ?? {}, typeOvr:box.typeOvr ?? {}};
 }
 
-const record = value => value && typeof value === 'object' && !Array.isArray(value);
-const identifier = id => Number.isSafeInteger(id) || (typeof id === 'string' && id.trim().length > 0);
-const between = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
-// Check actual image dimensions before any browser/native decoder allocates a
-// pixel buffer. Metadata and file extensions alone are not a reliable bound.
-function pixelSize(type, data) {
-  const head = atob(data.slice(0, 4 * (type === 'jpeg' ? 131072 : 16)));
-  const u8 = i => head.charCodeAt(i);
-  const be16 = i => u8(i) * 256 + u8(i + 1);
-  const be32 = i => be16(i) * 65536 + be16(i + 2);
-  const le24 = i => u8(i) + 256 * u8(i + 1) + 65536 * u8(i + 2);
-  if (type === 'png' && head.startsWith('\x89PNG\r\n\x1a\n') && head.slice(12, 16) === 'IHDR') {
-    return [be32(16), be32(20)];
+export function assertProject(doc, id = doc?.meta?.id) {
+  if (!object(doc) || doc.schema !== 'box3d-project' || ![1,2].includes(doc.version)) invalid('schema', '需要 box3d-project v1/v2');
+  if (doc.scene) { try { normalizeRig(doc.scene); } catch (error) { invalid('scene', error.message); } }
+  if (!object(doc.meta) || typeof doc.meta.id !== 'string' || !/^[\w-]{1,80}$/.test(doc.meta.id) || doc.meta.id !== id) invalid('meta.id', '工程身份无效');
+  if (typeof doc.meta.name !== 'string' || !doc.meta.name.trim()) invalid('meta.name', '需要工程名称');
+  for (const field of ['createdAt','updatedAt','thumbnail']) if (doc.meta[field] !== undefined && typeof doc.meta[field] !== 'string') invalid(`meta.${field}`, '需要字符串');
+  if (!object(doc.box)) invalid('box', '需要盒型参数');
+  let spec;
+  try { spec = parameterSpecOf(doc.box.tpl); } catch { invalid('box.tpl', '未知盒型。当前版本无法打开此结构，请保留原文件，回到创建它的版本继续编辑。'); }
+  for (const p of [...spec.dimensions, ...spec.construction]) {
+    const v = doc.box[p.key];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < p.minimum || v > p.maximum) invalid(`box.${p.key}`, `须在 ${p.minimum}–${p.maximum} ${p.unit}`);
   }
-  if (type === 'jpeg' && be16(0) === 0xffd8) {
-    let i = 2;
-    while (i + 8 < head.length && u8(i++) === 255) {
-      while (u8(i) === 255) i++;
-      const tag = u8(i++);
-      const length = be16(i);
-      if (length < 2) break;
-      if (tag >= 0xc0 && tag <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(tag)) return [be16(i + 5), be16(i + 3)];
-      i += length;
+  const fitError=sleeveFitIssue(doc.box);
+  if (fitError) invalid('box.sleeveFit',fitError);
+  if (doc.box.matId!=null && !MATS.some(mat=>mat.id===doc.box.matId)) invalid('box.matId','未知结构基材：'+doc.box.matId);
+  if (doc.box.ovr!=null && (!object(doc.box.ovr)||Object.entries(doc.box.ovr).some(([key,xy])=>!/^\d+-\d+$/.test(key)||!Array.isArray(xy)||xy.length!==2||!xy.every(Number.isFinite)))) invalid('box.ovr','节点位移需要线段号-节点号及两个毫米数值');
+  if (doc.box.typeOvr!=null && (!object(doc.box.typeOvr)||Object.entries(doc.box.typeOvr).some(([key,type])=>!/^\d+$/.test(key)||!['cut','crease'].includes(type)))) invalid('box.typeOvr','线型只接受线段号及 cut 或 crease');
+  if (doc.box.bleed !== undefined && (!Number.isFinite(doc.box.bleed) || doc.box.bleed < 0)) invalid('box.bleed', '需要非负有限数值');
+  if (doc.box.parameterValues !== undefined && !object(doc.box.parameterValues)) invalid('box.parameterValues', '需要对象');
+  try { assertFeatureParameters(doc.box); } catch (e) { invalid('box.parameterValues', e.message); }
+  if (!object(doc.design) || !Array.isArray(doc.design.layers)) invalid('design.layers', '需要图层数组');
+  if(doc.design.seq !== undefined && (!Number.isSafeInteger(doc.design.seq) || doc.design.seq < 0)) invalid('design.seq', '需要非负安全整数');
+  for (const source of Object.values(doc.appearance?.materialSources || {})) { try { assertMaterialSource(source); } catch(e) { invalid('appearance.materialSources', e.message); } }
+  const ids = new Set();
+  doc.design.layers.forEach((l, i) => {
+    const at = `design.layers[${i}]`;
+    if (!object(l)) invalid(at, '需要图层对象');
+    if (!['text','shape','image','layout'].includes(l.kind)) invalid(`${at}.kind`, '未知图层类型');
+    if (!['string','number'].includes(typeof l.id) || l.id === '' || ids.has(l.id)) invalid(`${at}.id`, '需要唯一身份');
+    ids.add(l.id);
+    if (l.finishMaterial) {
+      try {
+        if (l.finishMaterial.schemaVersion !== 1) throw Error('不支持的工艺材质版本');
+        if (!['foil','silver','uv','gloss','emboss','holo','texture','sanding','flock','luminous','thermal'].includes(l.finish)) throw Error('局部材质需要有效工艺');
+        assertMaterialParameters(l.finishMaterial.parameters, l.finish);
+        if (l.finishMaterial.source) { assertMaterialSource(l.finishMaterial.source); if (l.finishMaterial.source.category !== l.finish) throw Error('来源材质类别与图层工艺不一致'); }
+      } catch(e) { invalid(`${at}.finishMaterial`, e.message); }
     }
-  }
-  if (type === 'webp' && head.startsWith('RIFF') && head.slice(8, 12) === 'WEBP') {
-    const tag = head.slice(12, 16);
-    if (tag === 'VP8X' && !(u8(20) & 2)) return [le24(24) + 1, le24(27) + 1];
-    if (tag === 'VP8L' && u8(20) === 47) return [(le24(21) & 16383) + 1, ((le24(22) >> 6) & 16383) + 1];
-    if (tag === 'VP8 ' && head.length >= 30) return [le24(26) & 16383, u8(28) + 256 * (u8(29) & 63)];
-  }
-  return [];
-}
-
-export function inlineImage(src) {
-  if (typeof src !== 'string') return false;
-  const match = /^data:image\/(png|jpeg|webp);base64,/i.exec(src);
-  if (!match) return false;
-  const data = src.slice(match[0].length);
-  requireValue(data.length <= 22_369_624, 'Image exceeds 16 MiB / 单图超过 16 MiB');
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4 === 1) return false;
-  let size;
-  try { size = pixelSize(match[1].toLowerCase(), data); } catch { return false; }
-  const [width, height] = size;
-  if (!width || !height) return false;
-  requireValue(width * height <= 16_000_000 && Math.max(width, height) <= 16384,
-    'Image exceeds 16 MP or 16,384 px / 图片超过 1600 万像素或单边超过 16384 像素');
-  return true;
-}
-
-// Portable, read-only admission check shared by import, local saves and Agent plans.
-// Missing images and zero-area objects remain editable and are reported at delivery.
-export function validateProject(doc) {
-  requireValue(doc?.schema === 'box3d-project' && doc.version === 1,
-    'Unsupported project or container version / 请使用 v1 工程副本，不支持此版本或排版容器');
-  const { box, meta, design } = doc;
-  requireValue(record(box) && record(meta) && Array.isArray(design?.layers),
-    'Expected box, meta and layers / 缺少结构、工程信息或图层');
-  requireValue(design.seq == null || (Number.isSafeInteger(design.seq) && design.seq >= 0),
-    'Invalid layer sequence / 图层序号无效');
-  requireValue(design.layers.length <= 4096, 'Too many layers / 图层超过 4096');
-  for (const item of [box.ovr, box.typeOvr, doc.appearance, doc.appearance?.material, doc.scene]) {
-    requireValue(item == null || record(item), 'Invalid settings / 工程设置无效');
-  }
-  requireValue(meta.name == null || typeof meta.name === 'string', 'Invalid project name / 工程名无效');
-  requireValue(!meta.thumbnail || inlineImage(meta.thumbnail), 'Embed a PNG, JPEG or WebP thumbnail / 缩略图必须内嵌');
-  requireValue(TPLS.some(item => item.id === box.tpl), 'Unsupported template / 不支持此盒型');
-  const board = MATS.find(item => item.id === (box.matId ?? 'sbs350'));
-  requireValue(board, 'Unsupported board / 结构基材无效');
-  for (const key of ['L', 'W', 'H']) {
-    requireValue(between(box[key], 0.01, 2000), 'Invalid size / 尺寸无效 · ' + key);
-  }
-  for (const key of ['glue', 'bleed']) {
-    requireValue(box[key] == null || between(box[key], 0, 100), 'Out of range / 参数越界 · ' + key);
-  }
-  for (const [key, point] of Object.entries(box.ovr ?? {})) {
-    requireValue(/^\d+-\d+$/.test(key) && Array.isArray(point) && point.length === 2 &&
-      point.every(n => between(n, -10000, 10000)), 'Invalid node offset / 节点位移无效');
-  }
-  for (const [key, type] of Object.entries(box.typeOvr ?? {})) {
-    requireValue(/^\d+$/.test(key) && ['cut', 'crease'].includes(type), 'Invalid edge type / 线型无效');
-  }
-  const panels = new Set(geomOf({glue:14, bleed:3, ...box}, board.t).panels.map(p => p.panelId));
-  const layers = new Map();
-  for (const layer of design.layers) {
-    requireValue(record(layer) && identifier(layer.id) && !layers.has(layer.id),
-      'Missing or duplicate layer ID / 图层编号缺失或重复');
-    layers.set(layer.id, layer);
-    const at = ' · ' + layer.id;
-    requireValue(['shape', 'text', 'image'].includes(layer.kind),
-      'Unsupported layer type or layout container / 不支持该图层类型或排版容器' + at);
-    requireValue(layer.panelId == null || panels.has(layer.panelId), 'Unknown panel / 找不到面板' + at);
-    requireValue(layer.finish == null || (typeof layer.finish === 'string' && Object.hasOwn(FIN, layer.finish)), 'Unknown finish / 未知工艺' + at);
-    for (const key of ['name', 'font', 'content']) {
-      requireValue(layer[key] == null || typeof layer[key] === 'string', 'Invalid text / 文字属性无效 · ' + key + at);
+    for (const key of ['x','y', ...(l.kind === 'text' ? ['size'] : ['w','h'])]) {
+      if (!Number.isFinite(l[key]) || (!['x','y'].includes(key) && l[key] < 0)) invalid(`${at}.${key}`, '无效尺寸或坐标');
     }
-    for (const key of ['visible', 'locked']) {
-      requireValue(layer[key] == null || typeof layer[key] === 'boolean', 'Invalid layer flag / 图层开关无效' + at);
+    if(l.kind==='layout'){if(doc.version<2)invalid(at,'排版容器需要工程 v2');try{assertLayoutLayer(l);}catch(e){invalid(at,e.message);}}
+    if (l.kind === 'text' && typeof l.content !== 'string') invalid(`${at}.content`, '需要文字');
+    if (l.imgSrc !== undefined && !validImageReference(l.imgSrc)) invalid(`${at}.imgSrc`, '无效图片引用格式');
+    if (l.kind === 'image' && l.imgSrc === undefined) invalid(`${at}.imgSrc`, '需要保留图片引用');
+    for(const key of ['crop','maskMode','scope']) if(l[key]!==undefined) {
+      try { assertLayerFields({[key]:l[key]}); }
+      catch(e) { invalid(at,e.message); }
     }
-    requireValue(layer.weight == null || between(layer.weight, 1, 1000) ||
-      (typeof layer.weight === 'string' && /^(normal|bold|[1-9]00)$/.test(layer.weight)), 'Invalid weight / 字重无效' + at);
-    const crop = layer.crop;
-    if (crop != null) {
-      requireValue(Array.isArray(crop) && crop.length === 4 && crop.every(n => between(n, 0, 1)) &&
-        crop[2] > 0 && crop[3] > 0 && crop[0] + crop[2] <= 1 + 1e-9 && crop[1] + crop[3] <= 1 + 1e-9,
-        'Invalid crop / 图片裁片无效' + at);
-    }
-    for (const key of ['x', 'y', 'rot', 'scaleX', 'scaleY']) {
-      requireValue(layer[key] == null || between(layer[key], -10000, 10000), 'Invalid coordinate / 坐标无效' + at);
-    }
-    for (const key of ['w', 'h', 'size']) {
-      requireValue(layer[key] == null || between(layer[key], 0, 10000), 'Invalid layer size / 图层尺寸无效' + at);
-    }
-    requireValue(layer.opacity == null || between(layer.opacity, 0, 1), 'Invalid opacity / 透明度无效' + at);
-    requireValue(layer.color == null || (typeof layer.color === 'string' && !/url\s*\(/i.test(layer.color)),
-      'Use a local color / 不支持外链颜色' + at);
-    requireValue(layer.maskMode == null || ['alpha','luminance'].includes(layer.maskMode),
-      'Unsupported image mask / 不支持此图片遮罩' + at);
-    const src = layer.imgSrc;
-    requireValue(!layer.img && (!src || inlineImage(src) || (typeof src === 'string' && /^\/preset\/layer-\d+\.png$/.test(src))),
-      'Embed PNG, JPEG or WebP instead of an external image / 请嵌入图片，不支持外链' + at);
+    for (const key of ['rot','opacity','scaleX','scaleY']) if(l[key] !== undefined && !Number.isFinite(l[key])) invalid(`${at}.${key}`, '需要有限数值');
+    if(l.opacity !== undefined && (l.opacity < 0 || l.opacity > 1)) invalid(`${at}.opacity`, '须在 0–1');
+  });
+  // 未绑定的旧图层保留原稿坐标。明确的单面裁切不能因盒面缺失而退化为整版。
+  const bound=doc.design.layers.filter(l=>l.panelId!=null && l.scope!=='sheet');
+  if ((doc.manufacturing || bound.length)) {
+    let geometry;
+    try {
+      const state={...projectBoxOf(doc.box),manufacturing:normalizeManufacturing(doc.manufacturing)};
+      geometry=geomOf(state,manufacturingMaterialOf(state).t);
+    } catch(e) { invalid(doc.manufacturing?'manufacturing':'box',e.message); }
+    const ids=new Set(geometry.panels.map(p=>p.panelId));
+    for(const l of bound) if(!ids.has(l.panelId)) invalid('design.layers',`图层 ${l.id} 引用了不存在的面板 ${l.panelId}，请在原稿副本中重新指定盒面。`);
   }
-  for (const layer of layers.values()) {
-    if (layer.sourceId == null) continue;
-    const source = layers.get(layer.sourceId);
-    requireValue(source && source.sourceId == null && source.kind === layer.kind &&
-      layer.finish && layer.finish !== 'none', 'Invalid finish link / 关联工艺缺少有效原稿 · ' + layer.id);
+  for (const l of doc.design.layers) if (l.finishLink) {
+    const source = doc.design.layers.find(x => x.id === l.finishLink.sourceLayerId);
+    if (!source || source.id === l.id || source.finishLink || !['artwork','placement'].includes(l.finishLink.mode)) invalid('finishLink', '需要有效源图层和 artwork / placement 模式，不允许关联链');
+    if (l.finishLink.mode === 'artwork' && l.kind !== source.kind || l.finishLink.mode === 'placement' && source.kind === 'text') invalid('finishLink', '关联类型与源图稿尺寸不兼容');
   }
+  function finite(v, at) {
+    if (typeof v === 'number' && !Number.isFinite(v)) invalid(at, '需要有限数值');
+    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) finite(x, `${at}.${k}`);
+  }
+  finite(doc, 'project');
   return doc;
+}
+
+function validImageReference(value) {
+  if (typeof value !== 'string') return false;
+  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value)) return true;
+  if (/^\/api\/project\/assets\/content\?key=[a-f0-9]{64}\.(png|jpg|webp)$/.test(value)) return true;
+  return false;
 }

@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { bakeAtlas } from '../src/render3d/bake.js';
+import { DEFAULT_MATERIAL } from '../src/materials/parameters.js';
+import { dpiDetailsOf, drawLayer } from '../src/design/layers.js';
+import { compileAssets } from '../src/creative/workflow.js';
+
+test('文字与工艺遮罩按几何精度绘字，旋转与缩放不改写上下文',()=>{
+  const layer={kind:'text',font:'Noto Serif SC',weight:400,content:'S I L V A',size:9.05,
+    x:25,y:28,scaleY:1.1,color:'#fff',rot:90};
+  const draw=fill=>{
+    const ctx=createCanvas(400,400).getContext('2d');
+    const fillText=ctx.fillText;
+    let rendering;
+    ctx.fillText=function(...args){rendering=this.textRendering;return fillText.apply(this,args);};
+    drawLayer(ctx,layer,8,fill);
+    assert.equal(rendering,'geometricPrecision');
+    assert.equal(ctx.textRendering,'auto');
+    return ctx.getImageData(0,0,400,400).data;
+  };
+  const ink=draw();
+  assert.ok(ink.some(n=>n));
+  assert.deepEqual(ink,draw('#fff'));
+});
+
+test('五倍缩图时，交错的半覆盖细线不会变成全黑和全白的假条纹', async () => {
+  const source = createCanvas(160, 160);
+  const stripes = source.getContext('2d');
+  for (let x = 0; x < 160; x += 2) stripes.fillRect(x, 0, 1, 160);
+  const img = await loadImage(source.toBuffer('image/png'));
+  const layer = { kind: 'image', img, x: 0, y: 0, w: 4, h: 4 };
+  const old = globalThis.document;
+  globalThis.document = { createElement: () => createCanvas(1, 1) };
+  try {
+    for (const [fill, physical, maskMode] of [
+      [undefined, false, 'alpha'], ['#fff', false, 'alpha'], ['#fff', true, 'alpha'],
+      ['#fff', false, 'inverse-luminance-alpha']
+    ]) {
+      const ctx = createCanvas(32, 32).getContext('2d');
+      drawLayer(ctx, { ...layer, maskMode, _physicalRaster: physical }, 8, fill);
+      const row = ctx.getImageData(1, 16, 30, 1).data;
+      for (let i = 3; i < row.length; i += 4) assert.ok(Math.abs(row[i] - 127.5) < 2, `alpha ${row[i]}`);
+    }
+  } finally { globalThis.document = old; }
+});
+
+test('图集实际消费局部金箔参数；相邻元素粗糙度与颜色独立', () => {
+  const old = globalThis.document; globalThis.document = { createElement: () => createCanvas(1, 1) };
+  try {
+    const shape = (id, x, color, roughness) => ({ id, kind: 'shape', x, y: 2, w: 6, h: 6, visible: true, finish: 'foil', scope: 'sheet',
+      finishMaterial: { schemaVersion: 1, parameters: { foilColor3d: color, foilRoughness3d: roughness } } });
+    const b = bakeAtlas({ layers: [shape(1, 2, '#d6ad55', .15), shape(2, 12, '#f0d092', .45)], panels: [], sbb: [0, 0, 22, 12], paperId: 'coated-white', filmId: 'none', embDepth: .3, grainStrength: 0, materialParameters: DEFAULT_MATERIAL });
+    const pixel = (canvas, x) => [...canvas.getContext('2d').getImageData((x + 2) * b.S, 6 * b.S, 1, 1).data];
+    assert.ok(Math.abs(pixel(b.roughC, 5)[0] - .15 * 255) <= .15 * 255 * .12 + 1); assert.ok(Math.abs(pixel(b.roughC, 15)[0] - .45 * 255) <= .45 * 255 * .12 + 1);
+    assert.deepEqual(pixel(b.colorC, 5).slice(0, 3), [214, 173, 85]); assert.deepEqual(pixel(b.colorC, 15).slice(0, 3), [240, 208, 146]);
+  } finally { globalThis.document = old; }
+});
+test('新压纹数据进入真实图集，零区不位移，关闭旧增强不改变新模型高度', () => {
+  const old = globalThis.document; globalThis.document = { createElement: () => createCanvas(1, 1) };
+  try {
+    const args = { layers: [{ id: 1, kind: 'shape', x: 2, y: 2, w: 8, h: 8, visible: true, finish: 'emboss', scope: 'sheet' }], panels: [], sbb: [0, 0, 12, 12], paperId: 'coated-white', filmId: 'none', embDepth: .3, grainStrength: 0,
+      materialParameters: { ...DEFAULT_MATERIAL, embModel3d: 'heightfield', embDepth: .3, embEdgeWidth3d: .6 } };
+    const b = bakeAtlas(args), boosted = bakeAtlas({ ...args, embBoost: true, materialParameters: { ...args.materialParameters, embBoost: true, embDisplacementStrength3d: 2 } });
+    assert.ok(b.relief); assert.equal(b.relief.heights[0], 0);
+    assert.ok(Math.abs(b.relief.diagnostics[0].peakHeightMm - .3) < 1e-7);
+    assert.deepEqual(b.relief.heights, boosted.relief.heights);
+  } finally { globalThis.document = old; }
+});
+test('有效 DPI 包含裁片和纵向；纯文字形状 compose 不强制图片', () => {
+  const d = dpiDetailsOf({ kind: 'image', imgW: 1000, imgH: 500, pxw: 99999, w: 100, h: 100, crop: [0,0,.5,.25] });
+  assert.equal(d.dpiX, 127); assert.equal(d.dpiY, 31.75); assert.equal(d.minimumDpi, 31.75);
+  assert.equal(dpiDetailsOf({ kind: 'image', pxw: 1000, w: 100, h: 100 }).source, 'unknown');
+  assert.deepEqual(compileAssets({ approvedConceptId: 'ok', assets: [] }, { nativeLayers: [{ kind: 'shape' }] }), []);
+  assert.throws(() => compileAssets({ approvedConceptId: null, assets: [] }, { nativeLayers: [{ kind: 'shape' }] }), /确认/);
+  assert.throws(() => compileAssets({ approvedConceptId: 'ok', assets: [] }), /原生方案/);
+});
+
+test('镭射重烘焙可重复；叠加压纹不覆盖已有金箔粗糙度', () => {
+  const old=globalThis.document;globalThis.document={createElement:()=>createCanvas(1,1)};
+  try {
+    const shape=(id,finish)=>({id,kind:'shape',x:2,y:2,w:8,h:8,visible:true,finish,scope:'sheet'});
+    const args={layers:[shape(1,'holo')],panels:[],sbb:[0,0,12,12],paperId:'coated-white',filmId:'none',embDepth:.3,grainStrength:0,materialParameters:DEFAULT_MATERIAL};
+    const first=bakeAtlas(args),second=bakeAtlas(args);
+    assert.deepEqual(first.metalC.toBuffer('image/png'),second.metalC.toBuffer('image/png'));
+    const foil=bakeAtlas({...args,layers:[shape(1,'foil')]});
+    const embossed=bakeAtlas({...args,layers:[shape(1,'foil'),{...shape(2,'emboss'),finishMaterial:{schemaVersion:1,parameters:{embModel3d:'heightfield',embPolish3d:1}}}]});
+    const pixel=b=>b.roughC.getContext('2d').getImageData(6*b.S,6*b.S,1,1).data[0];
+    const factor=Math.max(.12,Math.min(1,DEFAULT_MATERIAL.surfaceRoughness*DEFAULT_MATERIAL.filmRoughnessFactor3d));
+    assert.equal(pixel(embossed),Math.round(pixel(foil)*factor));
+  } finally {globalThis.document=old;}
+});

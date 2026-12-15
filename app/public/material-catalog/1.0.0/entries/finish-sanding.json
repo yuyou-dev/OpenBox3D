@@ -1,0 +1,92 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "finish-sanding",
+    "revision": 1,
+    "name": "磨砂",
+    "category": "sanding",
+    "parameters": {
+      "sandRoughness3d": 0.85,
+      "sandGrain3d": 0.6
+    },
+    "description": "区域粗糙化并带细砂颗粒感。",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "finish": "sanding",
+    "channels": [
+      "rough",
+      "relief"
+    ],
+    "operations": [
+      {
+        "type": "textured-coating",
+        "instruction": "独立磨砂涂层区域；确认具体涂层的烫箔、胶合、折叠及耐磨条件。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    },
+    {
+      "id": "process-separation",
+      "format": "image/svg+xml",
+      "purpose": "保留独立工艺版与物理尺寸，由消费端导出器生成，需印厂确认",
+      "conformance": "unverified"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "documented-family",
+    "sources": [
+      {
+        "id": "actega-ultrasheen-uv-8738",
+        "publisher": "ACTEGA",
+        "title": "ULTRASHEEN UV-8738 technical data sheet",
+        "url": "https://www.actega.com/files/tds_ultrasheen-r-uv-8738_en.pdf",
+        "scope": "涂布纸和纸板的 UV 磨砂触感涂层，可局部上光；该具体产品注明不适于烫箔和胶合，不推及所有磨砂产品。",
+        "accessedOn": "2026-09-29",
+        "kind": "manufacturer-documentation"
+      }
+    ]
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": null,
+    "finish": {
+      "id": "sanding",
+      "name": "磨砂",
+      "channels": [
+        "rough",
+        "relief"
+      ],
+      "note": "区域粗糙化并带细砂颗粒感。"
+    }
+  }
+}

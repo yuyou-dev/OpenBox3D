@@ -16,7 +16,8 @@
     "matId": "sbs350",
     "bleed": 3,
     "ovr": {},
-    "typeOvr": {}
+    "typeOvr": {},
+    "parameterValues": {}
   },
   "design": {
     "layers": [

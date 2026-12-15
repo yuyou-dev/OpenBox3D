@@ -1,32 +1,24 @@
-# Privacy and support · 隐私与支持
+# Local data and support · 本机数据与支持
 
-[Install guide](README.md) · [中文安装](zh-CN.md) · [Tools](tools.md)
+[English setup](README.md) · [中文安装](zh-CN.md) · [Clients](clients.md) · [Tools](tools.md)
 
-## What stays on this computer
+## What the local companion accesses
 
-- The workbench listens on `127.0.0.1`. It keeps local project records, embedded pictures, one previous revision and archived ZIP batches in the selected library. By default that is `data/`. Closing the program keeps this library. Stop the server before copying the whole folder. Back up portable `.boxproj` files separately.
-- The launcher reads the chosen installation and library from `~/.openbox3d/connection.json` or the selected `OPENBOX3D_PROFILE`. It verifies the running service and uses a temporary local credential in the library's `.service.json`. Never share that file. Tabs, bindings and prepared edits expire or disappear on restart.
-- The managed installer retains the selected plugin files and earlier connection for recovery. The Codex CLI manages its own registration and cache. See [removal instructions](README.md). Project data stays available after uninstall. To remove local data, first verify your backups and the exact folder, then delete only your chosen project library while stopped. Other copies and browser downloads remain.
-- The standalone Live site uses browser storage for its own origin. Clearing that site’s data can remove projects. Back them up first. Loading a hosted page also sends ordinary web requests to its hosting provider.
+- The selected local application loads its native MCP adapter and uses its own project library. The launcher verifies the selected version, plugin bytes, application and library identities. The service uses a loopback address. Choose a trusted application folder, operating-system account and MCP host.
+- Your library can contain saved projects, backups, trash, imported assets, material definitions, design plans, receipts, concept references, previews and exported drafts. The default is `~/.openbox3d/library-v2`. The application records the currently running service there. Keep the directory private.
+- The connection profile at `~/.openbox3d/agent-v2` contains absolute local paths, package digests and managed plugin snapshots. A managed installation uses the selected Codex home for marketplace registration and the host's cache. It does not copy the host's account credentials into the package.
+- An authorized client can read project content and metadata, request changes and import a specified local image. Review the files, selected workbench and host permissions. A tool response can contain text, image references, local paths, project identifiers and file links. Your agent host may transmit conversation and tool content under its own settings.
+- Dependency installation normally contacts the package registry. The plugin does not include an image-generation account, a remote design service or an automatic upload route. Obtain permission before using any external host feature with private materials. Optional Blender rendering requires a compatible local installation.
+- Stop the application before making a complete library backup or moving data. Uninstalling the managed plugin keeps projects and application files. A portable project helps transfer the design. Protect the complete library separately to keep history, working files and exports.
+- Keep diagnostics private. For support, provide application and plugin versions, operating system, reproduction steps and a redacted error. Remove account details, absolute paths, client artwork, identifiers and private links. Follow the [project's support and reporting guidance](../../README.md). Never publish a full project or local configuration to report an issue.
 
-## What a host can see
+## 数据和权限
 
-A configured MCP client can list projects and read their names, text, sizes, layer properties, pattern settings, digests, tab IDs, diagnoses and download links. The project tool omits embedded image data. A host with browser, local file or command access can independently see more, including rendered designs. A local service can be reached by other processes running on this machine. Use a trusted machine, an isolated library and a trusted client.
+- 插件从选定的本机应用加载原生 MCP 工具。工作台仅监听本机回环地址。请使用可信的应用目录、系统账号和宿主。核对实际工程库与目标页，限制宿主的文件和工具权限。
+- `~/.openbox3d/library-v2` 可包含工程、备份、回收站、素材、材质、设计计划、回执、概念参考、预览、实际交付文件和运行服务记录。`~/.openbox3d/agent-v2` 存放连接路径、摘要和托管插件快照。Codex 的注册项与缓存由它自己的 CLI 管理。
+- 经授权的客户端可读取设计内容、发起改稿、导入指定本机图片。工具结果可能包含文案、路径、工程标识和本机链接。宿主如何处理对话和工具内容取决于其设置。私有素材交给外部图像工具前须获得授权。
+- 首次安装依赖通常会访问包仓库。插件不附云端图像账户或远程设计服务。可选摄影需要自行具备兼容的本机 Blender 环境。软件预览不构成正式印刷签样。
+- 迁移前停止服务并备份完整工程库。卸载保留工程和应用文件。便携工程可用于交换，但项目历史、过程记录和交付文件应另行备份。
+- 反馈时按[项目说明](../../README.md)提供系统、版本、复现步骤及脱敏错误。删除账号、绝对路径、客户资料、作品、工程和会话标识、私有链接。不公开上传整库、项目配置或私有素材。
 
-Model hosts may process prompts, tool outputs and screenshots remotely under their own policies. Check their terms, retention and costs. The first tea carton uses bundled assets and locally calculated lines. It needs no external image service. The application has no account system or built-in telemetry. Installing npm dependencies and using an AI host may require network access.
-
-## Get help safely
-
-Use the [troubleshooting steps](README.md) first. Share only the app version, platform, relevant command, sanitized error and a minimal synthetic example. Do not include customer designs, absolute paths, host configuration, session information or credentials. See [contributing](../../.github/CONTRIBUTING.md), [security reports](../../.github/SECURITY.md) and [usage terms](../rights.md). Public support and policy links for a directory listing are pending.
-
-## 中文说明
-
-本机服务只监听 `127.0.0.1`。默认库 `data/` 保存工程、内嵌图片、上一修订和导出 ZIP。先另存可编辑文件，停机后再复制整库。卸载默认保留数据。如需彻底删除，先验证备份，停机后只删除本人选定的工程库。浏览器下载件和其他副本另行处理。静态 Live 使用独立的浏览器存储，清除站点数据前也请备份。访问托管站点会向托管方发送常规网页请求。
-
-配套插件从 `~/.openbox3d/connection.json` 或指定配置目录读取工作区与库位置。服务凭据只供本机连接，切勿分享 `.service.json`。安装器保留可回退的插件副本和连接。Codex 自己管理注册与缓存。重启后页面绑定和待提交计划失效。
-
-宿主能读取工程列表、文案、尺寸、图层属性、图案配方、摘要、标签标识、诊断和下载链接。工程查询会省略内嵌图像数据。有浏览器、文件或命令权限的宿主还能另行看到画面和文件。本机其他进程也可能访问回环服务，请使用可信电脑、独立工程库和可信客户端。
-
-模型宿主可能远程处理对话、工具结果与画面。请先了解其隐私、留存和收费政策。首件茶盒用内置素材与本机计算的图案，无需外部生图。工作台没有账户系统和内置遥测。安装依赖或使用模型宿主可能联网。
-
-先按[中文排障说明](zh-CN.md)核查。求助时只提供版本、平台、相关命令、脱敏错误和最小虚构样本。请勿公开客户稿、绝对路径、宿主配置、会话信息或凭据。另见[贡献说明](../../.github/CONTRIBUTING.md)、[安全报告](../../.github/SECURITY.md)和[授权说明](../rights.md)。官方目录要求的公开支持和政策网址仍待确认。
+This is a local review candidate. See the [license status](../../LICENSE) before any redistribution. 本次仅作本地审阅，分发以正式授权为准。

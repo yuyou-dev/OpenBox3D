@@ -45,25 +45,32 @@ export function paperHeightTile(kind) {
 }
 
 // 高度图 → 切线空间法线图（Sobel）。heightCanvas 灰度；strength 放大梯度
-export function normalFromHeight(heightCanvas, strength, relief, reliefSlope = 0) {
+export function normalFromHeight(heightCanvas, strength, reliefCanvas, reliefStrength) {
   const W = heightCanvas.width, H = heightCanvas.height;
+  const relief = reliefCanvas?.getContext('2d').getImageData(0, 0, W, H).data;
   const src = heightCanvas.getContext('2d').getImageData(0, 0, W, H).data;
   const out = document.createElement('canvas'); out.width = W; out.height = H;
   const g = out.getContext('2d'); const od = g.createImageData(W, H);
-  const emboss = relief?.getContext('2d').getImageData(0, 0, W, H).data;
-  const hv = (x, y) => {
-    const i = (((y + H) % H) * W + ((x + W) % W)) * 4;
-    return (src[i] * strength + (emboss ? emboss[i] * reliefSlope : 0)) / 255;
-  };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const gx = (hv(x + 1, y) - hv(x - 1, y));
-    const gy = (hv(x, y + 1) - hv(x, y - 1));
-    const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
-    const i = (y * W + x) * 4;
-    od.data[i] = (-gx * inv * 0.5 + 0.5) * 255;
-    od.data[i + 1] = (gy * inv * 0.5 + 0.5) * 255;
-    // A tangent-space normal packs all three axes from [-1,1] into [0,1].
-    od.data[i + 2] = (inv * 0.5 + 0.5) * 255; od.data[i + 3] = 255;
+  for (let y = 0; y < H; y++) {
+    const row = y * W * 4;
+    const above = (y === 0 ? H - 1 : y - 1) * W * 4;
+    const below = (y === H - 1 ? 0 : y + 1) * W * 4;
+    for (let x = 0; x < W; x++) {
+      const col = x * 4, i = row + col;
+      const left = row + (x === 0 ? W - 1 : x - 1) * 4;
+      const right = row + (x === W - 1 ? 0 : x + 1) * 4;
+      let gx = (src[right] / 255 - src[left] / 255) * strength;
+      let gy = (src[below + col] / 255 - src[above + col] / 255) * strength;
+      const rx = relief ? (relief[right] - relief[left]) / 255 * reliefStrength : 0;
+      const ry = relief ? (relief[below + col] - relief[above + col]) / 255 * reliefStrength : 0;
+      gx += rx; gy += ry;
+      const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+      od.data[i] = (-gx * inv * 0.5 + 0.5) * 255;
+      od.data[i + 1] = (gy * inv * 0.5 + 0.5) * 255;
+      // Steep edges need signed-normal encoding, otherwise Z can flip
+      // below the surface. Leave legacy paper-only samples byte-identical.
+      od.data[i + 2] = (rx || ry ? .5 + .5 * inv : inv) * 255; od.data[i + 3] = 255;
+    }
   }
   g.putImageData(od, 0, 0);
   return out;

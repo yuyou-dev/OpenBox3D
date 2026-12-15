@@ -1,0 +1,76 @@
+{
+  "definition": {
+    "schema": "box3d-material-definition",
+    "schemaVersion": 1,
+    "id": "film-anti-scratch",
+    "revision": 1,
+    "name": "防刮哑膜",
+    "category": "film",
+    "parameters": {
+      "film3d": "anti-scratch",
+      "filmClearcoat3d": 0.3,
+      "filmClearcoatRoughness3d": 0.58,
+      "filmRoughnessFactor3d": 0.98,
+      "filmSheen3d": 0.02
+    },
+    "description": "",
+    "builtin": true
+  },
+  "physicalReference": {
+    "thicknessMm": null,
+    "basisWeightGsm": null,
+    "basis": "unknown",
+    "source": null
+  },
+  "processRequirements": {
+    "channels": [],
+    "operations": [
+      {
+        "type": "lamination",
+        "instruction": "确认膜材牌号、胶黏/温度工艺、折叠、后续烫箔与胶合兼容。"
+      }
+    ],
+    "productionStatus": "unverified",
+    "warnings": [
+      {
+        "code": "production-unverified",
+        "severity": "warning",
+        "message": "尚未获得该材质、油墨、纸张、设备组合的印厂打样/生产验证；允许展示和导出，需连同此状态交付。"
+      },
+      {
+        "code": "preview-not-manufacturing-spec",
+        "severity": "warning",
+        "message": "PBR、RGB、光照和高度场参数用于外观预览，不是油墨配方、色彩配置或制造公差。"
+      }
+    ]
+  },
+  "deliveryProfiles": [
+    {
+      "id": "editable-definition",
+      "format": "application/json",
+      "purpose": "保留可编辑材质定义、渲染参数及来源",
+      "conformance": "software-only"
+    }
+  ],
+  "evidence": {
+    "status": "unverified",
+    "processFeasibility": "not-reviewed",
+    "sources": []
+  },
+  "renderProfile": {
+    "schema": "box3d-material-render-profile",
+    "schemaVersion": 1,
+    "paper": null,
+    "film": {
+      "id": "anti-scratch",
+      "name": "防刮哑膜",
+      "clearcoat": 0.3,
+      "clearcoatRoughness": 0.58,
+      "roughnessFactor": 0.98,
+      "sheen": 0.02,
+      "specularIntensity": 0.6,
+      "iridescence": 0
+    },
+    "finish": null
+  }
+}

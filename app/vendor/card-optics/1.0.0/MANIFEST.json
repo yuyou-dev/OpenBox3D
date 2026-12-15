@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "provider": "Box3D-Card-Studio",
+  "sourceCommit": "f70c729c089e8b0052c1989e41227b60edad26ad",
+  "files": [
+    {
+      "path": "paper-surface.mjs",
+      "sourcePath": "src/render/material-lab/paper-surface.mjs",
+      "sha256": "266f62970ac0d894203b968c35489e91276107bb5df69db17586430fc6e4a42e"
+    }
+  ]
+}

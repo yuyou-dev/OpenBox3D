@@ -1,0 +1,69 @@
+// Independent integrity check. This is a drift report, not a digital signature or a license.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync, lstatSync, readdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const hex=/^[\da-f]{64}$/;
+const read=path=>{
+  let f=root;
+  for(const name of path.split('/')){
+    assert(name && !name.startsWith('.') && !name.includes('\\') && name!=='node_modules',path);
+    f=join(f,name);
+    assert(!lstatSync(f).isSymbolicLink(),'Linked path: '+path);
+  }
+  assert(lstatSync(f).isFile(),path);
+  return readFileSync(f);
+};
+const data=read('docs/upstream.json');
+const manifest=JSON.parse(data);
+assert.equal(manifest.schema,'openbox3d-core');
+assert.equal(manifest.contract,2);
+assert.match(manifest.sourceRevision,/^[0-9a-f]{40}$/);
+assert.match(manifest.profileSha256,hex);
+assert.equal(sha(JSON.stringify(manifest.files,null,2)+'\n'),manifest.treeSha256,'Source inventory differs');
+const lock=read('package-lock.json');
+assert.equal(sha(lock),manifest.lockSha256,'Dependency lock differs');
+const pkg=JSON.parse(read('package.json')),contract=JSON.parse(lock).packages[''];
+assert.equal(pkg.name,'openbox3d');
+for(const field of ['name','version','dependencies','devDependencies','engines'])assert.deepEqual(pkg[field],contract[field],field);
+const seen=new Set(), counts={};
+for(const {source,path,sourceSha256,sha256,method,bytes} of manifest.files){
+  assert.equal(path,'app/'+source);
+  assert.match(sourceSha256,hex);
+  assert(!seen.has(path),'Duplicate source: '+path);
+  seen.add(path);
+  assert(['copy','metadata','edition','closure'].includes(method),path);
+  if(method==='copy')assert.equal(sourceSha256,sha256,path);
+  counts[method]=(counts[method]||0)+1;
+  if(process.argv.includes('--assets') && !path.startsWith('app/public/'))continue;
+  const actual=read(path);
+  assert.equal(sha(actual),sha256,'Source changed: '+path);
+  assert.equal(actual.length,bytes,path);
+}
+const allowed=new Set([...seen,...manifest.editionFiles]);
+// Edition-owned assets are also shipped verbatim by the static build.
+const editionAssets={
+  'app/public/THIRD-PARTY-NOTICES.txt':'27cee29715b1d78f5f281ea4b316013d2df04ac3eca7692fdcd289958f734028',
+  'app/public/brand/mark.svg':'37526a1428a59d1c8dc4e84f572201c22ec41f95e3bb77fd38fdd59aceb7030c'
+};
+for(const path of manifest.editionFiles){
+  const actual=read(path);
+  if(path.startsWith('app/public/'))assert.equal(sha(actual),editionAssets[path],'Check public asset: '+path);
+}
+function inspect(dir){
+  for(const item of readdirSync(join(root,dir),{withFileTypes:true})){
+    const path=dir+'/'+item.name;
+    assert(!item.isSymbolicLink(),'Linked path: '+path);
+    if(item.isDirectory())inspect(path);
+    else if(item.name!=='.DS_Store' || dir.startsWith('app/public'))assert(item.isFile() && allowed.has(path),'Unlisted product file: '+path);
+  }
+}
+for(const dir of ['app/src','app/server','app/scripts','app/tests','app/public'])inspect(dir);
+for(const entry of ['src/main.jsx','src/App.jsx','src/dieline/geom.js','src/render3d/fold.js','server/index.mjs','server/agent-mcp.mjs'])
+  assert(seen.has('app/'+entry),'Missing product entry: '+entry);
+console.log(JSON.stringify({core:manifest.version,revision:manifest.sourceRevision,files:seen.size,counts,
+  treeSha256:manifest.treeSha256,manifestSha256:sha(data)},null,2));

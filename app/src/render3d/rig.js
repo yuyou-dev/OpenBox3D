@@ -1,34 +1,35 @@
-// SceneRig schema v2：数据驱动的摄影棚描述——环境（HDRI/程序化穹顶/背景三模式）+ 动态灯具数组 + 阴影 + 色调 + 相机 + 地面
-// 渲染内核、实验室、正式 3D 三方共用；rig ↔ store 扁平字段互转（rigToStorePatch / storeToRig），灯具在 store 侧收敛为单一 lightsSpec3d JSON 字符串
-// 灯具条目：{id, name, type:'directional'|'point'|'hemi', on, intensity, color, azimuth, elevation, distance, shadow}
+// SceneRig：v1/v2 保留旧灯光；v3 增加真实矩形面光、精确姿态与线性颜色。
+// 影棚预设与工程共用的 rig ↔ store 扁平字段互转（rigToStorePatch / storeToRig），灯具在 store 侧收敛为单一 lightsSpec3d JSON 字符串
+// 灯具条目：{id, name, type:'directional'|'point'|'hemi'|'area', on, intensity, color, azimuth, elevation, distance, shadow}
 //   shadow 仅 directional 且全数组唯一 true（normalizeLights 强制）；hemi 忽略方位/距离；point 用 azimuth/elevation/distance 球坐标定位
 // 方位角约定（与 lighting.js 一致）：x = cosE·cosA，y = sinE，z = cosE·sinA（度）
 // v1 兼容：normalizeRig / normalizeLights 接受 v1 rig（key/fill/rim/top/hemi 固定槽，强度 0=关）与旧扁平 store 字段，经 migrateLightsV1 统一迁移
-import { STAGES, stageId } from './studioSpecs.js';
-import { DOME_PRESETS, defaultDomeSpec, normalizeDomeSpec } from './studioSpecs.js';
+import { CARD_SCENE_PRESETS } from './cardObservation.js';
+import { stageId, DOME_PRESETS, defaultDomeSpec, normalizeDomeSpec } from './studioPresets.js';
 
-export const RIG_SCHEMA_VERSION = 2;
+export const RIG_SCHEMA_VERSION = 3;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const isColor = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 const num = (v, d) => Number.isFinite(+v) ? +v : d;
 const TONE_IDS = ['aces', 'agx', 'neutral', 'linear'];
 const BG_MODES = ['gradient', 'hdri', 'color'];
 const CAMERA_PROJECTIONS = ['perspective', 'orthographic'];
-const STAGE_IDS = STAGES.map(x => x.id);
-const LIGHT_TYPES = ['directional', 'point', 'hemi'];
-const LIGHT_TYPE_NAMES = { directional: '平行光', point: '点光', hemi: '环境补光' };
-const MAX_INTENSITY = { directional: 4, point: 2, hemi: 1 }; // point 为 UI 语义强度，lighting.js 内部再乘 POINT_SCALE
+const LIGHT_TYPES = ['directional', 'point', 'hemi', 'area'];
+export const LIGHT_TYPE_NAMES = { directional: '平行光', point: '点光', hemi: '环境补光', area: '矩形面光' };
+export const MAX_LIGHT_INTENSITY = { directional: 4, point: 2, hemi: 1, area: 10 }; // point 为 UI 语义强度，lighting.js 内部再乘 POINT_SCALE
 
 // 内置场景库（数值取自调研：RoomEnvironment 强度配比、产品摄影三点布光、packshot 焦距、金属 F0 色温）
 // 顶光 az/el 由旧固定位置 (40,420,40) 换算；key distance 408 沿用旧多样本软阴影基距
 export const SCENE_PRESETS = [
+  ...CARD_SCENE_PRESETS,
   {
     id: 'lab-default', name: '默认场景',
     environment: {
       source: 'procedural', intensity: 0.65, rotation: 0, background: 'color', backgroundColor: '#ffffff', backgroundBlur: 0.18,
       dome: { colors: ['#dce7ec', '#56616a', '#181a1c'], bg: ['#f13a2b', '#d72419', '#8b130e'], softboxes: [
-        { w: 90, h: 10, energy: 7.5, tint: '#fff3e7', azimuth: -180, elevation: 22, distance: 52 },
-        { w: 46, h: 32, energy: 0.3, tint: '#cdeeff', azimuth: 22, elevation: 25, distance: 48 },
+        // 宽幅前侧柔光覆盖默认斜视与正视的金属反射方向，避免只有转动盒子才见高光。
+        { w: 100, h: 72, energy: 4.5, tint: '#fff3e7', azimuth: 120, elevation: 5, distance: 52 },
+        { w: 70, h: 55, energy: 1.4, tint: '#cdeeff', azimuth: 15, elevation: 18, distance: 48 },
         { w: 56, h: 4, energy: 4.5, tint: '#bfeaff', azimuth: -55, elevation: 28, distance: 42 }
       ] }
     },
@@ -41,6 +42,38 @@ export const SCENE_PRESETS = [
       { id: 'hemi', name: '环境补光', type: 'hemi', on: true, intensity: 1, color: '#ffffff', groundColor: '#68645d', azimuth: 0, elevation: 90, distance: 400, shadow: false, areaIntensity: 0, areaWidth: 145, areaHeight: 115, areaTargetY: 42 }
     ],
     shadow: { softness: 22, opacity: 0.28 }, tone: { mapping: 'neutral', exposure: 1.1 }, camera: { projection: 'perspective', fov: 27 }, stage: 'none'
+  },
+  {
+    id:'paper-sidelight', name:'纸艺侧光',
+    environment:{source:'studio_small_08',intensity:.52,rotation:95,background:'color',backgroundColor:'#d5d2cc',backgroundBlur:.35,dome:DOME_PRESETS['neutral-proof']},
+    lights:[
+      {id:'key',name:'左侧主光',type:'directional',on:true,intensity:2.1,color:'#fff5e9',azimuth:141,elevation:46,distance:235,shadow:true},
+      {id:'fill',name:'正面补光',type:'directional',on:true,intensity:.45,color:'#d7efff',azimuth:95,elevation:25,distance:400},
+      {id:'rim',name:'冷色轮廓光',type:'directional',on:true,intensity:.8,color:'#bfeaff',azimuth:-55,elevation:34,distance:400},
+      {id:'hemi',name:'环境补光',type:'hemi',on:true,intensity:.38,color:'#ffffff',groundColor:'#68645d'}
+    ],
+    shadow:{softness:30,opacity:.34},tone:{mapping:'neutral',exposure:1.1},camera:{projection:'perspective',fov:27},stage:'none'
+  },
+  {
+    id:'paper-raking', name:'掠射验纹',
+    environment:{source:'studio_small_08',intensity:.18,rotation:30,background:'color',backgroundColor:'#9d9d9d',backgroundBlur:.35,dome:DOME_PRESETS['neutral-proof']},
+    lights:[
+      {id:'key',name:'掠射主光',type:'directional',on:true,intensity:3.2,color:'#ffffff',azimuth:164,elevation:12,distance:408,shadow:true},
+      {id:'hemi',name:'中性补光',type:'hemi',on:true,intensity:.46,color:'#ffffff',groundColor:'#bcbcbc'}
+    ],
+    shadow:{softness:6,opacity:.14},tone:{mapping:'neutral',exposure:1},camera:{projection:'perspective',fov:27},stage:'none'
+  },
+  {
+    id: 'rigid-proof', name: '精装盒校样棚',
+    environment: {source:'procedural',intensity:.42,rotation:0,background:'gradient',backgroundColor:'#d9d5cf',backgroundBlur:.35,dome:DOME_PRESETS['neutral-proof']},
+    lights: [
+      {id:'key',name:'主光',type:'directional',on:true,intensity:2.1,color:'#fff5e8',azimuth:-50,elevation:42,distance:408,shadow:true},
+      {id:'fill',name:'辅光',type:'directional',on:true,intensity:.24,color:'#e8efff',azimuth:-65,elevation:28,distance:400,shadow:false},
+      {id:'rim',name:'轮廓光',type:'directional',on:true,intensity:.3,color:'#ffffff',azimuth:-135,elevation:55,distance:400,shadow:false},
+      {id:'top',name:'顶光',type:'directional',on:true,intensity:.22,color:'#ffffff',azimuth:45,elevation:82,distance:400,shadow:false},
+      {id:'hemi',name:'环境补光',type:'hemi',on:true,intensity:.06,color:'#f2f3f2',azimuth:0,elevation:90,distance:400,shadow:false}
+    ],
+    shadow:{softness:12,opacity:.48},tone:{mapping:'aces',exposure:1.05},camera:{fov:30},stage:'none'
   },
   {
     id: 'packshot-white', name: '电商白棚',
@@ -61,6 +94,48 @@ export const SCENE_PRESETS = [
       { id: 'hemi', name: '环境补光', type: 'hemi', on: true, intensity: 0.1, color: '#f2f3f2', azimuth: 0, elevation: 90, distance: 400, shadow: false }
     ],
     shadow: { softness: 14, opacity: 0.16 }, tone: { mapping: 'neutral', exposure: 1.05 }, camera: { fov: 27 }, stage: 'none'
+  },
+  {
+    id: 'edit-soft', name: '快速编辑 · 柔光',
+    environment: {source:'procedural', intensity:.54, rotation:0, background:'color', backgroundColor:'#eeedea', dome:DOME_PRESETS['neutral-proof']},
+    lights: [
+      {id:'key',name:'编辑主光',type:'directional',on:true,intensity:1.55,color:'#fff9f1',azimuth:126,elevation:42,distance:400,shadow:true},
+      {id:'fill',name:'中性填充',type:'hemi',on:true,intensity:.65,color:'#ffffff',groundColor:'#dbd5cb'}
+    ],
+    shadow:{softness:9,opacity:.22}, tone:{mapping:'neutral',exposure:1.08},camera:{fov:30},stage:'none'
+  },
+  {
+    id:'daybreak', name:'晨光 · 产品摄影',
+    environment:{source:'procedural',intensity:.28,rotation:8,background:'color',backgroundColor:'#d6bea3',
+      dome:{colors:['#ffe9c8','#b7ae9f','#414451'], softboxes:[
+        {w:52,h:86,energy:3.4,tint:'#fff2d5',azimuth:138,elevation:16,distance:42},
+        {w:34,h:72,energy:0,tint:'#000000',azimuth:9,elevation:10,distance:38},
+        {w:9,h:88,energy:4.9,tint:'#f1faff',azimuth:-26,elevation:8,distance:40},
+        {w:30,h:86,energy:0,tint:'#000000',azimuth:85,elevation:4,distance:41}
+      ]}},
+    lights:[
+      {id:'key',name:'朝阳',type:'directional',on:true,intensity:3.15,color:'#fff0d9',azimuth:145,elevation:34,distance:408,shadow:true},
+      {id:'window',name:'窗边柔光箱',type:'area',on:true,intensity:2.7,color:'#fffcf5',position:[-160,212,231],target:[0,65,0],areaWidth:165,areaHeight:245,roll:8},
+      {id:'bounce',name:'右侧反光板',type:'area',on:true,intensity:1.65,color:'#d3e6ff',position:[230,70,120],target:[0,66,0],areaWidth:168,areaHeight:185,roll:0},
+      {id:'rim',name:'冷色勾边',type:'directional',on:true,intensity:.45,color:'#d8eeff',azimuth:-28,elevation:21,distance:400,shadow:false}
+    ],
+    shadow:{softness:17,opacity:.41},tone:{mapping:'neutral',exposure:1.12},camera:{fov:24},stage:'morning-paper'
+  },
+  {
+    id:'rainlight', name:'雨霁 · 冷色窗光',
+    environment:{source:'procedural',intensity:.32,rotation:0,background:'color',backgroundColor:'#64848a',
+      dome:{colors:['#c9e1eb','#45505a','#192331'],softboxes:[
+        {w:9,h:58,energy:3.2,tint:'#e1fcff',azimuth:122,elevation:-9,distance:44},
+        {w:32,h:76,energy:0,tint:'#000000',azimuth:86,elevation:7,distance:40},
+        {w:11,h:45,energy:1.65,tint:'#c8e6f3',azimuth:88,elevation:-4,distance:32},
+        {w:16,h:70,energy:3.2,tint:'#fff8e6',azimuth:-12,elevation:10,distance:41}
+      ]}},
+    lights:[
+      {id:'key',name:'高窗',type:'directional',on:true,intensity:1.95,color:'#ecfeff',azimuth:146,elevation:46,distance:440,shadow:true},
+      {id:'strip',name:'银箔条光',type:'area',on:true,intensity:3.3,color:'#e3f4ff',position:[-146,64,230],target:[0,78,0],areaWidth:33,areaHeight:188,roll:24},
+      {id:'rim',name:'暖色轮廓',type:'area',on:true,intensity:5.6,color:'#fff3dd',position:[162,170,-72],target:[0,82,0],areaWidth:88,areaHeight:216,roll:3}
+    ],
+    shadow:{softness:31,opacity:.42},tone:{mapping:'aces',exposure:1.12},camera:{fov:25},stage:'rain-paper'
   },
   {
     id: 'neutral-proof', name: '中性校样',
@@ -176,22 +251,35 @@ function normalizeLightEntry(raw, i, usedIds) {
   let id = typeof s.id === 'string' && s.id.trim() ? s.id.trim().slice(0, 40) : 'light-' + (i + 1);
   while (usedIds.has(id)) id += '_';
   usedIds.add(id);
+  const extra = {}, vector = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+  if (type === 'area' || s.position !== undefined || s.target !== undefined) {
+    if (type !== 'area' && (type !== 'directional' || s.shadow === true)) throw Error('精确灯位只支持面光或不投影的平行光');
+    const position = s.position ?? (type === 'area' ? [200,180,200] : null), target = s.target ?? (type === 'area' ? [0,80,0] : null);
+    if (!vector(position) || !vector(target) || position.every((v,k) => v === target[k])) throw Error('灯位与目标需要不同的有限三维坐标');
+    Object.assign(extra, { position: [...position], target: [...target] });
+    if (type === 'area') extra.roll = clamp(num(s.roll, 0), -180, 180);
+  }
+  if (s.colorLinear !== undefined) {
+    if (!vector(s.colorLinear) || s.colorLinear.some(v => v < 0)) throw Error('灯光线性 RGB 需要三个非负有限数值');
+    extra.colorLinear = [...s.colorLinear];
+  }
   return {
     id,
     name: typeof s.name === 'string' && s.name.trim() ? s.name.trim().slice(0, 24) : LIGHT_TYPE_NAMES[type],
     type,
     on: s.on !== false,
-    intensity: clamp(num(s.intensity, type === 'hemi' ? 0.1 : 1), 0, MAX_INTENSITY[type]),
+    intensity: clamp(num(s.intensity, type === 'hemi' ? 0.1 : 1), 0, MAX_LIGHT_INTENSITY[type]),
     color: isColor(s.color) ? s.color : (type === 'hemi' ? '#f2f3f2' : '#ffffff'),
     groundColor: isColor(s.groundColor) ? s.groundColor : '#68645d',
     azimuth: clamp(num(s.azimuth, 30), -180, 180),
     elevation: clamp(num(s.elevation, 55), 5, 90),
     distance: clamp(num(s.distance, 400), 50, 2000),
-    areaIntensity: type === 'hemi' ? 0 : clamp(num(s.areaIntensity, 0), 0, 10),
+    areaIntensity: type === 'hemi' || type === 'area' ? 0 : clamp(num(s.areaIntensity, 0), 0, 10),
     areaWidth: clamp(num(s.areaWidth, 145), 1, 300),
     areaHeight: clamp(num(s.areaHeight, 115), 1, 300),
     areaTargetY: clamp(num(s.areaTargetY, 42), -200, 600),
-    shadow: type === 'directional' && s.shadow === true
+    shadow: type === 'directional' && s.shadow === true,
+    ...extra
   };
 }
 
@@ -234,11 +322,15 @@ export function migrateLightsV1(src) {
   ]);
 }
 
-// 宽容合并 + 钳制：缺字段回落默认 rig，不拒绝手工编辑的 JSON；lights 同时接受 v1 固定槽与 v2 数组，输出统一 v2
+// 旧字段保留宽容合并；新增精确姿态拒绝歧义输入。新能力才附加 schemaVersion:3。
 export function normalizeRig(input) {
   const src = input && typeof input === 'object' ? input : {};
+  if (src.schemaVersion !== undefined && ![1,2,3].includes(src.schemaVersion)) throw Error('不支持的场景版本');
+  if (src.schemaVersion === 3 && Array.isArray(src.lights) && src.lights.some(l => !LIGHT_TYPES.includes(l?.type))) throw Error('不支持的场景灯光类型');
   const env = src.environment || {}, sh = src.shadow || {}, tn = src.tone || {}, cam = src.camera || {};
+  const lights = normalizeLights(src.lights), modern = lights.some(l => l.type === 'area' || l.position || l.colorLinear);
   return {
+    ...(modern ? { schemaVersion: 3 } : {}),
     id: typeof src.id === 'string' ? src.id : '', name: typeof src.name === 'string' ? src.name : '自定义场景',
     environment: {
       source: typeof env.source === 'string' && env.source ? env.source : DEFAULT_RIG.environment.source,
@@ -249,11 +341,11 @@ export function normalizeRig(input) {
       backgroundBlur: clamp(num(env.backgroundBlur, 0.35), 0, 1),
       dome: normalizeDomeSpec(env.dome)
     },
-    lights: normalizeLights(src.lights),
+    lights,
     shadow: { softness: clamp(num(sh.softness, 20), 0, 30), opacity: clamp(num(sh.opacity, 0.23), 0, 0.6) },
     tone: { mapping: TONE_IDS.includes(tn.mapping) ? tn.mapping : 'aces', exposure: clamp(num(tn.exposure, 1), 0.6, 1.8) },
     camera: { projection: CAMERA_PROJECTIONS.includes(cam.projection) ? cam.projection : 'perspective', fov: clamp(num(cam.fov, 35), 16, 46) },
-    stage: STAGE_IDS.includes(src.stage) ? src.stage : stageId(src.stage)
+    stage: stageId(src.stage)
   };
 }
 
@@ -262,11 +354,40 @@ export function scenePreset(id) {
   return normalizeRig(raw);
 }
 
+// Compose a shot from an immutable preset or the saved scene. Only prepare
+// assigns this snapshot to a project. Display and inspection use it transiently.
+export function sceneForShot(scene,{scenePresetId,lighting,background}) {
+  if(scenePresetId!==undefined&&!SCENE_PRESETS.some(r=>r.id===scenePresetId))throw Error('未知影棚预设：'+scenePresetId);
+  const base=scenePresetId?scenePreset(scenePresetId):scene;
+  if(!lighting&&!background)return base;
+  const rig=normalizeRig(base),env=rig.environment;
+  rig.id='';rig.name='当前场景';
+  if(background){env.background='color';env.backgroundColor=background;}
+  const {key,areas,softboxes,exposure,rotation,environmentIntensity,softness}=lighting||{};
+  if(key){
+    const main=rig.lights.find(l=>l.shadow);
+    if(!main)throw Error('当前影棚没有投影主光，请先选用带主光的预设');
+    Object.assign(main,key,{on:true});
+    if(key.color)delete main.colorLinear;
+  }
+  if(areas)rig.lights=rig.lights.filter(l=>l.type!=='area').concat(areas.map((lamp,i)=>({...lamp,id:'area-'+(i+1),type:'area'})));
+  if(softboxes){
+    if(env.source!=='procedural')throw Error('灯箱和黑卡需要 procedural 环境，例如 edit-soft 或 daybreak。HDRI 可调 rotation 和 environmentIntensity');
+    env.dome.softboxes=softboxes;
+  }
+  rig.tone.exposure=exposure??rig.tone.exposure;
+  rig.shadow.softness=softness??rig.shadow.softness;
+  env.rotation=rotation??env.rotation;
+  env.intensity=environmentIntensity??env.intensity;
+  return normalizeRig(rig);
+}
+
 // rig → store 扁平字段。灯具收敛为单一 lightsSpec3d JSON 字符串（与 domeSpec3d 同模式）；
 // backgroundMode3d 与旧布尔 showEnvironmentBackground 双写：hdri 模式时布尔优先，backgroundMode3d 记录布尔关闭后的回落模式
 export function rigToStorePatch(rig) {
   const r = normalizeRig(rig), env = r.environment;
   const patch = {
+    studio3d: SCENE_PRESETS.some(x => x.id === r.id) ? r.id : '', studioName3d: r.name,
     environment3d: env.source, envIntensity3d: env.intensity, envRotation3d: env.rotation,
     showEnvironmentBackground: env.background === 'hdri', backgroundMode3d: env.background === 'hdri' ? 'gradient' : env.background,
     backgroundColor3d: env.backgroundColor, backgroundBlur3d: env.backgroundBlur,
@@ -275,7 +396,6 @@ export function rigToStorePatch(rig) {
     shadowSoftness3d: r.shadow.softness, shadowOpacity3d: r.shadow.opacity,
     toneMapping3d: r.tone.mapping, expo3d: r.tone.exposure, cameraProjection3d: r.camera.projection, fov3d: r.camera.fov, stage3d: r.stage
   };
-  if (SCENE_PRESETS.some(x => x.id === r.id)) patch.studio3d = r.id;
   return patch;
 }
 
@@ -286,7 +406,7 @@ export function storeToRig(state) {
   let lights = null;
   try { const parsed = JSON.parse(state.lightsSpec3d); if (Array.isArray(parsed)) lights = parsed; } catch (_) { lights = null; }
   return normalizeRig({
-    name: '当前场景',
+    id: state.studio3d || '', name: state.studioName3d ?? '当前场景',
     environment: {
       source: state.environment3d, intensity: state.envIntensity3d, rotation: state.envRotation3d,
       background: state.showEnvironmentBackground ? 'hdri' : (state.backgroundMode3d === 'color' ? 'color' : 'gradient'),
@@ -300,7 +420,8 @@ export function storeToRig(state) {
 }
 
 export function exportSceneJson(rig) {
-  return JSON.stringify({ schema: 'box3d-scene-rig', version: RIG_SCHEMA_VERSION, rig: normalizeRig(rig) }, null, 2);
+  const normalized = normalizeRig(rig);
+  return JSON.stringify({ schema: 'box3d-scene-rig', version: normalized.schemaVersion || 2, rig: normalized }, null, 2);
 }
 
 export function importSceneJson(text, baseRig = null) {
@@ -321,11 +442,11 @@ export function importSceneJson(text, baseRig = null) {
     return {
       ok: true,
       error: '',
-      rig: normalizeRig(source),
+      rig: normalizeRig(doc.version === 3 ? { ...source, schemaVersion: 3 } : source),
       compatibility: doc.compatibility || null,
       producer: doc.producer || '',
     }; // v1 文件经 normalizeRig 自动迁移灯具
-  } catch (_) { return { ok: false, error: 'JSON 无法解析。', rig: null }; }
+  } catch (error) { return { ok: false, error: error instanceof SyntaxError ? 'JSON 无法解析。' : error.message, rig: null }; }
 }
 
 // 生成可粘贴进 rig.js SCENE_PRESETS 的 JS 字面量文本（编译期固化用）

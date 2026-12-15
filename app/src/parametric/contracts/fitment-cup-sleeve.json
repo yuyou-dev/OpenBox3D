@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "id": "fitment-cup-sleeve",
+  "version": "1.0.0",
+  "parameters": [
+    {
+      "id": "L",
+      "kind": "number",
+      "unit": "mm",
+      "label": "上缘杯身外径 D₁",
+      "meaning": "杯套上边缘所在高度的杯身外径，非杯口直径",
+      "minimum": 45,
+      "maximum": 140,
+      "default": 85,
+      "step": 1,
+      "role": "outside-dimension"
+    },
+    {
+      "id": "W",
+      "kind": "number",
+      "unit": "mm",
+      "label": "下缘杯身外径 D₂",
+      "meaning": "杯套下边缘所在高度的杯身外径，非杯底直径",
+      "minimum": 35,
+      "maximum": 130,
+      "default": 75,
+      "step": 1,
+      "role": "outside-dimension"
+    },
+    {
+      "id": "H",
+      "kind": "number",
+      "unit": "mm",
+      "label": "杯套垂直高 H",
+      "meaning": "杯套上下边缘的轴向距离，不是斜边展开宽度",
+      "minimum": 25,
+      "maximum": 100,
+      "default": 55,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "glue",
+      "kind": "number",
+      "unit": "mm",
+      "label": "中线搭接宽 G",
+      "meaning": "糊口沿展开中半径的弧长；上下边缘实际搭接宽随半径变化",
+      "minimum": 6,
+      "maximum": 25,
+      "default": 12,
+      "step": 1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "fitClearance",
+      "kind": "number",
+      "unit": "mm",
+      "label": "单边径向余量 C",
+      "meaning": "杯身与杯套内表面的径向参考间隙，不是纸厚或直径总放量",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 0.3,
+      "step": 0.1,
+      "role": "manufacturing"
+    },
+    {
+      "id": "t",
+      "kind": "number",
+      "unit": "mm",
+      "default": 1.1,
+      "minimum": 0,
+      "maximum": 10,
+      "step": 0.01,
+      "label": "材料厚度 t",
+      "meaning": "绑定当前正式材料的名义厚度；不是新增独立工艺层或压溃补偿",
+      "role": "material"
+    }
+  ],
+  "derived": [
+    {
+      "id": "dr",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "ref": "W"
+              }
+            ]
+          },
+          {
+            "value": 2,
+            "unit": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slant",
+      "unit": "mm",
+      "expression": {
+        "op": "hypot",
+        "args": [
+          {
+            "ref": "H"
+          },
+          {
+            "ref": "dr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slope",
+      "unit": "1",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "dr"
+          },
+          {
+            "ref": "H"
+          }
+        ]
+      }
+    },
+    {
+      "id": "radialHalf",
+      "unit": "mm",
+      "expression": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "t"
+              },
+              {
+                "value": 2,
+                "unit": "1"
+              }
+            ]
+          },
+          {
+            "op": "sqrt",
+            "args": [
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "value": 1,
+                    "unit": "1"
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "ref": "slope"
+                      },
+                      {
+                        "ref": "slope"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "rt",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "ref": "L"
+                  },
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  }
+                ]
+              },
+              {
+                "ref": "fitClearance"
+              }
+            ]
+          },
+          {
+            "ref": "radialHalf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rb",
+      "unit": "mm",
+      "expression": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "ref": "W"
+                  },
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  }
+                ]
+              },
+              {
+                "ref": "fitClearance"
+              }
+            ]
+          },
+          {
+            "ref": "radialHalf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outer",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "slant"
+              },
+              {
+                "ref": "rt"
+              }
+            ]
+          },
+          {
+            "ref": "dr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inner",
+      "unit": "mm",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "slant"
+              },
+              {
+                "ref": "rb"
+              }
+            ]
+          },
+          {
+            "ref": "dr"
+          }
+        ]
+      }
+    },
+    {
+      "id": "theta",
+      "unit": "rad",
+      "expression": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 6.283185307179586,
+                    "unit": "1"
+                  },
+                  {
+                    "ref": "dr"
+                  }
+                ]
+              },
+              {
+                "ref": "slant"
+              }
+            ]
+          },
+          {
+            "value": 1,
+            "unit": "rad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lap",
+      "unit": "rad",
+      "expression": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "glue"
+              },
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "ref": "outer"
+                      },
+                      {
+                        "ref": "inner"
+                      }
+                    ]
+                  },
+                  {
+                    "value": 2,
+                    "unit": "1"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": 1,
+            "unit": "rad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "start",
+      "unit": "rad",
+      "expression": {
+        "op": "div",
+        "args": [
+          {
+            "ref": "theta"
+          },
+          {
+            "value": -2,
+            "unit": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "positive-thickness",
+      "expression": {
+        "op": "gt",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "value": 0,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "材料厚度须大于 0 mm"
+    },
+    {
+      "id": "cup-taper-min",
+      "expression": {
+        "op": "gte",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "ref": "W"
+              }
+            ]
+          },
+          {
+            "value": 1,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "上缘直径须至少比下缘大 1 mm；直筒围套应使用独立圆柱规则"
+    },
+    {
+      "id": "cup-taper-max",
+      "expression": {
+        "op": "lte",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "ref": "L"
+              },
+              {
+                "ref": "W"
+              }
+            ]
+          },
+          {
+            "ref": "H"
+          }
+        ]
+      },
+      "message": "上下直径差不可超过垂直高度，避免采用不适合杯套的陡锥面"
+    },
+    {
+      "id": "cup-thickness",
+      "expression": {
+        "op": "lte",
+        "args": [
+          {
+            "ref": "t"
+          },
+          {
+            "value": 3,
+            "unit": "mm"
+          }
+        ]
+      },
+      "message": "杯套纸厚须不大于 3 mm"
+    }
+  ]
+}

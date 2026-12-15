@@ -1,11 +1,9 @@
-OpenBox3D | Local release candidate · Source Available
-This notice does not issue a license for the new work.
-The proposed terms and rights review are described in docs/rights.md.
-Do not distribute the candidate pending approval by the rights holders.
+OpenBox3D · Local release candidate
+This notice does not grant a new license. The proposed policy in docs/rights.md
+is pending approval by the rights holders. Do not distribute this candidate.
 
-Classic 0.1.0 through d4c6ff6, including the original code retained or
-adapted here, remains available under its original MIT license. See
-docs/Classic-MIT.txt for the complete notice. Third-party works retain
-their respective licenses. No change to previously granted rights is intended.
+Classic through d4c6ff6 remains available under its original MIT license.
+See docs/Classic-MIT.txt for the complete notice. Third-party works retain
+their respective licenses. Previously granted rights remain unchanged.
 
-本地候选，新增内容尚未正式授权。原 Classic 的 MIT 权利及第三方许可保留。
+本地候选，新增内容尚未正式授权。保留原 Classic 的 MIT 权利及第三方许可。

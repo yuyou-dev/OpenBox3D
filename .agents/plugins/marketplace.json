@@ -1,6 +1,6 @@
 {
-  "name": "openbox3d-local",
-  "interface": { "displayName": "OpenBox3D · Local design" },
+  "name": "openbox3d",
+  "interface": { "displayName": "OpenBox3D · Made by SUVA" },
   "plugins": [
     {
       "name": "openbox3d",

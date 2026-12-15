@@ -1,25 +1,25 @@
 {
   "name": "openbox3d",
-  "version": "1.0.0-rc.1",
-  "description": "Create and revise editable packaging in the local OpenBox3D workbench.",
+  "version": "1.0.0-rc.2",
+  "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
   "license": "SEE LICENSE IN LICENSE",
   "interface": {
     "displayName": "OpenBox3D",
-    "shortDescription": "Design editable packaging",
-    "longDescription": "Build a carton from a brief or a sample. Check the actual dieline, edit a specific layer, pair foil with relief, then review the folded design in your browser. Your installed OpenBox3D workbench saves local projects and creates draft PDFs. Requires the matching local application and Node.js. Made by SUVA.",
+    "shortDescription": "Design a box, layer by layer",
+    "longDescription": "Choose a carton by product dimensions. Place artwork on real dieline panels, keep type editable and add foil or relief. Check the folded box, revise the selected project and find drafts exported by the workbench. Requires Node.js and the matching local OpenBox3D application. Made by SUVA.",
     "category": "Creativity",
     "capabilities": [
-      "Local packaging design",
-      "Revision-aware editing",
-      "Review PDFs and finish plates"
+      "Dielines and editable artwork",
+      "Linked finishes and inspection",
+      "Revision-aware edits and 3D review"
     ],
     "defaultPrompt": [
       "Design an editable tea carton with spring-green waves and a gold, raised title. Show both sides.",
       "只把正面春涧改成春山，保留水波、背标、烫金和击凸。",
       "Check the current draft and give me its review PDF, finish plates and outstanding warnings."
     ],
-    "brandColor": "#135746",
+    "brandColor": "#be1248",
     "logo": "./assets/icon.png",
     "composerIcon": "./assets/icon.png"
   },

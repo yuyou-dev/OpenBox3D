@@ -1,0 +1,121 @@
+.delivery-page {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: var(--subtle);
+  color: var(--ink);
+}
+.delivery, .delivery-sign {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.delivery {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 22px 26px 60px;
+}
+.delivery :is(p, h2, h3, h4), .delivery-sign :is(h3,p) {margin: 0}
+.delivery :is(button, .button), .delivery-sign button {font-size: 13px}
+.delivery h2 {font-size: 21px; line-height: 1.4; font-weight: 650}
+.delivery h2 span {font-weight: 450}
+.delivery h3, .delivery-sign h3 {font-size: 16px; font-weight: 650}
+.delivery summary {cursor: pointer; padding: 4px 0; width: fit-content}
+.delivery :is(summary,a):hover {color: var(--pink)}
+.delivery a {text-underline-offset: 3px}
+.delivery-overview {display: grid; gap: 4px; padding: 0 1px 14px}
+.delivery-overview > .delivery-row {justify-content: space-between}
+.delivery-overview p, .delivery-purpose p, .delivery-combine span, .delivery-advice, .delivery-evidence {font-size: 13px; color: var(--muted)}
+.delivery .delivery-block, .delivery-sign .delivery-block {color: var(--danger)}
+.delivery-setup {font-size: 13px}
+.delivery-setup p {max-width: 85ch; margin: 4px 0}
+.delivery-row {display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap}
+.delivery-purposes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(235px,100%),1fr));
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.delivery-purpose {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--surface);
+  padding: 16px;
+}
+.delivery-purpose p {flex: 1}
+.delivery-purpose .button {padding: 6px 9px}
+.delivery-purpose .delivery-row {gap: 6px}
+.delivery-combine {padding: 12px 0 2px}
+.delivery-box {
+  margin-top: 12px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+}
+.delivery-box > :is(h3,h4,p,details), .delivery-sign p {margin: 4px 0}
+.delivery-box > summary {font-weight: 600}
+.delivery-box[open] > summary {margin-bottom: 10px}
+.delivery-box textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0;
+  background: var(--subtle);
+  color: var(--ink);
+  border: 1px solid var(--hairline-dark);
+}
+.delivery-box > .delivery-row {justify-content: space-between}
+.delivery-batch {
+  padding: 12px 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--hairline);
+}
+.delivery-batch > .delivery-row {justify-content: space-between}
+.delivery-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.delivery-pair, .delivery-history-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--hairline);
+  font-size: 13px;
+}
+.delivery-pair > :first-child, .delivery-history-row > :first-child {color: var(--muted)}
+.delivery-pair > :first-child {min-width: 155px}
+.delivery-box ul {padding-left: 18px}
+.delivery-box li {margin-bottom: 4px}
+.delivery-sign {display: grid; gap: 8px}
+.delivery-sign .delivery-row {justify-content: flex-end}
+.delivery-sign label {display: flex; gap: 6px; align-items: baseline; font-weight: 600}
+@media(max-width: 850px) {
+  .delivery {padding: 14px 16px 48px}
+  .delivery h2 {font-size: 18px}
+}
+@media(max-width: 540px) {
+  .delivery {padding-inline: 10px}
+  .delivery-box, .delivery-purpose {padding: 12px}
+  .delivery-purpose .button {flex: 1}
+  .delivery-purpose > :is(.button,.delivery-row) {width: 100%}
+  .delivery-files {flex-direction: column}
+}
+.delivery-jump {
+  margin-left: 10px;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+#delivery-risks:focus-visible {outline: 2px solid var(--pink)}

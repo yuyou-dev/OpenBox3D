@@ -1,0 +1,16 @@
+import {pulpRings} from '../dieline/plannedFitmentTemplates.js';
+// 通用面片装配映射仅供卡颈桥/蜂窝折条；纸浆路线为连续带厚度凹腔。
+function pulpGeometry(T,b){const{p,L,W}=b,wall=p.pulpThickness,rings=pulpRings(b);
+ const pos=[],uv=[],idx=[],N=rings[0].points.length,add=(x,y,z)=>{pos.push(x,y,z);uv.push((x+L/2)/L,1-(z+W/2)/W);};
+ for(const r of rings)for(const[x,z]of r.points)add(x,r.y,z);
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,z=j*N+(i+1)%N,c=a+N,d=z+N;idx.push(a,c,z,z,c,d);}
+ const center=pos.length/3;add(0,0,0);const last=(rings.length-1)*N;for(let i=0;i<N;i++)idx.push(center,last+(i+1)%N,last+i);
+ // 反向底面/外侧皮层 + 顶缘截面，保留实体壁厚；不是零厚平面。
+ const surface=new T.BufferGeometry();surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setIndex(idx);surface.computeVertexNormals();const normals=surface.attributes.normal;
+ const outer=pos.length/3,original=pos.length;for(let i=0;i<original;i+=3)add(pos[i]-normals.getX(i/3)*wall,pos[i+1]-normals.getY(i/3)*wall,pos[i+2]-normals.getZ(i/3)*wall);surface.dispose();const faces=[...idx];for(let i=0;i<faces.length;i+=3)idx.push(faces[i]+outer,faces[i+2]+outer,faces[i+1]+outer);for(let i=0;i<N;i++){const z=(i+1)%N;idx.push(i,z,i+outer,z,z+outer,i+outer);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();return g;}
+export function buildPlannedFitment(folder,root,pc){const T=folder.T,b=pc.fitment,g=new T.Group();pc.plannedFitmentGroup=g;pc.plannedFitmentMeshes=[];root.add(g);
+ if(b.displayOnly){const geometry=pulpGeometry(T,b),mesh=new T.Mesh(geometry,folder.faceMat);mesh.userData.panel={panelId:b.panels[0].panelId,role:'hero',surface:'outside',up:'top'};mesh.userData.manufacturingProcess='molded-pulp-surface';mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);pc.plannedFitmentMeshes.push({mesh,n:b.panels[0]});return;}
+ for(const n of b.panels){const mesh=folder.panelMesh('rect',n.lx,n.ly,0,'',n.uv,{...n,outline:n.outline.map(q=>[q[0],n.ly-q[1]])});mesh.userData.panel={panelId:n.panelId,role:n.role,surface:n.surface,up:n.up};mesh.receiveShadow=false;g.add(mesh);pc.plannedFitmentMeshes.push({mesh,n,base:Float32Array.from(mesh.geometry.attributes.position.array)});}applyPlannedFitment(folder,pc,1);}
+export function applyPlannedFitment(folder,pc,k){const b=pc.fitment;if(b.displayOnly)return;const e=Math.max(0,Math.min(1,k)),xs=b.panels.flatMap(n=>[n.uv[0],n.uv[0]+n.lx]),ys=b.panels.flatMap(n=>[n.uv[1],n.uv[1]+n.ly]),cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+ for(const{mesh,n,base}of pc.plannedFitmentMeshes){const normal=[n.u[1]*n.v[2]-n.u[2]*n.v[1],n.u[2]*n.v[0]-n.u[0]*n.v[2],n.u[0]*n.v[1]-n.u[1]*n.v[0]],pos=mesh.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=base[3*i],y=n.ly-base[3*i+1],z=base[3*i+2],flat=[n.uv[0]+x-cx,z+.5,n.uv[1]+y-cy],q=n.origin.map((v,j)=>v+n.u[j]*x+n.v[j]*y+normal[j]*z);pos.setXYZ(i,...flat.map((v,j)=>v+(q[j]+(j===1?.5:0)-v)*e));}pos.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingBox();mesh.geometry.computeBoundingSphere();}}

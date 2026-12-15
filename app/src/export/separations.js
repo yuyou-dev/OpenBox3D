@@ -1,37 +1,55 @@
-// Render masks from the actual layers in sheet order. Preview switches never select plates.
-import { plateFor } from '../interop/portable/finish.js';
+import { hasCoverage } from '../design/artworkStatus.js';
+import { loadLayerFonts } from '../design/layerFonts.js';
+import { printPlanOf } from './printPlan.js';
+import {layoutExportState} from '../layout/hydrate.js';
+// 工艺覆盖净版：每个工艺一个单色 1:1 PDF；不包含刀线或标注，需印厂核验。
+import { geomOf } from '../dieline/geom.js';
+import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
+import { drawLayer } from '../design/layers.js';
+import { clipPtsOf } from '../design/containers.js';
+import { writePdf, pageBoxes, zlib, pdfTextStream, assertRasterBudget } from './pdf.js';
 
-// Only these messages enter saved reports. Host errors can contain local paths.
-export function deliveryError(message, messageEn) {
-  return Object.assign(new Error(message), { messageEn });
-}
+export async function exportSeparations(s, mat, options = {}) {
+  if (specialtyEntryOf(s.tpl)?.outputPolicy.separations === false) throw new Error('本款尚未建立生产工艺层，不开放工艺分版');
+  await loadLayerFonts(s.layers);
+  const missing = s.layers.filter(l => hasCoverage(l) && l.finish && l.finish !== 'none' && l.kind === 'image' && !l.img);
+  if (missing.length && !options.onFailure) throw new Error('工艺分版未导出：存在 ' + missing.length + ' 个尚未加载的工艺图片图层。');
+  const g = options.geometry || geomOf(s, mat.t);
+  const { ox, oy, Wmm, Hmm, Wpt, Hpt, trim } = pageBoxes(s, g);
+  const S = 300 / 25.4;
+  assertRasterBudget(Wmm, Hmm, S, '工艺分版 PDF');
+  s = await layoutExportState(s,S);
+  const PROCS = printPlanOf(s).plates;
+  const base = options.filenamePrefix || s.tpl + '_' + s.L + 'x' + s.W + 'x' + s.H + '_DRAFT_UNVERIFIED';
 
-export const plateKeys = ['foil', 'silver', 'uv', 'gloss', 'holo', 'emboss-up', 'emboss-down'];
-
-export function processOf(l, fallback) {
-  return plateFor(l, fallback) || 'none';
-}
-
-export const visible = l => l.visible !== false && (l.opacity ?? 1) > 0;
-export const hasArea = l => l.kind === 'text'
-  ? l.size > 0 && (l.scaleX ?? 1) !== 0 && (l.scaleY ?? 1) !== 0 && !!l.content?.trim()
-  : l.w > 0 && l.h > 0 && (!l.crop || (l.crop[2] > 0 && l.crop[3] > 0));
-
-export function platePlan(s) {
-  const layers = s.layers.filter(l => visible(l) && hasArea(l));
-  return plateKeys.map(key => ({
-    key,
-    layerIds: layers.filter(l => processOf(l, s.embDir) === key).map(l => l.id)
-  })).filter(plate => plate.layerIds.length);
-}
-
-export function layersFor(s, key) {
-  return s.layers.filter(l => {
-    if (!visible(l) || !hasArea(l)) return false;
-    if (key === 'professional') return processOf(l, s.embDir) === 'none';
-    if (key === 'rgb' || key === 'cmyk') return true;
-    // Opposing relief punches out the lower mask, including fractional coverage.
-    if (key.startsWith('emboss-')) return l.finish === 'emboss';
-    return processOf(l, s.embDir) === key;
-  });
+  for (const proc of PROCS) {
+    const relief = proc.process.startsWith('emboss-');
+    const ls = s.layers.filter(l => hasCoverage(l) && (relief ? l.finish === 'emboss' : proc.layerIds.includes(l.id)));
+    const filename = base + '_' + proc.key + '_plate.pdf';
+    const absent = ls.filter(l => missing.some(m=>m.id===l.id));
+    if (absent.length) {
+      options.onFailure(filename, Error(`未加载工艺图片 #${absent.map(l=>l.id).join('、#')}`));
+      continue;
+    }
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(Wmm * S); cv.height = Math.round(Hmm * S);
+    const c = cv.getContext('2d');
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
+    c.save(); c.translate(-ox * S, -oy * S);
+    for (const l of ls) drawLayer(c, l, S, proc.layerIds.includes(l.id) ? '#000000' : '#ffffff', clipPtsOf(g.panels, l));
+    c.restore();
+    const rgba = c.getImageData(0, 0, cv.width, cv.height).data, gray = new Uint8Array(cv.width * cv.height);
+    for (let i = 0, j = 0; i < rgba.length; i += 4, j++) gray[j] = Math.round(rgba[i] * 0.299 + rgba[i + 1] * 0.587 + rgba[i + 2] * 0.114);
+    const packed = await zlib(gray);
+    const imgObj = { bin: packed, pre: '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ' + packed.length + ' >>\nstream\n', post: '\nendstream' };
+    const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n';
+    await writePdf([
+      '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+      imgObj,
+      pdfTextStream(content)
+    ], filename, {output:options.output});
+  }
+  if (!PROCS.length) throw Error('没有可分版的工艺图层，请先在图稿页添加工艺。');
 }
