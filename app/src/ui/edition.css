@@ -43,10 +43,18 @@
 .sample-choice span { font-size:13px; line-height:1.5; color:var(--muted); margin:0 12px }
 .sample-choice:hover { border-color:var(--pink); background:var(--pink-soft) }
 .sample-choice:focus-visible { outline:2px solid var(--pink); outline-offset:2px }
+@media(max-width:1100px) {
+  .workspace-home .home-topbar { height:auto; min-height:54px; padding:8px 12px; gap:6px; flex-wrap:wrap }
+  .workspace-home .home-topbar-actions { gap:6px; flex-wrap:wrap }
+  .workspace-home .home-topbar-actions > .muted { display:none }
+  .home-topbar-actions > button { flex-shrink:0; white-space:nowrap }
+}
 @media(min-width:741px) and (max-height:800px) {
-  .home-start:has(> .sample-shelf) { margin:0 auto; padding-block:12px; row-gap:8px }
+  .home-start:has(> .sample-shelf) { margin:0 auto; padding-block:6px; row-gap:6px }
   .first-brief p { margin:8px 0 }
   .first-brief blockquote { margin:12px 0; padding:12px 16px }
+  .sample-choice { padding-bottom:8px; gap:2px }
+  .sample-choice img { margin-bottom:4px }
 }
 @media(max-width:740px){
   .sample-choices { grid-template-columns:1fr; gap:8px }
