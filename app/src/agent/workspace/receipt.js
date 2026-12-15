@@ -4,3 +4,11 @@ export function rememberAppliedRevision(previous, { projectId, planId, revision 
   if (previous?.projectId === projectId && previous.planId === planId) return previous;
   return { projectId, planId, revision };
 }
+
+// 首页不继承上一个编辑器的选区、文件名或回执。旧页面在服务端也按同样规则处理。
+export function workspaceHeartbeat(body) {
+  if (body.projectId != null) return body;
+  const { sessionId, focused, dirty, saving, presentation } = body;
+  return { sessionId, projectId: null, view: 'home', focused, dirty, saving,
+    presentation: presentation === 'background' ? 'background' : 'pending' };
+}

@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import { createWorkspaceRegistry, acknowledgementOf } from '../server/agent/workspace.mjs';
 import { compileAssets } from '../src/creative/workflow.js';
 
+test('工作台返回首页后清除上一份工程及回执，保留未保存保护',()=>{
+  const r=createWorkspaceRegistry();
+  const page={sessionId:'tab',projectId:'a',projectName:'原稿',selectedLayerId:3,selection:{face:'front'},
+    revision:'r2',lastAppliedRevision:'r1',lastAppliedPlanId:'plan',presentation:'ready',view:'three',focused:true};
+  r.heartbeat(page);
+  const original=r.bind({sessionId:'tab',projectId:'a',taskId:'old'});
+  assert.equal(r.check(original.bindingId).session.projectName,'原稿');
+  // Older clients may keep sending the last open document after returning home.
+  r.heartbeat({...page,projectId:null,view:'home',saving:true,dirty:true});
+  assert.throws(()=>r.check(original.bindingId),/切换工程/);
+  const home=r.bind({sessionId:'tab',projectId:null,taskId:'new'});
+  assert.throws(()=>r.check(home.bindingId),/未保存/);
+  const [current]=r.list();
+  assert.equal(current.view,'home');
+  assert.equal(current.presentation,'pending');
+  assert.equal(current.focused,true);
+  for(const key of ['projectName','revision','selectedLayerId','selection','lastAppliedPlanId','lastAppliedRevision']){
+    assert.ok(current[key]==null,key);
+  }
+  r.heartbeat({...page,projectId:null,view:'home',presentation:'background'});
+  assert.equal(r.check(home.bindingId).session.presentation,'background');
+});
+
 test('绑定不跟随焦点；切换工程再切回来也不能复活旧目标；其他任务不能抢占',()=>{
   let now=0;const r=createWorkspaceRegistry(()=>now);
   r.heartbeat({sessionId:'tab1',projectId:'a',revision:'r1'});

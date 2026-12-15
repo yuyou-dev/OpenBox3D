@@ -1,3 +1,4 @@
+import { materialDirectoryPayload } from '../releaseRules.js';
 import {libraryRequest} from '../../config/storage.js';
 import { materialIdentity, materialSupportReport } from '../release.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -61,23 +62,8 @@ export function LibraryDialog({ onClose }) {
     setMessage('已读取材质包，检查后保存为自定义材质。');
   }
   async function importDirectory(files) {
-    const all = Array.from(files), manifestFile = all.find(f => f.name === 'manifest.json');
-    if (!manifestFile) throw Error('请选择含 manifest.json 的发布目录');
-    const prefix = manifestFile.webkitRelativePath.slice(0, -'manifest.json'.length), manifest = JSON.parse(await manifestFile.text());
-    const contents = {};
-    for (const asset of manifest.assets || []) {
-      const file = all.find(f => f.webkitRelativePath === prefix + asset.path);
-      if (!file) throw Error('缺少发布资产：' + asset.path);
-      const bytes = new Uint8Array(await file.arrayBuffer()); let binary = '';
-      for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-      contents[asset.path] = { encoding: 'base64', data: btoa(binary) };
-    }
-    for (const entry of manifest.entries || []) {
-      const file = all.find(f => f.webkitRelativePath === prefix + entry.path);
-      if (!file) throw Error('缺少发布文件：' + entry.path);
-      contents[entry.path] = await file.text();
-    }
-    const result = await api('/catalogs/import', 'POST', { manifest, files: contents });
+    const payload = await materialDirectoryPayload(files);
+    const result = await api('/catalogs/import', 'POST', payload);
     await refresh(); if (result.materials.length) await choose(result.materials[0]);
     setMessage(`${result.imported ? '已导入' : '已存在'} ${result.materials.length} 条材质；来源和生产验证状态完整保留。`);
   }

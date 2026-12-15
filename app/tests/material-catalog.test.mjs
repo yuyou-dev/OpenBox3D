@@ -1,3 +1,4 @@
+import { materialDirectoryPayload } from '../src/materials/releaseRules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -113,6 +114,32 @@ test('纹理ROI采用完整图集坐标，砂粒和拉丝不随裁切边界改�
     const full = textureHeightField(pattern, 60, 50, 2, 8), roi = textureHeightField(pattern, 10, 12, 2, 8, { x: 20 / 8, y: 10 / 8, widthMm: 60 / 8, heightMm: 50 / 8 });
     for (let y = 0; y < 12; y++) for (let x = 0; x < 10; x++) assert.equal(roi[y * 10 + x], full[(y + 10) * 60 + x + 20], pattern);
   }
+});
+
+test('目录导入不改定义字节，二进制附件原样保留，多版本父目录不按文件顺序选包', async () => {
+  const file = (name, data) => Object.assign(new File([data], path.basename(name)), { webkitRelativePath: name });
+  const manifest = structuredClone(release.manifest);
+  const bytes = Uint8Array.of(0, 0xef, 0xbb, 0xbf, 0xfe, 255);
+  const asset = { id: 'sample', path: 'assets/sample.bin', digest: 'sha256:' + createHash('sha256').update(bytes).digest('hex') };
+  manifest.assets = [asset];
+  const selection = [file('a/manifest.json', JSON.stringify(manifest)), file('a/' + asset.path, bytes),
+    ...manifest.entries.map(entry => file('a/' + entry.path, release.files[entry.path]))];
+  const first = manifest.entries[0].path;
+  const payload = await materialDirectoryPayload(selection);
+  assert.equal(validateMaterialRelease(payload).materials.length, manifest.entries.length);
+  assert.deepEqual(atob(payload.files[asset.path].data), String.fromCharCode(...bytes));
+  const other = file('b/manifest.json', '{}');
+  for (const order of [[selection[0], other], [other, selection[0]]]) {
+    await assert.rejects(materialDirectoryPayload(order), /多个版本/);
+    const parent = order.map(f => file('versions/' + f.webkitRelativePath, f));
+    await assert.rejects(materialDirectoryPayload(parent), /多个版本/);
+  }
+  selection[2] = file('a/' + first, '\ufeff' + release.files[first]);
+  const changed = await materialDirectoryPayload(selection);
+  assert.equal(changed.files[first].charCodeAt(0), 0xfeff);
+  assert.throws(() => validateMaterialRelease(changed), /摘要不匹配/);
+  selection[2] = file('a/' + first, Uint8Array.of(0xff));
+  await assert.rejects(materialDirectoryPayload(selection), TypeError);
 });
 
 test('离线发布目录完整持久化，拒绝摘要篡改和身份重写；新修订可并存', async () => {

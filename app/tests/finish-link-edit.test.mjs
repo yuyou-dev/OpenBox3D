@@ -1,5 +1,6 @@
 import test from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
+import { duplicateLayerPatch } from '../src/design/layers.js';
 import { layerDomId } from '../src/design/identity.js';
 import assert from 'node:assert/strict';
 import { createDesign, editDesign } from '../src/agent/design.js';
@@ -83,6 +84,40 @@ test('关联工艺层不能改字或微移，归一化后不新增撤销、草�
   await session.commit();
   assert.deepEqual(events, []);
   assert.throws(() => editDesign(doc, { updates: [{ id: 2, patch: { content: '春山' } }] }), /跟随/);
+});
+
+test('复制关联版保留工艺但独立于原稿，撤销重做不增加关联', async () => {
+  store.reset({ ...await projectStateOf(project()), sel: 2 });
+  const linked = store.get().layers[1];
+  store.set(duplicateLayerPatch);
+  const copy = store.get().layers[2];
+  assert.equal(copy.id, store.get().sel);
+  assert.equal(copy.finishLink, undefined);
+  assert.equal(copy.finish, 'emboss');
+  assert.deepEqual(copy.finishMaterial, linked.finishMaterial);
+  assert.deepEqual([copy.x, copy.y], [linked.x, linked.y]);
+  assert.deepEqual(store.histDepth(), [1, 0]);
+  store.undo();
+  assert.equal(store.get().layers.length, 2);
+  store.redo();
+  patchLayer(1, { content: '春山' });
+  assert.deepEqual(titles(), ['春山', '春山', '春 涧']);
+  store.set(s => ({ layers: s.layers.filter(l => l.id !== 1) }));
+  assert.deepEqual(store.get().layers.map(l => l.id), [copy.id]);
+});
+
+test('独立副本保留覆盖图和位置，避开同名编号，不修改锁定的原层', () => {
+  const image = { id: '2', kind: 'image', finish: 'uv', locked: true, x: 1, y: 2, w: 3, h: 4,
+    img: createCanvas(3, 4), finishLink: { sourceLayerId: 1, mode: 'placement' } };
+  const state = { layers: [{ id: 1 }, image], sel: '2', seq: 2 };
+  const result = duplicateLayerPatch(state);
+  assert.equal(result.sel, 3);
+  assert.equal(result.seq, 4);
+  const { finishLink, ...source } = image;
+  assert.deepEqual(result.layers.at(-1), { ...source, id: 3, locked: false });
+  assert.equal(image.locked, true);
+  assert.equal(image.finishLink.sourceLayerId, 1);
+  assert.equal(duplicateLayerPatch({ ...state, sel: 2 }), null);
 });
 
 test('源文字联动一次，重复应用不破坏重做，解除后独立改字', async () => {

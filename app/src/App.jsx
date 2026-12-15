@@ -157,7 +157,10 @@ export function App() {
       notifications.resolve('save', project.id);
       notifications.publish({id:'synced',scope:project.id,kind:'sync.applied',
         message: result ? project.name+' · '+result.revision.slice(0,8)+' · '+changeText(result.change) : '已接收外部保存版本',
-        actions:result?.change?[{label:'查看差异',run:show}]:[]});
+        actions:result?.change?[{label:'查看差异',run:()=>{
+          notifications.setOpen(false);
+          return show();
+        }}]:[]});
     }
   });
   useExportFiles(!DEMO_MODE, notificationScope);

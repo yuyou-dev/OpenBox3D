@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useRef } from 'react';
 import { sameEditableContent, projectStateOf, savedRevisionOf, acceptProjectRevision } from '../projects/projects.js';
 import { syncRemoteProject } from './browserSync.js';
 import { remoteEditorState } from '../state/store.js';
-import { rememberAppliedRevision } from './workspace/receipt.js';
+import { rememberAppliedRevision, workspaceHeartbeat } from './workspace/receipt.js';
 import { workspaceRequest as request, postWorkspace } from './workspace/client.js';
 
 export function useAgentWorkspace({ enabled, page, projectId, projectName, store, saveSession, onConflict, onSynced }) {
@@ -79,12 +79,13 @@ export function useAgentWorkspace({ enabled, page, projectId, projectName, store
       const visible=frame.current;
       const presentation=document.hidden ? 'background'
         : visible?.presented && visible.layers===state.layers && visible.view===state.view ? visible.phase : 'pending';
-      const response = await request('/api/agent/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      const context = workspaceHeartbeat({
         sessionId, projectName, presentation, lastAppliedPlanId: receipt?.planId || state.projectOriginal?.meta.agentPlanId, lastAppliedRevision:receipt?.revision, saving: session ? !session.canSync() && !session.dirty() : false, projectId: page === 'workspace' ? projectId : null,
         revision: savedRevisionOf(projectId), selectedLayerId: state.sel,
         selection:page==='workspace' && ['three','material','review'].includes(state.view) ? state.picked : null,
         view: page === 'workspace' ? state.view : 'home', dirty: session?.dirty() || false, focused: document.hasFocus()
-      }) });
+      });
+      const response = await request('/api/agent/sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(context) });
       if (!active || saveSession.current !== session) throw Error('工作台会话已变化');
       return response;
     }

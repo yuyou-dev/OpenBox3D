@@ -17,7 +17,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { store, useStore } from '../state/store.js';
 import { geomOf, creaseSegsOf } from '../dieline/geom.js';
 import { heroPanelOf } from '../dieline/hero.js';
-import { warnsOf, dpiDetailsOf, layerNameOf } from '../design/layers.js';
+import { warnsOf, dpiDetailsOf, layerNameOf, duplicateLayerPatch } from '../design/layers.js';
 import { bboxOfPts, containerOfLayer } from '../design/containers.js';
 import { embDirOf } from '../design/emboss.js';
 import { uploadImage, dropImages } from '../design/images.js';
@@ -120,12 +120,7 @@ export function DesignView({present,dirty}) {
     return () => window.removeEventListener('keydown', kd);
   }, []);
 
-  const dupLayer = () => store.set(st => {
-    const l = st.layers.find(x => x.id === st.sel); if (!l) return null;
-    const { ids: [id], seq } = allocateLayerIds(st);
-    const nl = { ...l, id, locked: false, heroPreset: undefined }; // 原位置复制，不偏移
-    return { layers: st.layers.concat([nl]), seq, sel: nl.id };
-  });
+  const dupLayer = () => store.set(duplicateLayerPatch);
   const addL = mk => store.set(st => {
     const { ids: [id], seq } = allocateLayerIds(st);
     const nl = mk(id, hero);
@@ -298,7 +293,7 @@ export function DesignView({present,dirty}) {
             <button disabled={sel.locked} onClick={() => store.set(st => { const i = st.layers.findIndex(l => l.id === st.sel); if (i < 0) return null; const ls = st.layers.slice(); ls.unshift(ls.splice(i, 1)[0]); return { layers: ls }; })} style={{ ...btnSt, fontSize: 12 }}>置底</button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-            <button onClick={dupLayer} style={{ ...btnSt, padding: '7px 0' }}>复制 ⌘D</button>
+            <button onClick={dupLayer} title={sel.finishLink ? '⌘D · 副本可单独编辑，原版继续跟随原稿' : undefined} style={{ ...btnSt, padding: '7px 0' }}>{sel.finishLink ? '复制为独立版' : '复制 ⌘D'}</button>
             <button onClick={() => upd({ locked: !sel.locked })} style={{ ...btnSt, padding: '7px 0', background: sel.locked ? "var(--ink)" : "var(--surface)", color: sel.locked ? "var(--surface)" : "var(--ink)" }}>{sel.locked ? '已锁定' : '锁定'}</button>
             <button disabled={sel.locked} onClick={deleteSelected} style={{ ...btnSt, padding: '7px 0', border: "1px solid var(--hairline)", color: "var(--danger)" }}>删除 ⌫</button>
           </div>

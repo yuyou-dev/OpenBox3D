@@ -38,6 +38,36 @@ export function materialReleaseFiles(manifest) {
   return files;
 }
 
+// webkitdirectory includes subfolders in filesystem order. Never pick an
+// arbitrary release. File.text() would silently remove a BOM before hashing.
+export async function materialDirectoryPayload(selection) {
+  const all = Array.from(selection);
+  const manifests = all.filter(f => f.name === 'manifest.json');
+  if (!manifests.length) throw Error('请选择含 manifest.json 的发布目录');
+  const roots = manifests.filter(f => f.webkitRelativePath.split('/').length === 2);
+  if (roots.length !== 1 && manifests.length > 1) throw Error('目录包含多个版本，请只选择一个含 manifest.json 的版本目录');
+  const file = roots[0] || manifests[0];
+  const prefix = file.webkitRelativePath.slice(0, -file.name.length);
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const manifest = JSON.parse(decoder.decode(await file.arrayBuffer()));
+  const entries = materialReleaseFiles(manifest);
+  const byPath = new Map(all.map(f => [f.webkitRelativePath, f]));
+  const files = Object.create(null);
+  for (const [i, { path }] of entries.entries()) {
+    const part = byPath.get(prefix + path);
+    if (!part) throw Error('缺少发布文件：' + path);
+    const bytes = new Uint8Array(await part.arrayBuffer());
+    if (i < manifest.entries.length) {
+      files[path] = decoder.decode(bytes);
+    } else {
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+      files[path] = { encoding: 'base64', data: btoa(binary) };
+    }
+  }
+  return { manifest, files };
+}
+
 function fileBytes(value, path) {
   if (typeof value === 'string') return new TextEncoder().encode(value);
   if (value?.encoding !== 'base64' || typeof value.data !== 'string') throw Error('发布包文件编码无效：' + path);

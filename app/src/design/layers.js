@@ -1,5 +1,5 @@
 import { placedResolution } from '../interop/portable/resolution.js';
-import { layerDomId } from './identity.js';
+import { allocateLayerIds, layerDomId } from './identity.js';
 import {imageResolution, dpiLabel} from '../export/imageResolution.js';
 import { layoutImageWarnings } from '../layout/imageDiagnostics.js';
 // 图层模型：bbox、DPI、跨压痕/越界警示（移植原型逻辑）
@@ -14,6 +14,16 @@ export const layerNameOf = l => {
   if (l && l.kind === 'image') return '图片·' + (typeof l.id === 'string' ? layerDomId(l.id) : (l.id ?? 0).toString(36).toUpperCase().padStart(4, '0').slice(-4));
   return l && l.content || '(空)';
 };
+
+// 原位置复制一层。关联版的副本保留当前遮罩与工艺，但不再响应原稿的修改和删除。
+export function duplicateLayerPatch(state) {
+  const selected = state.layers.find(l => l.id === state.sel);
+  if (!selected) return null;
+  const { ids: [id], seq } = allocateLayerIds(state);
+  const { finishLink, heroPreset, ...content } = selected;
+  const copy = { ...content, id, locked: false };
+  return { layers: state.layers.concat(copy), seq, sel: id, uiCrop: false };
+}
 
 export function bboxOf(l) {
   if (l.kind === 'text') {

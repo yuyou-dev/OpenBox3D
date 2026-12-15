@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { rememberAppliedRevision } from '../../src/agent/workspace/receipt.js';
+import { rememberAppliedRevision, workspaceHeartbeat } from '../../src/agent/workspace/receipt.js';
 const fail = message => Object.assign(Error(message), { status: 409 });
 
 export function acknowledgementOf(binding, session) {
@@ -43,7 +43,8 @@ export function createWorkspaceRegistry(now = Date.now) {
       };
     },
     list: () => [...sessions.values()].filter(s => now() - s.seenAt <= 15_000),
-    heartbeat(body) {
+    heartbeat(input) {
+      const body = workspaceHeartbeat(input);
       const prior = sessions.get(body.sessionId);
       const same = prior && now()-prior.seenAt <= 15_000 && prior.projectId === body.projectId;
       const session = { ...body, generation: same ? prior.generation : randomUUID(),

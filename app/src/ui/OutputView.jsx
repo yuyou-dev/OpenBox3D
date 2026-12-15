@@ -96,7 +96,7 @@ function DeliveryWorkspace({s,dirty}) {
           ]
         : [
           { label: '页面按毫米 1:1 生成，并写入 TrimBox / BleedBox', dot: "var(--create)" },
-          { label: 'CutContour / Crease 以专色叠印输出', dot: "var(--create)" }
+          { label: 'RGB 评审稿以红线标裁切、绿线标压痕。兼容稿和专业净稿使用 CutContour / Crease 专色叠印。', dot: "var(--create)" }
         ]),
     policy.projection ? { label: '模塑投影四周预留 ' + policy.pageMarginMm + ' mm 说明页边。印刷出血不适用。', dot:"var(--muted)" }
       : { label: '出血 ' + s.bleed + ' mm ' + (s.bleed >= m.bleed ? '≥' : '<') + ' 材质建议 ' + m.bleed + ' mm（' + m.note + '）', dot: s.bleed >= m.bleed ? "var(--create)" : "var(--danger)" },
