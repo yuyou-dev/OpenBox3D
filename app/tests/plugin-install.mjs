@@ -11,7 +11,7 @@ import { once } from 'node:events';
 import { setTimeout as pause } from 'node:timers/promises';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { root } from '../scripts/plugin/companion.mjs';
+import { installer, root } from '../scripts/plugin/companion.mjs';
 import { sha, readJSON, version } from '../../plugins/openbox3d/runtime.mjs';
 
 async function workbench(t,env,directory) {
@@ -67,6 +67,11 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   assert.notEqual(primary.instanceId,other.instanceId);
   assert.notEqual(primary.origin,other.origin);
   t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const direct = {OPENBOX3D_PROFILE:path.join(dir,'direct')};
+  await node('plugin.mjs',['configure'],direct);
+  await assert.rejects(node('plugin.mjs',['install','--replace'],{...direct,OPENBOX3D_DATA_DIR:b}), /direct connection/);
+  assert.equal(readJSON(path.join(direct.OPENBOX3D_PROFILE,'connection.json')).dataDirectory,a);
+  await node('plugin.mjs',['uninstall'],direct);
   await codex('marketplace', 'add', unrelated);
   const control = JSON.parse(await codex('add', 'example@' + name, '--json'));
   const unaffected = () => sha(readFileSync(path.join(control.installedPath, 'plugin.json')));
@@ -79,6 +84,8 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   const manager = () => readJSON(path.join(profile, 'manager.json'));
   const active = () => readJSON(path.join(profile, 'connection.json')).dataDirectory;
   assert.equal(active(), a);
+  assert.equal(manager().createdBy,installer);
+  assert.notEqual(manager().createdBy,'OpenBox3D');
   const cached = manager().current.cache;
   assert.ok(realpathSync(cached).startsWith(realpathSync(host) + path.sep));
   const cacheHash = () => sha(readFileSync(path.join(cached, 'start.mjs')));
@@ -92,6 +99,8 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   assert.match(await plugin('install'), /No changes/);
   const diagnostic = JSON.parse(await plugin('check'));
   assert.equal(diagnostic.stdio,true);
+  assert.equal(diagnostic.tools.length,20);
+  assert.ok(diagnostic.tools.includes('box3d_exports'));
   assert.equal(diagnostic.pages.length,0);
   assert.match(diagnostic.next,/workbench/);
   assert.deepEqual(await otherPlugin(), otherState);
@@ -100,6 +109,7 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   await assert.rejects(plugin('install'), /--replace/);
   assert.match(await plugin('install', '--replace'), /"stdio": true/);
   assert.equal(cacheHash(), first);
+  assert.equal(manager().previous,undefined);
   // Run the generated transport settings directly through the SDK. This checks
   // the command and stdio protocol, not an authenticated host conversation.
   let oldTask;
@@ -151,10 +161,19 @@ test('isolated Codex install, retry, library switch, rollback after a broken CLI
   assert.match(await plugin('install', '--replace'), /"stdio": true/);
   assert.equal(active(), b);
   await oldTaskBlocked();
+  const previous = manager().previous;
+  assert.equal(previous.selection.dataDirectory,a);
+  rmSync(path.join(manager().current.cache, 'start.mjs'));
+  await assert.rejects(plugin('check'), /Unexpected companion contents/);
+  assert.match(await plugin('install', '--replace'), /"stdio": true/);
+  assert.deepEqual(manager().previous,previous);
+  await assert.rejects(node('plugin.mjs',['restore'],{OPENBOX3D_DATA_DIR:a}), /selected checkout/);
+  assert.equal(active(),b);
   assert.match(await plugin('restore'), /Restored/);
   env.OPENBOX3D_DATA_DIR = a;
   await oldTaskBlocked();
   assert.equal(active(), a);
+  assert.equal(manager().createdBy,installer);
   assert.match(await plugin('check'), /"stdio": true/);
   for (const name of ['connection.previous.json','.openbox3d-profile.json']) {
     const record = path.join(profile,name);

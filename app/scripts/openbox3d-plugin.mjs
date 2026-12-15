@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import { libraryEntry } from '../server/paths.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import { check, connection, pluginHash, profile, protocol, service, version } from '../../plugins/openbox3d/runtime.mjs';
-import { checkPaths, codex, dataDir, diagnose, executable, host, keepSnapshot, managedCache, manager, market, online,
+import { checkPaths, codex, dataDir, diagnose, executable, host, installer, keepSnapshot, managedCache, manager, market, online,
   optional, readManager, registered, removeSnapshot, root, selected as currentSelection, selector, snapshot, writeJSON,
   sameFolder, sourceIdentity, verifySnapshot } from './plugin/companion.mjs';
 
@@ -23,10 +23,11 @@ function ensureProfile() {
 const owned = value => value?.createdBy === 'OpenBox3D' && value.service === service &&
   value.protocol === protocol && value.pluginSha256 && value.workspace && value.dataDirectory;
 
-function libraryState() {
-  const entries = existsSync(dataDir) ? readdirSync(dataDir,{withFileTypes:true}).filter(libraryEntry).map(entry => entry.name) : [];
+function libraryState(directory = dataDir) {
+  const entries = existsSync(directory) ? readdirSync(directory,{withFileTypes:true}).filter(libraryEntry).map(entry => entry.name) : [];
   if (!entries.length) return 'new';
-  const marker = optional(path.join(dataDir,'.openbox3d-library.json'));
+  const file = path.join(directory,'.openbox3d-library.json');
+  const marker = lstatSync(file,{throwIfNoEntry:false})?.isFile() && optional(file);
   if (marker?.service !== service || marker.schema !== protocol) return 'occupied by other data';
   return entries.includes('.service.json') ? 'service descriptor present' : 'existing';
 }
@@ -90,7 +91,10 @@ function configure() {
   ensureProfile();
   if (previous) {
     check(!existsSync(backup) || owned(optional(backup)), 'CONFIG', 'An unrelated backup exists. Choose a separate profile.');
-    writeJSON(backup, previous);
+    // Direct configuration can precede the first launch. Never silently
+    // restore a formerly initialized library as an empty new one.
+    const initialized = existsSync(path.join(previous.dataDirectory, '.openbox3d-library.json'));
+    writeJSON(backup, {...previous, initialized});
   }
   writeConnection(selected);
   console.log('Workspace selected. Use node plugins/openbox3d/start.mjs as a stdio server.');
@@ -131,7 +135,10 @@ async function switchTo(prior, current, status, createdSources = prior?.createdS
     const active = attach(current);
     writeConnection(active.selection);
     if (status) await diagnose(managedCache({current:active}), status);
-    writeJSON(manager, {createdBy:'OpenBox3D', host, createdSources, current:active, previous:old, releases});
+    const repair = old?.release === current.release && isDeepStrictEqual(old.selection, current.selection);
+    // Restoring a legacy record also restores its installer's ownership format.
+    const createdBy = active.installer === installer ? installer : 'OpenBox3D';
+    writeJSON(manager, {createdBy, host, createdSources, current:active, previous:repair ? prior.previous : old, releases});
   } catch (error) {
     const {source} = registered();
     if (old && sameFolder(source, snapshot(old.release))) detach(old.release);
@@ -149,7 +156,7 @@ async function switchTo(prior, current, status, createdSources = prior?.createdS
 async function install() {
   const identity = checkSource();
   const status = await online();
-  checkConnection();
+  const configured = checkConnection();
   const prior = readManager();
   if (prior) {
     const cache = managedCache(prior);
@@ -165,6 +172,8 @@ async function install() {
     check(replace, 'UPDATE', 'Review plugin:preflight, then rerun plugin:install -- --replace to update.');
     console.log('Previous SHA-256:', current.digest, '· selected SHA-256:', identity.digest);
   } else {
+    check(!existsSync(backup) && (!configured || isDeepStrictEqual(configured, selected)), 'CONFIG',
+      'Keep the direct connection and backup. Choose a separate OPENBOX3D_PROFILE for this installation. / 请保留原直连配置，另选连接目录。');
     const {source, plugin} = registered();
     check(!source && !plugin, 'OWNER', 'An unmanaged registration exists. Choose an isolated profile and CODEX_HOME.');
   }
@@ -173,22 +182,38 @@ async function install() {
   ensureProfile();
   const createdSources = prior?.createdSources || !existsSync(sources);
   keepSnapshot(identity.release);
-  await switchTo(prior, {...identity, selection:selected}, status, createdSources);
+  await switchTo(prior, {...identity, selection:selected, installer}, status, createdSources);
   console.log('Installed ' + selector + '. Start a fresh task and verify the selected workbench.');
+}
+
+function verifyPrevious(previous, initialized, record) {
+  check(owned(previous) && path.isAbsolute(previous.workspace) && path.isAbsolute(previous.dataDirectory) &&
+    existsSync(previous.workspace), 'BACKUP', 'Keep the previous workbench and library available. / 请保留上一版工作台和工程库。');
+  const {workspace, dataDirectory} = previous;
+  checkPaths(dataDirectory);
+  const identity = sourceIdentity(workspace);
+  check(isDeepStrictEqual(previous, {...selected, workspace, dataDirectory, version:identity.version, pluginSha256:identity.digest}) &&
+    (!record || record.release === identity.release && record.version === identity.version && record.digest === identity.digest),
+  'BACKUP', 'The previous checkout or plugin changed. Restore the matching files first. / 请先恢复原应用及插件。');
+  const state = libraryState(dataDirectory);
+  check(state !== 'occupied by other data' && (!initialized || state !== 'new'), 'LIBRARY',
+    'Restore the previous OpenBox3D library before switching. / 请先恢复原工程库。');
 }
 
 async function restore() {
   const prior = readManager();
+  check(isDeepStrictEqual(optional(connection), selected), 'OWNER', 'Run restore from the selected checkout and library.');
   if (!prior) {
-    const previous = optional(backup);
-    check(owned(previous) && isDeepStrictEqual(optional(connection), selected),
-      'BACKUP', 'No previous connection for this profile. No changes made.');
+    const {initialized, ...previous} = optional(backup) || {};
+    verifyPrevious(previous, initialized);
     writeConnection(previous);
     unlinkSync(backup);
     console.log('Restored the previous connection. Select the matching checkout and restart your host.');
     return;
   }
-  check(prior?.previous, 'BACKUP', 'No previous managed companion. No changes made.');
+  check(prior.previous && (prior.previous.release !== prior.current.release ||
+    !isDeepStrictEqual(prior.previous.selection, selected)), 'BACKUP', 'No previous managed companion. No changes made.');
+  verifyPrevious(prior.previous.selection, true, prior.previous);
   verifySnapshot(prior.previous.release);
   await switchTo(prior, prior.previous);
   console.log('Restored the previous companion and selection. Start the matching checkout and run plugin:check there.');
@@ -198,7 +223,8 @@ function uninstall() {
   const prior = readManager();
   const active = optional(connection);
   if (!prior && !active) return console.log('No managed installation. No changes.');
-  check(isDeepStrictEqual(active, prior?.current.selection || selected) && active?.dataDirectory === dataDir, 'OWNER', 'The selection changed. Inspect this profile before uninstalling.');
+  check(isDeepStrictEqual(active, selected) && (!prior || isDeepStrictEqual(active, prior.current.selection)),
+    'OWNER', 'The selection changed. Inspect this profile before uninstalling.');
   // Read all ownership records before changing the host or disconnecting.
   const removeBackup = owned(optional(backup));
   const removeOwner = isDeepStrictEqual(optional(ownerFile), owner);

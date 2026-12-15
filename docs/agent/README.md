@@ -16,12 +16,15 @@ For a Git checkout, compare the origin with the [project repository](https://git
 
 ## Install by hand
 
+Use separate absolute paths for the project library (`OPENBOX3D_DATA_DIR`), connection profile (`OPENBOX3D_PROFILE`) and host (`CODEX_HOME`). Keep them outside one another. The defaults already do this. To use a direct client with another workbench, choose a separate connection profile. A managed install will preserve your direct selection and its backup.
+
 Use Node.js 20.19+ on the 20 line, or 22.12+ and npm. Start with a clean application folder. If a similarly named plugin already exists, inspect its source and use a separate host profile for this trial.
 
 **Terminal one** starts in the folder containing `package.json`. Check the environment and selected locations before continuing. Keep the last command running.
 
 ```sh
 npm run plugin:preflight
+npm run check:upstream
 npm ci
 npm run build
 npm start
@@ -64,7 +67,7 @@ Available exports depend on the structure and project state. Check the files the
 | Reopen | Run `npm start` in the selected checkout and open the printed URL and saved project. After a restart, use a new task and bind again. |
 | Retry | Run `npm run plugin:install` in the same environment. A matching selection and intact cache are checked in place. |
 | Upgrade, move or repair | Back up portable projects. Stop the old service and keep the original checkout and full library backup. Preflight, install dependencies and build in the trusted new folder. Prefer a **copy of the stopped library**. Start the new service. In the original connection profile and `CODEX_HOME`, verify paths and run `npm run plugin:install -- --replace`, then `npm run plugin:check`. |
-| Roll back | Stop the new service. Run `npm run plugin:restore` to select the previous managed plugin and connection. Start the retained matching application with its original data settings and verify it there. Restore backed-up project data separately if needed. |
+| Roll back | Stop the new service. From the currently selected checkout with the matching library, run `npm run plugin:restore` to select the previous managed plugin and connection. Start the retained matching application with its original data settings and verify it there. Restore backed-up project data separately if needed. |
 | Remove | Save your work, close the task and stop the service. Run `npm run plugin:uninstall` in the matching environment. Application source and projects stay in place. To remove just one of several clients sharing the profile, remove only that client's entry. |
 
 ## Troubleshooting

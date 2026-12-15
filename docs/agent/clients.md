@@ -14,6 +14,8 @@ The application and companion both use **1.0.0-rc.6**. The workbench discovery p
 
 ## Direct stdio
 
+Use separate absolute paths for the project library (`OPENBOX3D_DATA_DIR`), connection profile (`OPENBOX3D_PROFILE`) and host (`CODEX_HOME`). Keep them outside one another. The defaults already do this. To use a direct client with another workbench, choose a separate connection profile. A managed install will preserve your direct selection and its backup.
+
 Complete the first terminal steps in the [setup guide](README.md). In a second terminal with the same environment, select the reviewed checkout. If the same profile already manages a Codex installation, keep its current selection.
 
 ```sh
@@ -98,6 +100,8 @@ npm run test:plugin
 These checks do not launch a browser or sign into an account. Verify the real foreground receipt, fresh conversational discovery, human first-run experience and any public listing independently.
 
 ## 中文操作要点
+
+工程库 `OPENBOX3D_DATA_DIR`、连接配置 `OPENBOX3D_PROFILE` 和宿主 `CODEX_HOME` 使用互不嵌套的绝对路径。默认目录已分开。直连客户端与托管插件如需选择不同工作台，请分别指定连接配置。托管安装会保留已有的直连选择与备份。
 
 1. 按[中文安装](zh-CN.md)启动本机工作台。在相同环境中运行 `npm run plugin:configure` 和 `npm run plugin:check -- ./plugins/openbox3d`。托管安装已选定相同目录时可以复用。
 2. 分别运行 `node app/scripts/openbox3d-clients.mjs claude`、`node app/scripts/openbox3d-clients.mjs cursor` 或 `node app/scripts/openbox3d-clients.mjs generic` 生成本机设置。命令只打印内容。先核对绝对路径，按宿主要求合并单个 `openbox3d` 条目。Claude Code 可用本项目的私有设置，Cursor 可用私有项目中的 `.cursor/mcp.json`。

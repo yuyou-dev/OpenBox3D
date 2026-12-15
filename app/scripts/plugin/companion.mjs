@@ -17,6 +17,9 @@ export const host = process.env.CODEX_HOME || path.join(homedir(), '.codex');
 export const market = 'openbox3d';
 export const selector = 'openbox3d@' + market;
 export const manager = path.join(profile, 'manager.json');
+// Older installers only recognized "OpenBox3D" and could remove another
+// checkout using the same library. They must leave a newer registration alone.
+export const installer = 'OpenBox3D installer v2';
 export const optional = file => existsSync(file) ? readJSON(file) : null;
 export const executable = name => spawnSync(name, ['--version'], {encoding:'utf8', cwd:homedir(), timeout:8000}).stdout?.trim() || null;
 export const selected = () => selection(root, dataDir, pluginHash(sourcePlugin));
@@ -29,20 +32,24 @@ export function writeJSON(file, value) {
   renameSync(temp, file);
 }
 
-export function checkPaths() {
+export function checkPaths(library = dataDir) {
   for (const key of ['OPENBOX3D_DATA_DIR','OPENBOX3D_PROFILE','CODEX_HOME']) {
     check(!process.env[key] || path.isAbsolute(process.env[key]), 'PATH', key + ' must be an absolute path / 请使用绝对路径');
   }
-  const selected = [dataDir, profile, host].map(destination);
+  const selected = [library, profile, host].map(destination);
   for (const directory of selected) checkPrivateDirectory(directory);
-  check(new Set(selected).size === selected.length, 'DIRECTORY',
-    'Keep the profile, project library and host separate. / 连接配置、工程库与宿主目录请分开。');
+  const contains = (parent, child) => {
+    const relative = path.relative(parent, child);
+    return !path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep);
+  };
+  check(!selected.some((dir,i) => selected.some((other,j) => i !== j && contains(dir, other))), 'DIRECTORY',
+    'Keep the profile, project library and host separate, without nesting. / 连接配置、工程库与宿主目录不能相同或相互嵌套。');
 }
 
 export const sameFolder = (left, right) => Boolean(left && right && existsSync(left) &&
   existsSync(right) && realpathSync(left) === realpathSync(right));
 
-export function sourceIdentity(source) {
+export function sourceIdentity(source, {snapshotOnly = false} = {}) {
   const dir = path.join(source, 'plugins', service);
   const digest = pluginHash(dir);
   const plugin = readJSON(path.join(dir,'plugin.json'));
@@ -61,10 +68,13 @@ export function sourceIdentity(source) {
     isDeepStrictEqual(mcp, {openbox3d:{type:'stdio',command:'node',args:['${PLUGIN_ROOT}/start.mjs'],cwd:'${PLUGIN_ROOT}'}}) &&
     isDeepStrictEqual(fallback, {openbox3d:{command:'node',args:['./start.mjs'],cwd:'.'}}),
   'MANIFEST', 'Check marketplace, launchers and plugin versions before installing.');
-  if (source === root) {
-    const pkg = readJSON(path.join(root,'package.json'));
+  if (!snapshotOnly) {
+    const pkg = readJSON(path.join(source,'package.json'));
+    // Read the release constant without executing a previous checkout's code.
+    const agent = readFileSync(path.join(source,'app/src/agent/version.js'),'utf8').trim();
     check(pkg.name === service && pkg.version === plugin.version && pkg.license === plugin.license &&
-      existsSync(path.join(root,'app/server/agent-mcp.mjs')), 'VERSION',
+      agent === `export const AGENT_VERSION = '${pkg.version}';` &&
+      lstatSync(path.join(source,'app/server/agent-mcp.mjs'),{throwIfNoEntry:false})?.isFile(), 'VERSION',
     'Use the matching application, plugin and native MCP adapter. / 请核对发行版、插件和服务入口。');
   }
   return {digest, release:sha(digest + sha(readFileSync(path.join(source,marketFile)))), version:plugin.version};
@@ -77,7 +87,7 @@ export function snapshot(release) {
 
 export function verifySnapshot(release) {
   const source = snapshot(release);
-  check(sourceIdentity(source).release === release && isDeepStrictEqual(snapshotFiles, fileInventory(source)) &&
+  check(sourceIdentity(source, {snapshotOnly:true}).release === release && isDeepStrictEqual(snapshotFiles, fileInventory(source)) &&
     realpathSync(source) === path.join(realpathSync(profile), 'sources', release),
   'RELEASE', 'The retained companion has changed. Inspect it before proceeding.');
   return source;
@@ -117,7 +127,7 @@ export function registered() {
 
 export function readManager() {
   const prior = optional(manager);
-  check(!existsSync(manager) || (prior?.createdBy === 'OpenBox3D' && prior.host === host &&
+  check(!existsSync(manager) || (['OpenBox3D',installer].includes(prior?.createdBy) && prior.host === host &&
     prior.current?.selection?.protocol === protocol && prior.current.release),
     'OWNER', 'Use the original CODEX_HOME and OpenBox3D profile. No changes made.');
   return prior;

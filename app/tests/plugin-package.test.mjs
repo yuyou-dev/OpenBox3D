@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { files, pluginHash, readJSON, selection, service, version } from '../../plugins/openbox3d/runtime.mjs';
 import { root, sourceIdentity, sourcePlugin } from '../scripts/plugin/companion.mjs';
+import { checkTools } from '../scripts/plugin/client.mjs';
 
 const read = file => readFileSync(path.join(root,file),'utf8');
 
@@ -38,6 +39,13 @@ test('catalog, portable and compatibility manifests, reviewed skills and native 
   const names = new Set([...read('app/server/agent-mcp.mjs').matchAll(/\btool\(\s*['"](box3d_[a-z_]+)['"]/g)].map(m => m[1]));
   const docs = read('docs/agent/tools.md');
   assert.ok(names.size > 0);
+  const tools = [...names].reverse().map(name => ({name}));
+  checkTools({tools});
+  for (const missing of tools) {
+    assert.throws(() => checkTools({tools:tools.filter(tool => tool !== missing)}), new RegExp('Missing tool ' + missing.name));
+  }
+  assert.throws(() => checkTools({tools:[...tools,tools[0]]}), /Unexpected MCP tool list/);
+  assert.throws(() => checkTools({tools,nextCursor:'more'}), /Unexpected MCP tool list/);
   for (const name of names) assert.ok(docs.includes('`'+name+'`'),name);
   for (const item of review.test_cases.positive) {
     assert.ok(item.prompt && item.expected_behavior && item.description);
@@ -114,6 +122,51 @@ test('foreign profiles, occupied folders, relative paths and public output paths
   assert.ok(existsSync(profile) && existsSync(path.join(library,'.DS_Store')));
 });
 
+test('direct rollback requires the original workspace, release and library before consuming the backup',async t=>{
+  const {home,library,profile,env,run,plugin} = isolated(t);
+  const old = path.join(home,'第一份 workspace');
+  const installer = 'app/scripts/openbox3d-plugin.mjs';
+  const agent = 'app/src/agent/version.js';
+  for (const file of [installer,agent,'package.json','.agents/plugins/marketplace.json','plugins/openbox3d',
+    'app/scripts/plugin/companion.mjs','app/server/paths.mjs','app/server/agent-mcp.mjs']) {
+    cpSync(path.join(root,file),path.join(old,file),{recursive:true});
+  }
+  await prepareLibrary(library);
+  run(path.join(old,installer),'configure');
+  const connection = path.join(profile,'connection.json'), backup = path.join(profile,'connection.previous.json');
+  const prior = readJSON(connection);
+  env.OPENBOX3D_DATA_DIR = path.join(home,'next library');
+  plugin('configure','--replace');
+  const current = readFileSync(connection), saved = readFileSync(backup);
+  const refused = reason => {
+    assert.throws(()=>plugin('restore'),reason);
+    assert.deepEqual(readFileSync(connection),current);
+    assert.deepEqual(readFileSync(backup),saved);
+  };
+  renameSync(old,old+'.moved');
+  refused(/BACKUP/);
+  renameSync(old+'.moved',old);
+  for(const [file,reason] of [[agent,/VERSION/],['plugins/openbox3d/start.mjs',/BACKUP/]]) {
+    writeFileSync(path.join(old,file),'changed');
+    refused(reason);
+    writeFileSync(path.join(old,file),read(file));
+  }
+  renameSync(library,library+'.moved');
+  refused(/LIBRARY/);
+  renameSync(library+'.moved',library);
+  plugin('restore');
+  assert.deepEqual(readJSON(connection),prior);
+  assert.ok(!existsSync(backup));
+  // The selected library and release match, but this checkout no longer owns the connection.
+  env.OPENBOX3D_DATA_DIR = library;
+  const manager = path.join(profile,'manager.json');
+  writeFileSync(manager,JSON.stringify({createdBy:'OpenBox3D',host:env.CODEX_HOME,
+    current:{...sourceIdentity(old),selection:readJSON(connection)}}));
+  assert.throws(()=>plugin('uninstall'),/selection changed/);
+  assert.deepEqual(readJSON(connection),prior);
+  assert.ok(existsSync(manager));
+});
+
 test('the guard pins the selected instance and rejects stale tasks without network I/O',async t=>{
   const {profile,library,plugin} = isolated(t);
   plugin('configure');
@@ -181,6 +234,24 @@ test('host paths stay separate from the library and published application, inclu
   }
   await assert.rejects(prepareLibrary(path.join(alias,'test')),/private data/);
   assert.ok(!existsSync(profile) && !existsSync(library));
+});
+
+test('none of the three private directories may contain another, even through an existing alias',t=>{
+  const {home,library,profile,env,plugin} = isolated(t);
+  const keys = ['OPENBOX3D_DATA_DIR','OPENBOX3D_PROFILE','CODEX_HOME'];
+  for (const parent of keys) for (const child of keys) if (parent !== child) {
+    const original = env[child];
+    env[child] = path.join(env[parent],'nested');
+    assert.throws(()=>plugin('configure'),/DIRECTORY/);
+    env[child] = original;
+  }
+  assert.ok(!existsSync(profile) && !existsSync(library) && !existsSync(env.CODEX_HOME));
+  mkdirSync(library);
+  const alias = path.join(home,'alias');
+  symlinkSync(library,alias,'dir');
+  env.OPENBOX3D_PROFILE = path.join(alias,'nested');
+  assert.throws(()=>plugin('configure'),/DIRECTORY/);
+  assert.ok(!existsSync(env.OPENBOX3D_PROFILE));
 });
 
 test('an otherwise empty Finder folder starts without touching .DS_Store, never adopting user data',async t=>{
