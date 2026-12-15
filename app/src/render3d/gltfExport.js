@@ -1,6 +1,7 @@
 // GLB 导出：当前折叠态盒子（含烘焙图集贴图）→ GLTFExporter 二进制 glb 下载，供 Blender 等 DCC 继续布光
 // 只读操作：GLTFExporter 只读取几何与贴图（CanvasTexture 的 flipY 由导出器在写图时翻转，UV 约定自动对齐 glTF），
 // 不修改场景；镭射参数随 KHR_materials_iridescence 扩展写出（r184 原生支持），displacement 无 glTF 对应物自动忽略
+import { foldMorphPlugin } from './morphExport.js';
 import { shotRelief } from './shotRelief.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { Group, Box3, Vector3, DataUtils, CanvasTexture, HalfFloatType } from 'three';
@@ -72,9 +73,9 @@ export async function generateBoxGLB(engine, { meters = false, animation = false
     // 只在导出副本移除空组，保留正式网格、有效三角形及材质组顺序。
     const relief=shot && shotRelief(o,samplers);
     if (relief || o.geometry.groups.some(group => group.count === 0)) {
-      o.geometry = relief || o.geometry.clone();
+      o.geometry = relief || (animated ? o.geometry : o.geometry.clone());
       o.geometry.groups = o.geometry.groups.filter(group => group.count > 0);
-      geometryCopies.push(o.geometry);
+      if (relief || !animated) geometryCopies.push(o.geometry);
     }
     o.material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
   });
@@ -95,7 +96,9 @@ export async function generateBoxGLB(engine, { meters = false, animation = false
   if (animations.length) scene.userData.box3dAnimation = { ...FOLD_ANIMATION };
   if (meters) scene.scale.setScalar(0.001); // 只在副本顶层换算：毫米 → glTF 米。
   let buf;
-  try { buf = await new GLTFExporter().parseAsync(scene, { binary: true, animations }); } finally { geometryCopies.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); normals.forEach(t=>t.dispose()); animated?.dispose(); }
+  const exporter = new GLTFExporter();
+  if (animations.length) exporter.register(foldMorphPlugin);
+  try { buf = await exporter.parseAsync(scene, { binary: true, animations }); } finally { geometryCopies.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); normals.forEach(t=>t.dispose()); animated?.dispose(); }
   if (!buf || !buf.byteLength) throw new Error('GLB 导出结果为空。');
   const d = new Date();
   const name = 'box3d-' + (engine.props.tpl || 'box') + '-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.glb';

@@ -19,7 +19,7 @@ export function createPreviewSlot() {
       clearTimeout(timer);
       const value = engine;
       engine = null;
-      if (value?.renderer.getContext().isContextLost()) { value.dispose(); return null; }
+      if (value?.previewError || value?.renderer.getContext().isContextLost()) { value.dispose(); return null; }
       return value;
     }
   };

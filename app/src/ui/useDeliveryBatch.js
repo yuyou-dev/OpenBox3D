@@ -4,7 +4,7 @@ import {savedRevisionOf} from '../projects/projects.js';
 import {useNotifications} from '../status/Notifications.jsx';
 import {getOutputSink} from '../export/download.js';
 import {exportDeliveryReport} from '../export/deliveryReport.js';
-import {BATCH_LABELS, batchSummary, runDeliveryBatch, downloadBatch} from '../export/batch.js';
+import {fileDownloadAction, BATCH_LABELS, batchSummary, runDeliveryBatch, downloadBatch} from '../export/batch.js';
 
 // 整盒与排版容器在点击时绑定同一份稿件、保存修订和诊断。
 export function useDeliveryBatch(s,thickness,dirty) {
@@ -34,7 +34,7 @@ export function useDeliveryBatch(s,thickness,dirty) {
       notifications.publish({
         id,scope,kind:!failed?'export.saved':batch.files.length?'export.partial':'export.failed',message:message+' · '+batchSummary(batch),
         actions:[
-          ...(vector?[{label:'下载文件',href:vector.url,download:vector.name}]:[]),
+          ...(vector?[{label:'下载文件',...fileDownloadAction(vector)}]:[]),
           ...(batch.files.length?[{label:failed?'下载已有文件':'整批下载 ZIP',run:()=>downloadBatch(batch)}]:[]),
           ...(failed?[{label:'知道了',run:()=>notifications.resolve(id,scope)}]:[])
         ]

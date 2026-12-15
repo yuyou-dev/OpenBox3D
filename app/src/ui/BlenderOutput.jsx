@@ -17,6 +17,7 @@ function BlenderJob({ snapshot, onNotice, onDone }) {
         const deadline = Date.now() + 30000;
         while (!engineRef.current?.ready || !engineRef.current?.baked || !engineRef.current?.boxRoot) {
           if (cancelled) return;
+          if (engineRef.current?.previewError) throw engineRef.current.previewError;
           if (Date.now() > deadline) throw new Error('模型准备超时，请检查 3D 预览后重试。');
           await new Promise(resolve => setTimeout(resolve, 100));
         }

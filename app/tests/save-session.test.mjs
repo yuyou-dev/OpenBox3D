@@ -245,3 +245,13 @@ test('首次保存副本失败，可以重试同一份内容', async t => {
   assert.equal((await session.commit()).meta.id,'copy');
   assert.equal(attempts,2);
 });
+
+test('另存副本递增编号，长标题保留完整后缀',async()=>{
+  const {copyProjectName}=await import('../src/projects/saveSession.js');
+  const a=copyProjectName('春涧');
+  assert.equal(a,'春涧（副本）');
+  assert.equal(copyProjectName(a),'春涧（副本 2）');
+  assert.equal(copyProjectName('春涧（副本 2）'),'春涧（副本 3）');
+  const long=copyProjectName('涧'.repeat(55)+'🍵杯');
+  assert.ok(long.length<=60 && long.endsWith('涧（副本）'));
+});

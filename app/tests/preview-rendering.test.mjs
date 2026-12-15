@@ -167,3 +167,81 @@ test('转盒只暂降主光采样，松手恢复完整阴影，连续自动旋�
     assert.equal(budgets.at(-1),1);
   }
 });
+
+test('WebGL 丢失时渲染器可能静默返回，不发送已呈现或可复用的空白帧',()=>{
+  const events=[];
+  let lost=false;
+  const engine=Object.assign(Object.create(BoxEngine.prototype),{
+    ready:true, _environmentReady:true, _tick:()=>{}, boxRoot:new THREE.Group(),
+    _reducedMotion:{matches:false}, controls:{update(){},canPause:true},
+    renderer:{getContext:()=>({isContextLost:()=>lost})},
+    props:{layers:[],onPreviewReady:()=>events.push('ready'),onPresented:()=>events.push('shown'),
+      onPreviewError:error=>events.push(error.message)},
+    renderFrame:()=>{lost=true;}
+  });
+  engine.drawPreview(0);
+  assert.equal(events.length,1);
+  assert.match(events[0],/WebGL.*图稿.*备份/);
+  assert.equal(engine.ready,false);
+  assert.equal(engine.pausePreview(),false);
+  assert.equal(engine._tick,null);
+  engine.drawPreview(50);
+  engine.contextLost(true);
+  assert.equal(events.length,1);
+});
+
+test('WebGL 初始化失败会终止隐藏的模型任务并保留二维恢复提示',async t=>{
+  const real=globalThis.document;
+  globalThis.document={createElementNS:()=>({addEventListener(){},removeEventListener(){},setAttribute(){},style:{},getContext:()=>null})};
+  const original=console.error,messages=[];
+  console.error=value=>messages.push(String(value));
+  t.after(()=>{console.error=original;if(real===undefined)delete globalThis.document;else globalThis.document=real;});
+  let error;
+  const engine=new BoxEngine({}, {onPreviewError:e=>{error=e;}});
+  await Promise.resolve();
+  assert.equal(engine.previewError,error);
+  assert.match(error.message,/WebGL 2.*图稿.*工程备份/);
+  assert.equal(engine.ready,false);
+  assert.equal(engine.pausePreview(),false);
+  engine.dispose();
+});
+
+test('窄屏与大幅展开按当前视角容纳裁片，横屏不改已合适的构图',()=>{
+  for (const ortho of [false,true]) {
+    const target=new THREE.Vector3(), el={clientWidth:960,clientHeight:670};
+    const camera=ortho?new THREE.OrthographicCamera():new THREE.PerspectiveCamera(35,1,.1,9000);
+    const controls={target,update(){camera.lookAt(target);camera.updateMatrixWorld();}};
+    const root=new THREE.Mesh(new THREE.BoxGeometry(180,45,28));
+    const engine=Object.assign(Object.create(BoxEngine.prototype),{
+      T:THREE,ready:true,camera,controls,boxRoot:root,props:{tpl:'ste',fold:100},el,
+      renderer:{setSize(){}},requestRender(){},schedulePartTextures(){}
+    });
+    const extent=()=>{
+      const b=new THREE.Box3().setFromObject(root);
+      let max=0;
+      for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+        const p=new THREE.Vector3(x,y,z).project(camera);
+        max=Math.max(max,Math.abs(p.x),Math.abs(p.y));
+        assert.ok(Math.abs(p.z)<=1);
+      }
+      return max;
+    };
+    engine.resize();engine.frame();
+    assert.ok(camera.position.distanceTo(new THREE.Vector3(342,252,342)) < 1e-9);
+    Object.assign(el,{clientWidth:390,clientHeight:680});
+    engine.resize();
+    assert.ok(extent()<1);
+    root.scale.x=9;
+    engine.frame();
+    for (const view of ['front','top','side','iso']) {
+      engine.setView(view);
+      assert.ok(extent()<=1,view+' '+extent());
+      assert.ok(controls.maxDistance>=camera.position.distanceTo(target));
+    }
+    engine._manualCamera=true;
+    const before=camera.position.clone();
+    el.clientWidth=310;engine.resize();
+    assert.equal(camera.position.distanceTo(before),0);
+    root.geometry.dispose();root.material.dispose();
+  }
+});

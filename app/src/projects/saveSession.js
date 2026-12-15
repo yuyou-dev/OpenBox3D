@@ -105,3 +105,10 @@ export function createSaveSession({ getState, keyOf, save, meta, onStatus, onSav
   if (resume) changed();
   return { changed, commit, saveCopy, dirty, canSync, acceptRemote, dispose };
 }
+
+export function copyProjectName(name) {
+  const previous = name.match(/（副本(?: (\d+))?）$/);
+  const suffix = previous ? '（副本 ' + (Number(previous[1] || 1) + 1) + '）' : '（副本）';
+  const title = previous ? name.slice(0,previous.index) : name;
+  return title.slice(0,60-suffix.length).replace(/[\uD800-\uDBFF]$/,'') + suffix;
+}

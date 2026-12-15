@@ -3,7 +3,7 @@ import {ThemeSwitch, PanelSwitch} from './ui/WorkspaceTools.jsx';
 import {changeText} from './agent/workspace/change.js';
 import { NotificationButton, useNotifications } from './status/Notifications.jsx';
 import { SAVE_STATUS_TONES } from './status/notifications.js';
-import { createSaveSession } from './projects/saveSession.js';
+import { copyProjectName, createSaveSession } from './projects/saveSession.js';
 import { WorkspaceConnection } from './agent/workspace/WorkspaceConnection.jsx';
 import { useAgentWorkspace } from './agent/useAgentWorkspace.js';
 import { useExportFiles } from './agent/useExportFiles.js';
@@ -143,7 +143,7 @@ export function App() {
   const recoveryActions = scope => [
     { label: '保存副本', run: () => {
       if (store.get().projectId !== scope) return;
-      return saveSession.current?.saveCopy(project.name + '（副本）', doc => {
+      return saveSession.current?.saveCopy(copyProjectName(project.name), doc => {
         notifications.resolve('save', scope);
         store.set({ projectId: doc.meta.id, projectOriginal: doc });
         setProject(doc.meta);
@@ -272,7 +272,7 @@ export function App() {
         {s.view === 'structure' && <StructureView />}
         {s.view === 'design' && <DesignView present={agentWorkspace.present} dirty={dirty} />}
         {(s.view === 'three' || s.view === 'material' || s.view === 'review') && <ThreeView present={agentWorkspace.present} previewSlot={previewSlot} key={notificationScope}/>}
-        {s.view === 'output' && <OutputView dirty={dirty} />}
+        {s.view === 'output' && <OutputView key={notificationScope} dirty={dirty} />}
       </Suspense></div>
 
       <footer className="workspace-status"><span>{tplName} · {m.name} · {fmt(sw)} × {fmt(sh)} mm</span><span>{workStatus} · 制造待核型</span></footer>

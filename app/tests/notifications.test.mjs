@@ -63,3 +63,12 @@ test('保存故障升级为版本冲突后只有一条恢复记录，普通失�
   assert.equal(n.getSnapshot().items[0].kind, 'sync.conflict');
   n.resolve('save'); assert.equal(n.getSnapshot().items.length, 0);
 });
+
+test('排版和单件通知在本机提供链接，在浏览器库提供真正的文件读取动作',async()=>{
+  const {fileDownloadAction}=await import('../src/export/batch.js');
+  const vector={url:'/api/exports/item',name:'图稿.svg'};
+  assert.deepEqual(fileDownloadAction(vector,null),{href:vector.url,download:'图稿.svg'});
+  const direct=fileDownloadAction(vector,{download:file=>file.name});
+  assert.equal(direct.href,undefined);
+  assert.equal(await direct.run(),vector.name);
+});

@@ -47,10 +47,11 @@ export function ColorRow({ label, value, onChange }) {
 // 从主预览 renderer 抓 JPEG 缩略图（preserveDrawingBuffer 已开；先离屏缩到 ~160px 宽，控制 localStorage 体积）
 export function captureThumb(engineRef, width = 160) {
   const eng = engineRef && engineRef.current;
-  if (!eng || !eng.renderer || !eng.renderer.domElement) return '';
+  if (!eng?.ready || !eng.renderer?.domElement || eng.contextLost()) return '';
   try {
     if(eng.progressive)eng.requestRender(); // Restore the accumulated view after capture.
     eng.renderFrame(); // Static cover: optional live motion does not change the saved thumbnail.
+    if (eng.contextLost()) return '';
     const src = eng.renderer.domElement, scale = width / src.width;
     const c = document.createElement('canvas');
     c.width = width; c.height = Math.max(1, Math.round(src.height * scale));

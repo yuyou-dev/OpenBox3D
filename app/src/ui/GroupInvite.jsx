@@ -28,7 +28,7 @@ export function GroupInvite() {
     <div>
       <h3>OpenBox3D 官方交流群</h3>
       {available ? <>
-        <p>使用微信或企业微信扫码加入。无需入群即可使用全部本机设计功能。</p>
+        <p>使用微信或企业微信扫码加入。无需入群即可继续设计。</p>
         <p className="muted">{group.updated} 更新{group.validBefore && <><br/>{group.validBefore} 前有效（台北时间）</>}</p>
       </> : <p>{state==='expired'?'群二维码已到期，等待更新。':'群二维码暂不可用。'}可以继续使用工作台或在 GitHub 反馈。</p>}
       <a className="button" href={issues} target="_blank" rel="noreferrer">反馈问题</a>

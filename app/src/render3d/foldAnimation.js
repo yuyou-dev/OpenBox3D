@@ -1,5 +1,5 @@
 // 独立重建折叠模型并采样，避免导出过程修改正式预览的节点、几何和材质。
-import { AnimationClip, VectorKeyframeTrack, QuaternionKeyframeTrack, NumberKeyframeTrack, Float32BufferAttribute, InterpolateDiscrete } from 'three';
+import { AnimationClip, VectorKeyframeTrack, QuaternionKeyframeTrack, NumberKeyframeTrack, BufferAttribute, InterpolateDiscrete } from 'three';
 import { Folder, makePieces } from './fold.js';
 
 export const FOLD_ANIMATION = { fps: 30, duration: 6 };
@@ -13,7 +13,35 @@ function frameHash(frame) {
   }
   return hash;
 }
-const sameFrame = (a, b) => a.position.every((v, i) => v === b.position[i]) && a.normal.every((v, i) => v === b.normal[i]);
+const sameFrame = (a,b) => a.position.every((v,i)=>Object.is(v,b.position[i]))
+  && a.normal.every((v,i)=>Object.is(v,b.normal[i]));
+
+// Retain one immutable sample per exact pose, not a fresh copy for every
+// frame during a pause. Convert to relative displacements only after sampling.
+function recordPose(sample,frame) {
+  const {position,normal}=sample.node.geometry.attributes;
+  if (!sample.unique) {
+    const base={position:sample.basePosition,normal:sample.baseNormal};
+    sample.unique=[base];
+    sample.buckets=new Map([[frameHash(base),[0]]]);
+  }
+  const pose={position:position.array,normal:normal.array};
+  const hash=frameHash(pose),bucket=sample.buckets.get(hash)||[];
+  let id=bucket.find(i=>sameFrame(sample.unique[i],pose));
+  if (id===undefined) {
+    id=sample.unique.length;
+    sample.unique.push({position:Float32Array.from(pose.position),normal:Float32Array.from(pose.normal)});
+    bucket.push(id);
+    sample.buckets.set(hash,bucket);
+  }
+  sample.frames.set(frame,id-1);
+  sample.version=position.version;
+}
+
+function relative(values,base) {
+  for (let i=0;i<values.length;i++) values[i]-=base[i];
+  return new BufferAttribute(values,3);
+}
 
 export function buildAnimatedBox(engine) {
   const { L, W, H, t } = engine._dims;
@@ -53,8 +81,7 @@ export function buildAnimatedBox(engine) {
         node.scale.toArray(sample.scale, sample.scale.length); sample.visibility.push(node.visible);
         const position = node.geometry?.attributes.position;
         if (frame && position && position.version !== sample.version) {
-          sample.frames.set(frame, { position: Float32Array.from(position.array), normal: Float32Array.from(node.geometry.attributes.normal.array) });
-          sample.version = position.version;
+          recordPose(sample,frame);
         }
       }
     }
@@ -72,30 +99,21 @@ export function buildAnimatedBox(engine) {
       }
       if (changes(scale, 3)) tracks.push(new VectorKeyframeTrack(node.uuid + '.scale', times, scale, visibilityChanges ? InterpolateDiscrete : undefined));
       if (!sample.frames.size) continue;
-      const changed = [...sample.frames.values()].some(f => f.position.some((v, i) => Math.abs(v - sample.basePosition[i]) > 1e-7));
-      if (!changed) continue;
-      const geometry = node.geometry, positions = [], normals = [];
-      const base = { position: sample.basePosition, normal: sample.baseNormal };
-      const unique = [base], buckets = new Map([[frameHash(base), [0]]]), frameTargets = [];
-      let latest = base;
-      for (let frame = 1; frame <= count; frame++) {
-        latest = sample.frames.get(frame) || latest;
-        const hash = frameHash(latest), bucket = buckets.get(hash) || [];
-        let index = bucket.find(i => sameFrame(unique[i], latest));
-        if (index === undefined) {
-          index = unique.length; unique.push(latest); bucket.push(index); buckets.set(hash, bucket);
-          positions.push(new Float32BufferAttribute(latest.position.map((v, i) => v - sample.basePosition[i]), 3));
-          normals.push(new Float32BufferAttribute(latest.normal.map((v, i) => v - sample.baseNormal[i]), 3));
-        }
-        // 基态不需要形变目标；相同形变态在所有采样时刻引用同一个目标。
-        frameTargets.push(index - 1);
-      }
+      const poses=sample.unique.slice(1);
+      if (!poses.some(f=>f.position.some((v,i)=>Math.abs(v-sample.basePosition[i])>1e-7))) continue;
+      const geometry=node.geometry;
+      const positions=poses.map(p=>relative(p.position,sample.basePosition));
+      const normals=poses.map(p=>relative(p.normal,sample.baseNormal));
       geometry.attributes.position.array.set(sample.basePosition); geometry.attributes.position.needsUpdate = true;
       geometry.attributes.normal.array.set(sample.baseNormal); geometry.attributes.normal.needsUpdate = true;
       geometry.morphTargetsRelative = true; geometry.morphAttributes.position = positions; geometry.morphAttributes.normal = normals;
       node.updateMorphTargets();
       const weights = new Float32Array((count + 1) * positions.length);
-      frameTargets.forEach((target, i) => { if (target >= 0) weights[(i + 1) * positions.length + target] = 1; });
+      let target=-1;
+      for (let frame=1;frame<=count;frame++) {
+        target=sample.frames.get(frame) ?? target;
+        if (target>=0) weights[frame*positions.length+target]=1;
+      }
       tracks.push(new NumberKeyframeTrack(node.uuid + '.morphTargetInfluences', times, weights));
     }
     return { root, clip: tracks.length ? new AnimationClip('Box3D_Fold', duration, tracks) : null, dispose };

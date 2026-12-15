@@ -53,7 +53,7 @@ export class BoxEngine {
       return;
     }
     this.init().catch(e => {
-      if (!this._disposed) this.props.onPreviewError?.(e);
+      this.failPreview(e);
       console.error(e);
     });
   }
@@ -148,9 +148,32 @@ export class BoxEngine {
 
   num(n, d) { const v = parseFloat(this.props[n]); return isNaN(v) ? d : v; }
 
+  failPreview(error) {
+    if (this._disposed || this.previewError) return;
+    this.previewError = error;
+    this.ready = this._previewShown = false;
+    this.stopRendering();
+    this._bakeController?.abort();
+    this.props.onPreviewError?.(error);
+  }
+
+  contextLost(notified = false) {
+    if (!this.previewError && (notified || this.renderer?.getContext?.()?.isContextLost?.())) {
+      this.failPreview(Error('WebGL 连接中断。可切回图稿或结构继续编辑，下载工程备份，再重进三维预览。'));
+    }
+    return !!this.previewError;
+  }
+
   async init() {
     const T = this.T = THREE;
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
+    let r;
+    try {
+      r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
+    } catch (cause) {
+      throw Error('无法启动 WebGL 2。可切回图稿或结构继续编辑并下载工程备份。请检查硬件加速或换用支持 WebGL 2 的浏览器。',{cause});
+    }
+    this._contextLost = () => this.contextLost(true);
+    r.domElement.addEventListener('webglcontextlost',this._contextLost);
     r.setPixelRatio(this.props.photoFrame ? 1 : Math.min(devicePixelRatio, 2));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMappingExposure = this.num('exposure', 1.02); this.applyToneMapping();
@@ -171,7 +194,7 @@ export class BoxEngine {
     this.controls.minDistance = 15; this.controls.maxDistance = 5000;
     this.controls.screenSpacePanning = true;
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-    this.controls.addEventListener('start', () => { this._pauseSpin = Date.now() + 4000; this._fitGoal = null; }); // 用户接管即中断自动适配过渡
+    this.controls.addEventListener('start', () => { this._manualCamera = true; this._pauseSpin = Date.now() + 4000; this._fitGoal = null; }); // 用户接管即中断自动适配过渡
     r.domElement.addEventListener('dblclick', () => this.frame());
     // 视角按钮
     const tb = document.createElement('div');
@@ -222,7 +245,7 @@ export class BoxEngine {
     };
     r.domElement.addEventListener('pointerdown', e => {
       if (e.button !== 0 || !this.boxRoot) return;
-      this._fitGoal = null; // 用户接管（移动盒子/转盒走自定义分支，不进 OrbitControls start）：中断自动适配过渡
+      this._manualCamera = true; this._fitGoal = null; // 用户接管（移动盒子/转盒走自定义分支，不进 OrbitControls start）：中断自动适配过渡
       if (this._mode === 'move') {
         const p = pick(e); if (!p) return;
         this._mvDrag = { p0: p, box0: this.boxRoot.position.clone(), tg0: this.controls.target.clone() };
@@ -303,14 +326,14 @@ export class BoxEngine {
     do {
       layers = this.props.layers;
       await loadLayerFonts(layers);
-      if (this._disposed) return;
+      if (this._disposed || this.contextLost()) return;
     } while (layers !== this.props.layers);
     this.ready = true;
     this.resize(); this.rebake(); this.frame();
     if (!this.props.reviewShot && cameraTypeOf(this.props.cameraType) === 'orthographic') this.switchCamera('orthographic');
     this._tick = now => {
       try { this.drawPreview(now); }
-      catch (error) { this.stopRendering(); this.props.onPreviewError?.(error); console.error(error); }
+      catch (error) { this.failPreview(error); console.error(error); }
     };
     this._motionChange = () => this.requestRender();
     this._reducedMotion.addEventListener('change', this._motionChange);
@@ -348,6 +371,7 @@ export class BoxEngine {
         this._accumulator??=shadowAccumulator(width,height);
         this.studio.placeShadowSample(index);
         this.renderFrame();
+        if (this.contextLost()) return;
         this._accumulator.draw(r,index++);
         if(index<PROGRESSIVE_SAMPLES)this._shadowFrame=requestAnimationFrame(sample);
         else this.reportFrame(false);
@@ -366,7 +390,7 @@ export class BoxEngine {
   // A detached editor canvas has no observers, animation, shadow sampling or
   // pending work. Worker-backed and per-panel previews keep their own lifecycle.
   pausePreview() {
-    if (!this._previewShown || !this._tick || this._bt || this._pendingSheet || this.partTextures ||
+    if (this.contextLost() || !this._previewShown || !this._tick || this._bt || this._pendingSheet || this.partTextures ||
         this._tnDrag || this._ltDrag || this._mvDrag || !this.controls.canPause || this._disposed) return false;
     this._suspended = true;
     this.cancelRefinement();
@@ -389,7 +413,7 @@ export class BoxEngine {
     this.props.onFoldSurfaceReady?.(this.foldSurfaceCoverage);
   }
   requestRender(cameraOnly = false) {
-    if (this._suspended || this._disposed) return;
+    if (this._suspended || this._disposed || this.previewError) return;
     if(this.host)return this.host.requestRender(cameraOnly);
     this.cancelRefinement();
     if (!cameraOnly) this._shadowsDirty = true;
@@ -404,6 +428,7 @@ export class BoxEngine {
   }
   drawPreview(now) {
     this._raf = null;
+    if (this._disposed || this.previewError) return;
     const dt = this._loopAt == null ? 1 / 60 : Math.min((now - this._loopAt) / 1000, .05);
     this._loopAt = now;
     const fitting = !!this._fitGoal;
@@ -437,6 +462,8 @@ export class BoxEngine {
     if (reuse) shadows.autoUpdate = false;
     try { this.renderFrame(time); }
     finally { if (reuse) shadows.autoUpdate = true; }
+    // A lost WebGL context can silently skip a draw before the DOM event fires.
+    if (this.contextLost()) return;
     // Pointer drags finish on release. Other turn commands restore full
     // shadow sampling on the very next frame without an extra idle timer.
     if (this._turning && !this._tnDrag) this.endTurn();
@@ -539,6 +566,12 @@ export class BoxEngine {
     const [w,h] = viewportSize(this);
     this.renderer.setSize(w, h, false);
     const aspect = w / h;
+    const narrower = aspect < this._viewportAspect;
+    this._viewportAspect = aspect;
+    if (narrower && this.boxRoot && !this.props.reviewShot && !this._manualCamera && !this.props.photoFrame) {
+      if (this._fitGoal) this.frame(false,true);
+      else this.fitCurrentView();
+    }
     if (this.camera.isOrthographicCamera) {
       const halfH = Math.max(1, this._orthoHeight || 100) / 2;
       this.camera.left = -halfH * aspect; this.camera.right = halfH * aspect;
@@ -936,7 +969,44 @@ export class BoxEngine {
     this._turnResetBtn.style.opacity = off ? '0.4' : '1';
     this._turnResetBtn.style.cursor = off ? 'default' : 'pointer';
   }
+  // Keep the established composition while it fits. A narrow viewport may
+  // require a longer lens-to-subject distance, including for flat dielines.
+  containFrame(bounds, position, target, span) {
+    if (!this.el && !this.props.photoFrame) return span;
+    const [w,h] = viewportSize(this);
+    const view = viewAngles({camera:{position},controls:{target}});
+    const fit = projectedFrame(bounds,w/h,this.camera.fov,{...view,fill:.84});
+    const distance = position.distanceTo(target);
+    if (span != null ? span < fit.span : distance < fit.distance) {
+      target.copy(fit.target);
+      position.copy(target).addScaledVector(fit.eye,Math.max(fit.distance,distance));
+      if (span != null) span=fit.span;
+    }
+    this.extendCameraRange(position.distanceTo(target),bounds);
+    return span;
+  }
+  extendCameraRange(distance,bounds) {
+    this.controls.maxDistance = Math.max(5000,distance*1.01);
+    const far = Math.max(9000,distance+bounds.getSize(new THREE.Vector3()).length()+200);
+    if (this.camera.far !== far) {
+      this.camera.far = far;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+  fitCurrentView() {
+    if (!this.boxRoot) return;
+    const bounds = new THREE.Box3().setFromObject(this.boxRoot);
+    const span = this.camera.isOrthographicCamera ? this._orthoHeight/this.camera.zoom : null;
+    const safe = this.containFrame(bounds,this.camera.position,this.controls.target,span);
+    if (span != null && span !== safe) {
+      this._orthoHeight = safe;
+      this.camera.zoom = 1;
+      this.syncOrthoFrustum();
+    }
+    this.controls.update();
+  }
   setView(v) {
+    this._manualCamera = false;
     this._fitGoal = null;
     const rr = this._fitR || 300, hh = this._fitH || 60, t2 = this.controls.target;
     const iso = rr * 1.2 / Math.sqrt(3);
@@ -944,10 +1014,11 @@ export class BoxEngine {
     if (!p) return;
     this.camera.position.set(t2.x + p[0], t2.y + p[1], t2.z + p[2]);
     if (assortmentOf(this.props.tpl)?.opening && this.num('fold',0)===100) this.frame(false,true);
-    else this.controls.update();
+    else this.fitCurrentView();
   }
   frame(smooth = false, keepView = false) {
     if(!this.boxRoot)return;
+    this._manualCamera = false;
     if (this.props.reviewShot) return setProductView(this,reviewViews[this.props.reviewShot.view]);
     this.requestRender();
     const T = this.T;
@@ -981,6 +1052,12 @@ export class BoxEngine {
       target.y=c.y;
       camera.copy(target).addScaledVector(eye,distance);
       if(this.camera.isOrthographicCamera)orthoHeight=span;
+      this.extendCameraRange(distance,bb);
+    } else if (!this.props.photoFrame) {
+      // The goal recenters the model on the stage, so the same translation
+      // must be applied to its world bounds before projecting the corners.
+      bb.translate(new T.Vector3(-c.x,0,-c.z));
+      orthoHeight=this.containFrame(bb,camera,target,orthoHeight);
     }
     if (smooth) { this._fitGoal = { boxX, boxZ, camera, target, orthoHeight }; return; }
     this._fitGoal = null;
@@ -1063,6 +1140,7 @@ export class BoxEngine {
   }
   dispose() {
     this._disposed = true;
+    if (this._contextLost) this.renderer.domElement.removeEventListener('webglcontextlost',this._contextLost);
     if (!this.host && this.renderer) releaseLightingTables(this.renderer, this.scene);
     for(const item of this.siblings||[])item.dispose();
     this._bakeController?.abort();

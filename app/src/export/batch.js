@@ -1,4 +1,4 @@
-import {libraryRequest} from '../config/storage.js';
+import {libraryRequest, browserLibrary} from '../config/storage.js';
 // A batch captures its own project, revision and output callback before asynchronous
 // rendering begins. Switching the active tab cannot redirect a late file.
 export const BATCH_LABELS = {
@@ -14,6 +14,10 @@ export function batchWarning(report) {
   if (errors) return `稿件有 ${errors} 项阻断，请先查看诊断`;
   if (report.preflight?.artwork?.kind==='review') return '文案待核对，请先查看诊断';
   return '';
+}
+
+export function fileDownloadAction(file, library = browserLibrary) {
+  return library ? {run:()=>library.download(file)} : {href:file.url, download:file.name};
 }
 
 export async function saveExportFile(blob, name, params) {
@@ -114,7 +118,7 @@ export async function batchArchive(files) {
 export async function downloadBatch(batch) {
   const archive = await batchArchive(batch.files), link = document.createElement('a');
   link.href = URL.createObjectURL(archive);
-  link.download = `Box3D-${batch.kind}-${batch.revision?.slice(0,8) || 'draft'}-${batch.failures.length?'PARTIAL-':''}DRAFT_UNVERIFIED.zip`;
+  link.download = `OpenBox3D-${batch.kind}-${batch.revision?.slice(0,8) || 'draft'}-${batch.failures.length?'PARTIAL-':''}DRAFT_UNVERIFIED.zip`;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href), 0);
 }
