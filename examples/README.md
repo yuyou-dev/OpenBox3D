@@ -14,9 +14,9 @@ Open a **.boxproj** with **导入工程**. Each portable design includes its ima
 4. **16–23 s**　Revise one title, check the receipt and undo. 确认改动范围，手动撤销，下载便携工程。
 5. **23–29 s**　In **交付**, create and inspect the review set. Return to **项目** and import your saved project. 下载整批校对文件，回到首页重新导入工程。
 
-The footage uses the actual editor with cuts and speed changes. The brief illustrates intent. Creation and edits used real MCP requests with prepared inputs. Actual host discovery and natural-language results depend on the client.
+The demo was recorded in the rc.8 editor and edited for length and speed. The brief illustrates intent. Creation and edits used real MCP requests with prepared inputs. Actual host discovery and natural-language results depend on the client.
 
-实录经过剪辑和变速。首句用来说明设计意图，建稿、改稿通过真实 MCP 请求和预先准备的输入完成。新宿主能否发现工具以及如何理解首句，需单独验证。
+这段视频在 rc.8 工作台录制，经过剪辑和变速。首句用来说明设计意图，建稿、改稿通过真实 MCP 请求和预先准备的输入完成。新宿主能否发现工具以及如何理解首句，需单独验证。
 
 ## Spring tea · 春涧
 

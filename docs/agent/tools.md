@@ -37,6 +37,10 @@ For example, call `box3d_catalog` with each of these objects in turn. Values in 
 | `box3d_inspect` | Read the saved revision's real image evidence, effective materials, DPI, preflight and warnings. 可附 `layerIds`。 |
 | `box3d_exports` | List files saved by the workbench, optionally filtered by project `id`. 核对实际导出文件，单纯查询不会生成新文件。 |
 
+Treat `geometry-and-metadata` as an estimate. A saved image can have stale dimensions. Use `box3d_inspect` on the same revision for decoded pixels, cropped DPI on both axes and actual coverage. Recheck after any change.
+
+快速检查可能沿用旧尺寸。交付前用 `box3d_inspect` 核实同一修订的解码像素、裁后双轴 DPI 和覆盖情况。保留原稿，按低值轴判断，工艺遮罩另行核版。
+
 A minimal new-project plan uses a real front panel and editable text. Check `summary.mode`, `project`, `print` and `preflight` before applying. A successful apply returns `projectId` and `revision`. Read back via `box3d_project({id:projectId})` and open the returned `openUrl`. Use `reviewUrl` to see the folded box.
 
 ```json
