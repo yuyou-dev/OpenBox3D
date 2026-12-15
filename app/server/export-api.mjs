@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
-import { BATCH_LABELS, batchWarning } from '../src/export/batch.js';
+import { BATCH_LABELS, batchWarning, LOCAL_FILE_LIMIT } from '../src/export/batch.js';
 import { DATA_DIR } from './paths.mjs';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9-]{36}$/.test(value);
@@ -41,7 +41,7 @@ export function registerExportApi(server, { directory = path.join(DATA_DIR, 'exp
         const mime = { '.pdf': 'application/pdf', '.dxf': 'application/dxf', '.boxproj': 'application/json', '.svg':'image/svg+xml', '.json':'application/json' }[path.extname(name)];
         if (!mime || name.length > 160 || name.toLowerCase() === 'manifest.json') throw Error('仅支持 PDF、SVG、DXF、JSON 报告或工程文件');
         const chunks = []; let size = 0;
-        for await (const chunk of req) { size += chunk.length; if (size > 64 * 1024 * 1024) throw Error('交付文件超过 64MB'); chunks.push(chunk); }
+        for await (const chunk of req) { size += chunk.length; if (size > LOCAL_FILE_LIMIT) throw Error('交付文件超过 64 MiB'); chunks.push(chunk); }
         if (!size) throw Error('交付文件为空');
         const data = Buffer.concat(chunks);
         const metadata = await batchMetadata(url.searchParams, directory, name, data);

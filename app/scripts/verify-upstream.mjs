@@ -47,9 +47,13 @@ for(const {source,path,sourceSha256,sha256,method,bytes} of manifest.files){
 const allowed=new Set([...seen,...manifest.editionFiles]);
 // Edition-owned assets are also shipped verbatim by the static build.
 const editionAssets={
+  'app/public/showcase/cocoa.webp':'9a54f424e5ea63aa011be7ec7a01d4b735922ca672a5d5c1d7a8f0707e659113',
+  'app/public/showcase/mist.webp':'fb5d3727def2aa2af1c202c12725beaa3735ab3b94e1991d25613f1302465d97',
+  'app/public/showcase/tea.webp':'1c7bd734468452b6c7b485ec0d43d151ff294dc3ebaf99789c7922da489543d9',
   'app/public/THIRD-PARTY-NOTICES.txt':'27cee29715b1d78f5f281ea4b316013d2df04ac3eca7692fdcd289958f734028',
   'app/public/brand/mark.svg':'37526a1428a59d1c8dc4e84f572201c22ec41f95e3bb77fd38fdd59aceb7030c'
 };
+for(const path of Object.keys(editionAssets))assert(allowed.has(path),'Missing public asset: '+path);
 for(const path of manifest.editionFiles){
   const actual=read(path);
   if(path.startsWith('app/public/'))assert.equal(sha(actual),editionAssets[path],'Check public asset: '+path);

@@ -13,14 +13,23 @@ const MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp'
 const EXT_MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 const validKey = key => /^[a-f0-9]{64}\.(?:png|jpg|webp)$/.test(key);
 
+// 上传、从工程重新打开、以及印前读取使用同一个内容地址。
+export async function readAssetBytes(directory, key) {
+  if (!validKey(key)) throw Error('本地素材 key 无效');
+  const bytes = await fs.readFile(path.join(directory, 'assets', key));
+  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw Error('本地图片为空或超过 12MB');
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  if (digest !== key.slice(0, 64)) throw Error('本地图片与工程中的摘要不符，请重新导入原图');
+  return bytes;
+}
+
 export async function localAssetOf(value) {
   let url;
   try { url = new URL(String(value || ''), 'http://127.0.0.1'); } catch { return null; }
   if (url.pathname !== '/api/project/assets/content') return null;
   const key = url.searchParams.get('key') || '';
   if (!validKey(key)) return null;
-  const bytes = await fs.readFile(path.join(ASSET_DIR, key));
-  if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) throw new Error('本地图片为空或超过 12MB');
+  const bytes = await readAssetBytes(DATA_DIR, key);
   return { key, bytes, mimeType: EXT_MIME[key.slice(key.lastIndexOf('.') + 1)] };
 }
 

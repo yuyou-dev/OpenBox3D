@@ -1,0 +1,636 @@
+{
+  "action": "create",
+  "tpl": "open-sleeve",
+  "styleId": "full",
+  "box": {
+    "L": 146,
+    "W": 76,
+    "H": 20,
+    "bleed": 3,
+    "matId": "sbs350"
+  },
+  "name": "折线 · 72% 可可",
+  "layers": [
+    {
+      "kind": "shape",
+      "name": "折线 · 三面色带",
+      "placement": {
+        "panelId": "sleeve-side-left",
+        "across": [
+          "sleeve-front",
+          "sleeve-side-right"
+        ],
+        "widthRatio": 1,
+        "dyMm": -37
+      },
+      "w": 118.25,
+      "h": 52,
+      "color": "#bd361e"
+    },
+    {
+      "kind": "text",
+      "content": "FOLD",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.4,
+        "dyMm": 19
+      },
+      "size": 20.8,
+      "color": "#321816",
+      "font": "Noto Sans SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "72%",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 30,
+        "dyMm": 48
+      },
+      "size": 14.8,
+      "color": "#321816",
+      "font": "Noto Sans SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "DARK",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 65,
+        "dyMm": 45
+      },
+      "size": 4.3,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "CACAO",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 65,
+        "dyMm": 51
+      },
+      "size": 4.3,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "折 线",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 15.6,
+        "dyMm": 67.7
+      },
+      "size": 3.6,
+      "color": "#321816",
+      "font": "Noto Sans SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "SINGLE ORIGIN",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 52.5,
+        "dyMm": 67.7
+      },
+      "size": 3.2,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "image",
+      "name": "可可 · 三次对折",
+      "placement": {
+        "panelId": "sleeve-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 110,
+        "dyMm": 38.45
+      },
+      "w": 46,
+      "h": 71,
+      "pattern": {
+        "version": 1,
+        "w": 46,
+        "h": 71,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 1,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "area",
+            "colors": [
+              "#612822"
+            ],
+            "x": 23,
+            "y": 1,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.25,
+                "phase": 90
+              }
+            ],
+            "steps": 240,
+            "baseY": 0
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 1,
+            "vectors": [
+              {
+                "rx": 7.5,
+                "ry": 7.5,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#ffcf76"
+            ],
+            "x": 23,
+            "y": 1,
+            "vectors": [
+              {
+                "rx": 5.2,
+                "ry": 5.2,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 1,
+            "vectors": [
+              {
+                "rx": 3.7,
+                "ry": 3.7,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#ff9455"
+            ],
+            "x": 23,
+            "y": 24.8,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "area",
+            "colors": [
+              "#ffb264"
+            ],
+            "x": 23,
+            "y": 24.8,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.25,
+                "phase": 90
+              }
+            ],
+            "steps": 240,
+            "baseY": 0
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 24.8,
+            "vectors": [
+              {
+                "rx": 7.5,
+                "ry": 7.5,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#ffcf76"
+            ],
+            "x": 23,
+            "y": 24.8,
+            "vectors": [
+              {
+                "rx": 5.2,
+                "ry": 5.2,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 24.8,
+            "vectors": [
+              {
+                "rx": 3.7,
+                "ry": 3.7,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#fff0af"
+            ],
+            "x": 23,
+            "y": 48.6,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "area",
+            "colors": [
+              "#ffda73"
+            ],
+            "x": 23,
+            "y": 48.6,
+            "vectors": [
+              {
+                "rx": 22.3,
+                "ry": 21,
+                "frequency": 0.25,
+                "phase": 90
+              }
+            ],
+            "steps": 240,
+            "baseY": 0
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 48.6,
+            "vectors": [
+              {
+                "rx": 7.5,
+                "ry": 7.5,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#ffcf76"
+            ],
+            "x": 23,
+            "y": 48.6,
+            "vectors": [
+              {
+                "rx": 5.2,
+                "ry": 5.2,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#321816"
+            ],
+            "x": 23,
+            "y": 48.6,
+            "vectors": [
+              {
+                "rx": 3.7,
+                "ry": 3.7,
+                "frequency": 0.5,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "F O L D",
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20,
+        "dyMm": 10.45
+      },
+      "size": 3.4,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "NET  80 g",
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 68,
+        "dyMm": 10.45
+      },
+      "size": 3.25,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "0 1",
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 110,
+        "dyMm": 10.45
+      },
+      "size": 4.6,
+      "color": "#fff0af",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "F O L D   /   7 2 %",
+      "placement": {
+        "panelId": "sleeve-side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 104,
+        "dyMm": 10.22
+      },
+      "size": 3.5,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "0 1",
+      "placement": {
+        "panelId": "sleeve-side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 36,
+        "dyMm": 10.22
+      },
+      "size": 4.6,
+      "color": "#fff0af",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "image",
+      "name": "可可荚",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 30,
+        "dyMm": 34
+      },
+      "w": 21,
+      "h": 27,
+      "pattern": {
+        "version": 1,
+        "w": 21,
+        "h": 27,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "line",
+            "x": 10.5,
+            "y": 13.5,
+            "width": 0.52,
+            "colors": [
+              "#321816"
+            ],
+            "steps": 240,
+            "copies": 5,
+            "scaleStep": -0.18,
+            "vectors": [
+              {
+                "rx": 9.5,
+                "ry": 11.6,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 1.2,
+                "ry": 0,
+                "frequency": 3,
+                "phase": 180,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0.5,
+                "ry": 1,
+                "frequency": 2,
+                "phase": 90,
+                "phaseStep": 0
+              }
+            ]
+          },
+          {
+            "colors": [
+              "#321816"
+            ],
+            "x": 10.5,
+            "y": 1.2,
+            "dx": 0,
+            "dy": 24.6,
+            "width": 0.45,
+            "vectors": [],
+            "steps": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "F O L D",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 30,
+        "dyMm": 56.5
+      },
+      "size": 3.45,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "深 焙 可 可",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 95,
+        "dyMm": 20
+      },
+      "size": 6.15,
+      "color": "#321816",
+      "font": "Noto Sans SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "N I B S   /   C A N E   S U G A R",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 95,
+        "dyMm": 33
+      },
+      "size": 2.72,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "DARK CHOCOLATE",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 95,
+        "dyMm": 47.3
+      },
+      "size": 3.7,
+      "color": "#321816",
+      "font": "Noto Sans SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "72% CACAO    /    80 g",
+      "placement": {
+        "panelId": "sleeve-back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 95,
+        "dyMm": 57.5
+      },
+      "size": 3,
+      "color": "#321816",
+      "font": "JetBrains Mono",
+      "weight": 400
+    }
+  ],
+  "materials": [
+    {
+      "category": "paper",
+      "target": {
+        "scope": "surface"
+      },
+      "parameters": {
+        "paperTint3d": "#ffcf76",
+        "surfaceRoughness": 0.8,
+        "grainScale": 10,
+        "grainStrength": 0.37
+      },
+      "presetId": "paper-color-card",
+      "presetRevision": 1
+    }
+  ],
+  "scenePresetId": "paper-sidelight",
+  "background": "#f4e3cd"
+}

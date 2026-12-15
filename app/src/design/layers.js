@@ -95,6 +95,36 @@ function craftMaskOf(img, mode = 'luminance-alpha') {
   return m;
 }
 
+// 平面示意只保留合并字形外的明暗边。直接 strokeText 会把汉字笔画
+// 互相交叠的子轮廓也画出来。制版和三维高度图仍走实心 fill 分支。
+function drawReliefGuide(ctx, layer, sc) {
+  const content = layer.content || '';
+  const em = layer.size * sc, edge = Math.max(.5, sc * .15);
+  const x = layer.x * sc, y = layer.y * sc;
+  const width = Math.ceil(ctx.measureText(content).width + em + edge * 4);
+  const height = Math.ceil(em * 2 + edge * 4);
+  // A zoomed, outsize label can exceed the per-canvas limit.
+  if (width > 16384 || height > 16384 || width * height > 16e6) {
+    ctx.fillStyle = 'rgba(33,29,24,.12)';
+    ctx.fillText(content, x, y);
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const g = canvas.getContext('2d');
+  g.textRendering = 'geometricPrecision';
+  g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const cx = width / 2, cy = Math.ceil(em * 1.35 + edge * 2);
+  const d = layer.embDir === 'down' ? -edge : edge;
+  g.fillStyle = 'rgba(91,68,40,.65)';
+  g.fillText(content, cx + d, cy + d);
+  g.fillStyle = '#fffbea';
+  g.fillText(content, cx - d, cy - d);
+  g.globalCompositeOperation = 'destination-out';
+  g.fillText(content, cx, cy);
+  ctx.drawImage(canvas, x - cx, y - cy);
+}
+
 // 统一绘制一个图层到 2d canvas（导出 PDF / 3D 烘焙共用）
 // sc = px/mm 缩放；fill 覆盖颜色（工艺 mask 用 '#fff' 等）
 export function drawLayer(ctx, l, sc, fill, clipPts) {
@@ -126,7 +156,7 @@ export function drawLayer(ctx, l, sc, fill, clipPts) {
     ctx.font = (l.weight || 400) + ' ' + (l.size * sc) + 'px "' + (l.font || 'Noto Sans SC') + '"';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     if (fill) { ctx.fillStyle = fill; ctx.fillText(l.content || '', l.x * sc, l.y * sc); }
-    else if (l.finish === 'emboss') { ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = sc * 0.15; ctx.strokeText(l.content || '', l.x * sc, l.y * sc); }
+    else if (l.finish === 'emboss') drawReliefGuide(ctx, l, sc);
     else { ctx.fillStyle = l.finish === 'foil' ? '#C9A227' : l.finish === 'silver' ? '#B8BAC4' : (l.color || '#211d18'); ctx.fillText(l.content || '', l.x * sc, l.y * sc); }
   } else if (l.kind === 'shape') {
     ctx.fillStyle = fill || (l.finish === 'emboss' ? 'rgba(33,29,24,0.12)' : l.finish === 'foil' ? '#C9A227' : l.finish === 'silver' ? '#B8BAC4' : (l.color || '#211d18'));

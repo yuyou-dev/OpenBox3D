@@ -1,0 +1,971 @@
+{
+  "action": "create",
+  "tpl": "ste",
+  "styleId": "classic",
+  "box": {
+    "L": 80,
+    "W": 40,
+    "H": 120,
+    "bleed": 3,
+    "glue": 14,
+    "matId": "sbs350"
+  },
+  "name": "春涧 · 溪山初醒",
+  "layers": [
+    {
+      "kind": "text",
+      "content": "春涧",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 39.65,
+        "dyMm": 34.6
+      },
+      "size": 19.4,
+      "color": "#975d22",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "S P R I N G    /    0 1",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 11
+      },
+      "size": 2.25,
+      "color": "#103b32",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "溪 山 初 醒",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 51.2
+      },
+      "size": 3.65,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "shape",
+      "name": "朱文小印",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 64.5,
+        "dyMm": 26.8
+      },
+      "w": 5.9,
+      "h": 7.5,
+      "color": "#bf4b2c"
+    },
+    {
+      "kind": "text",
+      "content": "初",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 64.5,
+        "dyMm": 26.900000000000002
+      },
+      "size": 3.6,
+      "color": "#f7f2df",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "image",
+      "name": "溪山 · 叠翠",
+      "placement": {
+        "panelId": "side-left",
+        "across": [
+          "front",
+          "side-right"
+        ],
+        "widthRatio": 1,
+        "dyMm": 19.275
+      },
+      "w": 161.35,
+      "h": 50,
+      "pattern": {
+        "version": 1,
+        "w": 161.35,
+        "h": 50,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "fill",
+            "colors": [
+              "#d88049"
+            ],
+            "x": 105,
+            "y": 13.6,
+            "vectors": [
+              {
+                "rx": 4.4,
+                "ry": 4.4,
+                "frequency": 1,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 10,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 4.5,
+                "frequency": 1.2,
+                "phase": 71,
+                "phaseStep": -0.8
+              },
+              {
+                "rx": 0,
+                "ry": 1.6,
+                "frequency": 3.3,
+                "phase": 110,
+                "phaseStep": 2.1
+              },
+              {
+                "rx": 0,
+                "ry": 0.55,
+                "frequency": 6.2,
+                "phase": 2,
+                "phaseStep": 0
+              }
+            ],
+            "colors": [
+              "#9aa68a"
+            ],
+            "copies": 11,
+            "stepY": 0.69,
+            "steps": 640,
+            "width": 0.17,
+            "opacity": 0.85
+          },
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 15,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 3.5,
+                "frequency": 1.4,
+                "phase": 142,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.8,
+                "frequency": 4.2,
+                "phase": 42,
+                "phaseStep": 2
+              }
+            ],
+            "colors": [
+              "#89a48d"
+            ],
+            "copies": 4,
+            "stepY": 0.72,
+            "steps": 640,
+            "width": 0.22,
+            "opacity": 1
+          },
+          {
+            "x": -1,
+            "y": 20,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 5.1,
+                "frequency": 2.12,
+                "phase": 20,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 2.1,
+                "frequency": 4.6,
+                "phase": -87,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.7,
+                "frequency": 8.6,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "mode": "area",
+            "baseY": 28,
+            "steps": 840,
+            "colors": [
+              "#b4c6a1"
+            ]
+          },
+          {
+            "x": -1,
+            "y": 23.5,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 3,
+                "frequency": 3.26,
+                "phase": 10,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 2.1,
+                "frequency": 5.15,
+                "phase": 8,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.9,
+                "frequency": 8.4,
+                "phase": 68,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.3,
+                "frequency": 13.8,
+                "phase": 6,
+                "phaseStep": 0
+              }
+            ],
+            "mode": "area",
+            "baseY": 24.5,
+            "steps": 840,
+            "colors": [
+              "#8dad8f"
+            ]
+          },
+          {
+            "x": -1,
+            "y": 26.5,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 5.8,
+                "frequency": 1.85,
+                "phase": 160,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 2.4,
+                "frequency": 4.4,
+                "phase": -35,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.15,
+                "frequency": 7.4,
+                "phase": 80,
+                "phaseStep": 0
+              }
+            ],
+            "mode": "area",
+            "baseY": 21.5,
+            "steps": 840,
+            "colors": [
+              "#477f69"
+            ]
+          },
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 24.5,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 2.8,
+                "frequency": 1.5,
+                "phase": 5,
+                "phaseStep": 5
+              },
+              {
+                "rx": 0,
+                "ry": 1.8,
+                "frequency": 4.1,
+                "phase": -23,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.4,
+                "frequency": 8.6,
+                "phase": 10,
+                "phaseStep": 1
+              }
+            ],
+            "colors": [
+              "#e6e5bc"
+            ],
+            "copies": 8,
+            "stepY": 0.7,
+            "steps": 640,
+            "width": 0.185,
+            "opacity": 0.83
+          },
+          {
+            "x": -1,
+            "y": 30.7,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 2.6,
+                "frequency": 1.8,
+                "phase": 60,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 3.9,
+                "frequency": 3.4,
+                "phase": 55,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.24,
+                "frequency": 7,
+                "phase": 19,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.64,
+                "frequency": 10,
+                "phase": 90,
+                "phaseStep": 0
+              }
+            ],
+            "mode": "area",
+            "baseY": 17.3,
+            "steps": 840,
+            "colors": [
+              "#175345"
+            ]
+          },
+          {
+            "x": -1,
+            "y": 36,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 2.4,
+                "frequency": 2.5,
+                "phase": -60,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 3.8,
+                "frequency": 3,
+                "phase": 108,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.9,
+                "frequency": 6.55,
+                "phase": -75,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.35,
+                "frequency": 12.5,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "mode": "area",
+            "baseY": 12,
+            "steps": 840,
+            "colors": [
+              "#0c382f"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "image",
+      "name": "涧水 · 回波",
+      "placement": {
+        "panelId": "side-left",
+        "across": [
+          "front",
+          "side-right"
+        ],
+        "widthRatio": 1,
+        "dyMm": 19.275
+      },
+      "w": 161.35,
+      "h": 50,
+      "pattern": {
+        "version": 1,
+        "w": 161.35,
+        "h": 50,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 32,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 2.1,
+                "frequency": 2.3,
+                "phase": 2,
+                "phaseStep": 3.5
+              },
+              {
+                "rx": 0,
+                "ry": 1.8,
+                "frequency": 4.3,
+                "phase": 55,
+                "phaseStep": -2.5
+              },
+              {
+                "rx": 0,
+                "ry": 0.6,
+                "frequency": 7.25,
+                "phase": 162,
+                "phaseStep": 3
+              }
+            ],
+            "colors": [
+              "#c7d9b7"
+            ],
+            "copies": 9,
+            "stepY": 1.15,
+            "steps": 640,
+            "width": 0.26,
+            "opacity": 1
+          },
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 36.8,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 1.8,
+                "frequency": 2.6,
+                "phase": 55,
+                "phaseStep": 2
+              },
+              {
+                "rx": 0,
+                "ry": 1.7,
+                "frequency": 3.5,
+                "phase": -16,
+                "phaseStep": -4
+              },
+              {
+                "rx": 0,
+                "ry": 0.6,
+                "frequency": 6,
+                "phase": 140,
+                "phaseStep": 1
+              }
+            ],
+            "colors": [
+              "#ead69b"
+            ],
+            "copies": 3,
+            "stepY": 0.7,
+            "steps": 640,
+            "width": 0.22,
+            "opacity": 1
+          },
+          {
+            "mode": "line",
+            "x": -1,
+            "y": 43,
+            "dx": 163.35,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 2.6,
+                "frequency": 1.54,
+                "phase": -56,
+                "phaseStep": 6
+              },
+              {
+                "rx": 0,
+                "ry": 1.65,
+                "frequency": 4.5,
+                "phase": 105,
+                "phaseStep": -3.5
+              },
+              {
+                "rx": 0,
+                "ry": 0.9,
+                "frequency": 6.65,
+                "phase": 27,
+                "phaseStep": 0
+              }
+            ],
+            "colors": [
+              "#a8c7ad"
+            ],
+            "copies": 6,
+            "stepY": 1.04,
+            "steps": 640,
+            "width": 0.24,
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "GREEN TEA    /    50 g",
+      "placement": {
+        "panelId": "front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 111.5
+      },
+      "size": 2.8,
+      "color": "#103b32",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "C H U N   J I A N",
+      "placement": {
+        "panelId": "side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.225,
+        "dyMm": 13
+      },
+      "size": 2.26,
+      "color": "#103b32",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "山 间",
+      "placement": {
+        "panelId": "side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.225,
+        "dyMm": 32.5
+      },
+      "size": 3.6,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "一 叶",
+      "placement": {
+        "panelId": "side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.225,
+        "dyMm": 39.5
+      },
+      "size": 3.6,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "LOOSE LEAF",
+      "placement": {
+        "panelId": "side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.22500000000001,
+        "dyMm": 13
+      },
+      "size": 2.25,
+      "color": "#103b32",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "明 前 绿 茶",
+      "placement": {
+        "panelId": "side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.22500000000001,
+        "dyMm": 34.3
+      },
+      "size": 3.4,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "01",
+      "placement": {
+        "panelId": "side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 20.22500000000001,
+        "dyMm": 111.5
+      },
+      "size": 2.8,
+      "color": "#103b32",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "春涧",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 18
+      },
+      "size": 8.5,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "A   C U P   O F   S P R I N G",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 29.6
+      },
+      "size": 2.2,
+      "color": "#56775c",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "循青石而上，",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 48.5
+      },
+      "size": 3.5,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "沿途都是水声。",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 56.3
+      },
+      "size": 3.5,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 400
+    },
+    {
+      "kind": "image",
+      "name": "山水记 · 背",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 73
+      },
+      "w": 18,
+      "h": 11,
+      "pattern": {
+        "version": 1,
+        "w": 18,
+        "h": 11,
+        "dpi": 400,
+        "paths": [
+          {
+            "x": 9,
+            "y": 4.4,
+            "mode": "line",
+            "colors": [
+              "#56775c"
+            ],
+            "width": 0.29,
+            "steps": 300,
+            "vectors": [
+              {
+                "rx": 7,
+                "ry": 1.7,
+                "frequency": 1,
+                "phase": 4,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.05,
+                "frequency": 2,
+                "phase": -30,
+                "phaseStep": 0
+              }
+            ]
+          },
+          {
+            "colors": [
+              "#103b32"
+            ],
+            "x": 1,
+            "y": 8,
+            "dx": 16,
+            "dy": 0,
+            "width": 0.28,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 1.1,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "steps": 130
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "冲 泡 建 议",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 91
+      },
+      "size": 3.4,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "3 g   /   150 mL   /   80 °C",
+      "placement": {
+        "panelId": "back",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.45,
+        "dyMm": 101.5
+      },
+      "size": 2.7,
+      "color": "#103b32",
+      "font": "Noto Sans SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "春涧",
+      "placement": {
+        "panelId": "top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 17.1
+      },
+      "size": 6.8,
+      "color": "#103b32",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "S P R I N G",
+      "placement": {
+        "panelId": "top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 27.2
+      },
+      "size": 2.25,
+      "color": "#56775c",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "image",
+      "name": "山水记 · 底",
+      "placement": {
+        "panelId": "bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40.225,
+        "dyMm": 20
+      },
+      "w": 15.299999999999999,
+      "h": 9.35,
+      "pattern": {
+        "version": 1,
+        "w": 15.299999999999999,
+        "h": 9.35,
+        "dpi": 400,
+        "paths": [
+          {
+            "x": 7.6499999999999995,
+            "y": 3.74,
+            "mode": "line",
+            "colors": [
+              "#56775c"
+            ],
+            "width": 0.29,
+            "steps": 300,
+            "vectors": [
+              {
+                "rx": 5.95,
+                "ry": 1.4449999999999998,
+                "frequency": 1,
+                "phase": 4,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 0.8925,
+                "frequency": 2,
+                "phase": -30,
+                "phaseStep": 0
+              }
+            ]
+          },
+          {
+            "colors": [
+              "#103b32"
+            ],
+            "x": 0.85,
+            "y": 6.8,
+            "dx": 13.6,
+            "dy": 0,
+            "width": 0.28,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 0.935,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "steps": 130
+          }
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "category": "paper",
+      "target": {
+        "scope": "surface"
+      },
+      "parameters": {
+        "paperTint3d": "#f7f2df",
+        "surfaceRoughness": 0.74,
+        "grainScale": 9,
+        "grainStrength": 0.68
+      },
+      "presetId": "paper-ivory-uncoated",
+      "presetRevision": 1
+    },
+    {
+      "category": "foil",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          1
+        ]
+      },
+      "parameters": {
+        "foilMetalness3d": 1,
+        "foilColor3d": "#e6b957",
+        "foilRoughness3d": 0.27,
+        "foilSubstrate3d": 0.15
+      }
+    },
+    {
+      "category": "emboss",
+      "mode": "overlay",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          1
+        ]
+      },
+      "parameters": {
+        "embModel3d": "heightfield",
+        "embDepth": 0.26,
+        "embProfile3d": "smooth",
+        "embEdgeWidth3d": 0.27,
+        "embHeightSource3d": "outline",
+        "embPolish3d": 0.3
+      },
+      "direction": "up"
+    }
+  ],
+  "scenePresetId": "daybreak",
+  "background": "#dedfd1"
+}

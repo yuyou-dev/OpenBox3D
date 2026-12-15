@@ -1,0 +1,812 @@
+{
+  "action": "create",
+  "tpl": "drawer",
+  "styleId": "gift",
+  "box": {
+    "L": 162,
+    "W": 96,
+    "H": 37,
+    "bleed": 3,
+    "matId": "sbs400"
+  },
+  "name": "雾庭 · 晨雾香氛",
+  "layers": [
+    {
+      "kind": "text",
+      "content": "雾  庭",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 41,
+        "dyMm": 15.8
+      },
+      "size": 5.4,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "MIST",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 41,
+        "dyMm": 42
+      },
+      "size": 17.8,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "G A R D E N",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 41,
+        "dyMm": 57.5
+      },
+      "size": 4.1,
+      "color": "#312437",
+      "font": "Noto Sans SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "EAU DE PARFUM",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 41,
+        "dyMm": 80.8
+      },
+      "size": 2.7,
+      "color": "#312437",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "50 mL",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 41,
+        "dyMm": 86
+      },
+      "size": 2.35,
+      "color": "#312437",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "image",
+      "name": "拱廊 · 第一束光",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 118,
+        "dyMm": 48.5
+      },
+      "w": 68,
+      "h": 79,
+      "pattern": {
+        "version": 1,
+        "w": 68,
+        "h": 79,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "area",
+            "colors": [
+              "#9787ac"
+            ],
+            "x": 34,
+            "y": 35.75,
+            "vectors": [
+              {
+                "rx": 33,
+                "ry": 34.9,
+                "frequency": 0.5,
+                "phase": 180
+              }
+            ],
+            "steps": 240,
+            "baseY": 42
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#f4be9a"
+            ],
+            "x": 34,
+            "y": 35.75,
+            "vectors": [
+              {
+                "rx": 33,
+                "ry": 34.9,
+                "frequency": 0.5,
+                "phase": 180
+              }
+            ],
+            "steps": 240,
+            "copies": 73,
+            "stepX": 0.02,
+            "stepY": 0.038,
+            "opacity": 0.046,
+            "scaleStep": -0.0129
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#ffdda9"
+            ],
+            "x": 30,
+            "y": 35.75,
+            "vectors": [
+              {
+                "rx": 23,
+                "ry": 26,
+                "frequency": 0.5,
+                "phase": 180
+              }
+            ],
+            "steps": 240,
+            "copies": 44,
+            "stepY": 0.04,
+            "opacity": 0.04,
+            "scaleStep": -0.022
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#fff3dc"
+            ],
+            "x": 34,
+            "y": 28.5,
+            "vectors": [
+              {
+                "rx": 10.75,
+                "ry": 10.75,
+                "frequency": 1,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          },
+          {
+            "mode": "line",
+            "colors": [
+              "#ffefd1"
+            ],
+            "x": 34,
+            "y": 28.5,
+            "vectors": [
+              {
+                "rx": 13,
+                "ry": 13,
+                "frequency": 0.5,
+                "phase": 180
+              }
+            ],
+            "steps": 240,
+            "width": 0.28,
+            "copies": 4,
+            "scaleStep": 0.125,
+            "opacity": 0.8
+          },
+          {
+            "colors": [
+              "#b37c85"
+            ],
+            "x": 1,
+            "y": 37.2,
+            "dx": 66,
+            "dy": 0,
+            "width": 3,
+            "vectors": [],
+            "steps": 2,
+            "opacity": 0.068,
+            "copies": 24,
+            "stepY": 1.7
+          },
+          {
+            "colors": [
+              "#684473"
+            ],
+            "x": 1,
+            "y": 40,
+            "dx": 66,
+            "dy": 0,
+            "width": 2,
+            "vectors": [],
+            "steps": 2,
+            "opacity": 0.038,
+            "copies": 31,
+            "stepY": 1.2,
+            "stepX": 0
+          },
+          {
+            "mode": "area",
+            "colors": [
+              "#795677"
+            ],
+            "x": 1,
+            "y": 44,
+            "dx": 66,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 3.2,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1,
+                "frequency": 2.5,
+                "phase": 5,
+                "phaseStep": 0
+              }
+            ],
+            "baseY": 34,
+            "steps": 260
+          },
+          {
+            "mode": "area",
+            "colors": [
+              "#584162"
+            ],
+            "x": 1,
+            "y": 58,
+            "dx": 66,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 7,
+                "frequency": 1.25,
+                "phase": -15,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1,
+                "frequency": 1.6,
+                "phase": 12,
+                "phaseStep": 0
+              }
+            ],
+            "baseY": 19.8,
+            "steps": 260
+          }
+        ]
+      }
+    },
+    {
+      "kind": "image",
+      "name": "长虹玻璃",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 118,
+        "dyMm": 48.5
+      },
+      "w": 68,
+      "h": 79,
+      "pattern": {
+        "version": 1,
+        "w": 68,
+        "h": 79,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#fff3dc"
+            ],
+            "x": 1.68,
+            "y": 36.16,
+            "dx": 0,
+            "dy": 41.3,
+            "width": 0.45,
+            "vectors": [],
+            "steps": 2,
+            "copies": 40,
+            "stepX": 1.65,
+            "opacity": 0.87
+          },
+          {
+            "colors": [
+              "#fff3dc"
+            ],
+            "x": 2.23,
+            "y": 36.16,
+            "dx": 0,
+            "dy": 41.3,
+            "width": 0.26,
+            "vectors": [],
+            "steps": 2,
+            "copies": 40,
+            "stepX": 1.65,
+            "opacity": 0.46
+          },
+          {
+            "colors": [
+              "#312437"
+            ],
+            "x": 2.7,
+            "y": 36.16,
+            "dx": 0,
+            "dy": 41.3,
+            "width": 0.3,
+            "vectors": [],
+            "steps": 2,
+            "copies": 40,
+            "stepX": 1.65,
+            "opacity": 0.45
+          },
+          {
+            "colors": [
+              "#ffdfc6"
+            ],
+            "x": 1,
+            "y": 35.92,
+            "dx": 66,
+            "dy": 0,
+            "width": 0.45,
+            "vectors": [],
+            "steps": 2
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "01",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 118,
+        "dyMm": 37
+      },
+      "size": 7.7,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "M I S T    /    G A R D E N",
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 82,
+        "dyMm": 19.25
+      },
+      "size": 3.05,
+      "color": "#312437",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "0 1   —   P E T R I C H O R",
+      "placement": {
+        "panelId": "sleeve-side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 82,
+        "dyMm": 19
+      },
+      "size": 3.05,
+      "color": "#312437",
+      "font": "Noto Sans SC",
+      "weight": 400
+    },
+    {
+      "kind": "image",
+      "name": "浮滴 · 背标",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 42,
+        "dyMm": 41
+      },
+      "w": 22,
+      "h": 19,
+      "pattern": {
+        "version": 1,
+        "w": 22,
+        "h": 19,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "line",
+            "x": 11,
+            "y": 7.2,
+            "vectors": [
+              {
+                "rx": 2.3,
+                "ry": 5.6,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.4,
+                "frequency": 2,
+                "phase": 90,
+                "phaseStep": 0
+              }
+            ],
+            "steps": 220,
+            "colors": [
+              "#675170"
+            ],
+            "width": 0.28,
+            "copies": 4,
+            "scaleStep": -0.18
+          },
+          {
+            "mode": "line",
+            "colors": [
+              "#675170"
+            ],
+            "x": 11,
+            "y": 14,
+            "vectors": [
+              {
+                "rx": 4,
+                "ry": 1.5,
+                "frequency": 1,
+                "phase": 0
+              }
+            ],
+            "steps": 240,
+            "width": 0.28,
+            "copies": 4,
+            "scaleStep": 0.46
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "雾庭",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 42,
+        "dyMm": 65
+      },
+      "size": 6.5,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "N O T E S   /   0 1",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 114,
+        "dyMm": 28
+      },
+      "size": 2.7,
+      "color": "#675170",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "Violet leaf",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 114,
+        "dyMm": 42
+      },
+      "size": 4.2,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "Orris",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 114,
+        "dyMm": 53
+      },
+      "size": 4.2,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "White cedar",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 114,
+        "dyMm": 64
+      },
+      "size": 4.2,
+      "color": "#312437",
+      "font": "Noto Serif SC",
+      "weight": 400
+    },
+    {
+      "kind": "text",
+      "content": "循  雨  入  庭",
+      "placement": {
+        "panelId": "drawer-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 48,
+        "dyMm": 18.5
+      },
+      "size": 3.75,
+      "color": "#584162",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "M I S T",
+      "placement": {
+        "panelId": "drawer-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 48,
+        "dyMm": 18.5
+      },
+      "size": 3.75,
+      "color": "#584162",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "shape",
+      "name": "内托 · 暮色",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 81,
+        "dyMm": 48
+      },
+      "w": 162,
+      "h": 96,
+      "color": "#584162"
+    },
+    {
+      "kind": "image",
+      "name": "浮滴 · 内托",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40,
+        "dyMm": 24
+      },
+      "w": 22,
+      "h": 19,
+      "pattern": {
+        "version": 1,
+        "w": 22,
+        "h": 19,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "line",
+            "x": 11,
+            "y": 7.2,
+            "vectors": [
+              {
+                "rx": 2.3,
+                "ry": 5.6,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 0,
+                "ry": 1.4,
+                "frequency": 2,
+                "phase": 90,
+                "phaseStep": 0
+              }
+            ],
+            "steps": 220,
+            "colors": [
+              "#ffdfc6"
+            ],
+            "width": 0.28,
+            "copies": 4,
+            "scaleStep": -0.18
+          },
+          {
+            "mode": "line",
+            "colors": [
+              "#ffdfc6"
+            ],
+            "x": 11,
+            "y": 14,
+            "vectors": [
+              {
+                "rx": 4,
+                "ry": 1.5,
+                "frequency": 1,
+                "phase": 0
+              }
+            ],
+            "steps": 240,
+            "width": 0.28,
+            "copies": 4,
+            "scaleStep": 0.46
+          }
+        ]
+      }
+    },
+    {
+      "kind": "text",
+      "content": "AFTER RAIN",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 40,
+        "dyMm": 48
+      },
+      "size": 5.5,
+      "color": "#fff3dc",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "雨 后",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 121,
+        "dyMm": 48
+      },
+      "size": 7.5,
+      "color": "#fff3dc",
+      "font": "Noto Serif SC",
+      "weight": 700
+    },
+    {
+      "kind": "text",
+      "content": "I N   T H E   G A R D E N",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 121,
+        "dyMm": 60
+      },
+      "size": 2.47,
+      "color": "#ffdfc6",
+      "font": "JetBrains Mono",
+      "weight": 400
+    },
+    {
+      "kind": "image",
+      "name": "雨影 · 余波",
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 81,
+        "dyMm": 78
+      },
+      "w": 142,
+      "h": 18,
+      "pattern": {
+        "version": 1,
+        "w": 142,
+        "h": 18,
+        "dpi": 400,
+        "paths": [
+          {
+            "mode": "line",
+            "x": 71,
+            "y": 9,
+            "vectors": [
+              {
+                "rx": 11,
+                "ry": 1.5,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "colors": [
+              "#ffdfc6"
+            ],
+            "width": 0.28,
+            "steps": 480,
+            "copies": 8,
+            "scaleStep": 0.56
+          },
+          {
+            "mode": "fill",
+            "colors": [
+              "#fff3dc"
+            ],
+            "x": 71,
+            "y": 8.7,
+            "vectors": [
+              {
+                "rx": 2.4,
+                "ry": 0.5,
+                "frequency": 1,
+                "phase": 0
+              }
+            ],
+            "steps": 240
+          }
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "category": "paper",
+      "target": {
+        "scope": "surface"
+      },
+      "parameters": {
+        "paperTint3d": "#e8e1dd",
+        "surfaceRoughness": 0.78,
+        "grainScale": 10,
+        "grainStrength": 0.55
+      },
+      "presetId": "paper-color-card",
+      "presetRevision": 1
+    },
+    {
+      "category": "uv",
+      "mode": "overlay",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          2
+        ]
+      },
+      "parameters": {
+        "uvClearcoat3d": 1,
+        "uvRoughness3d": 0.075,
+        "uvTexture3d": 0.12
+      }
+    }
+  ],
+  "scenePresetId": "rainlight",
+  "background": "#d2c9cb"
+}

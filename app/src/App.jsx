@@ -64,7 +64,7 @@ export function App() {
     notifications.publish({id:'layer-protection',scope:notificationScope,kind:'action.failed',message:s.editError});
     store.set({editError:''});
   },[s.editError,notificationScope,notifications]);
-  const reportProjectError = error => notifications.publish({ id: 'project-operation', scope: null, kind: 'project.failed', message: error.message, actions: [{ label: '知道了', run: () => notifications.resolve('project-operation', null) }] });
+  const reportProjectError = error => notifications.publish({ id: 'project-operation', scope: notificationScope, kind: 'project.failed', message: error.message, actions: [{ label: '知道了', run: () => notifications.resolve('project-operation', notificationScope) }] });
   const m = store.mat();
   const g = geomOf(s, m.t);
   const fmt = v => Math.round(v * 10) / 10;
@@ -186,26 +186,32 @@ export function App() {
       setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
     } catch (e) { reportProjectError(e); }
   };
+  const readyToOpen = (serial, previous) => {
+    if (serial !== openSerial.current || previous !== saveSession.current) return false;
+    // The old editor remains interactive while the target images decode.
+    if (previous && !previous.canSync()) throw Error('加载期间当前工程有修改，已取消切换。请先保存工程或下载备份。');
+    return true;
+  };
   const openProject = async (id, requestedView) => {
-    const serial = ++openSerial.current;
+    const serial = ++openSerial.current, previous = saveSession.current;
     try {
       const doc = await openProjectWithDraft(id);
       const view = WORKSPACES.some(([key])=>key===requestedView) ? requestedView
         : matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design';
       const loaded = await projectStateOf(doc, view);
-      if(serial !== openSerial.current) return;
+      if (!readyToOpen(serial, previous)) return false;
       store.reset(loaded);
       setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
       return true;
     } catch (e) { if (serial === openSerial.current) reportProjectError(e); return false; }
   };
   const importProject = async (read = chooseProjectFile, view, exampleKey) => {
-    const serial = ++openSerial.current;
+    const serial = ++openSerial.current, previous = saveSession.current;
     try {
       const doc = await read();
       if (!doc || serial !== openSerial.current) return;
       const loaded = await projectStateOf(doc, view || (matchMedia('(max-width: 560px)').matches && doc.design.layers.length ? 'review' : 'design'), {importing:true});
-      if (serial !== openSerial.current) return;
+      if (!readyToOpen(serial, previous)) return false;
       store.reset(loaded);
       if (DEMO_MODE) {
         setProject({ ...DEMO_PROJECT, name: `${doc.meta.name}（演示）` }); setSaveState('仅本次打开'); setPage('workspace');
@@ -251,12 +257,13 @@ export function App() {
   const backHome = async () => {
     // Reading a clean project must not invalidate pending plans or signed revisions.
     if (!DEMO_MODE && project && !saveSession.current?.canSync() && !(await saveCurrent())) return;
+    openSerial.current++;
     setPage('home');
   };
 
   if (page === 'loading') return <div className="loading-screen" role="status"><img src={product.logo} alt="" /><h1>盒子工作台</h1><p>正在打开工程与图层…</p></div>;
   if (s.view === edition.workspace && edition.Workspace) return <edition.Workspace />;
-  if (page === 'home') return <ProjectHome codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={openExample} onRecover={importProject} />;
+  if (page === 'home') return <ProjectHome appliedPlanId={agentWorkspace.connection?.binding?.lastResult?.planId} codexStatus={<><NotificationButton />{!DEMO_MODE && !product.live && <WorkspaceConnection workspace={agentWorkspace} />}</>} demoMode={DEMO_MODE} onCreate={createProject} onOpen={openProject} onImport={() => importProject()} onExample={openExample} onRecover={importProject} />;
 
   return (
     <div className="workspace">

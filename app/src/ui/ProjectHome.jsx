@@ -12,7 +12,7 @@ import { edition, HomeLinks, HomeTools } from './EditionTools.jsx';
 import { Dialog } from './Dialog.jsx';
 const versionLabel = p => `${p.meta.name} · 修订 ${p.revision.slice(0,8)}`;
 const updatedAt = p => new Date(p.meta.updatedAt).toLocaleString('zh-CN');
-export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, codexStatus }) {
+export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, codexStatus, appliedPlanId }) {
   const [projects, setProjects] = useState([]), [query, setQuery] = useState('');
   const [trash, setTrash] = useState(null);
   const [unfiled, setUnfiled] = useState([]);
@@ -20,8 +20,28 @@ export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, 
   const [loading, setLoading] = useState(true), [error, setError] = useState('');
   const [creating, setCreating] = useState(false), [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false), [limit, setLimit] = useState(12);
-  async function refresh() { setLoading(true); setError(''); try { const result = await listProjects(); setProjects(result.projects); setUnfiled(result.unfiled || []); setUnreadable(result.unreadable || []); } catch (e) { setError(e.message); } finally { setLoading(false); } }
-  useEffect(() => { refresh(); }, []);
+  const request = React.useRef(0);
+  async function refresh() {
+    const serial = ++request.current;
+    try {
+      const result = await listProjects();
+      if (serial !== request.current) return;
+      setProjects(result.projects);
+      setUnfiled(result.unfiled || []);
+      setUnreadable(result.unreadable || []);
+      setError('');
+    } catch (e) {
+      if (serial === request.current) setError(e.message);
+    } finally {
+      if (serial === request.current) setLoading(false);
+    }
+  }
+  useEffect(() => {
+    refresh();
+    // An agent can create a document while its bound tab is still on Home.
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [appliedPlanId]);
   const filtered = projects.filter(p => p.meta.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <main className={'workspace-home'+(projects.length?' has-projects':'')}>
     <header className="home-topbar"><span className="product-mark">SUVA <span>／</span> {product.mark}</span><div className="home-topbar-actions"><ThemeSwitch/>{codexStatus}<HomeLinks onExample={onExample} /><span className="muted">{product.library} <b>{projects.length}</b></span>{!!projects.length && <button className="button" onClick={onImport}><IconUpload size={16} />导入工程</button>}<HomeTools /></div></header>
@@ -32,7 +52,7 @@ export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, 
       {error && <div role="alert" className="notice error">{error}<button className="button" onClick={refresh}>重试</button></div>}
       {loading ? <div className="home-empty" role="status">正在读取项目…</div> : !error && !projects.length ? <div className="home-start">
         <div><img className="home-brand-logo" src={product.logo} alt={product.name} /><h1>{product.name}</h1><p>从一句话到可编辑的包装盒</p></div>
-        <FirstBrief><button className="button" onClick={()=>setCreating(true)}>手动选盒型</button><button className="button" onClick={onImport}>导入工程</button></FirstBrief>
+        <FirstBrief Introduction={edition.BriefIntro}><button className="button" onClick={()=>setCreating(true)}>手动选盒型</button><button className="button" onClick={onImport}>导入工程</button></FirstBrief>
         {edition.Examples && <edition.Examples onExample={onExample}/>}
       </div> : !error && !filtered.length ? <div className="home-empty"><h3>没有找到匹配的项目</h3><button className="button" onClick={() => setQuery('')}>清除搜索</button></div> : <div className="home-project-grid">{filtered.slice(0, limit).map(p => <article key={p.meta.id} className="project-card"><button className="project-card-open" aria-label={`打开项目 ${versionLabel(p)}`} onClick={() => onOpen(p.meta.id)}><div className="project-card-drawing"><ProjectThumbnail project={p} fallback={<BoxTypePreview tpl={p.box.tpl} parameters={p.box} mode="two" preview3dUrl={boxCatalogEntryOf(p.box.tpl)?.preview3dUrl} />} /></div><div className="project-card-caption"><strong>{p.meta.name}</strong><IconArrowRight size={17} /><span>{boxCatalogEntryOf(p.box.tpl)?.name} · {p.revision?.slice(0,8)} · {new Date(p.meta.updatedAt).toLocaleDateString('zh-CN')}</span></div></button><button className="project-card-delete icon-button" aria-label={`删除项目 ${versionLabel(p)}`} onClick={() => setDeleting(p)}><IconTrash size={16} /></button></article>)}</div>}
       {limit < filtered.length && <button className="button load-more" onClick={() => setLimit(n => n + 12)}>加载更多项目</button>}<p className="home-storage-note">{product.storage}</p>

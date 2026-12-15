@@ -9,13 +9,13 @@ import {LiveRecovery} from './LiveRecovery.jsx';
 import {followHistory} from '../live/navigation.js';
 
 export const edition = {
-  readExample,
-  ...(product.live && {navigation:followHistory, Examples:Samples, Recovery:LiveRecovery})
+  readExample, BriefIntro, Examples:Samples,
+  ...(product.live && {navigation:followHistory, Recovery:LiveRecovery})
 };
 const samples = [
-  ['tea','春涧茶盒','直插盒 · 跨面水波与击凸'],
-  ['mist','雾庭香氛','抽屉盒 · 局部光油与抽拉'],
-  ['cocoa','折线可可','开口套筒 · 跨面构图']
+  ['tea','春涧茶盒','直插盒 · 烫金击凸'],
+  ['mist','雾庭香氛','抽屉盒 · 局部光油与内盒图案'],
+  ['cocoa','折线可可','开口套筒 · 跨面色带']
 ];
 
 export async function readExample(id) {
@@ -39,10 +39,11 @@ function Samples({onExample}) {
     finally { setBusy(''); }
   }
   return <section className="sample-shelf" aria-label="可编辑案例">
-    <p>{product.live ? '先看成盒，修改或保存后自动建立副本。重新打开案例可从原稿开始。' : '选择案例，在本机项目库创建一份可编辑副本。'}</p>
+    <p><b>试用案例</b>　{product.live ? '修改或保存时会在浏览器中建立副本。' : '打开时会在本机创建可编辑的副本。'}</p>
     <div className="sample-choices">
       {samples.map(([key,name,detail])=><button key={key} className="sample-choice" disabled={!!busy}
         aria-label={'试用'+name} onClick={()=>start(key)}>
+        <img src={import.meta.env.BASE_URL+'showcase/'+key+'.webp'} width="480" height={key==='tea'?600:320} alt=""/>
         <strong>{busy===key?'正在打开…':name}<IconArrowUpRight size={15}/></strong>
         <span>{detail}</span>
       </button>)}
@@ -62,26 +63,37 @@ export function HomeLinks({onExample}) {
   </>;
 }
 
+function InstallCopy({inline=false}) {
+  const [status,setStatus] = useState('');
+  async function copy() {
+    try { await navigator.clipboard.writeText(installBrief); setStatus('copied'); }
+    catch { setStatus('manual'); }
+  }
+  return <>
+    <button className={inline?'install-link':'button primary'} onClick={copy}>复制安装提示词</button>
+    {status==='copied' && <span className="install-hint" role="status">已复制。用编程助手打开核验过的发行目录，粘贴并发送。</span>}
+    {status==='manual' && <span className="install-hint" role="status">浏览器未允许复制，请手动选取这段话。<span>{installBrief}</span></span>}
+  </>;
+}
+
+function BriefIntro() {
+  return <p>{product.live?'先让编程助手安装本机版，再把设计需求发给它。':'把需求发给已连接的编程助手。初次使用，先让助手安装插件。'} <InstallCopy inline/></p>;
+}
+
 export function HomeTools() {
   const [open, setOpen] = useState('');
-  const [status, setStatus] = useState('');
-  async function copy() {
-    try { await navigator.clipboard.writeText(installBrief); setStatus('已复制。在助手中打开已核验的发行目录，粘贴并发送。'); }
-    catch { setStatus('请选中上面的安装需求，手动复制。'); }
-  }
-  function close() { setOpen(''); setStatus(''); }
+  function close() { setOpen(''); }
   return <>
     <button className="button" aria-label="社区" onClick={()=>setOpen('community')}><IconUsers size={16}/>社区</button>
-    <button className="icon-button" title="安装与帮助" aria-label="安装与帮助" onClick={()=>setOpen('help')}><IconHelp size={19}/></button>
+    <button className="button" title="安装与帮助" aria-label="安装与帮助" onClick={()=>setOpen('help')}><IconHelp size={16}/>安装与帮助</button>
     {open==='community' && <Dialog title="参与社区" onClose={close}><GroupInvite/></Dialog>}
     {open==='help' && <Dialog title="安装与帮助" onClose={close}>
       <p>{product.live?'当前是浏览器版，支持手动编辑与下载。要让 AI 直接改稿，请先下载工程，再在本机版导入。':'已经打开本机工作台。首次连接时，请把安装需求发给你的助手。'}</p>
-      <details><summary>查看完整安装需求</summary><p>{installBrief}</p></details>
+      <details><summary>查看完整安装提示词</summary><p>{installBrief}</p></details>
       <div className="control-actions">
-        <button className="button primary" onClick={copy}>复制安装需求</button>
+        <InstallCopy/>
         <a className="button" href="https://github.com/yuyou-dev/OpenBox3D" target="_blank" rel="noreferrer">GitHub 仓库</a>
       </div>
-      {status && <p role="status">{status}</p>}
       <GroupInvite/>
       <p className="muted">OpenBox3D · {product.version} · SUVA</p>
     </Dialog>}

@@ -1,1 +1,1 @@
-export const AGENT_VERSION = '1.0.0-rc.6';
+export const AGENT_VERSION = '1.0.0-rc.7';

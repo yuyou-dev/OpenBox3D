@@ -24,6 +24,31 @@ test('文字与工艺遮罩按几何精度绘字，旋转与缩放不改写上�
   assert.deepEqual(ink,draw('#fff'));
 });
 
+test('压纹平面示意只在文字边缘着色，分版仍为完整字形', t => {
+  const old = globalThis.document;
+  globalThis.document = { createElement: () => createCanvas(1, 1) };
+  t.after(() => { globalThis.document = old; });
+  const layer = {kind:'text',content:'A8',x:15,y:15,size:11,weight:700,finish:'emboss'};
+  const draw = (embDir, fill) => {
+    const ctx = createCanvas(600,400).getContext('2d');
+    drawLayer(ctx, {...layer,embDir}, 20, fill);
+    return ctx.getImageData(0,0,600,400).data;
+  };
+  const up = draw('up'), down = draw('down'), mask = draw('up','#fff');
+  assert.deepEqual(mask, draw('down','#fff'));
+  assert.notDeepEqual(up, down);
+  let core = 0, outline = 0;
+  for (let i = 3; i < mask.length; i += 4) {
+    if (mask[i] === 0 && up[i] > 0) outline++;
+    if ([i, i-4, i+4, i-2400, i+2400].every(p => mask[p] === 255)) {
+      core++;
+      assert.equal(up[i], 0);
+      assert.equal(down[i], 0);
+    }
+  }
+  assert.ok(core > 100 && outline > 100);
+});
+
 test('五倍缩图时，交错的半覆盖细线不会变成全黑和全白的假条纹', async () => {
   const source = createCanvas(160, 160);
   const stripes = source.getContext('2d');

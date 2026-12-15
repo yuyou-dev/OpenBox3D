@@ -72,3 +72,23 @@ test('排版和单件通知在本机提供链接，在浏览器库提供真正�
   assert.equal(direct.href,undefined);
   assert.equal(await direct.run(),vector.name);
 });
+
+test('本机交付过大或存储不可写时仍给便携工程下载机会，其他交付保持失败', async t => {
+  const {archiveForDownload, saveExportFile, LOCAL_FILE_LIMIT} = await import('../src/export/batch.js');
+  let requests = 0;
+  const file = {name:'原稿.boxproj'};
+  t.mock.method(globalThis,'fetch',async () => {
+    requests++;
+    return Response.json({ok:true,artifact:file});
+  });
+  const large = {size:LOCAL_FILE_LIMIT + 1};
+  assert.equal(await archiveForDownload(large,file.name,{}), null);
+  await assert.rejects(archiveForDownload(large,'审稿.pdf',{}), /64 MiB/);
+  await assert.rejects(saveExportFile(large,file.name,{batchId:'batch'}), /64 MiB/);
+  assert.equal(requests,0);
+  assert.deepEqual(await archiveForDownload({size:LOCAL_FILE_LIMIT},file.name,{}), file);
+  assert.equal(requests,1);
+  const full = async () => { throw Error('存储不足'); };
+  assert.equal(await archiveForDownload(new Blob(),file.name,{},full), null);
+  await assert.rejects(archiveForDownload(new Blob(),'工艺版.pdf',{},full), /存储不足/);
+});

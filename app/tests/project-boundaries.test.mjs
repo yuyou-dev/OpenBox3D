@@ -1,4 +1,10 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {readAssetBytes} from '../server/asset-api.mjs';
+import {readPrintAsset} from '../server/print/image-budget.mjs';
 import assert from 'node:assert/strict';
 import {createDesign,geometryOf,preflightOfProject} from '../src/agent/design.js';
 import {projectStateOf} from '../src/projects/projects.js';
@@ -107,4 +113,19 @@ test('相同图稿只合并同时写入的请求，再次导入可恢复丢失�
   assert.equal(writes,1);
   assert.equal(await uploadDataImage(image),'same-image');
   assert.equal(writes,2);
+});
+
+test('恢复的同大小素材不能冒充原图，重新导入后可读', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(),'asset-check-'));
+  t.after(() => fs.rm(dir,{recursive:true,force:true}));
+  const original = Buffer.from('original');
+  const key = createHash('sha256').update(original).digest('hex') + '.png';
+  const file = path.join(dir,'assets',key);
+  await fs.mkdir(path.dirname(file));
+  await fs.writeFile(file,'modified');
+  await assert.rejects(readAssetBytes(dir,key), /摘要不符/);
+  await assert.rejects(readPrintAsset(dir,key), { status:422 });
+  await fs.writeFile(file,original);
+  assert.deepEqual(await readAssetBytes(dir,key), original);
+  assert.deepEqual(await readPrintAsset(dir,key), original);
 });

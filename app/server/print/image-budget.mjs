@@ -1,5 +1,4 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
+import {readAssetBytes} from '../asset-api.mjs';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 
@@ -11,8 +10,8 @@ export function localPrintAsset(source) {
 // 同一次打包的预检、分版和工程附件复用原图，目录不写入诊断。
 export function readPrintAsset(directory,key,cache) {
   if(cache?.has(key))return cache.get(key);
-  const bytes=fs.readFile(path.join(directory,'assets',key)).catch(()=>{
-    throw Object.assign(Error('本机图片缺失或不可读，请重新导入原图'),{status:422});
+  const bytes=readAssetBytes(directory,key).catch(()=>{
+    throw Object.assign(Error('本机图片缺失、损坏或与摘要不符，请重新导入原图'),{status:422});
   });
   cache?.set(key,bytes);
   return bytes;

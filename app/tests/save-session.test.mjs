@@ -2,6 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSaveSession } from '../src/projects/saveSession.js';
 
+test('新工程解码中旧稿被编辑，草稿写入失败或仍在保存时不可切换', async t => {
+  let state = { projectId:'A', title:'春涧' }, release;
+  const session = createSaveSession({
+    getState: () => state, keyOf: s => s.title, meta: { id:'A' },
+    persistDraft() { throw Error('存储空间不足'); }, clearDraft() {},
+    save: async () => {
+      await new Promise(resolve => { release = resolve; });
+      return { meta:{id:'A'} };
+    },
+    onStatus() {}, onSaved() {}
+  });
+  t.after(session.dispose);
+  assert.equal(session.canSync(), true);
+  state = {...state, title:'春山'};
+  session.changed();
+  assert.equal(session.canSync(), false);
+  const saving = session.commit();
+  await Promise.resolve();
+  assert.equal(session.canSync(), false);
+  release();
+  await saving;
+  assert.equal(session.canSync(), true);
+});
+
 test('清洁时显式保存和首次写入前撤销不产生写盘或假修订', async t => {
   let state = { projectId: 'a', value: 0 };
   const events = [];

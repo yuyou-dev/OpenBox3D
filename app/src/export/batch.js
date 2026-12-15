@@ -20,13 +20,27 @@ export function fileDownloadAction(file, library = browserLibrary) {
   return library ? {run:()=>library.download(file)} : {href:file.url, download:file.name};
 }
 
+export const LOCAL_FILE_LIMIT = 64 * 1024 * 1024;
+
 export async function saveExportFile(blob, name, params) {
+  if (!browserLibrary && blob.size > LOCAL_FILE_LIMIT) throw Error('交付文件超过 64 MiB');
   const response = await libraryRequest('/api/exports?' + new URLSearchParams({name, ...params}), {
     method:'POST', headers:{'Content-Type':blob.type}, body:blob
   });
   const result = await response.json();
   if (!response.ok || !result.ok) throw Error(result.error || '交付文件保存失败');
   return result.artifact;
+}
+
+// Only a standalone portable project may bypass the archive. Keep batch
+// failures visible to the batch report even if a filename has this suffix.
+export async function archiveForDownload(blob, name, params, save = saveExportFile) {
+  try {
+    return await save(blob, name, params);
+  } catch (error) {
+    if (!name.endsWith('.boxproj')) throw error;
+    return null;
+  }
 }
 
 // Save each available file even when a sibling failed. The last JSON report
