@@ -9,8 +9,9 @@ import { hasCoverage } from '../design/artworkStatus.js';
 import { coverageLabel, finishCoverageWarning, GRAY_HEIGHT_WARNING, grayHeightOf } from './inspectionContract.js';
 import { reliefFromCoverage, normalsFromMillimeters } from './relief.js';
 
-// 依据实际光栅覆盖裁小计算域；一圈零边保留完整图集 EDT 的边界语义。
-function coverageRegion(rgba, width, height) {
+// 依据实际光栅覆盖裁小计算域；一圈零边保留完整图集 EDT 的边界语义，
+// 圆角另留 margin 容纳平滑后的裙边。
+function coverageRegion(rgba, width, height, margin = 1) {
   let left = width, top = height, right = -1, bottom = -1;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     if (!rgba[(y * width + x) * 4 + 3]) continue;
@@ -18,8 +19,8 @@ function coverageRegion(rgba, width, height) {
     top = Math.min(top, y); bottom = Math.max(bottom, y);
   }
   if (right < left) return null;
-  left = Math.max(0, left - 1); top = Math.max(0, top - 1);
-  right = Math.min(width - 1, right + 1); bottom = Math.min(height - 1, bottom + 1);
+  left = Math.max(0, left - margin); top = Math.max(0, top - margin);
+  right = Math.min(width - 1, right + margin); bottom = Math.min(height - 1, bottom + margin);
   return { left, top, width: right - left + 1, height: bottom - top + 1 };
 }
 
@@ -75,7 +76,7 @@ export function alphaInAtlas(layer, panels, W, H, S, ox, oy, sy = S) {
   return false;
 }
 
-function reliefWarning(layer, p, atlas, alphaHit, lowPeak) {
+function reliefWarning(layer, p, atlas, alphaHit, lowPeak, rounded) {
   const { maxCoverage, fullPixels, nonzeroPixels } = atlas;
   const issue = (code, message) => ({ code, severity: 'warning', layerId: layer.id, basis: 'atlas', ...atlas,
     message: `工艺层 #${JSON.stringify(layer.id)} ${message}` });
@@ -106,7 +107,7 @@ function reliefWarning(layer, p, atlas, alphaHit, lowPeak) {
       : source ? '请核对灰度遮罩' : '请核对裁切与采样';
     return issue('FINISH_COVERAGE_LOW', `本次图集工艺覆盖未达 100%，最大 ${coverageLabel(maxCoverage)}。${hint}`);
   }
-  if (lowPeak) return issue('RELIEF_LOW_PEAK', '未达到目标高度，请核对线宽、过渡宽度和采样率');
+  if (lowPeak) return issue('RELIEF_LOW_PEAK', `未达到目标高度，请核对线宽、过渡宽度${rounded ? '、纸板顺应圆角' : ''}和采样率`);
 }
 
 export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCanvas, paperStrength, baseRelief }) {
@@ -114,12 +115,17 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
   const mask = canvasOf(1, 1), ctx = mask.getContext('2d');
   for (const layer of layers) {
     const p = { ...defaults, ...layer.finishMaterial?.parameters };
-    const window=layerWindow(layer,W,H,S,ox,oy);
+    const patterned = ['texture', 'sanding', 'flock'].includes(layer.finish);
+    const physical = patterned || p.embModel3d === 'heightfield';
+    // 纸板贴不住尖锐模具：轮廓剖面再按 σ 平滑，窄线尖脊变成圆顶，高度如实下降。
+    const roundPx = physical && !patterned ? (p.embRound3d || 0) * S : 0, pad = Math.ceil(roundPx * 3);
+    const base=layerWindow(layer,W,H,S,ox,oy),wl=Math.max(0,base.left-pad),wt=Math.max(0,base.top-pad);
+    const window={left:wl,top:wt,width:Math.min(W,base.left+base.width+pad)-wl,height:Math.min(H,base.top+base.height+pad)-wt};
     mask.width=Math.max(1,window.width);mask.height=Math.max(1,window.height);
     ctx.save();ctx.translate(-ox*S-window.left,-oy*S-window.top);
     drawLayer(ctx,layer,S,'#ffffff',clipPtsOf(panels,layer));ctx.restore();
     const rgba=ctx.getImageData(0,0,mask.width,mask.height).data;
-    const local=window.width&&window.height?coverageRegion(rgba,mask.width,mask.height):null;
+    const local=window.width&&window.height?coverageRegion(rgba,mask.width,mask.height,1+pad):null;
     const region=local?{...local,left:local.left+window.left,top:local.top+window.top}:null;
     const rw=region?.width||0,rh=region?.height||0,coverage=new Float32Array(rw*rh);
     let maxCoverage = 0, fullPixels = 0, nonzeroPixels = 0;
@@ -131,12 +137,10 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
       if (byte) nonzeroPixels++;
     }
     const atlas = { maxCoverage, fullPixels, nonzeroPixels };
-    const patterned = ['texture', 'sanding', 'flock'].includes(layer.finish);
     const depth = layer.finish === 'texture' ? p.texDepth3d : layer.finish === 'sanding' ? .06 * p.sandGrain3d : layer.finish === 'flock' ? .025 : p.embDepth ?? .3;
-    const physical = patterned || p.embModel3d === 'heightfield';
     const contour=region && physical && !patterned
       ? contourOf(layer,coverage,rw,rh,S) : coverage;
-    const field = region && patterned ? textureHeightField(layer.finish === 'texture' ? p.texPattern3d : 'sand', rw, rh, layer.finish === 'texture' ? p.texScale3d : layer.finish === 'flock' ? .3 : .5, S, { x: ox + region.left / S, y: oy + region.top / S, widthMm: W / S, heightMm: H / S }).map((v, i) => v * depth * coverage[i]) : region ? reliefFromCoverage(contour, rw, rh, S, {
+    let field = region && patterned ? textureHeightField(layer.finish === 'texture' ? p.texPattern3d : 'sand', rw, rh, layer.finish === 'texture' ? p.texScale3d : layer.finish === 'flock' ? .3 : .5, S, { x: ox + region.left / S, y: oy + region.top / S, widthMm: W / S, heightMm: H / S }).map((v, i) => v * depth * coverage[i]) : region ? reliefFromCoverage(contour, rw, rh, S, {
       depthMm: physical ? depth : depth * (p.embBoost ? 3 : 1) * (p.embDisplacementStrength3d ?? .35),
       edgeWidthMm: physical ? p.embEdgeWidth3d ?? .6 : Math.max(1 / S, (1 - (p.embSharpness3d ?? .85)) * .4),
       direction: embDirOf(layer, p.embDir), profile: p.embProfile3d || 'smooth'
@@ -148,18 +152,21 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
       const pixels = rawContext.getImageData(region?.left || 0, region?.top || 0, rw || 1, rh || 1).data;
       for (let i = 0; i < field.length; i++) field[i] *= (pixels[i * 4] * .299 + pixels[i * 4 + 1] * .587 + pixels[i * 4 + 2] * .114) / 255;
     }
+    if (roundPx && region) field = lowpassHeights(field, rw, rh, roundPx, roundPx);
     let peak = 0;
     for (let i = 0; i < field.length; i++) {
-      if (coverage[i] === 0) continue;
+      // 圆角裙边落在轮廓外：叠加高度，不改写下层压光。
+      if (coverage[i] === 0 && !(roundPx && Math.abs(field[i]) > 1e-6)) continue;
       // 与工艺覆盖一致：上层覆盖下层，不相加到未指定的双倍高度。
       const target = (Math.floor(i / rw) + region.top) * W + (i % rw) + region.left;
-      heights[target] = field[i] + heights[target] * (1 - coverage[i]); polish[target] = patterned ? 0 : (p.embPolish3d ?? .25) * coverage[i];
+      heights[target] = field[i] + heights[target] * (1 - coverage[i]);
+      if (coverage[i]) polish[target] = patterned ? 0 : (p.embPolish3d ?? .25) * coverage[i];
       peak = Math.max(peak, Math.abs(field[i]));
     }
     const warning = reliefWarning(layer, p, atlas, () => alphaInAtlas(layer, panels, W, H, S, ox, oy),
-      !patterned && physical && depth > 0 && peak < depth * .95);
+      !patterned && physical && depth > 0 && peak < depth * .95, roundPx > 0);
     diagnostics.push({ layerId: layer.id, model: physical ? 'heightfield' : 'legacy-displacement-in-mixed-atlas', targetHeightMm: depth,
-      peakHeightMm: peak, edgeWidthMm: p.embEdgeWidth3d, pixelsPerMm: S, processedPixels: rw * rh, atlasPixels: W * H,
+      peakHeightMm: peak, edgeWidthMm: p.embEdgeWidth3d, roundMm: roundPx / S, pixelsPerMm: S, processedPixels: rw * rh, atlasPixels: W * H,
       ...atlas, issues: warning ? [warning] : [],
       warnings: [...(!physical ? ['混合图集保留旧位移幅度，旧法线倍率不参与新高度场；需复核外观'] : []),
         ...(!patterned && physical && p.embEdgeWidth3d * S < 2 ? ['边缘过渡不足 2 像素，建议放大试样检查'] : []),

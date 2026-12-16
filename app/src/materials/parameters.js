@@ -14,7 +14,7 @@ export const MATERIAL_FIELDS = {
   foilColor3d: { color: true }, silverColor3d: { color: true }, holoColor3d: { color: true }, holoRoughness3d: { range: [0.04, 0.65] }, holoMetalness3d: { range: [0, 1] }, foilMetalness3d: { range: [0, 1] }, foilRoughness3d: { range: [0.04, 0.65] }, iridescence3d: { range: [0, 1] }, holoStrength3d: { range: [0, 1] }, holoSpan3d: { range: [0, 1] }, holoRainbow3d: { range: [0, 1] },
   uvClearcoat3d: { range: [0, 1] }, uvRoughness3d: { range: [0.02, 0.7] }, glossRoughness3d: { range: [0.02, 0.5] },
   embSharpness3d: { range: [0, 1] }, embNormalStrength3d: { range: [0, 3] }, embDisplacementStrength3d: { range: [0, 2] }, embDepth: { range: [0, 1.5] }, embBoost: { boolean: true },
-  embModel3d: { enum: ['legacy', 'heightfield'] }, embEdgeWidth3d: { range: [0.05, 5] }, embProfile3d: { enum: ['smooth', 'bevel'] }, embHeightSource3d: { enum: ['outline', 'luminance'] }, embPolish3d: { range: [0, 1] }
+  embModel3d: { enum: ['legacy', 'heightfield'] }, embEdgeWidth3d: { range: [0.05, 5] }, embProfile3d: { enum: ['smooth', 'bevel'] }, embHeightSource3d: { enum: ['outline', 'luminance'] }, embPolish3d: { range: [0, 1] }, embRound3d: { range: [0, 1] }
 };
 
 export const DEFAULT_MATERIAL = {
@@ -28,7 +28,7 @@ export const DEFAULT_MATERIAL = {
   filmClearcoat3d: 0, filmClearcoatRoughness3d: 0.5, filmRoughnessFactor3d: 1, filmSheen3d: 0,
   foilColor3d: '#ffdb91', silverColor3d: '#faf7f2', holoColor3d: '#edf1f6', holoRoughness3d: 0.15, holoMetalness3d: 216 / 255, foilMetalness3d: 1, foilRoughness3d: 0.22, iridescence3d: 0, holoStrength3d: 0.9, holoSpan3d: 0.5, holoRainbow3d: 0,
   uvClearcoat3d: 1, uvRoughness3d: 0.05, glossRoughness3d: 0.08,
-  embSharpness3d: 0.85, embNormalStrength3d: 1.2, embDisplacementStrength3d: 0.35, embDepth: 0.3, embBoost: false, embModel3d: 'legacy', embEdgeWidth3d: 0.6, embProfile3d: 'smooth', embHeightSource3d: 'outline', embPolish3d: 0.25
+  embSharpness3d: 0.85, embNormalStrength3d: 1.2, embDisplacementStrength3d: 0.35, embDepth: 0.3, embBoost: false, embModel3d: 'legacy', embEdgeWidth3d: 0.6, embProfile3d: 'smooth', embHeightSource3d: 'outline', embPolish3d: 0.25, embRound3d: 0
 };
 
 const descriptions = {
@@ -82,6 +82,7 @@ const descriptions = {
   embEdgeWidth3d: ['emboss', '边缘过渡宽度', '轮廓向内过渡到平顶的距离；仅高度场模型。', 'mm'],
   embProfile3d: ['emboss', '边缘剖面', 'smooth 平滑柔边；bevel 线性斜面。'],
   embPolish3d: ['emboss', '压光程度', '压纹区减少表面粗糙度的比例。'],
+  embRound3d: ['emboss', '纸板顺应圆角', '纸板贴不住尖锐模具：按此尺度（高斯 σ）平滑高度场，细线顶部变圆，实际高度可能低于目标；0 关闭；仅高度场模型。', 'mm'],
   embSharpness3d: ['emboss', '旧版边缘锐度', '仅旧模型，控制像素模糊。'],
   embNormalStrength3d: ['emboss', '旧版法线倍率', '仅旧模型的高光细节增强。'],
   embDisplacementStrength3d: ['emboss', '旧版位移倍率', '仅旧模型的几何位移倍率。'],
@@ -95,7 +96,7 @@ for (const [key, spec] of Object.entries(MATERIAL_FIELDS)) {
     scope: groups === 'rope' ? 'accessory' : groups === 'paper' || groups === 'film' ? 'surface' : 'finish-default-or-layer',
     consumer: groups === 'rope' ? 'render3d/ropeAppearance' : groups === 'paper' ? 'render3d/bake+materials' : groups === 'film' ? 'render3d/materials+film-channels' : groups === 'emboss' ? 'materials/relief+render3d' : 'render3d/bake',
     output: key === 'paperTint3d' || key === 'paper3d' ? 'artwork-and-preview' : 'preview',
-    ...(key.startsWith('emb') && !['embDepth', 'embModel3d'].includes(key) ? { when: { embModel3d: ['embEdgeWidth3d', 'embProfile3d', 'embHeightSource3d', 'embPolish3d'].includes(key) ? 'heightfield' : 'legacy' } } : {}) });
+    ...(key.startsWith('emb') && !['embDepth', 'embModel3d'].includes(key) ? { when: { embModel3d: ['embEdgeWidth3d', 'embProfile3d', 'embHeightSource3d', 'embPolish3d', 'embRound3d'].includes(key) ? 'heightfield' : 'legacy' } } : {}) });
 }
 for (const key of ['holoSpan3d', 'embSharpness3d', 'embNormalStrength3d', 'embDisplacementStrength3d', 'embBoost']) MATERIAL_FIELDS[key].scope = 'finish-default';
 export function parameterSpecs(category) {

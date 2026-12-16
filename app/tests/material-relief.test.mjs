@@ -100,3 +100,45 @@ test('整盒缩小灰度压纹时保持轮廓连续、灰阶、方向与覆盖',
   const translucent=bake({pattern:undefined,opacity:.4});
   assert.ok(translucent.amplitude<=.32*.4);
 });
+
+test('纸板顺应圆角：默认不改高度场，窄线尖脊变圆顶、高度如实下降且与采样率无关',async t=>{
+  const previous=globalThis.document;
+  globalThis.document={createElement:()=>createCanvas(1,1)};
+  t.after(()=>{globalThis.document=previous;});
+  const depth=.48,edge=.34,pen=.7;
+  // 源图 64 px/mm，线宽 0.7 mm 横贯 12×6 mm 图层。
+  const source=createCanvas(12*64,6*64),sg=source.getContext('2d');
+  sg.fillStyle='#fff';sg.fillRect(0,(3-pen/2)*64,12*64,pen*64);
+  const img=await loadImage(source.toBuffer('image/png'));
+  const bake=(S,round,embDir)=>{
+    const W=12*S,H=6*S;
+    const layer={id:1,kind:'image',w:12,h:6,x:0,y:0,maskMode:'alpha',finish:'emboss',img,imgW:12*64,imgH:6*64,embDir,
+      finishMaterial:{schemaVersion:1,parameters:round===undefined?{}:{embRound3d:round}}};
+    const r=bakeRelief({layers:[layer],panels:[],W,H,S,ox:0,oy:0,paperCanvas:createCanvas(W,H),paperStrength:0,
+      defaults:{embModel3d:'heightfield',embDepth:depth,embEdgeWidth3d:edge,embPolish3d:.46}});
+    const column=[...Array(H)].map((_,y)=>r.heights[y*W+W/2]);
+    const slopes=column.map((v,y)=>Math.atan(Math.abs((column[Math.min(H-1,y+1)]-column[Math.max(0,y-1)])*S/2))*180/Math.PI);
+    const top=column.indexOf(Math.max(...column));
+    return {r,W,column,slopes,top,peak:Math.max(...column)};
+  };
+  const plain=bake(16),zero=bake(16,0);
+  assert.deepEqual(zero.r.heights,plain.r.heights);
+  assert.deepEqual(zero.r.polish,plain.r.polish);
+  const round=bake(16,.25),fine=bake(32,.25);
+  // 尖脊两侧近 60°；圆角后最陡约 33°，顶点附近接近水平。
+  assert.ok(Math.max(...plain.slopes)>55,`${Math.max(...plain.slopes)}°`);
+  assert.ok(Math.max(...round.slopes)<40,`${Math.max(...round.slopes)}°`);
+  assert.ok(round.slopes[round.top]<8,`${round.slopes[round.top]}°`);
+  assert.ok(round.peak<plain.peak*.85&&round.peak>.2,`${round.peak}`);
+  assert.ok(Math.abs(round.peak-fine.peak)<.02,`${round.peak} / ${fine.peak}`);
+  // 击凹同一剖面取负。
+  const down=bake(16,.25,'down');
+  for(let i=0;i<down.r.heights.length;i++)assert.equal(down.r.heights[i]+round.r.heights[i],0);
+  // 圆角裙边越过轮廓，但不改写轮廓外压光。
+  const outside=Math.round((3-pen/2-.1)*16)*round.W+round.W/2;
+  assert.ok(round.r.heights[outside]>0&&round.r.polish[outside]===0);
+  const d=round.r.diagnostics[0];
+  assert.equal(d.roundMm,.25);
+  assert.equal(d.issues[0]?.code,'RELIEF_LOW_PEAK');
+  assert.match(d.issues[0].message,/纸板顺应圆角/);
+});

@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.14",
-  "sourceRevision": "ba7b359e1c8e410fca789fc010fba611c050c29b",
-  "profileSha256": "b5579318682c3d0e760aaf5be7f4f102a700b407c3e09c9407434655d1358683",
-  "lockSha256": "faefaa9f28987d2e9601d1d4f9adfbb5650489167384ab6c95cabe54546e01a2",
+  "version": "1.0.0-rc.15",
+  "sourceRevision": "4de9cae75972d276c3e8ae21ab5b95cda10d4f59",
+  "profileSha256": "4fe3fe03777f62ea67fc684bf4a6283405f34dac3aadd320f46c883b326ded8b",
+  "lockSha256": "87930458e9b75a3c6c4b1b5e5f2956aae0526eca31d166504058e4e90872ab30",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -52,7 +52,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "096ffc087adcf4742b6e2f6b2744eeb4746f1b4f6c0858f7d99b301711b60c0b",
+  "treeSha256": "14c5dcf0e16c82bdb2c280b621d519501df2070e27c2b3be5f19468709c382f9",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -3954,9 +3954,9 @@
     {
       "path": "app/src/materials/parameters.js",
       "source": "src/materials/parameters.js",
-      "sourceSha256": "3207ec5a55442f9a1922d9a37fa008c3bd4dc95fb68b6f5f7907bb144c230ea5",
-      "sha256": "3207ec5a55442f9a1922d9a37fa008c3bd4dc95fb68b6f5f7907bb144c230ea5",
-      "bytes": 12519,
+      "sourceSha256": "566ec573379534e252f2327750aa126f79d6ca8e1f8845f9eac46eab91d01555",
+      "sha256": "566ec573379534e252f2327750aa126f79d6ca8e1f8845f9eac46eab91d01555",
+      "bytes": 12798,
       "method": "copy",
       "license": "Local review only"
     },
@@ -4008,9 +4008,9 @@
     {
       "path": "app/src/materials/reliefBake.js",
       "source": "src/materials/reliefBake.js",
-      "sourceSha256": "528cd57384e7fb10cbdedb8cdc842c9ee2634c4281f6a73baa6e3b73d9a46b56",
-      "sha256": "528cd57384e7fb10cbdedb8cdc842c9ee2634c4281f6a73baa6e3b73d9a46b56",
-      "bytes": 12491,
+      "sourceSha256": "99625649d99fd00ae4f102f8e67b32e174dfd8c69d0cc0869ae94c9bb606dbca",
+      "sha256": "99625649d99fd00ae4f102f8e67b32e174dfd8c69d0cc0869ae94c9bb606dbca",
+      "bytes": 13296,
       "method": "copy",
       "license": "Local review only"
     },
@@ -5448,9 +5448,9 @@
     {
       "path": "app/tests/material-relief.test.mjs",
       "source": "tests/material-relief.test.mjs",
-      "sourceSha256": "e7c966425cc06427e5ac34770d02181beabb4fb92df479798ddf721e0f7596cf",
-      "sha256": "e7c966425cc06427e5ac34770d02181beabb4fb92df479798ddf721e0f7596cf",
-      "bytes": 5731,
+      "sourceSha256": "9148da7fc7afea0ab48d3c25866143fd803b7b710e6954266b7930f6806d8670",
+      "sha256": "9148da7fc7afea0ab48d3c25866143fd803b7b710e6954266b7930f6806d8670",
+      "bytes": 8259,
       "method": "copy",
       "license": "Local review only"
     },
