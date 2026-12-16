@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.13",
-  "sourceRevision": "d7f8bf984e73fd6bc544c11e4723660a9e440759",
-  "profileSha256": "da7ee86fce22cb2fdbae80f599b1260d6a57c9e3012efd9ed14723a8a8e93fc3",
-  "lockSha256": "939efa12adf1ee80985037013377a65e55f150121c109a62b40a7b37bf52c5b3",
+  "version": "1.0.0-rc.14",
+  "sourceRevision": "ba7b359e1c8e410fca789fc010fba611c050c29b",
+  "profileSha256": "b5579318682c3d0e760aaf5be7f4f102a700b407c3e09c9407434655d1358683",
+  "lockSha256": "faefaa9f28987d2e9601d1d4f9adfbb5650489167384ab6c95cabe54546e01a2",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -52,7 +52,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "59dcd4bb75a363be69360f31e73f93a311b8e1e502997aeffa5e5510860df7a1",
+  "treeSha256": "096ffc087adcf4742b6e2f6b2744eeb4746f1b4f6c0858f7d99b301711b60c0b",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2370,9 +2370,9 @@
     {
       "path": "app/scripts/box3d-agent.mjs",
       "source": "scripts/box3d-agent.mjs",
-      "sourceSha256": "7e8d8bba70118e259bf96908971c25438dd494974099f00dd0ff2ce6590e79e3",
-      "sha256": "17d8c3c9d31981c4bc8b60256ac325986b321aafc436a46ee1f2d80c76596b0f",
-      "bytes": 3272,
+      "sourceSha256": "d64965c732e90e8ceb6a702107c9531642a4f6331fc49efada7be5f47c44956c",
+      "sha256": "8b0a26f7b779b9ef9f29a4eceb371abb42258233b16762d9adeaa7a46f0b2eee",
+      "bytes": 3282,
       "method": "edition",
       "license": "Local review only"
     },
@@ -2397,9 +2397,9 @@
     {
       "path": "app/scripts/check-parametric-lock.mjs",
       "source": "scripts/check-parametric-lock.mjs",
-      "sourceSha256": "966fc7c705ce07d4282ef111afc484c6a04405fc0e8c5e0e340764be558bda73",
-      "sha256": "19e922e454d3895a685d2a7692ea715efa50807219257b4d1d0faa63ead6da5b",
-      "bytes": 7899,
+      "sourceSha256": "4010575a1cb333e20c49c14b7616b2ea66c14853838bfa3da797bb5608bb86cb",
+      "sha256": "5568df7627ee0a2a2ad465b32522e38aa1225cf8d56b2432c9977ec668e538e3",
+      "bytes": 7939,
       "method": "edition",
       "license": "Local review only"
     },

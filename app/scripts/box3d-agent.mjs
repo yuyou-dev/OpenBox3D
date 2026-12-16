@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI 是 MCP 同一执行客户端的排障入口。
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { domains } from '../src/agent/capabilities.js';
 import { prepareInput } from '../server/agent-mcp.mjs';
@@ -28,6 +28,6 @@ async function main() {
   const result = command === 'prepare' ? await preparePlan(agent,input) : command === 'apply' ? await applyPlan(agent,input) : command === 'creative' ? await creativeOperation(agent,input) : await agent.run(command,input);
   console.log(JSON.stringify(result, null, 2));
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main().catch(error => { console.log(JSON.stringify({ ok: false, error: error.message, ...(error.status ? { status: error.status } : {}) })); process.exitCode = 1; });
 }
