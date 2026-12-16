@@ -1,10 +1,10 @@
-import { hasCoverage } from '../design/artworkStatus.js';
+import { hasCoverage, isOrdinaryInk } from '../design/artworkStatus.js';
 import {paperOptics} from './paperOptics.js';
 // 图集烘焙管线（核心）：整版一张图集，烘焙 albedo/normal/roughness/metalness/clearcoat/displacement 六通道
 // 坐标系 = 2D 刀版展开图（mm），外扩 bleed 作为出血区；UV = 展开图坐标归一化（v 翻转）
 import { applyFoilSurface } from './foilSurface.js';
 import { bakeRelief } from '../materials/reliefBake.js';
-import { paintOrderedFinishes, makeChannelsAbsolute } from '../materials/finishBake.js';
+import { inkRoughness, paintOrderedFinishes, makeChannelsAbsolute } from '../materials/finishBake.js';
 import { DEFAULT_MATERIAL } from '../materials/parameters.js';
 import { drawLayer } from '../design/layers.js';
 import { composeEmbossChannels } from '../design/emboss.js';
@@ -135,7 +135,7 @@ function paintPaper(o, paper, vis, {W,H,S,ox,oy}, {orderedFinishes,grainScale,gr
     for (const l of vis) {
       // The dieline uses tinted process guides. On a finished product
       // clear varnish and relief have no ink. Foil tints are applied once below.
-      if (l.finish && l.finish !== 'none' && l.finish !== 'print') continue;
+      if (!isOrdinaryInk(l)) continue;
       drawLayer(cc0, l, S, undefined, clipPtsOf(panels, l));
     }
     cc0.restore();
@@ -167,6 +167,7 @@ function paintMetalTints(colorC, o, { maskFoil, maskSilver, maskHolo }) {
 // Only the ordinary ink stack changed. Reuse masks and microstructure at
 // their original resolution. Repaint the installed color canvas in place.
 export function repaintInk(baked, o) {
+  if (!baked.ink) return bakeAtlas(o);
   const {ink, W,H,S,atlasSbb:[ox,oy]} = baked;
   const layers = o.layers.filter(hasCoverage);
   const colorC = paintPaper(o, resolvePaper(o.paperId, o.materialSources), layers, {W,H,S,ox,oy}, ink, baked.colorC);
@@ -179,6 +180,21 @@ export function repaintInk(baked, o) {
   return {...baked, colorC};
 }
 
+// 旧稿按工艺分组合成，组间顺序和取整可能与逐层合成不同。只在墨迹内
+// 采用逐层结果。这里选择已合成的像素，不能再次按半透明度混合。
+function copyInkPixels(channels, ordered, footprint) {
+  const { width, height } = footprint;
+  const ctx = footprint.getContext('2d'), pixels = ctx.getImageData(0, 0, width, height);
+  for (let i = 3; i < pixels.data.length; i += 4) if (pixels.data[i]) pixels.data[i] = 255;
+  ctx.putImageData(pixels, 0, 0);
+  for (const [key, canvas] of Object.entries(ordered)) {
+    const g = canvas.getContext('2d');
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(footprint, 0, 0);
+    channels[key].getContext('2d').drawImage(canvas, 0, 0);
+  }
+}
+
 // Yield only between independent channel groups. Inspection and export stay synchronous.
 function* bakeStages(o, computeOptics, draft) {
   const { layers, panels, paperId, filmId, embDepth, embDir, embBoost } = o;
@@ -189,8 +205,10 @@ function* bakeStages(o, computeOptics, draft) {
   const grainStrength = Math.max(0, Math.min(1.5, o.grainStrength == null ? paper.grainStrength : o.grainStrength));
   const grainScale = Math.max(3, Math.min(20, o.grainScale || paper.grainMm));
   const {W,H,S,ox,oy,atlasSbb,innerUV}=atlasLayout(o);
-  const X = v => (v - ox) * S, Y = v => (v - oy) * S;
-  const vis = layers.filter(hasCoverage);
+  const metallic = paper.metalBase > 0;
+  // drawLayer 将带工艺名的图片视作工艺版。仅在金属纸预览副本上统一普通印色。
+  const vis = layers.filter(hasCoverage).map(l => metallic && l.finish === 'print' ? { ...l, finish:'none' } : l);
+  const underlay = metallic && vis.some(isOrdinaryInk);
   const materialDefaults = { ...DEFAULT_MATERIAL, ...o.materialParameters };
   const reliefLayers = vis.filter(l => (l.finish === 'emboss' && o.embOn !== false) || (['texture', 'sanding', 'flock'].includes(l.finish) && extraEnabled[l.finish]));
   const useHeightfield = !!paper.baseRelief || reliefLayers.some(l => l.finish !== 'emboss' || (l.finishMaterial?.parameters?.embModel3d || materialDefaults.embModel3d) === 'heightfield');
@@ -199,7 +217,19 @@ function* bakeStages(o, computeOptics, draft) {
   const ink = { orderedFinishes, grainScale, grainStrength, enabled: {
     foil: foilEnabled, silver: foilEnabled, uv: suvEnabled, gloss: glossEnabled, holo: holoEnabled, ...extraEnabled
   } };
-  const colorC = paintPaper(o, paper, vis, { W,H,S,ox,oy }, ink);
+  const colorC = paintPaper(o, paper, underlay ? [] : vis, { W,H,S,ox,oy }, ink);
+  // 旧工艺在墨上时，先合成一张透明彩图，依次打底，沿用原分组遮罩和取整。
+  // UV 只写清漆，不参与颜色、金属和粗糙度的先后判断。
+  const stack = underlay && !orderedFinishes
+    ? vis.filter(l => isOrdinaryInk(l) || (ink.enabled[l.finish] && l.finish !== 'uv')) : [];
+  const firstFinish = stack.findIndex(l => !isOrdinaryInk(l));
+  const baseInk = firstFinish > stack.findLastIndex(isOrdinaryInk) && mk(W,H);
+  if (baseInk) {
+    const g = baseInk.getContext('2d');
+    g.translate(-ox*S, -oy*S);
+    for (const layer of stack.slice(0,firstFinish)) drawLayer(g, layer, S, undefined, clipPtsOf(panels, layer));
+    colorC.getContext('2d').drawImage(baseInk, 0, 0);
+  }
 
   // —— 工艺 mask：金箔 / 银箔分通道（albedo 分别染 foilColor / silverColor，不再统一染金） ——
   const foilC = mk(W, H), silverC = mk(W, H), uvC = mk(W, H), glossC = mk(W, H), holoC = mk(W, H);
@@ -231,6 +261,7 @@ function* bakeStages(o, computeOptics, draft) {
   const holoIridescence = splitIridescence ? Math.max(0, Math.min(1, o.holoStrength)) : 1;
   const baseMetalColor = `rgb(${Math.round(Math.max(mv * foilIridescence, baseIridescence * 255))},255,${mv})`;
   mc.fillStyle = baseMetalColor; mc.fillRect(0, 0, W, H);
+  if (baseInk) maskDraw(metalC, '#00ff00', baseInk);
   if (!orderedFinishes && anyFoil) {
     const full = `rgb(${Math.round(foilIridescence * 255)},255,255)`;
     if (hasFoil) maskDraw(metalC, full, foilC);
@@ -284,6 +315,7 @@ function* bakeStages(o, computeOptics, draft) {
   const roughC = mk(W, H), rc = roughC.getContext('2d');
   rc.fillStyle = '#fff'; rc.fillRect(0, 0, W, H);
   if (hasEmb) maskDraw(roughC, '#bebebe', embBlur);
+  if (baseInk) maskDraw(roughC, inkRoughness(materialDefaults.filmRoughnessFactor3d, true), baseInk);
   if (!orderedFinishes && hasGloss) {
     const gv = Math.round(Math.min(0.5, Math.max(0.02, Number.isFinite(+o.glossRoughness) ? +o.glossRoughness : 0.08)) * 255);
     const glossR = 'rgb(' + gv + ',' + gv + ',' + gv + ')';
@@ -311,6 +343,7 @@ function* bakeStages(o, computeOptics, draft) {
   if (sheenC) { const sg = sheenC.getContext('2d'); sg.fillStyle = '#000'; sg.fillRect(0, 0, W, H); }
   yield;
   const localMaterials = orderedFinishes || hasHolo || materialDefaults.paperOptics3d === 'fiber';
+  const relativeInk = underlay && !localMaterials;
   const factor = Math.max(.12, Math.min(1, materialDefaults.surfaceRoughness * materialDefaults.filmRoughnessFactor3d));
   const channels = { colorC, roughC, metalC, ccC, ccRC, emissiveC, sheenC };
   // No finish has painted this channel yet. Use the exact clamped byte directly
@@ -322,8 +355,11 @@ function* bakeStages(o, computeOptics, draft) {
       rc.fillStyle = `rgb(${uniformRoughness},${uniformRoughness},${uniformRoughness})`;
       rc.fillRect(0,0,W,H);
     }
-    makeChannelsAbsolute(channels, flatRoughness ? 1 : factor, materialDefaults.foilMetalness3d);
+    makeChannelsAbsolute(channels, flatRoughness ? 1 : factor, materialDefaults.foilMetalness3d, !!baseInk);
   }
+  const paint = (targets, layers, footprint, defaults = materialDefaults) => paintOrderedFinishes(targets, { layers, panels, S, ox, oy, defaults,
+    roughnessFactor: localMaterials ? factor : 1, holoNoiseG, enabled: ink.enabled,
+    inkFilm: underlay && film, relativeInk, footprint });
   if (orderedFinishes) {
     if (relief) {
       const pixels = rc.getImageData(0, 0, W, H);
@@ -333,8 +369,7 @@ function* bakeStages(o, computeOptics, draft) {
       }
       rc.putImageData(pixels, 0, 0);
     }
-    paintOrderedFinishes(channels, { layers: vis, panels, S, ox, oy, defaults: materialDefaults, roughnessFactor: factor, holoNoiseG,
-      enabled: ink.enabled });
+    paint(channels, vis);
   } else if (localMaterials) {
     if (hasHolo) {
       const metal = metalC.getContext('2d'), pixels = metal.getImageData(0, 0, W, H), mask = holoC.getContext('2d').getImageData(0, 0, W, H).data;
@@ -343,14 +378,37 @@ function* bakeStages(o, computeOptics, draft) {
     }
   }
 
-  if(materialDefaults.paperOptics3d!=='fiber') applyFoilSurface({ normalPaper, normalFull, roughC, W, H, S, ox, oy, layers: vis, panels, ordered: orderedFinishes,
+  if (stack.length && !baseInk) {
+    const fromInk = stack.slice(stack.findIndex(isOrdinaryInk));
+    if (fromInk.every(isOrdinaryInk)) {
+      paint(channels, fromInk);
+    } else {
+      // 只有彩墨和旧全局工艺交错叠放才需要重算交叠区。
+      const ordered = { colorC: paintPaper(o, paper, [], { W,H,S,ox,oy }, ink), metalC: mk(W,H), roughC: mk(W,H) };
+      const m = ordered.metalC.getContext('2d'), r = ordered.roughC.getContext('2d');
+      m.fillStyle = baseMetalColor; m.fillRect(0,0,W,H);
+      r.fillStyle = '#fff'; r.fillRect(0,0,W,H);
+      if (hasEmb) maskDraw(ordered.roughC, '#bebebe', embBlur);
+      if (localMaterials) makeChannelsAbsolute(ordered, factor, materialDefaults.foilMetalness3d);
+      const footprint = mk(W,H);
+      // 旧版颜色和光泽来自烘焙输入，非绝对图的箔金属度仍由材质标量提供。
+      paint(ordered, stack, footprint, { ...materialDefaults,
+        foilColor3d: o.foilColor ?? DEFAULT_MATERIAL.foilColor3d, silverColor3d: o.silverColor ?? DEFAULT_MATERIAL.silverColor3d,
+        foilRoughness3d: o.foilRoughness ?? .22, glossRoughness3d: o.glossRoughness ?? .08,
+        foilMetalness3d: relativeInk ? 1 : materialDefaults.foilMetalness3d, iridescence3d: foilIridescence,
+        holoColor3d: o.holoColor ?? DEFAULT_MATERIAL.holoColor3d, holoRainbow3d: o.holoRainbow ?? 0, holoStrength3d: holoIridescence });
+      copyInkPixels(channels, ordered, footprint);
+    }
+  }
+
+  if(materialDefaults.paperOptics3d!=='fiber') applyFoilSurface({ normalPaper, normalFull, roughC, W, H, S, ox, oy, layers: vis, panels, ordered: orderedFinishes, underlay,
     enabled: { foil: foilEnabled, holo: holoEnabled, gloss: glossEnabled, ...extraEnabled } });
 
   yield;
   const optics=!draft&&materialDefaults.paperOptics3d==='fiber'?yield* paperOptics({W,H,S,opticalPixelsPerMm:o.opticalPixelsPerMm,ox,oy,paper,film,grainScale,grainStrength,layers:vis,panels,defaults:materialDefaults,
     enabled:ink.enabled,
     legacyRelief:hasEmb&&o.embOn!==false,normalFull:o.embOn===false&&!reliefLayers.length?normalPaper:normalFull,
-    uniformRoughness:flatRoughness&&!orderedFinishes?uniformRoughness:null,
+    uniformRoughness:flatRoughness&&!orderedFinishes&&!underlay?uniformRoughness:null,
     relief,colorC,metalC,ccC,roughC,sheenC},computeOptics):{};
   if(relief){delete relief.opticalFullHeights;}
 
@@ -363,8 +421,9 @@ function* bakeStages(o, computeOptics, draft) {
   ch.strokeStyle = '#c9542e'; ch.lineWidth = Math.max(2, S * 0.5); ch.strokeRect(0, 0, W, H);
 
   const finish = optics => ({
-    // A tint-dependent sheen has to be recomputed from the final albedo.
-    ink: draft || (materialDefaults.paperOptics3d === 'fiber' && (paper.sheen > 0 || materialDefaults.filmSheen3d > 0)) ? null : ink,
+    // 金属纸从空稿到第一笔也要重建材质通道。整版和分件均禁止只刷新颜色。
+    ink: metallic || draft || (materialDefaults.paperOptics3d === 'fiber' && (paper.sheen > 0 || materialDefaults.filmSheen3d > 0)) ? null : ink,
+    relativeInk,
     ...optics, hasSurfaceRelief: reliefLayers.some(l => l.finish !== 'emboss'), relief, localMaterials, emissiveC, sheenC:optics.sheenC||sheenC, extras: { hasFlock, hasLuminous: vis.some(l => l.finish === 'luminous' && extraEnabled.luminous), baseIridescence }, colorC, normalPaper, normalFull, roughC, metalC, ccC, ccRC, dispC, checkerC,
     maskFoil: foilC, maskSilver: silverC, maskUv: uvC, maskGloss: glossC, maskHolo: holoC, maskEmbUp: emb.up, maskEmbDown: emb.down,
     hasFoil: anyFoil, hasSilver, hasSuv, hasGloss, hasEmb, hasHolo, hasEmbUp: emb.hasUp, hasEmbDown: emb.hasDown, S, W, H,

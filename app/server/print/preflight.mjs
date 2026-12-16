@@ -1,6 +1,7 @@
 import {createPrintImageDecoder,localPrintAsset,readPrintAsset} from './image-budget.mjs';
 import {bleedReport} from './bleed-coverage.mjs';
 import {windowClearanceMm} from './image-coverage.mjs';
+import { finishCoverageWarning } from '../../src/materials/inspectionContract.js';
 import { layoutImageSources, measureLayoutImages } from '../../src/layout/imageDiagnostics.js';
 import { geometryOf, preflightOfProject } from '../../src/agent/design.js';
 
@@ -56,5 +57,12 @@ export async function preflightSavedProject(project, directory, {assetCache,deco
   result.warnings.push(...coverage.warnings);
   if(result.warnings.length&&result.status==='pass')result.status='warn';
   if (result.errors.length) result.status = 'fail';
+  // 已有印前结论不变。覆盖提示只供复核，复用本次解码的原图。
+  for (const layer of layers) {
+    const image = pixels.get(layer.id);
+    if (!image) continue;
+    const warning = finishCoverageWarning(layer, project.appearance?.material, { decoded: image });
+    if (warning) result.warnings.push(warning);
+  }
   return result;
 }

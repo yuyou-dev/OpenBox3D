@@ -34,7 +34,7 @@ export function makeAtlasTextures(baked) {
   return {
     map: mk(baked.colorC, true), emissive: baked.extras?.hasLuminous ? mk(baked.emissiveC, true) : null, sheen: baked.sheenC ? mk(baked.sheenC, true) : null,
     normal, normalPaper: baked.normalData || baked.normalFull === baked.normalPaper ? normal : mk(baked.normalPaper), normalCoat:coat, optical:!!baked.normalData, physicalNormals:!!baked.directionalSampling,
-    rough: mk(baked.roughC), metal: mk(baked.metalC),
+    rough: mk(baked.roughC), metal: mk(baked.metalC), relativeInk: baked.relativeInk,
     cc: mk(baked.ccC), ccR: mk(baked.ccRC),
     disp: baked.relief ? (() => { const t = new THREE.DataTexture(baked.relief.displacementHeights || baked.relief.heights, baked.W, baked.H, THREE.RedFormat, THREE.FloatType); t.flipY = true; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })() : mk(baked.dispC),
     checker: mk(baked.checkerC, true),
@@ -50,7 +50,7 @@ export function disposeTextures(tex) {
 // flags: { check:'art'|'foil'|'suv'|'gloss'|'emb'|'checker', embOn, embDepth, embBoost, embDir, hasEmb }
 export function applyFaceMaterial(faceMat, appearance, tex, flags) {
   const paper = resolvePaper(appearance.paperId, appearance.materialSources), film = resolveFilm(appearance.filmId, appearance.materialSources);
-  installAtlasSamplerSharing(faceMat, { physicalTangents: tex.physicalNormals, stableAreaFrame: flags.areaLights > 0, contactShadow: flags.contactShadow, windowLight: flags.check==='art' && flags.windowLight });
+  installAtlasSamplerSharing(faceMat, { relativeInk: tex.relativeInk, physicalTangents: tex.physicalNormals, stableAreaFrame: flags.areaLights > 0, contactShadow: flags.contactShadow, windowLight: flags.check==='art' && flags.windowLight });
   faceMat.userData.zeroClearcoatOmitted = false;
   const check = flags.check || 'art';
   // 检查模式：单通道直出，关闭其余贴图

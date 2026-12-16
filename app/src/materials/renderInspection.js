@@ -4,7 +4,7 @@ import {blobDataUrl} from '../assets/assets.js';
 import {sceneForShot} from '../render3d/rig.js';
 import {fitProductCamera} from '../render3d/productCamera.js';
 import { MATERIAL_INSPECTION_VIEWS } from './inspectionContract.js';
-import {withDetailAtlas} from './inspectionMacro.js';
+import {inspectAtlas,withDetailAtlas} from './inspectionMacro.js';
 import { materialDetailView, withReliefLighting } from './inspectionViews.js';
 import { BoxEngine } from '../render3d/engine.js';
 import { previewPropsOf } from '../render3d/previewProps.js';
@@ -89,7 +89,7 @@ export async function renderMaterialInspection(project, { size=1024,fold=100,ope
     if(state.fx.emb !== false && maps.hasEmbDown)images['emboss-down']=maps.maskEmbDown.toDataURL('image/png');
     return { images, diagnostics: { renderer: `three-${THREE.REVISION}`, material: project.appearance, scene, cameras, cycles,
       fold, opening, pixelSize: size, reliefLighting, detailAtlas, atlas: { boundsMm:engine.baked.atlasSbb, width: engine.baked.W, height: engine.baked.H, pixelsPerMm: engine.baked.S, displacementSampling: engine.baked.relief?.displacementSampling || null },
-      relief: engine.baked.relief?.diagnostics || [], elapsedMs: performance.now() - started,
+      ...inspectAtlas(maps,engine._lastBakeInput), elapsedMs: performance.now() - started,
       samplerBudget: engine.samplerBudget, rendererInfo: { triangles: engine.renderer.info.render.triangles, textures: engine.renderer.info.memory.textures },
       samplingLimits: ['整版基准最多 8 像素/毫米，局部贴图采样见 detailAtlas。放大输出图无法补回未解析的纤维或高度。', '矩形压纹面每方向最多240段，异形/开孔面可能没有内部细分；法线高光不证明同精度几何浮雕', 'detail 默认检查工艺面中心，可用 focus 改焦点。刀线叠图及光油覆盖仅用于观察，不可作出片文件'],
       scope: '绑定内置页面内的实际引擎，固定角度与近景采用本次影棚，detailRaking另用临时验纹灯；非当前屏幕相机截图，不改变工程', visualAcceptance: 'not-assessed' } };

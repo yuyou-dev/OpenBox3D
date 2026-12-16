@@ -1,4 +1,4 @@
-import {t as tr, faceLabel, stockLabel, templateLabel} from './language.js';
+import {t as tr, faceLabel, stockLabel, studioLabel, templateLabel} from './language.js';
 import { layerDomId } from '../design/identity.js';
 import {ReviewControls, initialReview} from './ReviewControls.jsx';
 import {assortmentOf} from '../catalog/assortment.js';
@@ -198,12 +198,12 @@ export function ThreeView({previewSlot,present}) {
         <p className="muted">仅控制预览显隐，不删除图层工艺。</p>
         {PREVIEW_EFFECTS.map(([key, label]) => <ToggleRow key={key} label={label} on={s.fx[key] !== false} onClick={() => store.set(st => ({ fx: { ...st.fx, [key]: st.fx[key] === false } }))} />)
       }</Block></details>
-<details className="preview-details"><summary>影棚与镜头</summary>      <Block>
-        <ST>影棚与地面</ST>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>影棚效果</div>
-        <select aria-label="影棚效果" value={s.studio3d} onChange={e => applyScenePreset(e.target.value)} style={{ ...selectSt, marginBottom: 8 }}>
-          {!s.studio3d && <option value="">已保存的自定义场景</option>}
-          {SCENE_PRESETS.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+<details className="preview-details"><summary>{tr('影棚与镜头','Studio and camera')}</summary>      <Block>
+        <ST>{tr('影棚与地面','Studio and ground')}</ST>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>{tr('影棚效果','Studio preset')}</div>
+        <select aria-label={tr('影棚效果','Studio preset')} value={s.studio3d} onChange={e => applyScenePreset(e.target.value)} style={{ ...selectSt, marginBottom: 8 }}>
+          {!s.studio3d && <option value="">{tr('已保存的自定义场景','Saved custom scene')}</option>}
+          {SCENE_PRESETS.map(x => <option key={x.id} value={x.id}>{studioLabel(x.name)}</option>)}
         </select>
         <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>镜头投影</div>
         <select aria-label="镜头投影" value={s.cameraProjection3d || 'perspective'} onChange={e => store.set({ cameraProjection3d: e.target.value })} style={{ ...selectSt, marginBottom: 8 }}>

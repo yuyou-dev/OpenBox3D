@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createCanvas} from '@napi-rs/canvas';
 import {BoxEngine} from '../src/render3d/engine.js';
+import {domeEnvironment} from '../src/render3d/envDome.js';
 import {paperSweep} from '../src/render3d/paperSweep.js';
 import {studioShot} from '../src/render3d/studioShot.js';
 import {shotRelief} from '../src/render3d/shotRelief.js';
@@ -103,4 +104,34 @@ test('编辑、中性、晨光和冷色窗光影棚可独立保存，黑卡不�
   assert.equal(morning.stage,'morning-paper');
   assert.equal(scenePreset('rainlight').stage,'rain-paper');
   assert.equal(morning.environment.dome.softboxes.filter(box=>box.energy===0).length,2);
+});
+
+test('金属卡影棚独立保存，正面从低机位到斜俯视都跨过灯箱明暗边界',t=>{
+  const rig=scenePreset('metallic-card');
+  assert.equal(rig.id,'metallic-card');
+  assert.deepEqual(storeToRig(rigToStorePatch(rig)),rig);
+  assert.equal(rig.tone.mapping,'neutral');
+  assert.equal(rig.environment.source,'procedural');
+  assert.deepEqual(rig.lights.filter(l=>l.type==='area').map(l=>l.intensity),[.92,.58]);
+
+  // 截取预过滤前的真实穹顶，测 132 mm 高、42 mm 深的立盒正面中线，不模拟材质着色。
+  const old=globalThis.document;
+  globalThis.document={createElement:()=>createCanvas(1,1)};
+  t.after(()=>{globalThis.document=old;});
+  t.mock.method(T.PMREMGenerator.prototype,'fromScene',scene=>{
+    scene.updateMatrixWorld();
+    const ray=new T.Raycaster(),normal=new T.Vector3(0,0,1);
+    const energy=(eye,y)=>{
+      ray.ray.direction.set(0,y,21).sub(eye).normalize().reflect(normal);
+      const [hit]=ray.intersectObjects(scene.children);
+      return hit.object.material.map ? 0 : hit.object.material.color.r;
+    };
+    for(const az of [15,22,30,40,45,50])for(const el of [5,6,10,15,20,25,30]){
+      const eye=new T.Vector3().setFromSphericalCoords(790,T.MathUtils.degToRad(90-el),T.MathUtils.degToRad(az));
+      eye.y+=132*.4;
+      assert.ok(energy(eye,132)-energy(eye,0)>.1,`az=${az} el=${el}`);
+    }
+    return true;
+  });
+  assert.equal(domeEnvironment({},rig.environment.dome),true);
 });

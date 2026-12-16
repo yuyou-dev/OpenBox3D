@@ -112,7 +112,7 @@ export function createAgentMcp(connect = connectAgent) {
   tool('box3d_projects', '列出当前服务中的已保存工程。', {}, agent => agent.run('list'));
   tool('box3d_exports', '读取浏览器生成并保存在本机的 PDF、DXF、便携工程交付文件，返回可检查的绝对路径和下载 URL。', { id: z.string().optional().describe('可选工程 ID') }, (agent, input) => agent.run('exports', input));
   tool('box3d_project', '读取指定工程全部图层、revision、真实刀版面板坐标（mm）及内置浏览器 openUrl。preflight 按外框和元数据初筛，开孔、实际图像和出血用同修订 box3d_inspect 核实。', { id: z.string() }, (agent, input) => agent.run('get', input));
-  tool('box3d_import_image', '导入已经生成或用户指定的本机静态 PNG/JPEG/WebP 图片；返回可直接加入图层的 layerImage。不会调用生图或上传外部供应商。', { path: z.string().describe('本机图片绝对路径'), requireAlpha:z.boolean().optional().describe('要求真实透明区域；全透明素材始终拒绝'), mode:z.enum(['image','white-on-black-mask']).optional().describe('默认 image 原样导入；原生生图的纯黑底白色图案可显式转换为真正透明遮罩'),color:z.string().optional().describe('遮罩输出油墨 #RRGGBB') }, (agent, input) => agent.run('asset', input), false, false);
+  tool('box3d_import_image', '导入已经生成或用户指定的本机静态 PNG/JPEG/WebP 图片；返回可直接加入图层的 layerImage。不会调用生图或上传外部供应商。requireAlpha:true 校验通过后，layerImage 写入 maskMode:"alpha"，工艺按透明轮廓覆盖。要按亮度覆盖，请在源图层显式设置 maskMode 或用 white-on-black-mask 转换黑底白图。', { path: z.string().describe('本机图片绝对路径'), requireAlpha:z.boolean().optional().describe('要求真实透明区域；全透明素材始终拒绝'), mode:z.enum(['image','white-on-black-mask']).optional().describe('默认 image 原样导入；原生生图的纯黑底白色图案可显式转换为真正透明遮罩'),color:z.string().optional().describe('遮罩输出油墨 #RRGGBB') }, (agent, input) => agent.run('asset', input), false, false);
   tool('box3d_prepare', '预检并保存不可变设计计划，尚不修改工程。新建指定 name/tpl，编辑显式给 tpl 可切换结构，styleId 会重新应用比例。修改当前工程用 edit 并提供 bindingId/id/revision，保留原 ID；另存才用 copy；删除图层用 edit/remove。delete 仅接受 bindingId、id、revision，将整个工程移入回收站。placement 按面锚定，across 跨连续面，preserve 保留指定图层、Logo、文字或字体，也可使用绝对 mm。返回 planId 和 digest，应用时原样传回。', prepareInput, preparePlan, false, false);
   tool('box3d_apply', '应用已预检的计划，返回图稿 openUrl 和审稿 reviewUrl。已有绑定页面时保留当前视图。相同计划可安全重试；源修订变化则拒绝。修改保持原工程身份；切换工程、未保存改动或修订变化时停止。应用后使用 context(bindingId) 核对网页 revision/lastAppliedPlanId，未收到回执不能声称页面已同步。', {
     planId: z.string(), digest: z.string()
@@ -126,7 +126,7 @@ export function createAgentMcp(connect = connectAgent) {
     mode:z.enum(['review-concept','automatic']).optional(),conceptId:z.string().optional(),
     image:z.object({imgSrc:z.string(),imgW:z.number(),imgH:z.number(),pxw:z.number()}).optional(),rationale:z.string().optional(),
     name:z.string().optional(),role:z.enum(['artwork','artistic-type','foil-mask','uv-mask']).optional(),
-    layerImage:z.object({imgSrc:z.string(),imgW:z.number(),imgH:z.number(),pxw:z.number()}).optional(),
+    layerImage:z.object({imgSrc:z.string(),imgW:z.number(),imgH:z.number(),pxw:z.number(),maskMode:layerFields.maskMode}).optional(),
     placements:z.array(z.object({panelId:z.string(),x:z.number(),y:z.number(),w:z.number().positive(),h:z.number().positive(),crop:crop.optional(),rot:z.number().optional()})).optional(),
     layers:z.array(newLayer).optional(),
     updates:z.array(layerUpdate).optional(),remove:z.array(layerId).optional()

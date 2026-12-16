@@ -239,6 +239,34 @@ export const SCENE_PRESETS = [
       { id: 'hemi', name: '环境补光', type: 'hemi', on: true, intensity: 0.05, color: '#f2f3f2', azimuth: 0, elevation: 90, distance: 400, shadow: false }
     ],
     shadow: { softness: 12, opacity: 0.2 }, tone: { mapping: 'aces', exposure: 1.02 }, camera: { fov: 27 }, stage: 'checkered_pavement_tiles'
+  },
+  {
+    id: 'metallic-card', name: '金属卡影棚',
+    environment: {
+      source: 'procedural', intensity: 0.9, rotation: 0, background: 'gradient', backgroundColor: '#e1dfda', backgroundBlur: 0.18,
+      dome: { colors: ['#4a3c30', '#241c16', '#5a1030'], bg: ['#e1dfda', '#cbc9c4', '#b5b3ae'], softboxes: [
+        // 正面法线 +Z，视线反射到 (-Vx,-Vy,Vz)，穹顶方位 90°+机位方位 = 105°–140°，仰角 −5° 至 −30°。
+        // 左上灯箱分层，近层遮远层。中心 124°，atan(w/2d)≈35° 留出透视余量，
+        // 下缘 el−atan(h/2d)≈−1/−9/−17/−25/−33°，沿反射方向逐级减光，靠粗糙度预过滤过渡。
+        { w: 34, h: 15, energy: 1.28, tint: '#fff0dc', azimuth: 124, elevation: 16, distance: 24 },
+        { w: 40, h: 19, energy: 0.7, tint: '#fff0dc', azimuth: 124, elevation: 10, distance: 28 },
+        { w: 46, h: 26, energy: 0.42, tint: '#fff0dc', azimuth: 124, elevation: 5, distance: 32 },
+        { w: 52, h: 34, energy: 0.26, tint: '#fff0dc', azimuth: 124, elevation: 0, distance: 36 },
+        { w: 58, h: 43, energy: 0.14, tint: '#fff0dc', azimuth: 124, elevation: -5, distance: 40 },
+        { w: 72, h: 64, energy: 1.8, tint: '#ffedd8', azimuth: 40.6, elevation: 68.2, distance: 49.6 },
+        { w: 6, h: 60, energy: 4, tint: '#ffffff', azimuth: 70, elevation: 10, distance: 42 }
+      ] }
+    },
+    lights: [
+      { id: 'key', name: '主光', type: 'directional', on: true, intensity: 2.2, color: '#ffd9a4', azimuth: 40, elevation: 48, distance: 400, shadow: true },
+      { id: 'fill', name: '辅光', type: 'directional', on: true, intensity: 0.3, color: '#cfe0ff', azimuth: -55, elevation: 28, distance: 400 },
+      { id: 'rim', name: '轮廓光', type: 'directional', on: true, intensity: 0.55, color: '#ffe9c9', azimuth: -120, elevation: 50, distance: 400 },
+      { id: 'top', name: '顶光', type: 'directional', on: true, intensity: 0.5, color: '#ffffff', azimuth: 45, elevation: 82.3, distance: 400 },
+      { id: 'hemi', name: '环境补光', type: 'hemi', on: true, intensity: 0.06, color: '#f2f3f2', groundColor: '#68645d' },
+      { id: 'window', name: '窗边柔光箱', type: 'area', on: true, intensity: 0.92, color: '#ffffff', position: [-185,190,340], target: [0,115,0], areaWidth: 174, areaHeight: 290, roll: 0 },
+      { id: 'bounce', name: '右侧反光板', type: 'area', on: true, intensity: 0.58, color: '#ffffff', position: [285,170,200], target: [0,90,0], areaWidth: 95, areaHeight: 300, roll: 0 }
+    ],
+    shadow: { softness: 18, opacity: 0.26 }, tone: { mapping: 'neutral', exposure: 1.19 }, camera: { projection: 'perspective', fov: 30 }, stage: 'none'
   }
 ];
 

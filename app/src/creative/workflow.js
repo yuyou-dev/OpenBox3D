@@ -15,9 +15,10 @@ export function compileAssets(run, { nativeLayers = [] } = {}) {
   const assets = run.assets.filter(asset => asset.conceptId === run.approvedConceptId);
   if (!assets.length) throw Error('素材来自旧概念，请重新选择或生成后登记');
   return assets.flatMap(asset => {
+    const finish = asset.role === 'foil-mask' ? 'foil' : asset.role === 'uv-mask' ? 'uv' : 'none';
     return asset.placements.map((placement, i) => ({
       kind: 'image', name: `${asset.name}${asset.placements.length > 1 ? ` · ${i + 1}` : ''}`,
-      ...asset.layerImage, ...placement, finish: asset.role === 'foil-mask' ? 'foil' : asset.role === 'uv-mask' ? 'uv' : 'none'
+      ...(finish !== 'none' ? { maskMode: 'alpha' } : {}), ...asset.layerImage, ...placement, finish
     }));
   });
 }

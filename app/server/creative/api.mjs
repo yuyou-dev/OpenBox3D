@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { DATA_DIR } from '../paths.mjs';
 import { localAssetOf } from '../asset-api.mjs';
 import { inspectProject } from '../../src/agent/design.js';
+import { assertLayerFields } from '../../src/design/layerParameters.js';
 import { conceptPrompt, assetPrompt } from '../../src/creative/workflow.js';
 
 export function registerCreativeApi(server, { registry, directory = path.join(DATA_DIR, 'agent', 'designs') }) {
@@ -94,7 +95,9 @@ export function registerCreativeApi(server, { registry, directory = path.join(DA
           const stored = await localAssetOf(input.layerImage.imgSrc);
           if (!stored) throw Error('素材未入库');
           const decoder = sharp(stored.bytes), metadata = await decoder.metadata();
-          input.layerImage = { imgSrc:input.layerImage.imgSrc, imgW:metadata.width, imgH:metadata.height, pxw:metadata.width };
+          const { imgSrc, maskMode } = input.layerImage;
+          input.layerImage = { imgSrc, imgW:metadata.width, imgH:metadata.height, pxw:metadata.width, ...(maskMode !== undefined ? { maskMode } : {}) };
+          assertLayerFields(input.layerImage);
           if (input.role.endsWith('-mask')) {
             const stats = await decoder.stats();
             if (!metadata.hasAlpha || stats.isOpaque) throw Error('工艺遮罩必须有真实透明背景，不能使用整张不透明效果图');

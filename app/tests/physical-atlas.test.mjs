@@ -5,6 +5,7 @@ import {createCanvas,loadImage} from '@napi-rs/canvas';
 import {physicalTriangleMapping,physicalTextureSize,bakePhysicalAtlas} from '../src/render3d/physicalAtlas.js';
 import {PartTextures,partTexturePlan,PART_TEXTURE_BUDGET} from '../src/render3d/partTextures.js';
 import {bakeAtlas} from '../src/render3d/bake.js';
+import {withDetailAtlas} from '../src/materials/inspectionMacro.js';
 import {drawLayer} from '../src/design/layers.js';
 const metric=[30/114.8,114.8/30],floor=4096/646.4;
 const panel=(id,x,y,w,h)=>({panelId:id,pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
@@ -91,6 +92,35 @@ test('全套通道共用矩形坐标，毫米高度与两个解析物理坡度�
   assert.ok(Math.abs(slope-expected)<expected*.15,`${axis}: physical slope ${slope} expected ${expected}`);assert.ok(Math.abs(b.relief.heights[i]-.6)<.03);
   assert.ok(b.relief.diagnostics[0].warnings.some(w=>w.includes('不足 2 像素')));assert.ok(b.directionalSampling.intermediatePixels>b.directionalSampling.outputPixels);
   assert.equal(layer.w,12);assert.equal(layer.h,12);assert.equal(layer.img,img);assert.equal(layer._samplingSource,undefined);
+ }
+}));
+
+test('分件读回保留工作网格覆盖和出图尺寸，未命中窗口不套用整版诊断',async()=>canvasRun(async()=>{
+ const c=createCanvas(32,32),ctx=c.getContext('2d');ctx.fillStyle='#d4005a';ctx.fillRect(2,2,28,28);
+ const img=await loadImage(c.toBuffer('image/png'));
+ const layer={kind:'image',img,id:2,x:2,y:2,w:6,h:6,finish:'emboss',panelId:'a',
+   finishMaterial:{parameters:{embModel3d:'heightfield',embDepth:.4,embEdgeWidth3d:.05}}};
+ const input={...base,panels:[panel('a',0,0,12,12)],sbb:[0,0,12,12],layers:[
+   layer,{...layer,id:3,x:51,scope:'sheet'},{...layer,id:4,finish:'foil'},{...layer,id:5,x:51,scope:'sheet',finish:'uv'}
+ ]};
+ const plan=physicalTextureSize(input.sbb,3,1024,metric,floor);
+ const mesh={},detail={mesh,panelId:'a'};
+ for(const maskMode of [undefined,'alpha']){
+  const args={...input,layers:input.layers.map(l=>({...l,maskMode}))};
+  const baked=bakePhysicalAtlas(args,plan,bakeAtlas);
+  const engine={_lastBakeInput:args,partTextures:{byMesh:new Map([[mesh,{baked}]])}};
+  const result=await withDetailAtlas(engine,detail,null,768,a=>a);
+  assert.equal(result.source,'part');assert.equal(result.panelId,'a');
+  assert.equal(result.width,baked.W);assert.equal(result.height,baked.H);
+  const [hit,miss]=result.relief;
+  assert.equal(hit.atlasPixels,result.directionalSampling.intermediatePixels);
+  assert.ok(hit.intermediatePixelsPerMm>hit.pixelsPerMm);
+  assert.ok(hit.warnings.some(w=>w.includes('不足 2 像素')));
+  assert.equal(miss.nonzeroPixels,0);
+  assert.deepEqual(miss.issues.map(w=>w.code),['FINISH_NO_SAMPLES']);
+  assert.doesNotMatch(miss.warnings.join(),/线宽|未达 100%/);
+  const issues=[...hit.issues,...result.warnings].filter(w=>w.code==='FINISH_LUMINANCE_ATTENUATION');
+  assert.deepEqual(issues.map(w=>w.layerId),maskMode?[]:[2,4]);
  }
 }));
 

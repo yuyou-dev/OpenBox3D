@@ -66,6 +66,105 @@ export function artworkThumbnail(img,maxSide=768) {
   return canvas.toDataURL('image/png');
 }
 
+const luminance = (data, i) => .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2];
+const colored = (r, g, b) => Math.max(r, g, b) - Math.min(r, g, b) > 12;
+// 只把亮度不超过 64/255 的全不透明前景判为深色。其亮度覆盖至多约四分之一，
+// 远低于轮廓的 50% 分界，给可能用于表示强度的中灰留出余量。
+const DARK_MAX = 64;
+
+// 仅供首次应用工艺。透明区的 RGB 和半透明抗锯齿边缘都不能证明前景有颜色。
+export function transparentArtworkMode(rgba) {
+  if (!rgba) return;
+  let clear = false, color = false, opaque = false, allDark = true;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if (rgba[i + 3] === 0) clear = true;
+    if (!color && rgba[i + 3] === 255) {
+      opaque = true;
+      color = colored(rgba[i], rgba[i + 1], rgba[i + 2]);
+      if (luminance(rgba, i) > DARK_MAX) allDark = false;
+    }
+    if (clear && color) return 'alpha';
+  }
+  if (clear && opaque && allDark) return 'alpha';
+}
+
+// 与印前和分版共用字节取整顺序。图层 opacity 在遮罩量化之后才参与合成。
+export function maskAlpha(data, i, mode) {
+  if (mode === 'alpha') return data[i + 3];
+  const lum = luminance(data, i) / 255;
+  return Math.round(data[i + 3] * (mode === 'inverse-luminance-alpha' ? 1 - lum : lum));
+}
+
+// 浏览器传入已裁切 RGBA，服务端直接遍历共享解码缓冲内的裁片，不改写像素。
+export function artworkCoverage(data, mode = 'luminance-alpha', opacity = 1,
+  { width = data.length / 4, height = 1 } = {}, [u, v, du, dv] = [0, 0, 1, 1]) {
+  const left = Math.floor(u * width), top = Math.floor(v * height);
+  const right = Math.min(width, Math.ceil((u + du) * width)), bottom = Math.min(height, Math.ceil((v + dv) * height));
+  const pixels = (right - left) * (bottom - top);
+  let transparentPixels = 0, opaquePixels = 0, gray = 0, minY = 255, maxY = 0, maxAlpha = 0;
+  let darkPixels = 0, attenuatedPixels = 0, attenuatedColorPixels = 0;
+  let maxMaskCoverage = 0, fullMaskPixels = 0, maxCoverage = 0, fullPixels = 0;
+  for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+    const i = (y * width + x) * 4, alpha = data[i + 3];
+    if (!alpha) { transparentPixels++; continue; }
+    const color = colored(data[i], data[i + 1], data[i + 2]), lum = luminance(data, i);
+    if (!color) gray++;
+    minY = Math.min(minY, lum); maxY = Math.max(maxY, lum);
+    maxAlpha = Math.max(maxAlpha, alpha);
+    const mask = maskAlpha(data, i, mode), effective = Math.round(mask * opacity);
+    if (alpha === 255) {
+      opaquePixels++;
+      if (lum <= DARK_MAX) darkPixels++;
+      if (mode === 'luminance-alpha' && mask < 255) {
+        attenuatedPixels++;
+        if (color) attenuatedColorPixels++;
+      }
+    }
+    maxMaskCoverage = Math.max(maxMaskCoverage, mask);
+    maxCoverage = Math.max(maxCoverage, effective);
+    if (mask === 255) fullMaskPixels++;
+    if (effective === 255) fullPixels++;
+  }
+  const visible = pixels - transparentPixels;
+  return { pixels, transparentPixels, hasTransparentBackground: transparentPixels > 0, maxAlpha, opaquePixels,
+    darkPixels, attenuatedPixels, attenuatedColorPixels, maxMaskCoverage, fullMaskPixels, maxCoverage, fullPixels,
+    grayscaleFraction: visible ? gray / visible : null, luminance: visible ? [minY, maxY] : null };
+}
+
+export function artworkCropPixels({ img, crop = [0, 0, 1, 1] }) {
+  const w = img?.naturalWidth || img?.width, h = img?.naturalHeight || img?.height;
+  if (!w || !h || img.complete === false) return;
+  const [u, v, du, dv] = crop;
+  const x = Math.floor(u * w), y = Math.floor(v * h);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(w, Math.ceil((u + du) * w)) - x;
+  canvas.height = Math.min(h, Math.ceil((v + dv) * h)) - y;
+  const ctx = canvas.getContext('2d');
+  try {
+    ctx.drawImage(img, -x, -y);
+    return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  } catch {
+    // 无法读取像素时保留原覆盖方式。
+    return;
+  }
+}
+
+// 只缓存统计值。更换图片、裁片、模式或图层透明度时重新测量。
+const coverageCache = new WeakMap();
+export function imageCoverageOf(layer, decoded) {
+  const image = decoded || layer.img;
+  if (!image || (!decoded && typeof document === 'undefined')) return;
+  const key = JSON.stringify([layer.crop, layer.maskMode, layer.opacity]);
+  const entries = coverageCache.get(image) || new Map();
+  if (entries.has(key)) return entries.get(key);
+  const data = decoded ? decoded.data : artworkCropPixels(layer);
+  if (!data) return;
+  const stats = artworkCoverage(data, layer.maskMode, layer.opacity, decoded?.info, decoded ? layer.crop : undefined);
+  entries.set(key, stats);
+  coverageCache.set(image, entries);
+  return stats;
+}
+
 // 复制提示词时拼接的包装上下文：强制平面设计稿，杜绝盒子效果图/场景图/底板装裱/边框围边
 export function contextPrompt(tplName, matName, panel, language = 'zh') {
   const w = Math.round((panel[2] - panel[0]) * 10) / 10, h = Math.round((panel[3] - panel[1]) * 10) / 10;

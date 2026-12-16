@@ -1,6 +1,7 @@
 import {computePaperOptics} from './computePaperOptics.js';
 import {drawLayer} from '../design/layers.js';
 import {clipPtsOf} from '../design/containers.js';
+import {isOrdinaryInk} from '../design/artworkStatus.js';
 
 // Optical slopes only. The signed relief field, displacement and process masks
 // are inputs and never modified. Half-float buffers avoid quantising fine fibres.
@@ -9,18 +10,28 @@ export function* paperOptics({W,H,S,opticalPixelsPerMm=S,ox,oy,paper,film,grainS
   const weights=canvas(),uvWeights=canvas();
   const g=weights.getContext('2d'),ug=uvWeights.getContext('2d',{willReadFrequently:true});
   for(const ctx of [g,ug]){ctx.save();ctx.translate(-ox*S,-oy*S);}
+  let hasFoil = false;
   for(const layer of layers) {
+    if (hasFoil && paper.metalBase > 0 && isOrdinaryInk(layer)) {
+      g.globalCompositeOperation='destination-out';
+      drawLayer(g,layer,S,undefined,clipPtsOf(panels,layer));
+      g.globalCompositeOperation='source-over';
+      continue;
+    }
     const f=layer.finish,p={...defaults,...layer.finishMaterial?.parameters};
     if(!enabled[f])continue;
     if(f==='uv')drawLayer(ug,layer,S,`rgb(${Math.round(p.uvTexture3d*255)},0,0)`,clipPtsOf(panels,layer));
-    else if(f==='foil'||f==='silver')drawLayer(g,layer,S,`rgb(${Math.round(p.foilSubstrate3d*255)},0,255)`,clipPtsOf(panels,layer));
+    else if(f==='foil'||f==='silver') {
+      hasFoil = true;
+      drawLayer(g,layer,S,`rgb(${Math.round(p.foilSubstrate3d*255)},0,255)`,clipPtsOf(panels,layer));
+    }
     else if(['holo','flock','sanding','gloss','luminous','thermal'].includes(f)) {
       g.globalCompositeOperation='destination-out';drawLayer(g,layer,S,'#fff',clipPtsOf(panels,layer));g.globalCompositeOperation='source-over';
     }
     if(f==='flock'){ug.globalCompositeOperation='destination-out';drawLayer(ug,layer,S,'#fff',clipPtsOf(panels,layer));ug.globalCompositeOperation='source-over';}
   }
   for(const ctx of [g,ug])ctx.restore();
-  const mask=layers.some(l=>enabled[l.finish]&&(l.finish==='foil'||l.finish==='silver'))?g.getImageData(0,0,W,H).data:null;
+  const mask=hasFoil?g.getImageData(0,0,W,H).data:null;
   const uv=enabled.uv&&layers.some(l=>l.finish==='uv')?ug.getImageData(0,0,W,H).data:null;
   yield;
   const read=c=>c.getContext('2d').getImageData(0,0,W,H).data;

@@ -7,10 +7,12 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 import connect from 'connect';
 import sharp from 'sharp';
+import { createCanvas, Image } from '@napi-rs/canvas';
 import { createWorkspaceRegistry } from '../server/agent/workspace.mjs';
 import { registerMaterialRenderApi } from '../server/materials/render-api.mjs';
 import { inspectMaterialProject } from '../server/materials/inspect.mjs';
-import { createDesign } from '../src/agent/design.js';
+import { createDesign, editDesign, inspectProject } from '../src/agent/design.js';
+import { exportDeliveryReport } from '../src/export/deliveryReport.js';
 import { projectStateOf, makeProject } from '../src/projects/projects.js';
 import { definitionOf } from '../src/materials/library.js';
 
@@ -28,6 +30,52 @@ test('真实解码检查不信任像素元数据；裁片 DPI 与灰度 alpha �
   assert.equal(result.images[0].dpiX,10); assert.equal(result.images[0].dpiY,5);
   assert.equal(result.images[0].grayscaleFraction,1); assert.equal(result.images[0].alpha.opaqueFraction,1);
   assert.match(result.images[0].warnings[0],/无透明/);
+  assert.equal(result.images[0].coverage.opaquePixels, 50);
+  assert.equal(result.images[0].coverage.maxCoverage, 128);
+  assert.equal(result.materials.layers[0].warnings.length, 0);
+});
+
+test('仅查关联版也能定位原稿，Agent 与交付 JSON 保留 ID 类型，修复原稿后同码消失', async t => {
+  const oldImage = globalThis.Image, oldDocument = globalThis.document;
+  globalThis.Image = Image; globalThis.document = { createElement: () => createCanvas(1,1) };
+  t.after(() => { globalThis.Image = oldImage; globalThis.document = oldDocument; });
+  const c = createCanvas(64,64), g = c.getContext('2d');
+  g.fillStyle = '#d4005a'; g.fillRect(4,4,56,56);
+  const original = createDesign({name:'亮度检查',tpl:'ste',
+    layers:[{kind:'image',finish:'foil',x:50,y:20,w:4,h:4,imgSrc:c.toDataURL('image/png')}],
+    materials:[{category:'emboss',mode:'overlay',target:{scope:'layers',layerIds:[1]}}]});
+  original.design.layers[1].id = '1';
+  original.appearance.fx.foil = false;
+  const issues = warnings => warnings.filter(w => w.code === 'FINISH_LUMINANCE_ATTENUATION');
+  assert.deepEqual(issues(inspectProject(original).materials.report.warnings), [], '元数据不能证明衰减');
+  const inspect = (project,layerIds) => inspectMaterialProject({read:async()=>({project,revision:'fixture'})},{id:project.meta.id,layerIds});
+  const selected = await inspect(original,['1']);
+  assert.deepEqual(selected.images.map(i=>i.id), ['1']);
+  assert.equal(selected.images[0].coverage.attenuatedColorPixels, 56*56);
+  const [warning] = issues(selected.materials.report.warnings);
+  assert.deepEqual(issues(selected.materials.layers[0].warnings), [warning]);
+  assert.deepEqual(issues(selected.images[0].warnings), [warning]);
+  assert.deepEqual(issues(selected.materials.report.warnings), [warning]);
+  assert.equal(warning.sourceLayerId, 1);
+  assert.equal(warning.layerId, '1');
+  assert.equal(warning.modeOrigin, 'default');
+  assert.equal(warning.basis, 'source-crop');
+  assert.equal(warning.maxCoverage, 74);
+  assert.equal(warning.hasTransparentBackground, true);
+  assert.match(warning.message, /#"1".*原稿 #1/);
+  const fixed = editDesign(original,{updates:[{id:1,patch:{maskMode:'alpha'}}]});
+  for (const project of [original, fixed]) {
+    const {materials,preflight} = await inspect(project);
+    const state = await projectStateOf(project);
+    const json = JSON.parse(await exportDeliveryReport(state,null,{output:blob=>blob.text()}));
+    const measured = issues(materials.report.warnings);
+    assert.deepEqual(measured.map(w=>w.layerId), project===original ? [1,'1'] : []);
+    assert.deepEqual(issues(materials.layers.flatMap(l=>l.warnings)), measured);
+    assert.deepEqual(issues(json.materials.warnings), measured);
+    assert.deepEqual(issues(preflight.warnings), measured);
+    assert.equal(json.exportAllowed, true);
+    assert.equal(materials.report.exportAllowed, true);
+  }
 });
 
 test('实际渲染结果 API：绑定、脏稿、磁盘修订与非绑定工作台均受检查', async () => {

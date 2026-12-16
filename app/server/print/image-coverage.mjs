@@ -1,9 +1,5 @@
-// The same 8-bit coverage drives the saved-image check and the printed spot plate.
-export function maskAlpha(data,i,mode) {
-  if(mode==='alpha')return data[i+3];
-  const lum=(.299*data[i]+.587*data[i+1]+.114*data[i+2])/255;
-  return Math.round(data[i+3]*(mode==='inverse-luminance-alpha'?1-lum:lum));
-}
+import {maskAlpha} from '../../src/design/artwork.js';
+export {maskAlpha};
 
 // Inverse-transform the circle centre once. Subtract a pixel diagonal so
 // resampling and partial pixels at a crop boundary cannot improve the margin.

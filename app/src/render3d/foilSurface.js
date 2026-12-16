@@ -1,18 +1,20 @@
 import { foilSurface, foilNormal } from '../../vendor/card-observation/1.0.0/foil-surface.mjs';
 import { drawLayer } from '../design/layers.js';
 import { clipPtsOf } from '../design/containers.js';
+import { isOrdinaryInk } from '../design/artworkStatus.js';
 
 // Optical foil detail only; keep manufacturing masks and millimetre heights intact.
-export function applyFoilSurface({ normalPaper, normalFull, roughC, W, H, S, ox, oy, layers, panels, ordered, enabled }) {
+export function applyFoilSurface({ normalPaper, normalFull, roughC, W, H, S, ox, oy, layers, panels, ordered, enabled, underlay }) {
   if (!enabled.foil || !layers.some(l => l.finish === 'foil' || l.finish === 'silver')) return;
   const coverage = document.createElement('canvas'); coverage.width = W; coverage.height = H;
   const cg = coverage.getContext('2d'); cg.translate(-ox * S, -oy * S);
   for (const layer of layers) {
     const foil = layer.finish === 'foil' || layer.finish === 'silver';
+    const ink = underlay && isOrdinaryInk(layer);
     const covers = ordered && ['holo', 'flock', 'sanding', 'gloss', 'luminous', 'thermal'].includes(layer.finish) && enabled[layer.finish];
-    if (!foil && !covers) continue;
+    if (!foil && !covers && !ink) continue;
     cg.globalCompositeOperation = foil ? 'source-over' : 'destination-out';
-    drawLayer(cg, layer, S, '#fff', clipPtsOf(panels, layer));
+    drawLayer(cg, layer, S, ink ? undefined : '#fff', clipPtsOf(panels, layer));
   }
   const alpha = cg.getImageData(0, 0, W, H).data;
   const normals = [...new Set([normalPaper, normalFull])].map(c => ({ g: c.getContext('2d'), d: c.getContext('2d').getImageData(0, 0, W, H) }));
@@ -25,8 +27,8 @@ export function applyFoilSurface({ normalPaper, normalFull, roughC, W, H, S, ox,
       const n = foilNormal(d.data[i] / 127.5 - 1, d.data[i + 1] / 127.5 - 1, d.data[i + 2] / 127.5 - 1, surface, a);
       for (let k = 0; k < 3; k++) d.data[i + k] = (n[k] * .5 + .5) * 255;
     }
-    const value = rough.data[i] * (1 + .12 * surface.variation * a);
-    rough.data[i] = rough.data[i + 1] = rough.data[i + 2] = value;
+    const factor = 1 + .12 * surface.variation * a;
+    for (let k = 0; k < 3; k++) rough.data[i+k] *= factor;
   }
   for (const { g, d } of normals) g.putImageData(d, 0, 0);
   rg.putImageData(rough, 0, 0);

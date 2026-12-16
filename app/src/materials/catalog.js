@@ -1,4 +1,5 @@
 import { paperPreset, filmPreset, PAPER_PRESETS, FILM_PRESETS } from './substrates.js';
+import { artworkCropPixels, transparentArtworkMode } from '../design/artwork.js';
 export { PAPER_PRESETS, FILM_PRESETS };
 // 稳定 ID 对应现有独立工艺通道。局部操作必须显式指定图层。
 export const FINISHES = [
@@ -36,6 +37,16 @@ export function finishEffects(state, finish) {
     ...(state.fx?.[channel] === false ? { fx: { ...state.fx, [channel]: true } } : {})
   };
 }
+// 只在创建时检查已解码原稿。改动已有 artwork 的源会同时改变旧版分色。
+export function firstFinishArtwork(state, layer, finish, heightSource = state.embHeightSource3d) {
+  if (layer.kind !== 'image' || !layer.img || layer.maskMode !== undefined || layer.finishLink ||
+      (layer.finish ?? 'none') !== 'none' || finish === 'none' ||
+      (finish === 'emboss' && heightSource === 'luminance')) return layer;
+  if (state.layers.some(l => l.finishLink?.sourceLayerId === layer.id && l.finishLink.mode === 'artwork')) return layer;
+  const maskMode = transparentArtworkMode(artworkCropPixels(layer));
+  return maskMode ? { ...layer, maskMode } : layer;
+}
+
 export function finishPatch(state, layerId, finishId) {
   const craft = FINISHES.find(x => x.id === finishId), layer = state.layers.find(x => x.id === layerId);
   if (!craft || !layer) throw new Error('请先选择图层与工艺。');
@@ -45,6 +56,6 @@ export function finishPatch(state, layerId, finishId) {
   const same = (layer.finish ?? 'none') === finish;
   const direction = craft.embDir && (!same || craft.embDir !== (layer.embDir || state.embDir || 'up'));
   const layers = same && !direction ? state.layers : state.layers.map(x => x === layer
-    ? { ...x, finishMaterial: same ? x.finishMaterial : undefined, finish, ...(direction ? { embDir: craft.embDir } : {}) } : x);
+    ? { ...firstFinishArtwork(state, x, finish), finishMaterial: same ? x.finishMaterial : undefined, finish, ...(direction ? { embDir: craft.embDir } : {}) } : x);
   return { ...finishEffects(state, finish), layers };
 }

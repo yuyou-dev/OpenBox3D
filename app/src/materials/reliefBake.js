@@ -4,6 +4,9 @@ import { textureHeightField } from './materialLab/texturePatterns.js';
 import { bboxOf, drawLayer, dpiDetailsOf } from '../design/layers.js';
 import { clipPtsOf } from '../design/containers.js';
 import { embDirOf } from '../design/emboss.js';
+import { imageCoverageOf } from '../design/artwork.js';
+import { hasCoverage } from '../design/artworkStatus.js';
+import { coverageLabel, finishCoverageWarning, GRAY_HEIGHT_WARNING, grayHeightOf } from './inspectionContract.js';
 import { reliefFromCoverage, normalsFromMillimeters } from './relief.js';
 
 // 依据实际光栅覆盖裁小计算域；一圈零边保留完整图集 EDT 的边界语义。
@@ -22,10 +25,10 @@ function coverageRegion(rgba, width, height) {
 
 // Shapes/images/layout have exact boxes. Text keeps the full canvas because its
 // estimated UI bbox is not a safe glyph bound (custom fonts can overhang it).
-function layerWindow(layer,W,H,S,ox,oy) {
+function layerWindow(layer,W,H,S,ox,oy,sy=S) {
   if(layer.kind==='text')return {left:0,top:0,width:W,height:H};
   const [x,y,w,h]=bboxOf(layer),cx=x+w/2,cy=y+h/2,a=(layer.rot||0)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
-  const pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([px,py])=>[(cx+(px-cx)*c-(py-cy)*sn-ox)*S,(cy+(px-cx)*sn+(py-cy)*c-oy)*S]);
+  const pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(([px,py])=>[(cx+(px-cx)*c-(py-cy)*sn-ox)*S,(cy+(px-cx)*sn+(py-cy)*c-oy)*sy]);
   const left=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[0])))-2),top=Math.max(0,Math.floor(Math.min(...pts.map(p=>p[1])))-2);
   const right=Math.min(W,Math.ceil(Math.max(...pts.map(p=>p[0])))+2),bottom=Math.min(H,Math.ceil(Math.max(...pts.map(p=>p[1])))+2);
   return {left,top,width:Math.max(0,right-left),height:Math.max(0,bottom-top)};
@@ -58,6 +61,54 @@ function contourOf(layer,coverage,w,h,S) {
 }
 
 const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+// 遮罩为零也可能是整黑图稿。用同一变换和面板裁切核对原图 alpha，不能把未命中归因给亮度。
+export function alphaInAtlas(layer, panels, W, H, S, ox, oy, sy = S) {
+  const { left, top, width, height } = layerWindow(layer, W, H, S, ox, oy, sy);
+  if (!width || !height) return false;
+  const ctx = canvasOf(width, height).getContext('2d');
+  ctx.translate(-ox * S - left, -oy * sy - top);
+  ctx.scale(1, sy / S);
+  drawLayer(ctx, { ...layer, finish: 'none', opacity: 1 }, S, undefined, clipPtsOf(panels, layer));
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i]) return true;
+  return false;
+}
+
+function reliefWarning(layer, p, atlas, alphaHit, lowPeak) {
+  const { maxCoverage, fullPixels, nonzeroPixels } = atlas;
+  const issue = (code, message) => ({ code, severity: 'warning', layerId: layer.id, basis: 'atlas', ...atlas,
+    message: `工艺层 #${JSON.stringify(layer.id)} ${message}` });
+  if (!hasCoverage(layer)) return issue('FINISH_NO_SAMPLES', '未参与本次烘焙');
+  const image = layer.kind === 'image';
+  const needSource = image && (!fullPixels || (layer.maskMode ?? 'luminance-alpha') === 'luminance-alpha');
+  const source = needSource && imageCoverageOf(layer);
+  if (image && (!layer.img || (needSource && !source))) return issue('FINISH_NO_SAMPLES', '源图像素未核验');
+  if (source && !source.maxAlpha) return issue('FINISH_NO_SAMPLES', '源裁片全透明');
+  if (!nonzeroPixels && (!image || !alphaHit())) return issue('FINISH_NO_SAMPLES', '本图集区域无样本');
+  if (grayHeightOf(layer, p)) {
+    if (layer.maskMode !== 'alpha') return issue('RELIEF_GRAY_HEIGHT', GRAY_HEIGHT_WARNING);
+    return;
+  }
+  const attenuation = finishCoverageWarning(layer, p, { coverage: source });
+  if (attenuation) {
+    if (maxCoverage !== source.maxCoverage) {
+      attenuation.message += `本次图集采样最大覆盖 ${coverageLabel(maxCoverage)}。`;
+      if (source.fullPixels && !fullPixels) attenuation.message += '源裁片有满值，请核对裁切与采样。';
+    }
+    return attenuation;
+  }
+  if (!fullPixels) {
+    const hint = layer.opacity < 1 ? '图层透明度限制了覆盖'
+      : source?.fullPixels ? '源裁片有满值，请核对裁切与采样'
+      : layer.maskMode === 'inverse-luminance-alpha' ? '请核对反亮度遮罩的黑白极性'
+      : source && source.maxAlpha < 255 ? '源裁片没有全不透明像素'
+      : source ? '请核对灰度遮罩' : '请核对裁切与采样';
+    return issue('FINISH_COVERAGE_LOW', `本次图集工艺覆盖未达 100%，最大 ${coverageLabel(maxCoverage)}。${hint}`);
+  }
+  if (lowPeak) return issue('RELIEF_LOW_PEAK', '未达到目标高度，请核对线宽、过渡宽度和采样率');
+}
+
 export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCanvas, paperStrength, baseRelief }) {
   const heights = new Float32Array(W * H), polish = new Float32Array(W * H), diagnostics = [];
   const mask = canvasOf(1, 1), ctx = mask.getContext('2d');
@@ -71,7 +122,15 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
     const local=window.width&&window.height?coverageRegion(rgba,mask.width,mask.height):null;
     const region=local?{...local,left:local.left+window.left,top:local.top+window.top}:null;
     const rw=region?.width||0,rh=region?.height||0,coverage=new Float32Array(rw*rh);
-    for(let y=0;y<rh;y++)for(let x=0;x<rw;x++)coverage[y*rw+x]=rgba[((y+local.top)*mask.width+x+local.left)*4+3]/255;
+    let maxCoverage = 0, fullPixels = 0, nonzeroPixels = 0;
+    for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
+      const byte = rgba[((y+local.top)*mask.width+x+local.left)*4+3];
+      coverage[y*rw+x] = byte/255;
+      maxCoverage = Math.max(maxCoverage, byte);
+      if (byte === 255) fullPixels++;
+      if (byte) nonzeroPixels++;
+    }
+    const atlas = { maxCoverage, fullPixels, nonzeroPixels };
     const patterned = ['texture', 'sanding', 'flock'].includes(layer.finish);
     const depth = layer.finish === 'texture' ? p.texDepth3d : layer.finish === 'sanding' ? .06 * p.sandGrain3d : layer.finish === 'flock' ? .025 : p.embDepth ?? .3;
     const physical = patterned || p.embModel3d === 'heightfield';
@@ -97,11 +156,14 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
       heights[target] = field[i] + heights[target] * (1 - coverage[i]); polish[target] = patterned ? 0 : (p.embPolish3d ?? .25) * coverage[i];
       peak = Math.max(peak, Math.abs(field[i]));
     }
+    const warning = reliefWarning(layer, p, atlas, () => alphaInAtlas(layer, panels, W, H, S, ox, oy),
+      !patterned && physical && depth > 0 && peak < depth * .95);
     diagnostics.push({ layerId: layer.id, model: physical ? 'heightfield' : 'legacy-displacement-in-mixed-atlas', targetHeightMm: depth,
       peakHeightMm: peak, edgeWidthMm: p.embEdgeWidth3d, pixelsPerMm: S, processedPixels: rw * rh, atlasPixels: W * H,
+      ...atlas, issues: warning ? [warning] : [],
       warnings: [...(!physical ? ['混合图集保留旧位移幅度，旧法线倍率不参与新高度场；需复核外观'] : []),
         ...(!patterned && physical && p.embEdgeWidth3d * S < 2 ? ['边缘过渡不足 2 像素，建议放大试样检查'] : []),
-        ...(!patterned && physical && peak < depth * .95 ? ['窄线/小元素未达到平顶目标高度'] : [])] });
+        ...(warning ? [warning.message] : [])] });
   }
   const paperPixels = paperCanvas.getContext('2d').getImageData(0, 0, W, H).data;
   const combined = new Float32Array(heights.length), paper = new Float32Array(heights.length);

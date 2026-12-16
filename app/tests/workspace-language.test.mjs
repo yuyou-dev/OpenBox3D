@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {t, faceLabel, finishLabel, stockLabel, templateLabel, setLanguage, subscribeLanguage} from '../src/ui/language.js';
+import {t, faceLabel, finishLabel, stockLabel, studioLabel, templateLabel, setLanguage, subscribeLanguage} from '../src/ui/language.js';
 import {contextPrompt} from '../src/design/artwork.js';
 import {batchSummary} from '../src/export/batch.js';
 
@@ -9,6 +9,7 @@ test('language changes labels without touching project identifiers or panel dime
   const original = contextPrompt('直插盒','白卡 400g',panel);
   assert.match(original,/98\.5×120mm/);
   assert.equal(faceLabel(face),face);
+  assert.equal(studioLabel('金属卡影棚'),'金属卡影棚');
   try {
     setLanguage('en');
     assert.equal(t('保存','Save'),'Save');
@@ -16,7 +17,8 @@ test('language changes labels without touching project identifiers or panel dime
     assert.equal(finishLabel('击凸'),'Emboss');
     assert.equal(templateLabel('直插盒'),'Straight tuck');
     assert.equal(stockLabel('白卡 400g'),'White card 400 gsm');
-    for (const fn of [templateLabel,faceLabel,finishLabel,stockLabel]) {
+    assert.equal(studioLabel('金属卡影棚'),'Metallic Card Studio');
+    for (const fn of [templateLabel,faceLabel,finishLabel,stockLabel,studioLabel]) {
       for (const unknown of ['春涧 01','constructor','toString',null]) assert.equal(fn(unknown),unknown);
     }
     const prompt = contextPrompt(templateLabel('直插盒'),stockLabel('白卡 400g'),panel,'en');

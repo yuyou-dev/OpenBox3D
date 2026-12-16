@@ -143,5 +143,6 @@ export async function importImageBytes(agent, bytes, input = {}) {
   if (input.mode === 'white-on-black-mask') bytes = await importMask(bytes,input.color);
   const evidence = input.mode==='white-on-black-mask' ? {...await inspectImageAsset(bytes,{requireAlpha:true}),sourceSha256:sourceEvidence.sha256} : sourceEvidence;
   const result = await agent.request('/api/project/assets', { method: 'POST', headers: { 'Content-Type': evidence.mime }, body: bytes });
-  return { ...result, evidence, layerImage: { imgSrc: result.asset.url, imgW: evidence.width, imgH: evidence.height, pxw: evidence.width, ...(input.mode === 'white-on-black-mask' ? { maskMode: 'alpha' } : {}) } };
+  const alpha = input.requireAlpha === true || input.mode === 'white-on-black-mask';
+  return { ...result, evidence, layerImage: { imgSrc: result.asset.url, imgW: evidence.width, imgH: evidence.height, pxw: evidence.width, ...(alpha ? { maskMode: 'alpha' } : {}) } };
 }

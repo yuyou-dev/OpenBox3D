@@ -5,6 +5,7 @@ import { embDirOf } from '../design/emboss.js';
 import { FINISHES } from '../materials/catalog.js';
 import { materialEditPatch } from '../materials/library.js';
 import { store } from '../state/store.js';
+import { selectSt } from './widgets.jsx';
 import {t, finishLabel} from './language.js';
 
 export function finishId(layer, s) {
@@ -20,6 +21,14 @@ export function FinishGroup({ s, layer, choice }) {
   const category = craft?.finish || id;
   const existing = [source, ...linked].some(l => l.finish === category);
   const select = l => store.set({ sel: l.id, uiCrop: false });
+  const followsArtwork = layer.finishLink?.mode === 'artwork';
+  const grayHeight = layer.finish === 'emboss' && (layer.finishMaterial?.parameters?.embHeightSource3d ?? s.embHeightSource3d) === 'luminance';
+  const hasCoverage = (layer.finish ?? 'none') !== 'none' || layer.maskMode || linked.some(l => l.finishLink.mode === 'artwork');
+  function changeCoverage(maskMode) {
+    const next = { ...layer, maskMode };
+    if (!maskMode) delete next.maskMode;
+    store.set({ layers: s.layers.map(l => l === layer ? next : l) }, { historyFx: true });
+  }
   function add() {
     try {
       const patch = materialEditPatch(s, { category, mode: 'overlay', direction: craft.embDir,
@@ -44,6 +53,19 @@ export function FinishGroup({ s, layer, choice }) {
       <button key={layerDomId(l.id)} className="button" aria-pressed={l === layer} onClick={()=>select(l)}>
         {l===source?t('原稿 · ','Source · '):''}{finishLabel(FINISHES.find(f=>f.id===finishId(l,s))?.name || l.finish)}{l.visible===false?t('（已隐藏）',' (hidden)'):''}
       </button>)}</div>
+    {layer.kind === 'image' && hasCoverage && <>
+      <label>{t('工艺覆盖','Finish coverage')}
+        <select aria-label={t('工艺覆盖','Finish coverage')} style={selectSt} value={layer.maskMode ?? ''}
+          disabled={layer.locked || followsArtwork || grayHeight} onChange={e => changeCoverage(e.target.value)}>
+          <option value="">{t('跟随旧默认','Legacy default')}</option>
+          <option value="alpha">{t('透明度','Alpha')}</option>
+          <option value="luminance-alpha">{t('亮度 × 透明度','Luminance × alpha')}</option>
+          <option value="inverse-luminance-alpha">{t('反亮度 × 透明度','Inverse luminance × alpha')}</option>
+        </select>
+      </label>
+      {grayHeight ? <p>{t('灰度高度的覆盖由压纹材质控制。','The relief material controls coverage for grayscale height.')}</p>
+        : followsArtwork && <p>{t('选择“编辑原稿”修改工艺覆盖。','Choose “Edit source” to change finish coverage.')}</p>}
+    </>}
     {layer.finishLink ? <>
       <p>{layer.finishLink.mode==='placement'
         ? t('独立遮罩跟随原稿的位置与尺寸。','This mask follows the position and size of the source artwork. ')

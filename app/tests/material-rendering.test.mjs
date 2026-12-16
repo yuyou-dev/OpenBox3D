@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { bakeAtlas } from '../src/render3d/bake.js';
+import { inspectAtlas } from '../src/materials/inspectionMacro.js';
 import { DEFAULT_MATERIAL } from '../src/materials/parameters.js';
 import { dpiDetailsOf, drawLayer } from '../src/design/layers.js';
 import { compileAssets } from '../src/creative/workflow.js';
@@ -91,6 +92,70 @@ test('新压纹数据进入真实图集，零区不位移，关闭旧增强不�
     assert.ok(Math.abs(b.relief.diagnostics[0].peakHeightMm - .3) < 1e-7);
     assert.deepEqual(b.relief.heights, boosted.relief.heights);
   } finally { globalThis.document = old; }
+});
+test('先测图集覆盖再诊断低峰，区分彩色、局部白点、软边、零覆盖、灰度高度与窄线', async t => {
+  const old = globalThis.document; globalThis.document = { createElement: () => createCanvas(1, 1) };
+  t.after(() => { globalThis.document = old; });
+  const input = { panels: [], sbb: [0,0,8,8], pixelsPerMm: 8, paperId:'coated-white', filmId:'none', grainStrength:0,
+    materialParameters: { ...DEFAULT_MATERIAL, embModel3d:'heightfield', embDepth:.48, embEdgeWidth3d:.6 } };
+  const image = async (color, spot = false) => {
+    const c = createCanvas(32,32), ctx = c.getContext('2d');
+    ctx.fillStyle = color; ctx.fillRect(4,4,24,24);
+    if (spot) { ctx.fillStyle = '#fff'; ctx.fillRect(10,10,1,1); }
+    return loadImage(c.toBuffer('image/png'));
+  };
+  const layer = { id:19, kind:'image', finish:'emboss', x:2,y:2,w:4,h:4, img:await image('#d4005a'),
+    finishLink:{mode:'artwork',sourceLayerId:6} };
+  const measure = patch => {
+    const args = { ...input, layers:[{...layer,...patch}] };
+    const atlas = bakeAtlas(args), result = inspectAtlas(atlas,args);
+    assert.deepEqual(result.warnings, [], '高度层只在自身诊断中记录一次');
+    return result.relief[0];
+  };
+  const code = 'FINISH_LUMINANCE_ATTENUATION', dim = measure({});
+  assert.deepEqual([dim.maxCoverage, dim.fullPixels, dim.nonzeroPixels], [74,0,576]);
+  assert.ok(dim.peakHeightMm < .01);
+  assert.deepEqual(dim.issues.map(w => w.code), [code]);
+  assert.equal(dim.issues[0].sourceLayerId, 6);
+  assert.match(dim.warnings.join(), /未达 100%.*74\/255.*原稿 #6.*透明度.*updates\[\].patch.maskMode/);
+  assert.doesNotMatch(dim.warnings.join(), /窄线|线宽/);
+  const fixed = measure({maskMode:'alpha'});
+  assert.equal(fixed.fullPixels, 576);
+  assert.equal(fixed.maxCoverage, 255);
+  assert.ok(Math.abs(fixed.peakHeightMm-.48)<1e-6);
+  assert.deepEqual(fixed.issues, []);
+  const white = measure({img:await image('#d4005a',true)});
+  assert.equal(white.fullPixels, 1);
+  assert.equal(white.issues[0].code, code);
+  assert.equal(white.issues[0].affectedPixels, 575);
+  assert.match(white.warnings.join(), /部分彩色区域衰减.*99.83%/);
+  assert.doesNotMatch(white.warnings.join(), /未达 100%|线宽/);
+  const black = measure({img:await image('#000')});
+  assert.deepEqual([black.maxCoverage,black.nonzeroPixels,black.issues[0].code], [0,0,code]);
+  assert.match(black.warnings.join(), /深色.*0\/255/);
+  for (const [patch, expected] of [
+    [{img:await image('rgba(255,0,0,.5)')}, /没有全不透明/],
+    [{img:await image('#808080')}, /灰度遮罩/],
+    [{opacity:.5}, /透明度限制/],
+    [{maskMode:'inverse-luminance-alpha'}, /反亮度/],
+    [{img:await image('transparent')}, /裁片全透明/],
+    [{x:100}, /本图集区域无样本/],
+  ]) {
+    const d = measure(patch);
+    assert.equal(d.fullPixels,0);
+    assert.match(d.warnings.join(), expected);
+    assert.doesNotMatch(d.warnings.join(), /窄线|线宽/);
+    assert.ok(!d.issues.some(w => w.code === code));
+  }
+  const gray = {finishMaterial:{parameters:{embHeightSource3d:'luminance'}}};
+  assert.match(measure(gray).warnings.join(), /二次衰减/);
+  const grayAlpha = measure({...gray,maskMode:'alpha'});
+  assert.ok(grayAlpha.peakHeightMm < .2 && grayAlpha.fullPixels > 0);
+  assert.deepEqual(grayAlpha.warnings, []);
+  const narrow = measure({kind:'shape',w:.125});
+  assert.ok(narrow.fullPixels && narrow.peakHeightMm < .48*.95);
+  assert.match(narrow.warnings.join(), /线宽、过渡宽度和采样率/);
+  assert.deepEqual(narrow.issues.map(w=>w.code), ['RELIEF_LOW_PEAK']);
 });
 test('有效 DPI 包含裁片和纵向；纯文字形状 compose 不强制图片', () => {
   const d = dpiDetailsOf({ kind: 'image', imgW: 1000, imgH: 500, pxw: 99999, w: 100, h: 100, crop: [0,0,.5,.25] });

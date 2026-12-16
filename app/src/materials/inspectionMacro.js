@@ -4,6 +4,27 @@ import {shotRelief} from '../render3d/shotRelief.js';
 import {bakeAtlas} from '../render3d/bake.js';
 import {makeAtlasTextures,disposeTextures} from '../render3d/materials.js';
 import {partBakeInput,remapPartUV} from '../render3d/partTextures.js';
+import {finishCoverageWarning, inkUnderlayWarning} from './inspectionContract.js';
+import {alphaInAtlas} from './reliefBake.js';
+
+// 高度层已有逐层证据。其余工艺只报告本区域能看到的源裁片，不用合并通道推断单层峰值。
+export function inspectAtlas(atlas, input) {
+  const relief = atlas.relief?.diagnostics || [], warnings = [];
+  const underlay = inkUnderlayWarning(input.paperId, input.materialSources, input.layers);
+  if (underlay) warnings.push(underlay);
+  const measured = new Set(relief.map(d => d.layerId));
+  for (const layer of input.layers) {
+    if (measured.has(layer.id)) continue;
+    const channel = { silver: 'foil', uv: 'suv', emboss: 'emb' }[layer.finish] || layer.finish;
+    if (input.materialFx?.[channel] === false) continue;
+    const warning = finishCoverageWarning(layer, input.materialParameters);
+    if (!warning) continue;
+    const [ox, oy] = atlas.atlasSbb;
+    const [sx, sy] = atlas.directionalSampling?.designPixelsPerMm || [atlas.S, atlas.S];
+    if (alphaInAtlas(layer, input.panels, atlas.W, atlas.H, sx, ox, oy, sy)) warnings.push(warning);
+  }
+  return { relief, warnings };
+}
 
 // The far edge of an oblique shot sees more paper. Intersect the four camera
 // rays with the printed plane, then use the actual fold's sheet transform.
@@ -30,9 +51,11 @@ export async function withDetailAtlas(engine,detail,camera,size,capture) {
   const {mesh,panelId}=detail;
   const part=engine.partTextures?.byMesh.get(mesh);
   const base=part?.baked||engine.baked,input=engine._lastBakeInput;
-  const shoot=(atlas,source,peakVertexMoveMm)=>capture({panelId,source,peakVertexMoveMm,pixelsPerMm:atlas.S,width:atlas.W,height:atlas.H,fiberSampling:atlas.fiberSampling});
-  const fallback=()=>shoot(base,part?.baked?'part':'sheet');
   const panel=input.panels.find(p=>p.panelId===panelId);
+  const shoot=(atlas,source,peakVertexMoveMm)=>capture({panelId,source,peakVertexMoveMm,pixelsPerMm:atlas.S,width:atlas.W,height:atlas.H,
+    fiberSampling:atlas.fiberSampling,directionalSampling:atlas.directionalSampling,
+    ...inspectAtlas(atlas,source==='sheet'||!panel?input:partBakeInput(input,panel,atlas.W))});
+  const fallback=()=>shoot(base,part?.baked?'part':'sheet');
   if(!panel||!mesh._previewMap||!base.fiberSampling||base.directionalSampling)return fallback();
   const sbb=macroBounds(detail,camera),edge=2048;
   const span=Math.max(sbb[2]-sbb[0],sbb[3]-sbb[1])+2*Math.max(2,input.bleed);

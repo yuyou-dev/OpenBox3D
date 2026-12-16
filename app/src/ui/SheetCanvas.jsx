@@ -22,6 +22,20 @@ function resizedCenter(x, y, w, h, b, rot) {
   return [b[0] + b[2] / 2 + d[0], b[1] + b[3] / 2 + d[1]];
 }
 
+function FinishMask({ id, layer, children }) {
+  const mode = layer.maskMode || (layer.kind === 'layout' ? 'alpha' : 'luminance-alpha');
+  const inverse = mode === 'inverse-luminance-alpha', filterId = id + '-inverse';
+  return <defs>
+    {inverse && <filter id={filterId} colorInterpolationFilters="sRGB">
+      <feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0" />
+    </filter>}
+    <mask id={id} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={layer.x} y={layer.y} width={layer.w} height={layer.h}
+      style={{ maskType: mode === 'alpha' ? 'alpha' : 'luminance', colorInterpolation: 'sRGB' }}>
+      {inverse ? <g filter={`url(#${filterId})`}>{children}</g> : children}
+    </mask>
+  </defs>;
+}
+
 export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, editorStore = defaultStore, manufacturingZones=[], focusRequest }) {
   useLanguage();
   const store = editorStore;
@@ -266,9 +280,9 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
     const els = [];
     if (l.kind === 'layout') {
       const content=<g transform={`translate(${l.x} ${l.y})`} dangerouslySetInnerHTML={{__html:renderSnapshot(l.layout,layoutNamespace(l.id),l.w,l.h)}} />;
-      const maskId=`layout-mask-${layoutNamespace(l.id)}`,filterId=`layout-inverse-${layoutNamespace(l.id)}`;
+      const maskId=`layout-mask-${layoutNamespace(l.id)}`;
       els.push(<g key={layerDomId(l.id)} transform={rotTf} opacity={op} onPointerDown={e=>onLayerDown(e,l,b)} style={{cursor:'move'}}>
-        {l.finish && l.finish!=='none' ? <><defs><filter id={filterId} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0" /></filter><mask id={maskId} maskUnits="userSpaceOnUse" x={l.x} y={l.y} width={l.w} height={l.h} style={{maskType:(l.maskMode||'alpha')==='alpha'?'alpha':'luminance',colorInterpolation:'sRGB'}}><g filter={l.maskMode==='inverse-luminance-alpha'?`url(#${filterId})`:undefined}>{content}</g></mask></defs><rect x={l.x} y={l.y} width={l.w} height={l.h} fill={fill} mask={`url(#${maskId})`}/></> : content}
+        {l.finish && l.finish!=='none' ? <><FinishMask id={maskId} layer={l}>{content}</FinishMask><rect x={l.x} y={l.y} width={l.w} height={l.h} fill={fill} mask={`url(#${maskId})`}/></> : content}
         <rect x={l.x} y={l.y} width={l.w} height={l.h} fill="transparent"/>
       </g>);
     } else if (l.kind === 'image') {
@@ -284,7 +298,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
             {l.imgSrc
               ? (craft ? <>
                 {/* 按图层区分 alpha 与亮度遮罩，只改变屏幕显示，不改工艺数据。 */}
-                <mask id={maskId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x={l.x} y={l.y} width={l.w} height={l.h} style={{ maskType: l.maskMode === 'alpha' ? 'alpha' : 'luminance', colorInterpolation: 'sRGB' }}>{imageEl}</mask>
+                <FinishMask id={maskId} layer={l}>{imageEl}</FinishMask>
                 <rect x={l.x} y={l.y} width={l.w} height={l.h} fill={imageFill} mask={'url(#' + maskId + ')'} />
               </> : imageEl)
               : (<>

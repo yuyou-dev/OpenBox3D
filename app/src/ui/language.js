@@ -26,6 +26,7 @@ const stocks = {
   '薄铜版纸 200g':'Coated paper 200 gsm', '白卡 350g':'White card 350 gsm', '白卡 400g':'White card 400 gsm',
   '铜版纸 300g':'Coated paper 300 gsm', '牛皮纸 350g':'Kraft 350 gsm',
 };
+const studios = { 金属卡影棚:'Metallic Card Studio' };
 const faces = {
   盒身:'Body',盒底:'Base',抽屉:'Drawer',整张展开图:'Entire sheet',未绑定:'Unassigned',
   正面:'Front',背面:'Back',右侧:'Right',左侧:'Left',顶面:'Top',底面:'Bottom',整版:'Sheet',
@@ -40,6 +41,7 @@ const finishes = {
 const lookup = (labels, key) => language === 'en' && Object.hasOwn(labels, key) ? labels[key] : key;
 export const templateLabel = key => lookup(templates, key);
 export const stockLabel = key => lookup(stocks, key);
+export const studioLabel = key => lookup(studios, key);
 export const finishLabel = key => lookup(finishes, key);
 export function faceLabel(key) {
   if (language === 'en' && key?.length === 4) {

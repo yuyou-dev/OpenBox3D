@@ -101,10 +101,16 @@ varying vec3 box3dApertureRay;
     #include <opaque_fragment>`);
 }
 
-export function installAtlasSamplerSharing(material, { physicalTangents = false, stableAreaFrame = false, contactShadow = null, windowLight = null } = {}) {
+export function installAtlasSamplerSharing(material, { relativeInk = false, physicalTangents = false, stableAreaFrame = false, contactShadow = null, windowLight = null } = {}) {
   windowLight=bindWindowLight(material,windowLight);
   material.onBeforeCompile = shader => {
     shareAtlasSamplers(shader, atlasSamplerAliases(material));
+    if (relativeInk) {
+      // 旧全局图保留原纸面乘数和字节。B 是纸/箔相对值，G-B 是墨面绝对值。
+      const source = ShaderChunk.roughnessmap_fragment.replace('roughnessFactor *= texelRoughness.g;',
+        'roughnessFactor = roughness * texelRoughness.b + (texelRoughness.g - texelRoughness.b);');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', source);
+    }
     if (contactShadow) installContactShadow(shader, contactShadow);
     if (windowLight) installWindowLight(shader,windowLight);
     if (stableAreaFrame) {
@@ -131,7 +137,7 @@ export function installAtlasSamplerSharing(material, { physicalTangents = false,
       shader.fragmentShader = shader.fragmentShader.replace('#include <normalmap_pars_fragment>', source);
     }
   };
-  material.customProgramCacheKey = () => 'box3d-atlas-samplers-v1:' + atlasSamplerAliases(material).map(([from, to]) => `${from}=${to}`).join(',') + (physicalTangents ? ':physical-tbn-v1' : '') + (stableAreaFrame ? ':stable-ltc-v1' : '') + (contactShadow ? ':contact-shadow-v1' : '') + (windowLight ? ':window-light-v2' : '');
+  material.customProgramCacheKey = () => 'box3d-atlas-samplers-v1:' + atlasSamplerAliases(material).map(([from, to]) => `${from}=${to}`).join(',') + (relativeInk ? ':ink-roughness' : '') + (physicalTangents ? ':physical-tbn-v1' : '') + (stableAreaFrame ? ':stable-ltc-v1' : '') + (contactShadow ? ':contact-shadow-v1' : '') + (windowLight ? ':window-light-v2' : '');
 }
 export function materialSamplerBudget(material, { maxTextures = 16, shadowSamples = 5, environment = true, areaLights = 0, contactShadow = false } = {}) {
   const fields = ['map', 'roughnessMap', 'metalnessMap', 'normalMap', 'emissiveMap',

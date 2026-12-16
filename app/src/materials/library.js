@@ -2,11 +2,13 @@ import { assertRenderProfile } from './renderProfile.js';
 import { resolvePaper, resolveFilm, paperPreset, filmPreset } from './substrates.js';
 import { materialMetadata, materialSupportReport } from './release.js';
 import { assertLayerFields } from '../design/layerParameters.js';
+import { isOrdinaryInk } from '../design/artworkStatus.js';
 import { allocateLayerIds } from '../design/identity.js';
 import { synchronizeFinishLinks } from './links.js';
+import { finishCoverageWarning, grayHeightOf, GRAY_HEIGHT_WARNING, inkUnderlayWarning } from './inspectionContract.js';
 import { MATERIAL_CATEGORIES, MATERIAL_FIELDS, DEFAULT_MATERIAL, pickParameters, assertMaterialParameters } from './parameters.js';
 import { MATERIAL_PRESETS, normalizeMaterial } from './presets.js';
-import { PAPER_PRESETS, FILM_PRESETS, FINISHES, paperPatch, filmPatch, finishEffects } from './catalog.js';
+import { PAPER_PRESETS, FILM_PRESETS, FINISHES, paperPatch, filmPatch, finishEffects, firstFinishArtwork } from './catalog.js';
 
 export const LIBRARY_SCHEMA = 'box3d-material-definition';
 export function validateDefinition(value) {
@@ -146,7 +148,8 @@ export function materialEditPatch(state, { target, category, definition, paramet
   if (mode === 'overlay') {
     layers = [...layers]; ids = [];
     for (const sourceId of target.layerIds) {
-      const source = state.layers.find(l => l.id === sourceId);
+      const index = layers.findIndex(l => l.id === sourceId);
+      const source = layers[index];
       if (coverageImage && source.kind === 'text') throw Error('文字工艺请复用文字轮廓；独立图片遮罩须关联有明确宽高的图片或矩形');
       if (source.finishLink) throw Error('叠加工艺请选原始图稿，不选关联工艺层');
       let effect = layers.find(l => l.finishLink?.sourceLayerId === sourceId && l.finish === category);
@@ -156,8 +159,9 @@ export function materialEditPatch(state, { target, category, definition, paramet
         layers[layers.indexOf(effect)] = replacement; effect = replacement;
       }
       if (!effect) {
+        if (!coverageImage) layers[index] = firstFinishArtwork(state, source, category, values.embHeightSource3d);
         const allocated = allocateLayerIds({ layers: reservedLayers ? layers.concat(reservedLayers) : layers, seq }); seq = allocated.seq;
-        const { finishMaterial, finishLink, locked, name, ...copy } = source;
+        const { finishMaterial, finishLink, locked, name, ...copy } = layers[index];
         effect = { ...copy, id: allocated.ids[0],
           finish: category, opacity: 1, finishLink: { sourceLayerId: sourceId, mode: coverageImage ? 'placement' : 'artwork' } };
         // 未命名的文字随原稿显示，避免把首次文案存成永久名称。
@@ -172,21 +176,31 @@ export function materialEditPatch(state, { target, category, definition, paramet
     if (!ids.includes(layer.id)) return layer;
     const previous = layer.finish === category ? layer.finishMaterial : null;
     const parameters = { ...(definition ? {} : previous?.parameters || {}), ...values };
+    if (mode === 'replace') layer = firstFinishArtwork(state, layer, category, parameters.embHeightSource3d);
     return { ...layer, finish: category, ...(category === 'emboss' && (parameters.embHeightSource3d || state.embHeightSource3d) === 'luminance' ? { maskMode: 'alpha' } : {}), ...(direction ? { embDir: direction } : {}), finishMaterial: { schemaVersion: 1,
       parameters,
       ...(definition ? { source: materialSource(definition) } : previous?.source ? { source: previous.source } : {}) } };
   }), state) };
 }
-export function inspectMaterials(state) {
+export function inspectMaterials(state, imagesById) {
   const sources = Object.values(state.materialSources || {});
   if (!sources.length) sources.push({ id: `surface-${state.paper3d || DEFAULT_MATERIAL.paper3d}`, revision: 1, category: 'paper' });
-  for (const layer of state.layers) if (layer.finish && layer.finish !== 'none') sources.push(layer.finishMaterial?.source || { id: `layer-${layer.id}`, revision: 1, category: layer.finish });
+  const finishes = state.layers.filter(l => !isOrdinaryInk(l));
+  for (const layer of finishes) sources.push(layer.finishMaterial?.source || { id: `layer-${layer.id}`, revision: 1, category: layer.finish });
   const reports = sources.map(materialSupportReport);
-  return { effective: normalizeMaterial(state), sources: state.materialSources || {}, report: { software: 'supported', exportAllowed: true, materials: reports, warnings: reports.flatMap(r => r.warnings.map(w => ({ ...w, materialIdentity: r.identity }))) },
-    layers: state.layers.filter(l => l.finish && l.finish !== 'none').map(l => ({ id: l.id, name: l.name || l.content, finish: l.finish,
+  const warnings = reports.flatMap(r => r.warnings.map(w => ({ ...w, materialIdentity: r.identity })));
+  const underlay = inkUnderlayWarning(state.paper3d, state.materialSources, state.layers);
+  if (underlay) warnings.push(underlay);
+  const layers = finishes.map(l => {
+    const issue = finishCoverageWarning(l, state, imagesById?.get(l.id));
+    if (issue) warnings.push(issue);
+    return { id: l.id, name: l.name || l.content, finish: l.finish,
       parameters: MATERIAL_CATEGORIES.includes(l.finish) ? pickParameters(resolveFinishMaterial(state, l), l.finish) : null, source: l.finishMaterial?.source || null,
       visible: l.visible !== false, previewEnabled: state.fx?.[{ silver: 'foil', uv: 'suv', emboss: 'emb' }[l.finish] || l.finish] !== false,
-      coverageMode: l.kind === 'image' ? l.maskMode || 'luminance-alpha' : 'outline',
-      warnings: l.finish === 'emboss' && resolveFinishMaterial(state, l).embHeightSource3d === 'luminance' && l.maskMode !== 'alpha' ? ['灰度高度正在使用亮度覆盖，暗灰可能被截断且高度被二次衰减；重新应用灰度高度材质会显式切换 alpha 覆盖'] : [],
-      direction: l.finish === 'emboss' ? l.embDir || state.embDir || 'up' : undefined })) };
+      coverageMode: l.kind === 'image' ? l.maskMode || 'luminance-alpha' : l.kind === 'layout' ? l.maskMode || 'alpha' : 'outline',
+      warnings: grayHeightOf(l, state) && l.maskMode !== 'alpha' ? [GRAY_HEIGHT_WARNING] : issue ? [issue] : [],
+      direction: l.finish === 'emboss' ? l.embDir || state.embDir || 'up' : undefined };
+  });
+  return { effective: normalizeMaterial(state), sources: state.materialSources || {}, layers,
+    report: { software: 'supported', exportAllowed: true, materials: reports, warnings } };
 }
