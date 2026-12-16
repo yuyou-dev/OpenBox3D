@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {readFileSync, realpathSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {groupState} from '../src/config/community.js';
@@ -107,7 +107,9 @@ function maintain(command) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Node gives the main module its real path; compare real paths so a symlinked
+// checkout or temp folder (macOS /var → /private/var) still runs the command.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try { maintain(process.argv[2]); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }
