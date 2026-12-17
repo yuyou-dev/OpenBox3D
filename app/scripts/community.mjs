@@ -59,8 +59,8 @@ function section(zh,{state,settings}) {
     const image = (zh ? '../community/' : 'docs/community/') + 'wecom-group.png';
     const alt = zh ? 'OpenBox3D 官方交流群二维码' : 'OpenBox3D group invitation';
     const until = validBefore ? (zh ? ' · '+validBefore+' 00:00 到期（台北时间）' : ' · Expires '+validBefore+' at 00:00 UTC+8') : '';
-    lines.push(zh ? '欢迎用微信或企业微信扫码加入 OpenBox3D 官方交流群。无需入群也能使用工作台。'
-      : 'Scan with WeChat or WeCom to join the official OpenBox3D group. Joining is optional.',
+    lines.push(zh ? '**企业支持**　如需企业部署、系统集成或培训支持，可用微信或企业微信扫码加入 OpenBox3D 官方交流群咨询。入群和获取支持完全自愿，商用无需入群或购买服务。'
+      : '**Enterprise support** · For help with deployment, integration or training, scan the code with WeChat or WeCom to join the official OpenBox3D group. Commercial use requires neither membership nor a support purchase.',
       `<img src="${image}" width="180" alt="${alt}">`,
       (zh ? updated+' 更新' : 'Updated '+updated) + until);
   }

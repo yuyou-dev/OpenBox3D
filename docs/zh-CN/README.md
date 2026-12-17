@@ -1,9 +1,9 @@
 **OpenBox3D**　说出包装需求，得到可编辑的设计。 [English](../../README.md)<br>
-**[在线试用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)** · **[让助手安装](#让助手安装)** · **[手动运行](#手动运行)**
+**[在线试用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)** · **[让助手安装](#让助手安装)** · **[手动运行](#手动运行)** · [MIT 许可](../../LICENSE) · [企业支持](#交流与反馈)
 
 # [![OpenBox3D · SUVA · 春涧茶盒在侧光下的金箔与击凸，右侧是同一工程展开后的刀版](../assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh)
 
-**本地候选。** 在线链接指向预定地址，外部站点可能仍为其他版本。现在可以[预览本版 Live](#预览本版-live)，或[下载春涧工程](../../examples/tea.boxproj?raw=1)。 新手操作可切换中英文，高级设置、部分诊断和案例原文保留中文。
+**候选版。** 在线站点可能运行其他版本。可以[预览本版 Live](#预览本版-live)，或[下载春涧工程](../../examples/tea.boxproj?raw=1)。 新手操作可切换中英文，高级设置、部分诊断和案例原文保留中文。
 
 > 给春涧绿茶做一只 80 × 40 × 120 mm 的直插盒。用绿色细线画出延伸到两侧的水波，正面标题烫金并击凸，让它在侧光下亮起来。
 
@@ -15,10 +15,10 @@
 
 ## 让助手安装
 
-在编程助手中打开已核验的副本，用复制按钮把下方整句话粘贴到对话中。当前版本仅供本机审阅，尚未开放公开下载或插件商店安装。
+在编程助手中打开已核验的副本，用复制按钮把下方整句话粘贴到对话中。请使用同一份源码中的应用和配套插件。
 
 ```text
-请核验 OpenBox3D 1.0.0-rc.16，
+请核验 OpenBox3D 1.0.0-rc.17，
 按 docs/agent/zh-CN.md
 隔离安装工作台和插件，检查连接，
 保留原有工程和配置，不外发文件，
@@ -43,7 +43,7 @@ npm start
 
 ## 预览本版 Live
 
-用支持 WebGL 2 的浏览器打开[静态工作台](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)。正式发布前，要预览相同版本，可在已完成 `npm ci` 的目录运行
+用支持 WebGL 2 的浏览器打开[静态工作台](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)。要预览相同版本，可在已完成 `npm ci` 的目录运行
 
 ```sh
 npm run build:pages
@@ -81,7 +81,7 @@ npm run preview
 <!-- openbox3d:community -->
 ## 交流与反馈
 
-欢迎用微信或企业微信扫码加入 OpenBox3D 官方交流群。无需入群也能使用工作台。
+**企业支持**　如需企业部署、系统集成或培训支持，可用微信或企业微信扫码加入 OpenBox3D 官方交流群咨询。入群和获取支持完全自愿，商用无需入群或购买服务。
 
 <img src="../community/wecom-group.png" width="180" alt="OpenBox3D 官方交流群二维码">
 
@@ -92,6 +92,6 @@ npm run preview
 
 ## 使用与署名
 
-本地审阅候选。个人使用和企业员工普通单机设计免费的拟议条款尚待批准。托管服务、业务集成和转售等用途拟另行授权。[发行范围](../rights.md) · [许可状态](../../LICENSE) · [第三方声明](../../app/public/THIRD-PARTY-NOTICES.txt)
+OpenBox3D 和配套插件按 [MIT 许可](../../LICENSE)开源，可免费商用、自行部署、集成、修改和转售。分发软件副本或实质性部分时，请保留版权和许可声明。[许可范围](../rights.md) · [第三方声明](../../app/public/THIRD-PARTY-NOTICES.txt)
 
 Made by **SUVA**.

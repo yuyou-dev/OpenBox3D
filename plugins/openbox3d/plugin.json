@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openbox3d",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "extensions": {
     "com.openai": {
       "interface": {
@@ -82,7 +82,7 @@
         }
       },
       "publication": {
-        "release_notes": "Local candidate with the native workbench parameter contract, bound edits, material inspection and draft comparisons."
+        "release_notes": "The workbench and companion now use the MIT license. Install the matching application and plugin versions."
       }
     }
   }

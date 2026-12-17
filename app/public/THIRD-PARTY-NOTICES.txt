@@ -4,12 +4,13 @@
 中文导读
 本文保留旧版 Classic、浏览器代码、图标、字体、场景和部分构建辅助代码的声明。
 字体来源包括软件包说明和字体内嵌署名。本机服务及平台依赖由 npm 按需安装，
-精确版本见源码 package-lock.json。请随相关文件保留对应声明。新增工作的许可
-状态见源码根目录 LICENSE。用户导入的图稿、字体和其他内容由使用者另行核实。
+精确版本见源码 package-lock.json。请随相关文件保留对应声明。OpenBox3D 自有内容采用
+MIT 许可，见源码 LICENSE 或构建产物 LICENSE.txt。用户导入的图稿、字体和其他内容由使用者另行核实。
 
 Scope
-Keep these notices with the corresponding works. The root LICENSE in the
-source tree addresses new work. Existing third-party terms remain in effect.
+Keep these notices with the corresponding works. OpenBox3D original work uses
+the MIT License (LICENSE in source, LICENSE.txt in builds). Third-party
+terms remain in effect.
 See package-lock.json for exact npm package versions and archive integrity.
 Check artwork, fonts and other material supplied by users separately.
 

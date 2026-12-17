@@ -1,9 +1,9 @@
 **OpenBox3D** · Describe a box. Edit the design. [简体中文](docs/zh-CN/README.md)<br>
-**[Try Live](https://yuyou-dev.github.io/OpenBox3D/?lang=en)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)**
+**[Try Live](https://yuyou-dev.github.io/OpenBox3D/?lang=en)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)** · [MIT](LICENSE) · [Enterprise support](#community)
 
 # [![OpenBox3D · SUVA · Spring tea carton in the workbench, with a raised gold title beside its unfolded artwork](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en)
 
-**Local preview.** Live links show the intended destination. The public site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). Switch between English and 中文 for the first steps. Advanced controls, some diagnostics and artwork remain in Chinese.
+**Release candidate.** The live site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). Switch between English and 中文 for the first steps. Advanced controls, some diagnostics and artwork remain in Chinese.
 
 > Make an 80 × 40 × 120 mm tea carton called 春涧. Wrap fine green waves around the sides. Raise the gold title so it catches the light.
 
@@ -15,10 +15,10 @@ Send that brief to a connected coding agent, or choose **Spring tea** on the hom
 
 ## Install with your agent
 
-Open your verified copy in a coding agent. Copy the entire code block into the conversation. This candidate is available for local review. It has no public download or plugin store listing.
+Open your verified copy in a coding agent. Copy the entire code block into the conversation. Use the matching application and plugin from the same checkout.
 
 ```text
-Verify OpenBox3D 1.0.0-rc.16,
+Verify OpenBox3D 1.0.0-rc.17,
 use docs/agent/README.md to
 install and test this copy
 and its plugin in isolation,
@@ -45,7 +45,7 @@ Open the `127.0.0.1` address in the terminal. Select **EN** if needed. Choose **
 
 ## Preview Live
 
-Open [the Live workbench](https://yuyou-dev.github.io/OpenBox3D/?lang=en) in a WebGL 2 browser. To preview this exact version before publication, use the verified local folder after `npm ci`.
+Open [the Live workbench](https://yuyou-dev.github.io/OpenBox3D/?lang=en) in a WebGL 2 browser. To preview this exact version, use the verified local folder after `npm ci`.
 
 ```sh
 npm run build:pages
@@ -83,7 +83,7 @@ The tea project exports a review PDF, a DXF dieline, separate foil and emboss PD
 <!-- openbox3d:community -->
 ## Community
 
-Scan with WeChat or WeCom to join the official OpenBox3D group. Joining is optional.
+**Enterprise support** · For help with deployment, integration or training, scan the code with WeChat or WeCom to join the official OpenBox3D group. Commercial use requires neither membership nor a support purchase.
 
 <img src="docs/community/wecom-group.png" width="180" alt="OpenBox3D group invitation">
 
@@ -94,6 +94,6 @@ Updated 2026-12-15
 
 ## Use and attribution
 
-This is a local release candidate. The proposed free personal and ordinary single-computer design uses await approval. Hosted services, integration and resale would require separate permission. [Distribution status](docs/rights.md) · [License](LICENSE) · [Third-party notices](app/public/THIRD-PARTY-NOTICES.txt)
+OpenBox3D and its companion plugin are open source under the [MIT License](LICENSE). Commercial use, self-hosting, integration, modification and resale are welcome. Keep the copyright and license notices with copies or substantial portions. [License scope](docs/rights.md) · [Third-party notices](app/public/THIRD-PARTY-NOTICES.txt)
 
 Made by **SUVA**.

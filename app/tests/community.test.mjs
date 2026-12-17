@@ -99,6 +99,8 @@ test('sync changes only the two sections and check is read-only before and after
   run('sync');
   const english = read(en), chinese = read(zh);
   assert.ok(english.startsWith('# Example\n\n'+begin+'\n## Community\n'));
+  assert.match(english,/Enterprise support.*Commercial use requires neither membership/);
+  assert.match(chinese,/企业支持.*商用无需入群或购买服务/);
   assert.ok(english.endsWith(end+'\n\nEnd\n'));
   assert.ok(chinese.startsWith('# 示例\r\n\r\n'+begin+'\r\n## 交流与反馈\r\n'));
   assert.ok(chinese.endsWith(end+'\r\n\r\n末尾'));
@@ -142,7 +144,7 @@ test('unavailable invitations are removed, feedback remains and a deliberate shu
     change();
     assert.ok(run('sync').includes(state));
     for (const file of [en,zh]) {
-      assert.doesNotMatch(read(file),/wecom-group|<img|Updated|扫码/);
+      assert.doesNotMatch(read(file),/wecom-group|<img|Updated|扫码|Enterprise support|企业支持/);
       assert.match(read(file),/issues\/new\/choose/);
       assert.match(read(file),/SECURITY\.md/);
     }

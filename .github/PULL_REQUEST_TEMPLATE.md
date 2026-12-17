@@ -12,6 +12,6 @@ List the commands, versions, actual results and anything you could not verify. U
 
 ## Origin and permissions · 来源和授权
 
-Identify authors, upstream versions, license notices and any limits on reuse. Flag unresolved rights before including third-party material. Submitting this request alone does not grant additional relicensing rights.
+Identify authors, upstream versions, license notices and any limits on reuse. Flag unresolved rights before including third-party material. Confirm that you can contribute your original changes under the [MIT License](../LICENSE).
 
-列明作者、上游版本、许可声明与复用限制。引入第三方内容前请先说明权利疑问。提交请求本身不授予额外的再许可权。
+列明作者、上游版本、许可声明与复用限制。引入第三方内容前请先说明权利疑问。请确认有权按 [MIT 许可](../LICENSE)贡献原创改动。

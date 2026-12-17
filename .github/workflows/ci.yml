@@ -1,0 +1,71 @@
+name: OpenBox3D CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 22
+            plugin: true
+          - os: ubuntu-latest
+            node: 24
+            plugin: false
+          - os: macos-latest
+            node: 24
+            plugin: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - name: Isolate the workbench and agent profile
+        run: |
+          sandbox=$(mktemp -d "$RUNNER_TEMP/openbox3d.XXXXXXXX")
+          mkdir "$sandbox/home" "$sandbox/codex" "$sandbox/data"
+          {
+            echo "HOME=$sandbox/home"
+            echo "CODEX_HOME=$sandbox/codex"
+            echo "OPENBOX3D_DATA_DIR=$sandbox/data"
+            echo "OPENBOX3D_PROFILE=$sandbox/profile"
+            echo "OPENBOX3D_PORT=0"
+          } >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+      - name: Check community, geometry, tests, builds, licenses and source inventory
+        run: npm run check
+      - name: Verify checksums and record build digests
+        run: |
+          for target in local pages; do
+            (cd "dist/$target" && shasum -a 256 -c "../$target.sha256" > /dev/null)
+            shasum -a 256 "dist/$target.sha256" >> "$GITHUB_STEP_SUMMARY"
+          done
+          shasum -a 256 docs/upstream.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Test isolated Codex install, edits, recovery and removal
+        if: matrix.plugin
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-fund --no-audit --no-save @openai/codex@0.177.4
+          export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          codex --version
+          npm run test:plugin
+      - name: Check tracked files for drift
+        run: git diff --exit-code HEAD --

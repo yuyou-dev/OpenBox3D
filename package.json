@@ -1,8 +1,8 @@
 {
   "name": "openbox3d",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "description": "OpenBox3D · Editable packaging, from dieline to folded review. Made by SUVA.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/yuyou-dev/OpenBox3D.git"
@@ -26,7 +26,9 @@
     "plugin:restore": "node app/scripts/openbox3d-plugin.mjs restore",
     "test": "node --test app/tests/*.test.mjs",
     "test:plugin": "node app/tests/plugin-install.mjs",
-    "check": "npm run check:upstream && npm run check:structure && npm test && npm run build && npm run build:pages",
+    "check": "npm run check:community && npm run check:structure && npm test && npm run build && npm run build:pages && npm run check:dist && npm run check:upstream",
+    "check:community": "node app/scripts/community.mjs check",
+    "check:dist": "node scripts/verify-builds.mjs",
     "check:upstream": "node app/scripts/verify-upstream.mjs",
     "check:structure": "node app/scripts/check-parametric-lock.mjs && node app/scripts/check-parametric-lock-tests.mjs && node app/scripts/rule-review-report.mjs",
     "prebuild": "node app/scripts/verify-upstream.mjs --assets",

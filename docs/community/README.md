@@ -2,7 +2,7 @@
 
 [中文维护说明](#维护官方交流群入口)
 
-The workbench and both READMEs share `wecom-group.png` and `group.json` in this directory. Joining is optional. Use [GitHub](https://github.com/yuyou-dev/OpenBox3D/issues/new/choose) for ordinary feedback and follow the [security guide](../../.github/SECURITY.md) for sensitive issues.
+The workbench and both READMEs share `wecom-group.png` and `group.json` in this directory. The optional enterprise support invitation is generated with the image. Run `npm run check:community` to check both languages. Use [GitHub](https://github.com/yuyou-dev/OpenBox3D/issues/new/choose) for ordinary feedback and follow the [security guide](../../.github/SECURITY.md) for sensitive issues.
 
 1. Confirm the intended group and approval to share its code. Replace only `docs/community/wecom-group.png` with the reviewed PNG. Keep personal details out of the image.
 2. From the repository root, run `node app/scripts/community.mjs check`. It never writes. A new image should trigger a digest mismatch. Compare the printed PNG SHA-256 with the approved file before changing `sha256` in `group.json`. You can also calculate it independently with `shasum -a 256 docs/community/wecom-group.png`.
@@ -20,7 +20,7 @@ node app/scripts/community.mjs check
 
 ## 维护官方交流群入口
 
-工作台和中英文首页共用本目录的 `wecom-group.png` 与 `group.json`。入群自愿。一般问题请到 [GitHub 反馈](https://github.com/yuyou-dev/OpenBox3D/issues/new/choose)，敏感问题请按[安全说明](../../.github/SECURITY.md)私下报告。
+工作台和中英文首页共用本目录的 `wecom-group.png` 与 `group.json`。可选的企业支持说明和群码一起生成、一起撤下。`npm run check:community` 可核对两种语言。一般问题请到 [GitHub 反馈](https://github.com/yuyou-dev/OpenBox3D/issues/new/choose)，敏感问题请按[安全说明](../../.github/SECURITY.md)私下报告。
 
 1. 确认群归属和展示授权，检查图片不含个人信息。只替换经核对的 `docs/community/wecom-group.png`。
 2. 在仓库根目录运行只读命令 `node app/scripts/community.mjs check`。换图后摘要通常会不一致。核对新文件来源和显示的 PNG SHA-256，再填写 `group.json` 的 `sha256`。也可用 `shasum -a 256 docs/community/wecom-group.png` 独立计算。

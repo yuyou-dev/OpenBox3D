@@ -2,7 +2,7 @@
 
 [English setup](README.md) · [中文安装](zh-CN.md) · [Tool reference](tools.md) · [Privacy](privacy.md)
 
-The application and companion both use **1.0.0-rc.16**. The workbench discovery protocol is **2**. The MCP client negotiates its transport protocol separately. The server name is `openbox3d` and its native tool names begin with `box3d_`.
+The application and companion both use **1.0.0-rc.17**. The workbench discovery protocol is **2**. The MCP client negotiates its transport protocol separately. The server name is `openbox3d` and its native tool names begin with `box3d_`.
 
 | Client | Connection | What to verify |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ This local repository marketplace is independent of the public plugin directory.
 
 ## Checks for maintainers
 
-Run the standalone package test from the candidate root. With the local workbench running, use the second command to check the native stdio path directly from this checkout. The `--source` mode explicitly selects this source and `OPENBOX3D_DATA_DIR` without using a saved profile or installed cache.
+Run the standalone package test from the repository root. With the local workbench running, use the second command to check the native stdio path directly from this checkout. The `--source` mode explicitly selects this source and `OPENBOX3D_DATA_DIR` without using a saved profile or installed cache.
 
 ```sh
 node --test app/tests/plugin-package.test.mjs

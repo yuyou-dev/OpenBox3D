@@ -24,4 +24,4 @@
 - 迁移前停止服务并备份完整工程库。卸载保留工程和应用文件。便携工程可用于交换，但项目历史、过程记录和交付文件应另行备份。
 - 反馈时按[项目说明](../../README.md)提供系统、版本、复现步骤及脱敏错误。删除账号、绝对路径、客户资料、作品、工程和会话标识、私有链接。不公开上传整库、项目配置或私有素材。
 
-This is a local review candidate. See the [license status](../../LICENSE) before any redistribution. 本次仅作本地审阅，分发以正式授权为准。
+The companion plugin uses the [MIT License](../../LICENSE). See [third-party terms and scope](../rights.md). 配套插件采用 MIT 许可，第三方组件保留各自许可。

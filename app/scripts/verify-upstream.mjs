@@ -29,10 +29,23 @@ const lock=read('package-lock.json');
 assert.equal(sha(lock),manifest.lockSha256,'Dependency lock differs');
 const pkg=JSON.parse(read('package.json')),contract=JSON.parse(lock).packages[''];
 assert.equal(pkg.name,'openbox3d');
-for(const field of ['name','version','dependencies','devDependencies','engines'])assert.deepEqual(pkg[field],contract[field],field);
+for(const field of ['name','version','license','dependencies','devDependencies','engines'])assert.deepEqual(pkg[field],contract[field],field);
+assert.equal(pkg.license,'MIT');
+assert.equal(JSON.parse(lock).version,pkg.version);
+const license=read('LICENSE');
+assert.deepEqual(license,read('docs/Classic-MIT.txt'),'Check the original MIT notice');
+assert.deepEqual(license,read('plugins/openbox3d/LICENSE'),'Check the plugin license');
+for(const file of ['plugin.json','.codex-plugin/plugin.json']){
+  const plugin=JSON.parse(readFileSync(join(root,'plugins/openbox3d',file)));
+  assert.equal(plugin.version,pkg.version,file);
+  assert.equal(plugin.license,pkg.license,file);
+}
 const seen=new Set(), counts={};
-for(const {source,path,sourceSha256,sha256,method,bytes} of manifest.files){
+for(const {source,path,sourceSha256,sha256,method,bytes,license} of manifest.files){
   assert.equal(path,'app/'+source);
+  const expected=/^public\/(hdri|textures)\//.test(source) ? 'CC0-1.0 · Poly Haven'
+    : source==='src/dieline/hero.js' ? 'MIT · Classic' : pkg.license;
+  assert.equal(license,expected,'Check source license: '+path);
   assert.match(sourceSha256,hex);
   assert(!seen.has(path),'Duplicate source: '+path);
   seen.add(path);
@@ -50,7 +63,7 @@ const editionAssets={
   'app/public/showcase/cocoa.webp':'9a54f424e5ea63aa011be7ec7a01d4b735922ca672a5d5c1d7a8f0707e659113',
   'app/public/showcase/mist.webp':'fb5d3727def2aa2af1c202c12725beaa3735ab3b94e1991d25613f1302465d97',
   'app/public/showcase/tea.webp':'1c7bd734468452b6c7b485ec0d43d151ff294dc3ebaf99789c7922da489543d9',
-  'app/public/THIRD-PARTY-NOTICES.txt':'4848041d1cfb104e3405bb4f4fa0dd7a785358bbc7981cbf2db3557d346fc7b2',
+  'app/public/THIRD-PARTY-NOTICES.txt':'7439e66f9a3f115cababd811a517700238a9815a7c9337a664c50a9b42919daf',
   'app/public/brand/mark.svg':'37526a1428a59d1c8dc4e84f572201c22ec41f95e3bb77fd38fdd59aceb7030c'
 };
 for(const path of Object.keys(editionAssets))assert(allowed.has(path),'Missing public asset: '+path);

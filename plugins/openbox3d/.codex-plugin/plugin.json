@@ -1,9 +1,9 @@
 {
   "name": "openbox3d",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "interface": {
     "displayName": "OpenBox3D",
     "shortDescription": "Design a box, layer by layer",
