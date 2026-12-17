@@ -37,6 +37,11 @@ jobs:
             echo "OPENBOX3D_PROFILE=$sandbox/profile"
             echo "OPENBOX3D_PORT=0"
           } >> "$GITHUB_ENV"
+      - name: Install a system font for canvas text tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core
       - run: npm ci --no-audit --no-fund
       - name: Check, then build the static workbench
         run: npm run check
