@@ -13,14 +13,19 @@ export const edition = {
   readExample, BriefIntro, LanguageSwitch, Examples:Samples,
   ...(product.live && {navigation:followHistory, Recovery:LiveRecovery})
 };
-const samples = [
+const featured = [
+  ['umbra','日蚀','直插盒 · 整面烫金与凹凸','Umbra','Carton · Full gold sides and relief'],
+  ['flux','引力','抽屉盒 · 烫银与压纹','Flux','Drawer · Silver foil and relief'],
+  ['nova','棱光','天地盖 · 镭射与烫银','Nova','Lid and base · Holographic foil and silver']
+];
+const classics = [
   ['tea','春涧茶盒','直插盒 · 烫金击凸','Spring tea','Straight tuck · Raised gold foil'],
   ['mist','雾庭香氛','抽屉盒 · 局部光油与内盒图案','Mist Garden','Drawer · Spot gloss and a printed tray'],
   ['cocoa','折线可可','开口套筒 · 跨面色带','Fold cocoa','Open sleeve · Wraparound band']
 ];
 
 export async function readExample(id) {
-  if (!samples.some(([key])=>key===id)) throw Error(t('没有这个案例。请从首页的“案例”中重新选择。','Example unavailable. Choose another from Examples on the home page.'));
+  if (![...featured,...classics].some(([key])=>key===id)) throw Error(t('没有这个案例。请从首页的“案例”中重新选择。','Example unavailable. Choose another from Examples on the home page.'));
   const response = await fetch(import.meta.env.BASE_URL+'examples/'+id+'.boxproj', {redirect:'error'});
   if (!response.ok) throw Error(t('无法读取案例，请检查安装目录，或在联网后重试。','Cannot open the example. Check the installation or reconnect and retry.'));
   const doc = assertProject(await response.json());
@@ -44,6 +49,8 @@ function LanguageSwitch({compact=false}) {
 
 function Samples({onExample}) {
   const [busy,setBusy] = useState('');
+  const [classic,setClassic] = useState(false);
+  const samples = classic ? classics : featured;
   async function start(id) {
     if (busy) return;
     setBusy(id);
@@ -53,11 +60,13 @@ function Samples({onExample}) {
   return <section className="sample-shelf" aria-label={t('可编辑案例','Editable examples')}>
     <p><b>{t('试用案例','Try an example')}</b>　{product.live
       ? t('修改或保存时会在浏览器中建立副本。','Edit or save to make a copy in this browser.')
-      : t('打开时会在本机创建可编辑的副本。','Opening an example makes a local copy.')}</p>
+      : t('打开时会在本机创建可编辑的副本。','Opening an example makes a local copy.')}　<button className="install-link" disabled={!!busy} onClick={()=>setClassic(!classic)}>
+        {classic ? t('查看黑卡系列','Show black stock') : t('查看春涧等经典案例','Show classic examples')}
+      </button></p>
     <div className="sample-choices">
-      {samples.map(([key,name,detail,title,subtitle])=><button key={key} className="sample-choice" disabled={!!busy}
+      {samples.map(([key,name,detail,title,subtitle],index)=><button key={key} className="sample-choice" disabled={!!busy}
         aria-label={t('试用'+name,'Try '+title)} onClick={()=>start(key)}>
-        <img src={import.meta.env.BASE_URL+'showcase/'+key+'.webp'} width="480" height={key==='tea'?600:320} alt=""/>
+        <img src={import.meta.env.BASE_URL+'showcase/'+key+'.webp'} width="480" height={index===0?600:320} alt=""/>
         <strong>{busy===key?t('正在打开…','Opening…'):t(name,title)}<IconArrowUpRight size={15}/></strong>
         <span>{t(detail,subtitle)}</span>
       </button>)}
@@ -89,7 +98,7 @@ function InstallCopy({inline=false}) {
     <button className={inline?'install-link':'button primary'} onClick={copy}>{t('复制安装提示词','Copy install prompt')}</button>
     {state && <span className="install-hint">
       <span role="status">{state.copied
-        ? t('用编程助手打开已核验的目录，粘贴后核对语言和版本再发送。','Open the verified folder in your coding agent. Paste and check the language and version before sending.')
+        ? t('粘贴到能运行本机命令的助手中并发送。无需提前下载或 fork。','Paste this into an agent that can run local commands. No fork or previous download needed.')
         : t('浏览器未允许复制，请手动复制下方原文。','Copy was blocked. Copy the prompt below manually.')}</span>
       {state.copied && <button className="install-link" aria-expanded={!!state.show} onClick={()=>setResult({...state,show:!state.show})}>
         {state.show ? t('收起原文','Hide prompt') : t('粘贴不符？查看原文并手动复制','Wrong text? View and copy manually')}
@@ -118,7 +127,7 @@ export function HomeTools() {
       <p>{product.live
         ? t('当前是浏览器版，支持手动编辑与下载。要让 AI 直接改稿，请先下载工程，再在本机版导入。','Edit and download here. For agent edits, download the project and import it in the local app.')
         : t('已经打开本机工作台。首次连接时，请把安装需求发给你的助手。','This is the local app. Send the install prompt to your agent to connect the plugin.')}</p>
-      <p>{t('试用春涧茶盒，在图稿里选择正面标题，改字后撤销。确认保存后可从项目页重开。','Try Spring tea. In Artwork select the front title, edit the text, then Undo. Save and reopen it from Home.')}</p>
+      <p>{t('试用日蚀，在图稿里选择 UMBRA，改字后撤销。保存后可从项目页重开。','Try Umbra. In Artwork select the front title, edit the text, then Undo. Save and reopen it from Home.')}</p>
       <p className="muted">{t('高级参数、部分诊断及案例原文保留中文。','Advanced controls, some diagnostics and original artwork remain in Chinese.')}</p>
       <details><summary>{t('查看完整安装提示词','Read the install prompt')}</summary><p>{t(installBrief, installBriefEn)}</p></details>
       <div className="control-actions">

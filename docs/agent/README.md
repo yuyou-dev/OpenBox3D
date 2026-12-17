@@ -2,17 +2,15 @@
 
 [简体中文](zh-CN.md) · [Claude Code and Cursor](clients.md) · [Native tools](tools.md) · [Privacy and support](privacy.md)
 
-**OpenBox3D 1.0.0-rc.17** uses the matching application and plugin from this checkout. The default branch and hosted site may run different versions.
-
 ## Paste this into your coding agent
 
-> Verify the source, version and checksum of OpenBox3D 1.0.0-rc.17, use my verified copy or download only from a confirmed release with an independently supplied checksum, follow docs/agent/README.md in a separate folder, preserve my projects and other plugins, start the local workbench, connect and check the matching plugin or stdio client, then make an editable tea carton titled 春涧 with waves, foil and raised type, show both sides, change just the front title to 春山, verify the page receipt and show me how to undo, export, reopen and uninstall without sharing my artwork, accepting terms or approving print on my behalf.
+> Please install and open OpenBox3D from https://github.com/yuyou-dev/OpenBox3D. Follow INSTALL.md to connect this assistant, check that it works and keep my projects and settings intact.
 
-Open the verified folder in your agent first. When source verification is missing, obtain the trusted package or commit and its verification information before running project commands. Avoid installing an unverified default branch or a similarly named package. Your host may request permission for local commands. A new conversation may be needed to load the tools. A host without browser access can give you the workbench link.
+Start in an empty directory or point the assistant to an existing trusted checkout. Follow the [installation guide](../../INSTALL.md). Read the version from the root [package.json](../../package.json) and use the plugin from the same commit. Your host may request permission to run local commands. An agent without browser access can return the workbench URL.
 
 ## Verify the source
 
-For a Git checkout, compare the origin with the [project repository](https://github.com/yuyou-dev/OpenBox3D), the complete commit ID with a trusted release record and the working tree with the reviewed files. For an archive, compare its SHA-256 with an independently received value before unpacking. Check the name and version in [package.json](../../package.json). The later plugin digest checks package consistency. It cannot authenticate a download on its own.
+Check the official Git origin, commit and clean working tree. For a pinned version compare the full commit ID or archive SHA-256 with an independent release record. The plugin digest checks local consistency only.
 
 ## Install by hand
 

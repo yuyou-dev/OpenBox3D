@@ -60,6 +60,9 @@ for(const {source,path,sourceSha256,sha256,method,bytes,license} of manifest.fil
 const allowed=new Set([...seen,...manifest.editionFiles]);
 // Edition-owned assets are also shipped verbatim by the static build.
 const editionAssets={
+  'app/public/showcase/umbra.webp':'66fd476114243b30894334f58188b2cbb0a248e1cf1b0e72792a253497081d09',
+  'app/public/showcase/flux.webp':'3c7a020dd96f31ebc0c29ff4058ad217f11e9f0d32199b4c07ed34fcb91ee7f8',
+  'app/public/showcase/nova.webp':'b55b26e311669f78dd29a17d41d4e4c190b41908d915af12046e08ac3ffac67f',
   'app/public/showcase/cocoa.webp':'9a54f424e5ea63aa011be7ec7a01d4b735922ca672a5d5c1d7a8f0707e659113',
   'app/public/showcase/mist.webp':'fb5d3727def2aa2af1c202c12725beaa3735ab3b94e1991d25613f1302465d97',
   'app/public/showcase/tea.webp':'1c7bd734468452b6c7b485ec0d43d151ff294dc3ebaf99789c7922da489543d9',

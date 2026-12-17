@@ -1,0 +1,563 @@
+{
+  "action": "create",
+  "name": "FLUX · 引力",
+  "tpl": "drawer",
+  "box": {
+    "L": 166,
+    "W": 98,
+    "H": 38
+  },
+  "layers": [
+    {
+      "kind": "text",
+      "content": "FLUX",
+      "size": 19,
+      "font": "Noto Sans SC",
+      "weight": 800,
+      "color": "#CED6E2",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 39,
+        "dyMm": 39
+      }
+    },
+    {
+      "kind": "text",
+      "content": "F E R R O   /   0 2",
+      "size": 2.85,
+      "font": "IBM Plex Mono",
+      "weight": 500,
+      "color": "#F1E5D2",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 39,
+        "dyMm": 56
+      }
+    },
+    {
+      "kind": "text",
+      "content": "MAGNETIC   FIELD",
+      "size": 3.1,
+      "font": "Noto Sans SC",
+      "weight": 500,
+      "color": "#CED6E2",
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 39,
+        "dyMm": 82
+      }
+    },
+    {
+      "kind": "image",
+      "name": "Field · 磁力环",
+      "maskMode": "alpha",
+      "pattern": {
+        "w": 98,
+        "h": 97,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#CED6E2"
+            ],
+            "vectors": [
+              {
+                "rx": 25,
+                "ry": 25,
+                "frequency": 0,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 17,
+                "ry": 7,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              },
+              {
+                "rx": 4,
+                "ry": 4,
+                "frequency": 3,
+                "phase": 0,
+                "phaseStep": 6
+              }
+            ],
+            "turn": 3,
+            "copies": 120,
+            "width": 0.48,
+            "steps": 260
+          }
+        ]
+      },
+      "placement": {
+        "panelId": "sleeve-top",
+        "u": 0,
+        "v": 0,
+        "dxMm": 117,
+        "dyMm": 49.75
+      }
+    },
+    {
+      "kind": "shape",
+      "w": 168,
+      "h": 39.5,
+      "color": "#CED6E2",
+      "name": "Mirror · 整面银箔",
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 84,
+        "dyMm": 19.75
+      }
+    },
+    {
+      "kind": "image",
+      "name": "Pulse · 波峰",
+      "maskMode": "alpha",
+      "pattern": {
+        "w": 166,
+        "h": 38,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#F1E5D2"
+            ],
+            "x": 2,
+            "y": 1,
+            "dx": 162,
+            "dy": 0,
+            "stepY": 1.72,
+            "width": 0.85,
+            "copies": 22,
+            "steps": 360,
+            "vectors": [
+              {
+                "rx": 0,
+                "ry": 6,
+                "frequency": 2.6,
+                "phase": 0,
+                "phaseStep": 11
+              }
+            ]
+          }
+        ]
+      },
+      "placement": {
+        "panelId": "sleeve-side-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 84,
+        "dyMm": 19.75
+      }
+    },
+    {
+      "kind": "text",
+      "content": "F  L  U  X     /     0  2",
+      "size": 5,
+      "font": "Noto Sans SC",
+      "weight": 500,
+      "color": "#CED6E2",
+      "placement": {
+        "panelId": "sleeve-side-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 84,
+        "dyMm": 20
+      }
+    },
+    {
+      "kind": "text",
+      "content": "F  E  R  R  O      ·      M  A  G  N  E  T  I  C",
+      "size": 4,
+      "font": "Noto Sans SC",
+      "weight": 500,
+      "color": "#CED6E2",
+      "placement": {
+        "panelId": "sleeve-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 84,
+        "dyMm": 50
+      }
+    },
+    {
+      "kind": "image",
+      "name": "Orbit · edition mark",
+      "maskMode": "alpha",
+      "pattern": {
+        "w": 21,
+        "h": 21,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#CED6E2"
+            ],
+            "vectors": [
+              {
+                "rx": 9.450000000000001,
+                "ry": 3.1079999999999997,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "width": 0.819,
+            "turn": 30,
+            "copies": 6,
+            "steps": 128
+          }
+        ]
+      },
+      "placement": {
+        "panelId": "drawer-left",
+        "u": 0,
+        "v": 0,
+        "dxMm": 49,
+        "dyMm": 19
+      }
+    },
+    {
+      "kind": "image",
+      "name": "Orbit · edition mark",
+      "maskMode": "alpha",
+      "pattern": {
+        "w": 21,
+        "h": 21,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#CED6E2"
+            ],
+            "vectors": [
+              {
+                "rx": 9.450000000000001,
+                "ry": 3.1079999999999997,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "width": 0.819,
+            "turn": 30,
+            "copies": 6,
+            "steps": 128
+          }
+        ]
+      },
+      "placement": {
+        "panelId": "drawer-right",
+        "u": 0,
+        "v": 0,
+        "dxMm": 49,
+        "dyMm": 19
+      }
+    },
+    {
+      "kind": "image",
+      "name": "Orbit · edition mark",
+      "maskMode": "alpha",
+      "pattern": {
+        "w": 60,
+        "h": 60,
+        "dpi": 400,
+        "paths": [
+          {
+            "colors": [
+              "#CED6E2"
+            ],
+            "vectors": [
+              {
+                "rx": 27,
+                "ry": 8.879999999999999,
+                "frequency": 1,
+                "phase": 0,
+                "phaseStep": 0
+              }
+            ],
+            "width": 2.34,
+            "turn": 30,
+            "copies": 6,
+            "steps": 128
+          }
+        ]
+      },
+      "placement": {
+        "panelId": "drawer-bottom",
+        "u": 0,
+        "v": 0,
+        "dxMm": 83,
+        "dyMm": 49
+      }
+    },
+    {
+      "kind": "text",
+      "content": "S O N I C    I N S T R U M E N T S",
+      "size": 3.4,
+      "font": "Noto Sans SC",
+      "weight": 500,
+      "color": "#CED6E2",
+      "placement": {
+        "panelId": "drawer-front",
+        "u": 0,
+        "v": 0,
+        "dxMm": 83,
+        "dyMm": 19
+      }
+    }
+  ],
+  "materials": [
+    {
+      "category": "paper",
+      "target": {
+        "scope": "surface"
+      },
+      "presetId": "paper-black-card",
+      "presetProvider": "box3d-material-lab",
+      "presetRevision": 2,
+      "presetDigest": "sha256:37a1a2a68765451635f6a9e4fad0568718311fd05425f2a5237c2bcee284e20f",
+      "parameters": {
+        "paperTint3d": "#101015",
+        "surfaceRoughness": 0.63,
+        "grainStrength": 0.21
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          1
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "emboss",
+      "mode": "overlay",
+      "direction": "up",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          1
+        ]
+      },
+      "parameters": {
+        "embModel3d": "heightfield",
+        "embDepth": 0.24,
+        "embProfile3d": "smooth",
+        "embEdgeWidth3d": 0.36,
+        "embHeightSource3d": "outline",
+        "embPolish3d": 0.32,
+        "embRound3d": 0.07
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          3
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          4
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "emboss",
+      "mode": "overlay",
+      "direction": "down",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          4
+        ]
+      },
+      "parameters": {
+        "embModel3d": "heightfield",
+        "embDepth": 0.21,
+        "embProfile3d": "smooth",
+        "embEdgeWidth3d": 0.29,
+        "embHeightSource3d": "outline",
+        "embPolish3d": 0.32,
+        "embRound3d": 0.07
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          5
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "emboss",
+      "mode": "replace",
+      "direction": "up",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          6
+        ]
+      },
+      "parameters": {
+        "embModel3d": "heightfield",
+        "embDepth": 0.25,
+        "embProfile3d": "smooth",
+        "embEdgeWidth3d": 0.48,
+        "embHeightSource3d": "outline",
+        "embPolish3d": 0.32,
+        "embRound3d": 0.07
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          7
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          8
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          9
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          10
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          11
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    },
+    {
+      "category": "silver",
+      "mode": "replace",
+      "target": {
+        "scope": "layers",
+        "layerIds": [
+          12
+        ]
+      },
+      "parameters": {
+        "silverColor3d": "#e8efff",
+        "foilRoughness3d": 0.23,
+        "foilMetalness3d": 1,
+        "foilSubstrate3d": 0.1
+      }
+    }
+  ],
+  "background": "#292A30",
+  "scenePresetId": "card-studio",
+  "previewEffects": {
+    "foil": true,
+    "emb": true,
+    "holo": true
+  }
+}

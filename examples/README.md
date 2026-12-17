@@ -1,10 +1,40 @@
-# Three editable designs · 三份可编辑设计
+# Six editable designs · 六份可编辑设计
 
 [English home](../README.md) · [中文首页](../docs/zh-CN/README.md) · [29 s demo](../docs/assets/demo.mp4?raw=1) · [Captions](../docs/assets/demo.vtt)
 
 Open a **.boxproj** with **Import project**. Each portable design includes its images. To recreate the same layers, pass its **recipe** to `box3d_prepare` with a verified home page binding. Inspect the plan, warnings and preview before applying that exact plan and digest. Every creation adds a project. Live links point to the planned site. [Preview this version locally](../README.md#preview-live).
 
 选择**导入工程**，打开已经内嵌图片的 **.boxproj**。要复现相同图层，可让助手绑定正确的首页会话，将对应的设计输入交给 `box3d_prepare`，查看方案、提示与预览，按核对过的计划和摘要建稿。每次建稿都会新增工程。在线链接指向预定站点，当前可[本机预览](../docs/zh-CN/README.md#预览本版-live)。
+
+## Black stock · 黑卡系列
+
+### UMBRA · 日蚀
+
+88 × 48 × 144 mm · Raised title and debossed gold sides · 正面烫金击凸，两侧满版金箔压凹
+
+[Live](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three) · [umbra.boxproj](umbra.boxproj?raw=1) · [Recipe / 设计输入](recipes/umbra.json)
+
+![UMBRA · 日蚀](../docs/assets/umbra.webp)
+
+### FLUX · 引力
+
+166 × 98 × 38 mm · Silver sleeve with raised waves · 银箔外套与波纹击凸
+
+[Live](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three) · [flux.boxproj](flux.boxproj?raw=1) · [Recipe / 设计输入](recipes/flux.json)
+
+![FLUX · 引力](../docs/assets/flux.webp)
+
+### NOVA · 棱光
+
+136 × 126 × 48 mm · Holographic lid and silver base lettering · 镭射盒盖与底盒银字
+
+[Live](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three) · [nova.boxproj](nova.boxproj?raw=1) · [Recipe / 设计输入](recipes/nova.json)
+
+![NOVA · 棱光](../docs/assets/nova.webp)
+
+The covers use real workbench renders. Flux is shown 17% open. Rotate the boxes to inspect foil reflections. Check all edge and die clearance warnings with your printer.
+
+封面取自工作台实景，银箔抽屉拉开 17%。旋转盒子观察工艺反光。整面烫箔及盒盖插片需由印厂复核套准、刀距和边缘开裂风险。以下视频演示春涧茶盒。
 
 ## Walkthrough
 

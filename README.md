@@ -1,34 +1,23 @@
 **OpenBox3D** · Describe a box. Edit the design. [简体中文](docs/zh-CN/README.md)<br>
 **[Try Live](https://yuyou-dev.github.io/OpenBox3D/?lang=en)** · **[Install via agent](#install-with-your-agent)** · **[Run locally](#run-locally)** · [MIT](LICENSE) · [Enterprise support](#community)
 
-# [![OpenBox3D · SUVA · Spring tea carton in the workbench, with a raised gold title beside its unfolded artwork](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en)
+# [![OpenBox3D · Umbra with full gold sides, Flux with rippling silver foil and Nova with a holographic lid](docs/assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=en)
 
-**Release candidate.** The live site may run a different version. [Preview this build](#preview-live) or [open the tea project](examples/tea.boxproj?raw=1). Switch between English and 中文 for the first steps. Advanced controls, some diagnostics and artwork remain in Chinese.
+Turn [Umbra](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=en) to catch the recessed lines on its full gold sides. Slide open [Flux](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=en) to see the ripples in silver foil. Tilt [Nova](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=en) to shift the holographic lid from ice blue to violet.
 
-> Make an 80 × 40 × 120 mm tea carton called 春涧. Wrap fine green waves around the sides. Raise the gold title so it catches the light.
-
-Send that brief to a connected coding agent, or choose **Spring tea** on the home page. In **Artwork**, select the front title and change it to **春山**. The relief follows the text. Check that the back still reads **春涧**, then choose **Undo** in Artwork. On a phone, open **Layers** to select a title, then **Properties** to edit it.
-
-![Close views of the original title, the revised title with emboss, and the revised title with foil alone](docs/assets/revision.webp)
-
-[Watch the 29-second demo](docs/assets/demo.mp4?raw=1) · [Captions](docs/assets/demo.vtt) · [Still frame](docs/assets/poster.webp) · [Follow the steps](examples/README.md#walkthrough)
+**Make it yours.** [Download Umbra](examples/umbra.boxproj?raw=1). In Artwork change UMBRA to SOLAR. Watch the raised lettering follow, then try Undo. The live site may run a different version. [Preview this checkout](#preview-live).
 
 ## Install with your agent
 
-Open your verified copy in a coding agent. Copy the entire code block into the conversation. Use the matching application and plugin from the same checkout.
+Paste this into an assistant that can run commands on your computer. No fork, download or version number needed in advance.
 
 ```text
-Verify OpenBox3D 1.0.0-rc.17,
-use docs/agent/README.md to
-install and test this copy
-and its plugin in isolation,
-keep my files and setup intact,
-make an editable 春涧 tea box,
-change its title, show undo and
-reopen, and keep my files local.
+Please install and open OpenBox3D from https://github.com/yuyou-dev/OpenBox3D.
+Follow INSTALL.md to connect this assistant,
+check that it works and keep my projects and settings intact.
 ```
 
-If the pasted text differs, use **View and copy manually** below the install button or copy the block above. The [full prompt and guide](docs/agent/README.md) cover source checks, updates, removal and recovery. A fresh task may be needed for tool discovery. Check the local URL, plugin version and active project before approving edits. The demo shows real MCP calls using a prepared design. A new host may interpret the brief differently.
+The [installation guide](INSTALL.md) tells the agent how to find the version, start the workbench and check the connection. Your host may ask for permission or need a new conversation to load tools. [Updates and removal](docs/agent/README.md) · [Other clients](docs/agent/clients.md)
 
 ## Run locally
 
@@ -54,25 +43,23 @@ npm run preview
 
 Follow the printed URL ending in `/OpenBox3D/`. Live uses the same editor and stores changes in this browser. The site address, port and browser profile identify the library. Download a **.boxproj** via **Project file** before clearing site data or moving to another browser. Import it into the local app for agent tools and access to your local library.
 
-## Three designs to take apart
+## Black stock collection
 
-| Tea · 春涧 | Fragrance · 雾庭 | Cacao · 折线 |
+| UMBRA · 日蚀 | FLUX · 引力 | NOVA · 棱光 |
 | --- | --- | --- |
-| [![Gold title on a folded green tea carton](docs/assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en) | [![A lavender drawer with the inner message showing](docs/assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=en) | [![Amber sleeve with a continuous rust-red band](docs/assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=en) |
-| Keep the foil. Remove just the relief. | Slide the tray out. Change only the subtitle. | Recolor one band across three faces. |
-| [Open](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en) · [Project](examples/tea.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=en) · [Project](examples/mist.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=en) · [Project](examples/cocoa.boxproj?raw=1) |
+| [![UMBRA · 日蚀](docs/assets/umbra.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=en) | [![FLUX · 引力](docs/assets/flux.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=en) | [![NOVA · 棱光](docs/assets/nova.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=en) |
+| Carton · Gold foil and relief | Drawer · Full silver side | Lid and base · Holographic foil |
+| [Open](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=en) · [Project](examples/umbra.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=en) · [Project](examples/flux.boxproj?raw=1) | [Open](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=en) · [Project](examples/nova.boxproj?raw=1) |
 
-[View the backs, dielines, prompts and reproducible design inputs](examples/README.md). On GitHub, use **Download raw file** if the file viewer opens.
+[Explore all six examples and their editable recipes](examples/README.md). Full-panel foil reaches folds and cut edges. Check registration, cracking and die clearance with the printer before production. These previews are unapproved drafts.
 
-## From artwork to a review set
+## Classic examples and walkthrough
 
-![Artwork view with the foil title selected, 25 editable layers and its linked emboss control](docs/assets/workbench.webp)
+[Spring tea](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=en) ([file](examples/tea.boxproj?raw=1)) · [Mist Garden](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=en) ([file](examples/mist.boxproj?raw=1)) · [Fold cocoa](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=en) ([file](examples/cocoa.boxproj?raw=1))
 
-Choose a structure, dimensions and stock. Edit text, artwork and linked finishes on the dieline. In **3D & finish**, fold the carton and inspect the paper, glare and seams. In **Review**, compare the faces. Save a revision before opening **Export**.
+See the tea carton [before and after editing](docs/assets/revision.webp), [its layers](docs/assets/workbench.webp) and [the fold](docs/assets/fold.webp). [Watch the 29-second tea demo](docs/assets/demo.mp4?raw=1) · [Captions](docs/assets/demo.vtt) · [Still frame](docs/assets/poster.webp) · [Follow the steps](examples/README.md#walkthrough)
 
-[![The real workbench folds and turns the carton under side light](docs/assets/fold.webp)](docs/assets/demo.mp4?raw=1)
-
-The tea project exports a review PDF, a DXF dieline, separate foil and emboss PDFs and a diagnostic report. Other structures and finishes have different output options. [Check units, bleed, coverage and warnings](docs/delivery.md). The printer must verify the structure and physical proof before production.
+The tea project exports a review PDF, a DXF dieline, foil and emboss plates and a diagnostic report. Other structures and finishes have different [delivery options](docs/delivery.md).
 
 ## Development and previous projects
 

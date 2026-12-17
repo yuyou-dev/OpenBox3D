@@ -70,10 +70,12 @@ export function sourceIdentity(source, {snapshotOnly = false} = {}) {
   'MANIFEST', 'Check marketplace, launchers and plugin versions before installing.');
   if (!snapshotOnly) {
     const pkg = readJSON(path.join(source,'package.json'));
-    // Read the release constant without executing a previous checkout's code.
+    // Accept the package-based module and the literal used by older backups.
+    // Never evaluate code from a previous checkout.
     const agent = readFileSync(path.join(source,'app/src/agent/version.js'),'utf8').trim();
     check(pkg.name === service && pkg.version === plugin.version && pkg.license === plugin.license &&
-      agent === `export const AGENT_VERSION = '${pkg.version}';` &&
+      (agent === "import pkg from '../../../package.json' with {type:'json'};\n\nexport const AGENT_VERSION = pkg.version;" ||
+        agent === `export const AGENT_VERSION = '${pkg.version}';`) &&
       lstatSync(path.join(source,'app/server/agent-mcp.mjs'),{throwIfNoEntry:false})?.isFile(), 'VERSION',
     'Use the matching application, plugin and native MCP adapter. / 请核对发行版、插件和服务入口。');
   }

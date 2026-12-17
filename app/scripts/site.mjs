@@ -9,7 +9,7 @@ export function staticExamples() {
     generateBundle() {
       this.emitFile({type:'asset',fileName:'LICENSE.txt',source:readFileSync(new URL('../../LICENSE',import.meta.url))});
       if (!pages) return;
-      for (const id of ['tea','mist','cocoa']) {
+      for (const id of ['umbra','flux','nova','tea','mist','cocoa']) {
         const fileName = 'examples/'+id+'.boxproj';
         this.emitFile({type:'asset',fileName,source:readFileSync(new URL('../../'+fileName,import.meta.url))});
       }

@@ -1,32 +1,22 @@
 **OpenBox3D**　说出包装需求，得到可编辑的设计。 [English](../../README.md)<br>
 **[在线试用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh)** · **[让助手安装](#让助手安装)** · **[手动运行](#手动运行)** · [MIT 许可](../../LICENSE) · [企业支持](#交流与反馈)
 
-# [![OpenBox3D · SUVA · 春涧茶盒在侧光下的金箔与击凸，右侧是同一工程展开后的刀版](../assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh)
+# [![OpenBox3D · 日蚀黑卡整面烫金、引力银箔压纹抽屉盒、棱光镭射天地盖](../assets/hero.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=zh)
 
-**候选版。** 在线站点可能运行其他版本。可以[预览本版 Live](#预览本版-live)，或[下载春涧工程](../../examples/tea.boxproj?raw=1)。 新手操作可切换中英文，高级设置、部分诊断和案例原文保留中文。
+转动[日蚀](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=zh)，看整面金箔上的凹纹怎样随光线变化。打开[引力](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=zh)，拉出银箔抽屉。再转动[棱光](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=zh)，看镭射盒盖从冰蓝变到紫色。
 
-> 给春涧绿茶做一只 80 × 40 × 120 mm 的直插盒。用绿色细线画出延伸到两侧的水波，正面标题烫金并击凸，让它在侧光下亮起来。
-
-把这段话发给已经连接工作台的编程助手，或从首页选择**试用春涧茶盒**。在**图稿**中选中正面题字，把“春涧”改成“春山”。击凸版会跟着改。转到背面，确认依然写着“春涧”，再回到图稿试试撤销。手机上先打开图层选择题字，再打开属性改字。
-
-![从左到右依次是原稿、改成春山后保留双工艺、单独移除击凸后保留金箔](../assets/revision.webp)
-
-[观看 29 秒实录](../assets/demo.mp4?raw=1) · [双语字幕](../assets/demo.vtt) · [静态封面](../assets/poster.webp) · [跟着做一遍](../../examples/README.md#walkthrough)
+**想自己改一版？** [下载日蚀工程](../../examples/umbra.boxproj?raw=1)，在图稿中把 UMBRA 改成 SOLAR，观察击凸版跟着变字，再试试撤销。在线站点可能运行其他版本，可[本机预览当前版本](#预览本版-live)。
 
 ## 让助手安装
 
-在编程助手中打开已核验的副本，用复制按钮把下方整句话粘贴到对话中。请使用同一份源码中的应用和配套插件。
+把这句话发给能在你电脑上运行命令的助手。无需先下载、fork 或填写版本号。
 
 ```text
-请核验 OpenBox3D 1.0.0-rc.17，
-按 docs/agent/zh-CN.md
-隔离安装工作台和插件，检查连接，
-保留原有工程和配置，不外发文件，
-做可编辑的春涧茶盒，试改正面题字，
-教我撤销和重开，不代我签约或签样。
+帮我从 https://github.com/yuyou-dev/OpenBox3D 安装并打开 OpenBox3D。
+请按仓库里的 INSTALL.md 连上当前助手，确认能用，保留我原有的项目和设置。
 ```
 
-如果粘贴内容不符，在工作台安装按钮下点「查看原文并手动复制」，也可以直接选取上方整句。[完整安装句与指南](../agent/zh-CN.md)还包括来源校验、锁定版本、更新、卸载和恢复旧版。安装后可能需要新开任务才能加载插件。允许改稿前请核对本机地址、插件版本和当前工程。实录通过 MCP 工具执行预先准备的设计输入，新宿主对自然语言的理解可能不同。
+助手会按[安装指南](../../INSTALL.md)从同一份源码读取版本、启动工作台并检查连接。宿主可能需要你确认本机操作，或新开对话才能加载插件。[更新与卸载](../agent/zh-CN.md) · [其他客户端](../agent/clients.md)
 
 ## 手动运行
 
@@ -52,25 +42,23 @@ npm run preview
 
 打开终端打印的以 `/OpenBox3D/` 结尾的地址。Live 使用同一套编辑器，在当前浏览器保存改动。网址、端口或浏览器配置不同，项目库也会不同。清理站点数据或换设备前，通过**工程文件**下载 **.boxproj**。导入本机版后，即可接着用助手和本机项目库。
 
-## 打开三个案例，亲手改一处
+## 黑卡系列
 
-| 春涧 · 茶盒 | 雾庭 · 香氛 | 折线 · 可可 |
+| UMBRA · 日蚀 | FLUX · 引力 | NOVA · 棱光 |
 | --- | --- | --- |
-| [![直插茶盒与金色题字](../assets/tea.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh) | [![半开的浅紫色抽屉盒与内盒文字](../assets/mist.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=zh) | [![琥珀色套筒与连续的橘红色带](../assets/cocoa.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=zh) |
-| 只移除击凸，保留金箔。 | 拉开内盒，只改外套副标题。 | 一次改色，检查三面接缝。 |
-| [打开](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh) · [下载工程](../../examples/tea.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=zh) · [下载工程](../../examples/mist.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=zh) · [下载工程](../../examples/cocoa.boxproj?raw=1) |
+| [![UMBRA · 日蚀](../assets/umbra.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=zh) | [![FLUX · 引力](../assets/flux.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=zh) | [![NOVA · 棱光](../assets/nova.webp)](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=zh) |
+| 直插盒 · 烫金、击凸与击凹 | 抽屉盒 · 整面烫银与压纹 | 天地盖 · 镭射与烫银 |
+| [打开](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=zh) · [下载工程](../../examples/umbra.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=zh) · [下载工程](../../examples/flux.boxproj?raw=1) | [打开](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=zh) · [下载工程](../../examples/nova.boxproj?raw=1) |
 
-[查看正侧背面、展开图、中英文首句和可复用的设计输入](../../examples/README.md)。如果 GitHub 打开文件预览页，请用 **Download raw file** 保存原件。
+[查看六份案例与可复用的设计输入](../../examples/README.md)。整面烫箔接近折线和裁切线，生产前请印厂核对套准、开裂和刀距并打样。预览效果不代表实物签样。
 
-## 从图稿到校对文件
+## 经典案例与操作实录
 
-![图稿工作区的 25 层设计，当前选中烫金题字，右侧可查看关联的击凸版](../assets/workbench.webp)
+[春涧茶盒](https://yuyou-dev.github.io/OpenBox3D/?example=tea&view=three&lang=zh) ([工程](../../examples/tea.boxproj?raw=1)) · [雾庭香氛](https://yuyou-dev.github.io/OpenBox3D/?example=mist&view=three&lang=zh) ([工程](../../examples/mist.boxproj?raw=1)) · [折线可可](https://yuyou-dev.github.io/OpenBox3D/?example=cocoa&view=three&lang=zh) ([工程](../../examples/cocoa.boxproj?raw=1))
 
-选择盒型和结构用纸，输入尺寸，在刀版上编辑文字、图像和关联工艺。进入**材质与预览**折叠成盒，查看纸张、反光与接缝。切换到**审稿**逐面检查。确认修订已保存，再打开**交付**。
+以春涧为例，查看[改稿前后](../assets/revision.webp)、[工作台图层](../assets/workbench.webp)和[成盒过程](../assets/fold.webp)。[观看 29 秒实录](../assets/demo.mp4?raw=1) · [双语字幕](../assets/demo.vtt) · [静态封面](../assets/poster.webp) · [跟着做一遍](../../examples/README.md#walkthrough)
 
-[![工作台实际折叠纸盒并转到侧光下的正面](../assets/fold.webp)](../assets/demo.mp4?raw=1)
-
-春涧案例可生成 RGB 评审稿 PDF、刀模 DXF、烫金和击凸两份独立 PDF，以及交付诊断。其他盒型和工艺以实际显示的输出范围为准。[检查单位、出血、覆盖和警示](../delivery.md)。生产前仍需印厂核型和实物打样。
+春涧可导出校对 PDF、DXF 刀版、烫金与击凸分版和诊断报告。其他盒型和工艺的输出范围见[交付说明](../delivery.md)。
 
 ## 开发与旧工程
 

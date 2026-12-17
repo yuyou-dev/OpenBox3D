@@ -5,7 +5,7 @@ import {groupAsset, sha256} from '../app/scripts/community.mjs';
 
 const group = groupAsset();
 assert(['active','disabled'].includes(group.state), 'Check the community invitation');
-const examples = ['tea','mist','cocoa'].map(id => 'examples/'+id+'.boxproj');
+const examples = ['umbra','flux','nova','tea','mist','cocoa'].map(id => 'examples/'+id+'.boxproj');
 
 for (const mode of ['local','pages']) {
   const root = 'dist/'+mode+'/';

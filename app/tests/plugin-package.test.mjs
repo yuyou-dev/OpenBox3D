@@ -304,18 +304,28 @@ test('short install prompts, detailed guides and the copy button target this rel
   for (const [_,script] of manual.join('\n').matchAll(/^npm (?:run )?([\w:-]+)$/gm)) {
     if (script !== 'ci') assert.ok(scripts[script],script);
   }
+  const repo = 'https://github.com/yuyou-dev/OpenBox3D';
+  const setup = read('INSTALL.md');
+  assert.ok(setup.includes('git clone --depth 1 '+repo+'.git OpenBox3D'));
+  assert.ok(setup.includes("require('./package.json').version"));
+  const steps = commands(setup).join('\n');
+  for (const script of ['plugin:preflight','check:upstream','plugin:install','plugin:check','agent:smoke']) {
+    assert.ok(steps.includes('npm run '+script) && scripts[script],script);
+  }
+  assert.doesNotMatch(steps,/--create|--replace/);
+  const {AGENT_VERSION} = await import('../src/agent/version.js');
+  assert.equal(AGENT_VERSION,version);
   for (const [page,guide] of [[home,'docs/agent/README.md'],[zh,'docs/agent/zh-CN.md']]) {
-    const short = page.match(/```text\n([\s\S]*?)```/)?.[1];
+    const short = page.match(/```text\n([\s\S]*?)```/)?.[1].trim().split('\n').join(page===zh?'':' ');
     const full = read(guide).split('\n').find(line=>line.startsWith('> '))?.slice(2);
-    for (const prompt of [short,full]) {
-      assert.ok(prompt?.includes('OpenBox3D '+version) && prompt.includes(guide),guide);
-      assert.ok(prompt.includes('春涧'),guide);
-    }
-    assert.equal(page===zh ? installBrief : installBriefEn,full);
+    assert.equal(short,full,guide);
+    assert.equal(full,page===zh ? installBrief : installBriefEn);
+    assert.ok(full.includes(repo) && full.includes('INSTALL.md'),guide);
+    assert.doesNotMatch(full,/\d+\.\d+\.\d+|春涧|docs\/agent\//);
     const lang = page===zh?'zh':'en';
     assert.ok(page.includes('/OpenBox3D/?lang='+lang+')'));
     assert.ok(page.indexOf('/OpenBox3D/?lang=') < page.indexOf('hero.webp'));
-    for (const example of ['tea','mist','cocoa']) {
+    for (const example of ['umbra','flux','nova','tea','mist','cocoa']) {
       assert.ok(page.includes('examples/'+example+'.boxproj?raw=1'));
       assert.ok(page.includes('/OpenBox3D/?example='+example+'&view=three&lang='+lang));
     }

@@ -39,9 +39,9 @@ export const product = {
       : t('项目与图片保存在本机。重要设计可下载工程文件，便于备份与迁移。','Projects and images stay on this computer. Download a project file to back up or move your work.');
   },
   designBrief() {
-    return 'OpenBox3D ' + pkg.version + t(
-      ' · 给春涧绿茶做一个可编辑的直插盒，正面标题烫金并击凸，用细线画出水波。给我看正反面和未签样校对稿。',
-      ' · Make an editable straight-tuck carton for 春涧 green tea. Emboss the gold foil title on the front and draw fine waves. Show both sides and a draft for review.');
+    return t(
+      '帮我做一只黑卡香水盒，正面用金色细线画日蚀，把 UMBRA 烫金击凸。两侧整面烫金，压出凹下去的波纹。让我看看转动时的反光。',
+      'Make a black perfume carton with a fine gold eclipse and UMBRA in raised gold foil. Cover both sides in gold foil with debossed waves. Show me how the light moves across it.');
   },
   get briefCopied() {
     return t('粘贴到已连接本机工作台的助手中。若内容不符，手动复制上方需求。','Paste into your connected agent. If the text differs, copy the brief above manually.');

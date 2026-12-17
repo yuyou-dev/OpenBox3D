@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openbox3d",
-  "version": "1.0.0-rc.17",
+  "version": "1.0.0-rc.18",
   "description": "Draft, revise and inspect editable packaging in your local OpenBox3D workbench.",
   "repository": "https://github.com/yuyou-dev/OpenBox3D",
   "license": "MIT",
@@ -82,7 +82,7 @@
         }
       },
       "publication": {
-        "release_notes": "The workbench and companion now use the MIT license. Install the matching application and plugin versions."
+        "release_notes": "Three new black-stock designs showcase full-panel foil, relief and holographic finishes. The installation guide reads the version from package.json."
       }
     }
   }

@@ -194,7 +194,7 @@ test('the local picker reuses the shared algorithms and only accepts explicit ma
   await assert.rejects(extractSemanticMaskCandidates({ sourceImage, files: [{}], mode: 'auto' }), /蒙版类型/);
 });
 
-test('a language link opens the requested edition and both briefs stay local and versioned', async () => {
+test('a language link opens the requested edition and both design briefs are independent of the release', async () => {
   const {initialLanguage, product} = await import('../src/config/product.js');
   const {setLanguage} = await import('../src/ui/language.js');
   assert.equal(initialLanguage('en','zh','zh-CN'),'en');
@@ -203,11 +203,11 @@ test('a language link opens the requested edition and both briefs stay local and
   assert.equal(initialLanguage('other',null,'en-GB'),'en');
   assert.equal(initialLanguage(null,null,'zh-TW'),'zh');
   const zh = product.designBrief();
-  assert.ok(zh.includes(product.version) && zh.includes('春涧') && zh.includes('烫金'));
+  assert.ok(!zh.includes(product.version) && zh.includes('UMBRA') && zh.includes('烫金'));
   try {
     setLanguage('en');
     const brief = product.designBrief();
-    assert.ok(brief.includes(product.version) && brief.includes('春涧') && brief.includes('gold foil'));
+    assert.ok(!brief.includes(product.version) && brief.includes('UMBRA') && brief.includes('gold foil'));
     assert.doesNotMatch(brief,/data:|https?:|file:|\/home\//);
     assert.match(product.briefNote,/agent/);
     const target = {id:'main',role:'target',source:'data:image/png;base64,AAAA',purpose:'春涧'};
@@ -216,4 +216,26 @@ test('a language link opens the requested edition and both briefs stay local and
     assert.doesNotMatch(english,/data:|base64/);
   } finally { setLanguage('zh'); }
   assert.equal(product.designBrief(),zh);
+});
+
+test('the featured projects open with embedded masks and editable relief plates', async () => {
+  const {readFileSync} = await import('node:fs');
+  const {assertProject} = await import('../src/projects/validate.js');
+  const read = file => JSON.parse(readFileSync(new URL('../../examples/'+file,import.meta.url),'utf8'));
+  for (const [id,tpl,foil] of [['umbra','ste','foil'],['flux','drawer','silver'],['nova','lidbase','holo']]) {
+    const project = read(id+'.boxproj');
+    assertProject(project,'openbox3d-'+id);
+    assert.equal(project.box.tpl,tpl);
+    const recipe = read('recipes/'+id+'.json');
+    assert.equal(recipe.tpl,tpl);
+    const layers = project.design.layers;
+    assert.equal(layers.filter(layer=>!layer.finishLink).length,recipe.layers.length);
+    assert.ok(layers.some(layer=>layer.finishLink && layer.finish==='emboss'),id);
+    assert.ok(layers.some(layer=>layer.finish===foil),id);
+    for (const dir of ['up','down']) {
+      assert.ok(layers.some(layer=>layer.finish==='emboss' && layer.embDir===dir),id);
+    }
+    const masks = layers.filter(layer=>layer.kind==='image');
+    assert.ok(masks.length && masks.every(layer=>layer.imgSrc.startsWith('data:image/png;base64,')),id);
+  }
 });
