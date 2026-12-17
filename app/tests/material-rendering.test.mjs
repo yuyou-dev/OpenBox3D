@@ -1,11 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createRequire } from 'node:module';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { bakeAtlas } from '../src/render3d/bake.js';
 import { inspectAtlas } from '../src/materials/inspectionMacro.js';
 import { DEFAULT_MATERIAL } from '../src/materials/parameters.js';
 import { dpiDetailsOf, drawLayer } from '../src/design/layers.js';
 import { compileAssets } from '../src/creative/workflow.js';
+
+// Draw with the bundled fonts so text tests do not depend on system fonts.
+const fontFile = createRequire(import.meta.url).resolve;
+for (const [family, file] of [['Noto Sans SC','noto-sans-sc'],['Noto Serif SC','noto-serif-sc']])
+  GlobalFonts.registerFromPath(fontFile(`@fontsource/${file}/files/${file}-latin-400-normal.woff2`), family);
 
 test('文字与工艺遮罩按几何精度绘字，旋转与缩放不改写上下文',()=>{
   const layer={kind:'text',font:'Noto Serif SC',weight:400,content:'S I L V A',size:9.05,

@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.18",
-  "sourceRevision": "958ad258dba08036759fb65dcd84c9a1467ae0a3",
+  "version": "1.0.0-rc.19",
+  "sourceRevision": "eb04642769dbca26790df10fa41d7c343c7bf62e",
   "profileSha256": "c7b286632343d7c60ad6146e4e4b35d34eb6fa181ce8d741542ff3b32bb45388",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "65b588664d993ace4fd50f2fc7ebb206360ceccdc83944168ae55df2f4e1d10e",
+  "treeSha256": "23f09a0177ecc08590dcc3bd327272e1ce3930cab5ea7fc86dbb177a23155fd9",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -5424,9 +5424,9 @@
     {
       "path": "app/tests/material-ink.test.mjs",
       "source": "tests/material-ink.test.mjs",
-      "sourceSha256": "b4d24a0be8cdc9bad00c09876ac4144c3f8964d2f88fdd5fa922fd7c50a39df5",
-      "sha256": "b4d24a0be8cdc9bad00c09876ac4144c3f8964d2f88fdd5fa922fd7c50a39df5",
-      "bytes": 15224,
+      "sourceSha256": "3d5edef27fb4548711a03a6e55d51ce325c44567dc36061b0a9b56e72885e4f6",
+      "sha256": "3d5edef27fb4548711a03a6e55d51ce325c44567dc36061b0a9b56e72885e4f6",
+      "bytes": 15624,
       "method": "copy",
       "license": "MIT"
     },
@@ -5469,9 +5469,9 @@
     {
       "path": "app/tests/material-rendering.test.mjs",
       "source": "tests/material-rendering.test.mjs",
-      "sourceSha256": "d48eacb639501f13e6008b7576998e4e3269b42265546a9c180c610d63c8c8e2",
-      "sha256": "d48eacb639501f13e6008b7576998e4e3269b42265546a9c180c610d63c8c8e2",
-      "bytes": 11260,
+      "sourceSha256": "225fc0bde9b8ad135527a36e3c4898dcfe2021ec20c8ed12c18d495c95075324",
+      "sha256": "225fc0bde9b8ad135527a36e3c4898dcfe2021ec20c8ed12c18d495c95075324",
+      "bytes": 11660,
       "method": "copy",
       "license": "MIT"
     },

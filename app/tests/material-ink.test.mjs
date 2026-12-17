@@ -1,9 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createRequire } from 'node:module';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { bakeAtlas, draftAtlas } from '../src/render3d/bake.js';
 import { surfacePatch } from '../src/materials/catalog.js';
+
+// Draw with the bundled fonts so text tests do not depend on system fonts.
+const fontFile = createRequire(import.meta.url).resolve;
+for (const [family, file] of [['Noto Sans SC','noto-sans-sc'],['Noto Serif SC','noto-serif-sc']])
+  GlobalFonts.registerFromPath(fontFile(`@fontsource/${file}/files/${file}-latin-400-normal.woff2`), family);
 
 const oldDocument = globalThis.document;
 test.before(() => { globalThis.document = { createElement: () => createCanvas(1, 1) }; });
