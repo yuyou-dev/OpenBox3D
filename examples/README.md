@@ -2,9 +2,9 @@
 
 [English home](../README.md) · [中文首页](../docs/zh-CN/README.md) · [29 s demo](../docs/assets/demo.mp4?raw=1) · [Captions](../docs/assets/demo.vtt)
 
-Open a **.boxproj** with **Import project**. Each portable design includes its images. To recreate the same layers, pass its **recipe** to `box3d_prepare` with a verified home page binding. Inspect the plan, warnings and preview before applying that exact plan and digest. Every creation adds a project. Live links point to the planned site. [Preview this version locally](../README.md#preview-live).
+Open a **.boxproj** with **Import project**. Each portable design includes its images. To recreate the same layers, pass its **recipe** to `box3d_prepare` with a verified home page binding. Inspect the plan, warnings and preview before applying that exact plan and digest. Every creation adds a project. Live links open the published static workbench. [Preview this version locally](../README.md#preview-live).
 
-选择**导入工程**，打开已经内嵌图片的 **.boxproj**。要复现相同图层，可让助手绑定正确的首页会话，将对应的设计输入交给 `box3d_prepare`，查看方案、提示与预览，按核对过的计划和摘要建稿。每次建稿都会新增工程。在线链接指向预定站点，当前可[本机预览](../docs/zh-CN/README.md#预览本版-live)。
+选择**导入工程**，打开已经内嵌图片的 **.boxproj**。要复现相同图层，可让助手绑定正确的首页会话，将对应的设计输入交给 `box3d_prepare`，查看方案、提示与预览，按核对过的计划和摘要建稿。每次建稿都会新增工程。在线链接打开已发布的静态工作台，也可[本机预览](../docs/zh-CN/README.md#预览本版-live)。
 
 ## Black stock · 黑卡系列
 
@@ -116,7 +116,7 @@ Change **1** only. Check the 118.25 mm span and both folds. This example uses no
 
 ## Sources and review · 来源与校对
 
-Original example artwork, generated patterns and geometry were assembled in OpenBox3D. The images above come from real project renders and dielines. Fonts are Noto Serif SC, Noto Sans SC and JetBrains Mono. See [notices](../app/public/THIRD-PARTY-NOTICES.txt) and [rights](../docs/rights.md). Names, copy and quantities are illustrative.
+Original example artwork, generated patterns and geometry were assembled in OpenBox3D. The images above come from real project renders and dielines. Fonts are Noto Serif SC, Noto Sans SC, IBM Plex Mono and JetBrains Mono. See [notices](../app/public/THIRD-PARTY-NOTICES.txt) and [rights](../docs/rights.md). Names, copy and quantities are illustrative.
 
 本组虚构样例以原创图形、程序纹样和可编辑文字在工作台组装。图片来自对应工程的真实成盒渲染和展开图。文案和规格仅作示例。字库与场景来源见[第三方声明](../app/public/THIRD-PARTY-NOTICES.txt)。
 

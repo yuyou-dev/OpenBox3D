@@ -5,7 +5,7 @@
 
 转动[日蚀](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=zh)，看整面金箔上的凹纹怎样随光线变化。打开[引力](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=zh)，拉出银箔抽屉。再转动[棱光](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=zh)，看镭射盒盖从冰蓝变到紫色。
 
-**想自己改一版？** [下载日蚀工程](../../examples/umbra.boxproj?raw=1)，在图稿中把 UMBRA 改成 SOLAR，观察击凸版跟着变字，再试试撤销。在线站点可能运行其他版本，可[本机预览当前版本](#预览本版-live)。
+**想自己改一版？** [下载日蚀工程](../../examples/umbra.boxproj?raw=1)，在图稿中把 UMBRA 改成 SOLAR，观察击凸版跟着变字，再试试撤销。在线站点在 main 每次通过检查后自动更新，也可[本机预览当前版本](#预览本版-live)。
 
 ## 让助手安装
 

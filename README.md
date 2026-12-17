@@ -5,7 +5,7 @@
 
 Turn [Umbra](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lang=en) to catch the recessed lines on its full gold sides. Slide open [Flux](https://yuyou-dev.github.io/OpenBox3D/?example=flux&view=three&lang=en) to see the ripples in silver foil. Tilt [Nova](https://yuyou-dev.github.io/OpenBox3D/?example=nova&view=three&lang=en) to shift the holographic lid from ice blue to violet.
 
-**Make it yours.** [Download Umbra](examples/umbra.boxproj?raw=1). In Artwork change UMBRA to SOLAR. Watch the raised lettering follow, then try Undo. The live site may run a different version. [Preview this checkout](#preview-live).
+**Make it yours.** [Download Umbra](examples/umbra.boxproj?raw=1). In Artwork change UMBRA to SOLAR. Watch the raised lettering follow, then try Undo. The Live site is rebuilt from main after every check passes. [Preview this checkout](#preview-live).
 
 ## Install with your agent
 
