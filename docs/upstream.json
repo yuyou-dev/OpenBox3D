@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.19",
-  "sourceRevision": "eb04642769dbca26790df10fa41d7c343c7bf62e",
+  "version": "1.0.0-rc.20",
+  "sourceRevision": "e70f881a939eb90963da1b50d15a6c44f16cc8d6",
   "profileSha256": "c7b286632343d7c60ad6146e4e4b35d34eb6fa181ce8d741542ff3b32bb45388",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "23f09a0177ecc08590dcc3bd327272e1ce3930cab5ea7fc86dbb177a23155fd9",
+  "treeSha256": "ed4dc92228efcffd5cb1332dfc41f4e70acb5d1b0c4bb2596de4b0fed19fadb6",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2571,9 +2571,9 @@
     {
       "path": "app/server/directory-lock.mjs",
       "source": "server/directory-lock.mjs",
-      "sourceSha256": "f094e71be0de823f1cc823e2224e1c11835e3b70b1bb9c68648b4f42738fa8b9",
-      "sha256": "e7b68bbce3daf8ee285d3bf6e2d5393252798d2d59065dd9614c85e1d50e552c",
-      "bytes": 2829,
+      "sourceSha256": "e5ab16005c2d87b31fba05f4db351011ca2cb6bfc72907c271175deebd20cc9c",
+      "sha256": "c9ba2a95c97b595cfe691dee418568b06dd92d03873007bc85b7f86613bb83d5",
+      "bytes": 3604,
       "method": "edition",
       "license": "MIT"
     },
