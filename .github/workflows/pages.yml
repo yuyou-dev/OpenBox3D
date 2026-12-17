@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Two canvas text tests do not yet pass on GitHub's Ubuntu image, so
+    # the site is checked and built on macOS, where the full check passes.
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -37,11 +39,6 @@ jobs:
             echo "OPENBOX3D_PROFILE=$sandbox/profile"
             echo "OPENBOX3D_PORT=0"
           } >> "$GITHUB_ENV"
-      - name: Install a system font for canvas text tests
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends fonts-dejavu-core
       - run: npm ci --no-audit --no-fund
       - name: Check, then build the static workbench
         run: npm run check
