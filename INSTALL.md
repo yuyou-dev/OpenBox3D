@@ -37,18 +37,12 @@ npm run plugin:preflight
 npm run check:upstream
 npm ci
 npm run build
-nohup npm start > openbox3d-server.log 2>&1 &
-sleep 3
-grep -o 'http://127.0.0.1:[0-9]*' openbox3d-server.log | tail -1
+npm run start:background
 ```
 
-The service runs in the background and binds to `127.0.0.1` on a free port. Read the URL from the log. If the host ends background processes when a command finishes, ask the user to run `npm start` in a terminal they keep open.
+`start:background` prints the workbench URL. The service runs in its own session, so it keeps running after this command, terminal or agent task ends. It binds to `127.0.0.1` on a free port and logs to `openbox3d-server.log`. If this checkout's service is already running, the command reuses it. A lock left by a crash is cleared automatically. Do not wrap it in `nohup`, `launchctl` or another service manager. If it reports the data folder is in use by another service, stop and tell the user. Never delete the library.
 
-服务在后台运行，只监听 `127.0.0.1` 上的空闲端口。地址从日志读取。若宿主会在命令结束时终止后台进程，请让用户在保持打开的终端中运行 `npm start`。
-
-**Already running · 已在运行。** If the log says the data folder is in use (`数据目录已被服务占用`), read `~/.openbox3d/library-v2/.service.json`. If its `pid` is still running and its `version` matches, reuse its `origin`. If that process no longer exists, the lock is left from a crash. With the user's consent, remove only `~/.openbox3d/library-v2/.service.lock` and start again. Never delete the library.
-
-若日志提示 `数据目录已被服务占用`，读取 `~/.openbox3d/library-v2/.service.json`。其中 `pid` 仍在运行且 `version` 一致时，直接复用 `origin`。若该进程已不存在，说明是异常退出留下的锁。经用户同意后，只删除 `~/.openbox3d/library-v2/.service.lock` 再启动。不得删除工程库。
+`start:background` 会打印工作台地址。服务在独立会话中运行，命令、终端或助手任务结束后仍会继续运行。服务只监听 `127.0.0.1` 上的空闲端口，日志写入 `openbox3d-server.log`。本副本的服务已在运行时直接复用。异常退出留下的锁会自动清除。不要再套用 `nohup`、`launchctl` 等服务管理方式。若提示数据目录被其他服务占用，停止并告诉用户。不得删除工程库。
 
 ## 3. Open it · 打开工作台
 
@@ -65,6 +59,17 @@ codex plugin --help
 npm run plugin:install
 npm run plugin:check
 npm run agent:smoke
+```
+
+If `plugin:install` reports that another marketplace failed to load, keep that marketplace and its settings unchanged, and tell the user which one is broken. Connect directly instead. `npm run clients -- codex` prints the command for this checkout. If `codex mcp get openbox3d` finds no entry, run the printed command, then check again.
+
+若 `plugin:install` 报告其他插件市场无法加载，不要改动那个市场及其设置，告诉用户是哪一个出错，然后改用直连。`npm run clients -- codex` 会打印这份副本对应的命令。`codex mcp get openbox3d` 没有找到条目时，运行打印出的命令，再重新检查。
+
+```sh
+npm run plugin:configure
+npm run clients -- codex
+codex mcp get openbox3d
+npm run agent:smoke -- --source
 ```
 
 **Claude Code** · 当前助手为 Claude Code 时运行。先查是否已有同名条目。
@@ -105,6 +110,6 @@ Report the actual URL, version, commit, connection type and check results. Check
 >
 > 绑定我打开的 OpenBox3D 页面，做一个 80 × 40 × 120 mm 的可编辑茶盒，标题烫金击凸。
 
-Do not create a project during installation. Next time, run `npm start` in this folder, or ask the assistant to start OpenBox3D. To remove it, see [update and removal](docs/agent/README.md#reopen-update-or-remove). Claude Code users also run `claude mcp remove openbox3d --scope user`.
+Do not create a project during installation. Next time, run `npm run start:background` in this folder, or ask the assistant to start OpenBox3D. To remove it, see [update and removal](docs/agent/README.md#reopen-update-or-remove). Claude Code users also run `claude mcp remove openbox3d --scope user`. Codex users connected directly also run `codex mcp remove openbox3d`.
 
-安装时不要创建工程。下次使用时，在这个目录运行 `npm start`，或让助手启动 OpenBox3D。卸载见[更新与卸载](docs/agent/zh-CN.md)，Claude Code 用户另运行 `claude mcp remove openbox3d --scope user`。
+安装时不要创建工程。下次使用时，在这个目录运行 `npm run start:background`，或让助手启动 OpenBox3D。卸载见[更新与卸载](docs/agent/zh-CN.md)，Claude Code 用户另运行 `claude mcp remove openbox3d --scope user`，直连 Codex 的用户另运行 `codex mcp remove openbox3d`。

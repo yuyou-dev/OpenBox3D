@@ -77,6 +77,9 @@ test('offline preflight, explicit selection, client settings, move, restore and 
     assert.deepEqual(server.env,{OPENBOX3D_PROFILE:profile});
     assert.equal(server.type,name === 'cursor' ? undefined : 'stdio');
   }
+  const quoted = value => "'" + value + "'";
+  assert.equal(script('clients','codex').trim(),['codex mcp add openbox3d --env',quoted('OPENBOX3D_PROFILE='+profile),'--',
+    quoted(process.execPath),quoted(path.join(sourcePlugin,'start.mjs'))].join(' '));
   env.OPENBOX3D_DATA_DIR = path.join(home,'资料 B');
   assert.throws(() => plugin('configure'),/different checkout or library/);
   plugin('configure','--replace');
@@ -309,7 +312,8 @@ test('short install prompts, detailed guides and the copy button target this rel
   assert.ok(setup.includes('git clone --depth 1 '+repo+'.git OpenBox3D'));
   assert.ok(setup.includes("require('./package.json').version"));
   const steps = commands(setup).join('\n');
-  for (const script of ['plugin:preflight','check:upstream','plugin:install','plugin:check','agent:smoke']) {
+  assert.doesNotMatch(steps,/nohup|launchctl|npm start$/m);
+  for (const script of ['plugin:preflight','check:upstream','start:background','plugin:install','plugin:check','agent:smoke']) {
     assert.ok(steps.includes('npm run '+script) && scripts[script],script);
   }
   assert.doesNotMatch(steps,/--create|--replace/);

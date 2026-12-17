@@ -40,6 +40,14 @@ claude mcp get openbox3d
 
 To remove only that local entry, use `claude mcp remove --scope local openbox3d` in the same folder. Check your [Claude Code MCP settings](https://code.claude.com/docs/en/mcp) for the current client version.
 
+### Codex without the plugin marketplace
+
+```sh
+node app/scripts/openbox3d-clients.mjs codex
+```
+
+Use this when `npm run plugin:install` cannot load Codex's plugin marketplaces, for example because another registered marketplace is broken. It prints a `codex mcp add` command with absolute paths. Check `codex mcp get openbox3d` first and run the command only if no entry exists. The plugin's skills are not loaded this way. Remove the entry with `codex mcp remove openbox3d`.
+
 ### Cursor
 
 ```sh
@@ -104,7 +112,7 @@ These checks do not launch a browser or sign into an account. Verify the real fo
 工程库 `OPENBOX3D_DATA_DIR`、连接配置 `OPENBOX3D_PROFILE` 和宿主 `CODEX_HOME` 使用互不嵌套的绝对路径。默认目录已分开。直连客户端与托管插件如需选择不同工作台，请分别指定连接配置。托管安装会保留已有的直连选择与备份。
 
 1. 按[中文安装](zh-CN.md)启动本机工作台。在相同环境中运行 `npm run plugin:configure` 和 `npm run plugin:check -- ./plugins/openbox3d`。托管安装已选定相同目录时可以复用。
-2. 分别运行 `node app/scripts/openbox3d-clients.mjs claude`、`node app/scripts/openbox3d-clients.mjs cursor` 或 `node app/scripts/openbox3d-clients.mjs generic` 生成本机设置。命令只打印内容。先核对绝对路径，按宿主要求合并单个 `openbox3d` 条目。Claude Code 可用本项目的私有设置，Cursor 可用私有项目中的 `.cursor/mcp.json`。
+2. 分别运行 `node app/scripts/openbox3d-clients.mjs claude`、`node app/scripts/openbox3d-clients.mjs codex`、`node app/scripts/openbox3d-clients.mjs cursor` 或 `node app/scripts/openbox3d-clients.mjs generic` 生成本机设置。Codex 打印的是 `codex mcp add` 命令，用于插件市场无法加载时直连，不会加载插件中的技能。命令只打印内容。先核对绝对路径，按宿主要求合并单个 `openbox3d` 条目。Claude Code 可用本项目的私有设置，Cursor 可用私有项目中的 `.cursor/mcp.json`。
 3. 重开会话，先问“80 × 40 × 120 mm 的直插盒有哪些可以排版的面？”，再做茶盒和改稿。无浏览器能力时用工具返回的本机链接查看工程。安装缓存、SDK 调用、真实宿主自然语言与真人首次试用分别验证。Claude Code 和 Cursor 真机待验。
 4. 迁移直连配置时保留旧目录，`npm run plugin:configure -- --replace` 后重新生成路径。`npm run plugin:restore` 可恢复上次选择，宿主路径需对应切回。只停用一个客户端时移除它的单个条目。手动 Codex 注册与托管安装不可混用。
 5. 开发者直接验证源码用 `npm run agent:smoke -- --source`，它绕过已保存连接。验证托管插件用 `npm run plugin:check` 和 `npm run agent:smoke`。隔离实装回归 `npm run test:plugin` 需要已构建的本机应用和可用 Codex CLI。

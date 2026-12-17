@@ -117,7 +117,10 @@ export function removeSnapshot(release) {
 // Codex manages its own configuration. No shell evaluation or config.toml edits.
 export function codex(...args) {
   const run = spawnSync('codex', ['plugin', ...args], {cwd:homedir(), encoding:'utf8', timeout:30_000});
-  check(run.status === 0, 'CODEX', 'Codex plugin ' + args[0] + ' failed. Check codex plugin --help and registered sources.');
+  const detail = (run.stderr || run.error?.message || '').trim().split('\n').slice(0, 4).join('\n');
+  check(run.status === 0, 'CODEX', 'Codex plugin ' + args[0] + ' failed' + (detail ? ':\n' + detail : '.') +
+    '\nIf another marketplace is broken, fix it, or connect directly with the command from npm run clients -- codex.' +
+    '\n若是其他插件市场出错，请先修复它，或用 npm run clients -- codex 给出的命令直接连接。');
   return args.includes('--json') ? JSON.parse(run.stdout) : run.stdout;
 }
 

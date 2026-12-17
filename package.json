@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "node app/server/index.mjs --dev",
     "start": "node app/server/index.mjs",
+    "start:background": "node scripts/start-background.mjs",
     "build": "vite build app",
     "build:pages": "vite build app --mode pages --base /OpenBox3D/ --outDir ../dist/pages",
     "preview": "node app/scripts/preview.mjs",
