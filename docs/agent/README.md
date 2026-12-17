@@ -4,7 +4,7 @@
 
 ## Paste this into your coding agent
 
-> Please install and open OpenBox3D from https://github.com/yuyou-dev/OpenBox3D. Follow INSTALL.md to connect this assistant, check that it works and keep my projects and settings intact.
+> Please install and open OpenBox3D from https://github.com/yuyou-dev/OpenBox3D. Follow INSTALL.md to connect this assistant, check that it works and keep my projects and settings intact. If INSTALL.md is missing, stop and tell me.
 
 Start in an empty directory or point the assistant to an existing trusted checkout. Follow the [installation guide](../../INSTALL.md). Read the version from the root [package.json](../../package.json) and use the plugin from the same commit. Your host may request permission to run local commands. An agent without browser access can return the workbench URL.
 
@@ -71,7 +71,7 @@ Available exports depend on the structure and project state. Check the files the
 ## Troubleshooting
 
 - **Version, location or cache mismatch.** Compare the selected source and paths. Preserve unknown registrations. Reserve `--replace` for an intentional update or repair of your own managed installation.
-- **Occupied library.** Check for another active service. Preserve the existing folder and any lock. Troubleshoot with a fresh empty location.
+- **Occupied library.** Read `.service.json` in the library. If its `pid` is running, reuse that service. If the process is gone after a crash, remove only `.service.lock` and start again. Never delete the library.
 - **No tools.** Use the local service URL, verify the plugin is enabled and confirm the host received any custom `OPENBOX3D_PROFILE`. The static demo has no local MCP connection.
 - **Disconnected page, switched projects or unsaved work.** Preserve current edits. Check the complete session ID, release any obsolete binding from the workbench and connect again.
 - **Uncertain result.** Read the project and acknowledgement first. Retry only the original plan and digest. If the source changed, review the differences and prepare again.

@@ -9,21 +9,39 @@ Turn [Umbra](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lan
 
 ## Install with your agent
 
-Paste this into an assistant that can run commands on your computer. No fork, download or version number needed in advance.
+Paste this into Codex, Claude Code or another assistant that can run commands on your computer. No fork, download or version number needed in advance. The assistant clones the repository, starts the workbench, opens it in its built-in browser when it has one and connects itself.
 
 ```text
 Please install and open OpenBox3D from https://github.com/yuyou-dev/OpenBox3D.
 Follow INSTALL.md to connect this assistant,
 check that it works and keep my projects and settings intact.
+If INSTALL.md is missing, stop and tell me.
 ```
 
-The [installation guide](INSTALL.md) tells the agent how to find the version, start the workbench and check the connection. Your host may ask for permission or need a new conversation to load tools. [Updates and removal](docs/agent/README.md) · [Other clients](docs/agent/clients.md)
+The [installation guide](INSTALL.md) tells the agent how to find the version, start the workbench and check the connection. Your host may ask for permission. Start a new conversation afterwards so it loads the tools. Tested on macOS and Linux; on Windows use WSL. [Updates and removal](docs/agent/README.md) · [Other clients](docs/agent/clients.md)
+
+## Production dielines, not just a 3D mock-up
+
+Every box starts from a parametric dieline. Change the inside size or the board and OpenBox3D redraws the cuts, creases, glue flap and tuck flaps with board allowances. Umbra is 88 × 48 × 144 mm inside on 0.45 mm board, so its panels are 48.45, 88.45, 48.45 and 88.90 mm wide.
+
+[![Umbra exported from the workbench: a 1:1 review proof with bleed, the DXF dieline with cut and crease layers, and separate foil, emboss and deboss plates](docs/assets/dieline.webp)](docs/delivery.md)
+
+One **Export** batch gives the printer and die maker:
+
+- **Dieline DXF** at 1:1 in millimetres with separate `CUT` and `CREASE` layers
+- **Review proof PDF** with artwork, 3 mm bleed and the cut and crease lines
+- **Finish plates** as separate PDFs for foil, emboss and deboss, on the same sheet as the dieline
+- **Preflight report** with bleed, cut spacing, registration and image resolution warnings
+
+Choose from 109 parametric structures in 20 families, from tuck-end cartons and drawers to mailers, trays, rigid lid-and-base and magnetic book boxes. The image shows real exports from the Umbra example; dimension labels were added for illustration. Exports are drafts. Confirm the structure, board and a physical sample with your printer before production. [Delivery checklist](docs/delivery.md)
 
 ## Run locally
 
-For manual editing, use Node.js 20.19+ on the 20 line or 22.12+, and npm. In the verified application folder run
+For manual editing, use Git, Node.js 20.19+ on the 20 line or 22.12+, and npm. Then run
 
 ```sh
+git clone --depth 1 https://github.com/yuyou-dev/OpenBox3D.git
+cd OpenBox3D
 npm run check:upstream
 npm ci
 npm run build

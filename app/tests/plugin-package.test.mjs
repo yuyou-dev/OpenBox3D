@@ -299,7 +299,7 @@ test('short install prompts, detailed guides and the copy button target this rel
   const home = read('README.md'), zh = read('docs/zh-CN/README.md');
   const manual = commands(home);
   assert.deepEqual(commands(zh),manual);
-  assert.deepEqual(manual, ['npm run check:upstream\nnpm ci\nnpm run build\nnpm start', 'npm run build:pages\nnpm run preview']);
+  assert.deepEqual(manual, ['git clone --depth 1 '+'https://github.com/yuyou-dev/OpenBox3D.git\ncd OpenBox3D\nnpm run check:upstream\nnpm ci\nnpm run build\nnpm start', 'npm run build:pages\nnpm run preview']);
   const scripts = readJSON(path.join(root,'package.json')).scripts;
   for (const [_,script] of manual.join('\n').matchAll(/^npm (?:run )?([\w:-]+)$/gm)) {
     if (script !== 'ci') assert.ok(scripts[script],script);

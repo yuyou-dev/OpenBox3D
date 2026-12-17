@@ -51,7 +51,7 @@ export function selection(workspace, dataDirectory, pluginSha256) {
 
 export function descriptor({workspace, dataDirectory}) {
   const file = path.join(dataDirectory, '.service.json');
-  check(existsSync(file), 'OFFLINE', 'Run npm start in the selected workspace. / 请先用相同数据目录启动工作台。');
+  check(existsSync(file), 'OFFLINE', `Run npm start in ${workspace}. / 请在 ${workspace} 运行 npm start 启动工作台。`);
   const identity = readJSON(file);
   check(/^http:\/\/127\.0\.0\.1:\d+$/.test(identity.origin) && new URL(identity.origin).origin === identity.origin &&
     identity.service === service && identity.protocol === protocol && identity.version === version &&
