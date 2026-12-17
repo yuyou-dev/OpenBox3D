@@ -1,3 +1,4 @@
+import { paperColorOf } from '../materials/substrates.js';
 import { hasCoverage } from '../design/artworkStatus.js';
 import { loadLayerFonts } from '../design/layerFonts.js';
 import {layoutExportState} from '../layout/hydrate.js';
@@ -84,7 +85,8 @@ export async function zlib(bytes) {
 }
 
 // 图稿画布：面板底 + 图层
-async function renderArt(s, g, boxes, S, processOnly = false, printBleed = false) {
+async function renderArt(s, g, boxes, S, mode) {
+  const processOnly = mode === 'professional', printBleed = mode !== 'rgb';
   await loadLayerFonts(s.layers);
   const cv = document.createElement('canvas');
   cv.width = Math.round(boxes.Wmm * S); cv.height = Math.round(boxes.Hmm * S);
@@ -92,7 +94,8 @@ async function renderArt(s, g, boxes, S, processOnly = false, printBleed = false
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
   const X = v => (v - boxes.ox) * S, Y = v => (v - boxes.oy) * S;
   if (!processOnly) {
-    c.fillStyle = s.paperTint3d || '#fdfcf7'; // 纸张底色（专业净稿跳过面板底，保持纯白纸面语义）
+    // 仅 RGB 评审模拟纸色。兼容 CMYK 保留历史底色，专业净稿跳过面板底。
+    c.fillStyle = mode === 'rgb' ? paperColorOf(s) : s.paperTint3d || '#fdfcf7';
     g.fills.forEach(pts => { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.closePath(); c.fill(); });
   }
   c.save(); c.translate(-boxes.ox * S, -boxes.oy * S);
@@ -170,7 +173,7 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const S = mode === 'rgb' ? (policy?.rgbRasterDpi ? policy.rgbRasterDpi / 25.4 : g.rigidProduction?150/25.4:8) : 300 / 25.4; // 大幅客户评审稿可声明较低栅格分辨率；毫米页面与矢量刀线不缩放。
   assertRasterBudget(boxes.Wmm, boxes.Hmm, S, '印刷 PDF');
   s = await layoutExportState(s,S);
-  const cv = await renderArt(s, g, boxes, S, professional, mode !== 'rgb');
+  const cv = await renderArt(s, g, boxes, S, mode);
   // 图像对象
   let imgObj;
   if (mode !== 'rgb') {

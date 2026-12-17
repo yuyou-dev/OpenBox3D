@@ -124,6 +124,12 @@ test('先测图集覆盖再诊断低峰，区分彩色、局部白点、软边�
   assert.equal(fixed.maxCoverage, 255);
   assert.ok(Math.abs(fixed.peakHeightMm-.48)<1e-6);
   assert.deepEqual(fixed.issues, []);
+  for (const radius of [0, .25]) {
+    const thin = measure({maskMode:'alpha', w:.09, finishMaterial:{parameters:{embRound3d:radius}}});
+    assert.ok(thin.nonzeroPixels && !thin.fullPixels && thin.peakHeightMm < .48*.95);
+    assert.deepEqual(thin.issues.map(w=>w.code), ['FINISH_COVERAGE_LOW', 'RELIEF_LOW_PEAK']);
+    assert.equal(thin.warnings.join().includes('纸板顺应圆角'), radius > 0);
+  }
   const white = measure({img:await image('#d4005a',true)});
   assert.equal(white.fullPixels, 1);
   assert.equal(white.issues[0].code, code);

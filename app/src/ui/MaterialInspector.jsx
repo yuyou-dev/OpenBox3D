@@ -1,4 +1,4 @@
-import {t, finishLabel, faceLabel} from './language.js';
+import {t, finishLabel, faceLabel, useLanguage} from './language.js';
 import { layerDomId } from '../design/identity.js';
 import { FinishGroup, finishId } from './FinishGroup.jsx';
 import { IconLibrary } from '@tabler/icons-react';
@@ -7,7 +7,8 @@ import { layerLocation } from '../design/layerNavigation.js';
 import React, { useState, useEffect } from 'react';
 import { store, useStore } from '../state/store.js';
 import { PAPER_PRESETS, FILM_PRESETS, FINISHES, paperPatch, filmPatch, finishPatch } from '../materials/catalog.js';
-import { paperPreset, resolvePaper } from '../materials/substrates.js';
+import { surfaceLabel, finishNote } from '../materials/ui/labels.js';
+import { resolvePaper } from '../materials/substrates.js';
 import { layerNameOf } from '../design/layers.js';
 import { embDirOf } from '../design/emboss.js';
 import { ParameterEditor } from '../materials/ui/ParameterEditor.jsx';
@@ -15,16 +16,6 @@ import { LibraryDialog } from '../materials/ui/LibraryDialog.jsx';
 import { definitionOf, materialEditPatch, resolveFinishMaterial } from '../materials/library.js';
 import { normalizeMaterial } from '../materials/presets.js';
 
-const surfaceNames = {
-  '铜版纸（光铜）':'Gloss coated', 哑粉纸:'Matte coated', 白卡纸:'White card', 灰底白板纸:'Gray-back board',
-  白底白板纸:'White-back board', '胶版纸 / 道林':'Offset', '象牙卡（米白）':'Ivory', 超感纸:'High-touch',
-  艺术棉纸:'Cotton', 自然牛皮卡:'Kraft', 白牛皮纸:'White kraft', 黑卡纸:'Black card', '彩色卡纸（可调色）':'Tinted card',
-  银卡纸:'Silver board', 金卡纸:'Gold board', 镭射卡纸:'Holographic board', '珠光纸（星彩）':'Pearlescent',
-  触感纸:'Soft touch', 莱妮纹纸:'Linen', '刚古纸（水纹）':'Laid', 皮纹纸:'Leather grain', '硫酸纸（牛油纸）':'Vellum',
-  涂布白卡:'Coated card', '铜版 / 粉纸':'Coated paper', 珠光白卡:'Pearl board', 银卡:'Silver card',
-  无膜:'No film', 亮膜:'Gloss', 哑膜:'Matte', 触感膜:'Soft touch', 防刮哑膜:'Scuff-resistant matte', 镭射膜:'Holographic'
-};
-const surfaceLabel = name => t(name, surfaceNames[name] || name);
 const categoryNames = {paper:'Paper', film:'Film', finish:'Finish'};
 const categories = [['paper', '纸张'], ['film', '覆膜'], ['finish', '局部工艺']];
 const filmNotes = { none: '保留纸张本身的表面质感', matte: '柔和反光，适合低调的画面', gloss: '清晰反光，增强画面光泽', soft: '细腻柔和的触感膜外观' };
@@ -44,14 +35,17 @@ function MaterialDetails({ s, category, finish, onError }) {
     store.set(patch, { historyMaterial: true, historyFx: local });
     } catch (error) { onError(error.message); }
   };
-  return <details className="material-details"><summary>{t('参数与作用范围','Advanced settings · 中文')}</summary>
-    {category === 'finish' && <label className="field">调整范围<select aria-label="调整范围" value={scope} onChange={e => setScope(e.target.value)}><option value="layers">仅所选图层</option><option value="finish-default">工程同类默认</option></select></label>}
-    <p className="muted">{pending ? '先应用或添加工艺，再调整参数。' : local ? '仅修改所选元素，其他工艺实例保留。' : '修改当前工程默认；已有独立参数的图层保持自身设置。'}</p>
+  return <details className="material-details"><summary>{t('参数与作用范围','Advanced settings')}</summary>
+    {category === 'finish' && <label className="field">{t('调整范围','Apply to')}<select aria-label={t('调整范围','Apply to')} value={scope} onChange={e => setScope(e.target.value)}><option value="layers">{t('仅所选图层','Selected layer')}</option><option value="finish-default">{t('工程同类默认','Project default')}</option></select></label>}
+    <p className="muted">{pending ? t('先应用或添加工艺，再调整参数。','Apply or add the finish before adjusting it.')
+      : local ? t('仅修改所选元素，其他工艺实例保留。','Only the selected layer changes.')
+      : t('修改当前工程默认；已有独立参数的图层保持自身设置。','Changes the project default. Layers with their own settings keep them.')}</p>
     <ParameterEditor paperColor={resolvePaper(s.paper3d, s.materialSources).color} category={family} values={values} scope={local ? 'layers' : 'surface'} disabled={local && (!selected || selected.locked || pending)} onChange={update} />
   </details>;
 }
 
 export function MaterialInspector() {
+  useLanguage();
   const s = useStore();
   const geometry = geomOf(s, store.mat().t);
   const [tab, setTab] = useState('paper'), [paper, setPaper] = useState(s.paper3d), [film, setFilm] = useState(s.film3d);
@@ -88,7 +82,7 @@ export function MaterialInspector() {
         <option value="">{t('请选择图层','Select a layer')}</option>{s.layers.map(x => <option key={layerDomId(x.id)} value={layerDomId(x.id)}>{faceLabel(layerLocation(geometry, x).label)} · {layerNameOf(x)}{x.locked ? t('（已锁定）',' (locked)') : ''}</option>)}</select></label>
         {selected && <FinishGroup s={s} layer={selected} choice={finish} />}
         {!s.layers.length && <div className="notice">{t('先在图稿页添加文字、图形或图片。','Add text, shapes or images in Artwork first.')}<button className="material-text-button" onClick={() => store.set({ view: 'design' })}>{t('前往图稿','Open Artwork')}</button></div>}
-        <div className="finish-grid">{FINISHES.map(x => <button key={x.id} aria-pressed={finish === x.id} onClick={() => setFinish(x.id)}>{finishLabel(x.name)}</button>)}</div><p className="muted">{FINISHES.find(x => x.id === finish)?.note}</p>
+        <div className="finish-grid">{FINISHES.map(x => <button key={x.id} aria-pressed={finish === x.id} onClick={() => setFinish(x.id)}>{finishLabel(x.name)}</button>)}</div><p className="muted">{finishNote(FINISHES.find(x => x.id === finish))}</p>
       </>}
       <MaterialDetails key={tab} onError={setMessage} s={s} category={tab} finish={finish} />
     </section>

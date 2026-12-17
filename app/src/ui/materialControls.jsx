@@ -1,5 +1,6 @@
 // 材质共享控件与工程缩略图抓取
 import React, { useState } from 'react';
+import { t } from './language.js';
 
 export const mono = { fontFamily: "var(--mono)", fontSize: 12, color: "var(--pink)" };
 
@@ -29,7 +30,7 @@ export function Range({ label, value, min, max, step = 0.01, suffix = '', onChan
     <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 3 }}>{label}</div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
       <input aria-label={label} aria-valuetext={value+suffix} type="range" value={value} min={min} max={max} step={step} onInput={e => onChange(+e.currentTarget.value)} style={{ flex: 1, minWidth: 0, accentColor: "var(--pink)", margin: 0 }} />
-      <input aria-label={label + ' 数值'} aria-description={suffix || undefined} inputMode="decimal" value={draft !== null ? draft : Number(value).toFixed(dec)}
+      <input aria-label={label + t(' 数值', ' value')} aria-description={suffix || undefined} inputMode="decimal" value={draft !== null ? draft : Number(value).toFixed(dec)}
         onChange={e => setDraft(e.target.value)} onBlur={commit}
         onKeyDown={e=>draftKey(e,draft,setDraft)}
         style={{ ...mono, width: 54, flex: 'none', padding: '3px 4px', textAlign: 'right', border: "1px solid var(--hairline)", borderRadius: 4, background: 'var(--surface)' }} />

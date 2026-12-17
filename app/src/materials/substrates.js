@@ -17,12 +17,17 @@ export const PAPER_PRESETS = [...LAB_PAPERS, ...LEGACY_PAPERS.filter(p => !LAB_P
 export const FILM_PRESETS = LAB_FILMS;
 
 export function sourceProfile(sources, category, id) {
+  if (!id) return null;
   for (const source of [sources?.[category], sources?.composite]) {
     if (source?.snapshot?.[category === 'paper' ? 'paper3d' : 'film3d'] === id) return source.renderProfile?.[category] || null;
   }
   return null;
 }
 export function resolvePaper(id, sources) { return sourceProfile(sources, 'paper', id) || paperPreset(id); }
+// Use the saved paper profile when present. An explicit artwork tint takes precedence.
+export function paperColorOf({paperTint3d, paper3d, materialSources}) {
+  return paperTint3d || resolvePaper(paper3d, materialSources).color;
+}
 export function resolveFilm(id, sources) { return sourceProfile(sources, 'film', id) || filmPreset(id); }
 
 export const paperPreset = id => PAPER_PRESETS.find(x => x.id === id) || PAPER_PRESETS[0];

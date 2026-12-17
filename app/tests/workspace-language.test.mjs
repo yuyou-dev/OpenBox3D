@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import {t, faceLabel, finishLabel, stockLabel, studioLabel, templateLabel, setLanguage, subscribeLanguage} from '../src/ui/language.js';
 import {contextPrompt} from '../src/design/artwork.js';
 import {batchSummary} from '../src/export/batch.js';
+import {parameterSpecs} from '../src/materials/parameters.js';
+import {FINISHES} from '../src/materials/catalog.js';
+import {parameterText, parameterOption, finishNote} from '../src/materials/ui/labels.js';
+
+test('advanced material settings translate all field labels, help, options and finish notes', () => {
+  const specs = parameterSpecs();
+  const english = text => {
+    assert.ok(text);
+    assert.doesNotMatch(text, /\p{Script=Han}/u);
+  };
+  try {
+    setLanguage('en');
+    for (const s of specs) {
+      const {label, description} = parameterText(s);
+      english(label);
+      english(description);
+      for (const v of s.enum || []) english(parameterOption(s.key, v));
+    }
+    for (const f of FINISHES) english(finishNote(f));
+    assert.equal(parameterText(specs.find(s => s.key === 'embRound3d')).label, 'Board rounding');
+  } finally { setLanguage('zh'); }
+  for (const s of specs) assert.deepEqual(parameterText(s), {label:s.label, description:s.description});
+});
 
 test('language changes labels without touching project identifiers or panel dimensions', () => {
   const face = '外套正面', panel = Object.freeze([4,8,102.5,128]);
@@ -14,6 +37,8 @@ test('language changes labels without touching project identifiers or panel dime
     setLanguage('en');
     assert.equal(t('保存','Save'),'Save');
     assert.equal(faceLabel(face),'Sleeve · Front');
+    assert.equal(faceLabel('盒身 · 正面'),'Body · Front');
+    assert.equal(faceLabel('盒身 · 春涧'),'盒身 · 春涧');
     assert.equal(finishLabel('击凸'),'Emboss');
     assert.equal(templateLabel('直插盒'),'Straight tuck');
     assert.equal(stockLabel('白卡 400g'),'White card 400 gsm');

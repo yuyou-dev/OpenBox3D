@@ -1,4 +1,5 @@
 import {t as tr, useLanguage} from './language.js';
+import { paperColorOf } from '../materials/substrates.js';
 import { layerDomId } from '../design/identity.js';
 import { snapAxis, snapGuideLines, zoomAt } from '../design/canvas.js';
 import {layoutNamespace} from '../layout/model.js';
@@ -41,6 +42,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
   const store = editorStore;
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   const g = layout?.g || sourceG;
+  const paperColor = paperColorOf(s);
   const layers = layout ? s.layers.map(layout.toLayer) : s.layers;
   // 交互在可见坐标中计算，只有实际修改的图层才反算写回；切排版不写工程。
   const setLayers = fn => store.set(st => ({ layers: st.layers.map(raw => {
@@ -387,7 +389,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
         <g transform={'translate(' + s.tx + ' ' + s.ty + ') scale(' + k + ')'}>
           {view === 'structure' && (<>
             {!g.displayOnly && s.show.bleed && s.bleed > 0 && <path d={g.fillPath} fill="none" stroke="rgba(154,91,31,0.22)" strokeWidth={s.bleed * 2} strokeLinejoin="round" strokeLinecap="round" />}
-            <path d={g.fillPath} fillRule={g.holes?.length ? 'evenodd' : 'nonzero'} fill={s.paperTint3d || '#fdfcf7'} stroke="none" />
+            <path d={g.fillPath} fillRule={g.holes?.length ? 'evenodd' : 'nonzero'} fill={paperColor} stroke="none" />
             {g.panels.filter(p=>p.color).map(p=><polygon key={p.panelId} points={p.pts.map(q=>q.join(',')).join(' ')} fill={p.color} pointerEvents="none"/>)}
             {s.show.safe && <path d={g.safePath} fill="none" stroke="#c9a227" strokeWidth={0.45} strokeDasharray="2.2 1.8" />}
             {g.boundaryPath && <path d={g.boundaryPath} fill="none" stroke="var(--pink)" strokeWidth={1.4} strokeDasharray={g.geometryKind === 'assembly-overview' ? undefined : '7 3'} style={{ vectorEffect: 'non-scaling-stroke' }} />}
@@ -409,7 +411,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
           {view === 'design' && (<>
             {!!layout?.groupLabels?.length&&<g pointerEvents="none">{layout.groupLabels.map((p,i)=><text key={i} x={p.x} y={p.y} fontSize={Math.max(p.fs,10/k)} textAnchor="middle" fill="#6d6557" fontWeight={600}>{p.name}</text>)}</g>}
             {layout?.connectionPath && <path d={layout.connectionPath} fill="none" stroke="#4382bd" strokeDasharray="5 4" strokeWidth={1} vectorEffect="non-scaling-stroke" pointerEvents="none" />}
-            <path d={g.fillPath} fillRule={g.holes?.length ? 'evenodd' : 'nonzero'} fill={s.paperTint3d || '#fdfcf7'} stroke="none" />
+            <path d={g.fillPath} fillRule={g.holes?.length ? 'evenodd' : 'nonzero'} fill={paperColor} stroke="none" />
             {g.panels.filter(p=>p.color).map(p=><polygon key={p.panelId} points={p.pts.map(q=>q.join(',')).join(' ')} fill={p.color} pointerEvents="none"/>)}
             <path d={g.safePath} fill="none" stroke="#ddd0ab" strokeWidth={0.4} strokeDasharray="2.2 1.8" />
             {!lineControls&&<><path d={g.creasePath} fill="none" stroke="#2E7D46" strokeWidth={1.5} strokeDasharray="6 4" vectorEffect="non-scaling-stroke"/><path d={g.cutPath} fill="none" stroke="#C8102E" strokeWidth={2} vectorEffect="non-scaling-stroke"/></>}

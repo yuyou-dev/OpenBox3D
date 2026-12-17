@@ -5,6 +5,31 @@ import { normalizeMaterial, MATERIAL_PRESETS, materialToStorePatch, exportMateri
 import { surfacePatch, paperPatch, filmPatch, finishPatch, FINISHES } from '../src/materials/catalog.js';
 import { bakeAtlas } from '../src/render3d/bake.js';
 import { supportsAiArtwork } from '../src/design/scope.js';
+import { paperColorOf, paperPreset } from '../src/materials/substrates.js';
+
+test('纸面颜色按显式调色、工程纸张快照、纸种预设的顺序解析', () => {
+  assert.equal(paperColorOf({}), paperPreset().color);
+  const s = {paper3d:'black-card', paperTint3d:''};
+  assert.equal(paperColorOf(s), '#24211e');
+  s.materialSources = {paper:{snapshot:{paper3d:s.paper3d}, renderProfile:{paper:{color:'#123456'}}}};
+  assert.equal(paperColorOf(s), '#123456');
+  assert.equal(paperColorOf({...s,paperTint3d:'#ddeeff'}), '#ddeeff');
+  assert.notEqual(paperColorOf({...s,paper3d:'coated-white'}), '#123456');
+});
+
+test('黑卡 RGB 评审稿使用纸张原色，兼容 CMYK 与专业净稿保留各自底色', async t => {
+  const previous = globalThis.document;
+  let canvas;
+  globalThis.document = {createElement:() => canvas = createCanvas(1,1)};
+  t.after(() => {globalThis.document = previous;});
+  const {exportPDF} = await import('../src/export/pdf.js');
+  const state = {tpl:'ste', L:48, W:24, H:80, bleed:3, glue:14, ovr:{}, typeOvr:{}, layers:[], paper3d:'black-card', paperTint3d:''};
+  for (const [mode,color] of [['rgb',[36,33,30]], ['cmyk',[253,252,247]], ['professional',[255,255,255]]]) {
+    await exportPDF(state, {t:.45}, mode, {output:()=>{}});
+    const pixels = canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data;
+    assert.deepEqual([...pixels].slice(0,3),color,mode);
+  }
+});
 
 test('旧材质缺字段恢复有限值，旧虹彩强度与材质导入导出兼容', () => {
   for (const input of [{}, {filmClearcoatRoughness3d:null}, ...MATERIAL_PRESETS]) {

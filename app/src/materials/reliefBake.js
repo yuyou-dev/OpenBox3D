@@ -76,20 +76,20 @@ export function alphaInAtlas(layer, panels, W, H, S, ox, oy, sy = S) {
   return false;
 }
 
-function reliefWarning(layer, p, atlas, alphaHit, lowPeak, rounded) {
+function reliefIssues(layer, p, atlas, alphaHit, lowPeak, rounded) {
   const { maxCoverage, fullPixels, nonzeroPixels } = atlas;
   const issue = (code, message) => ({ code, severity: 'warning', layerId: layer.id, basis: 'atlas', ...atlas,
     message: `工艺层 #${JSON.stringify(layer.id)} ${message}` });
-  if (!hasCoverage(layer)) return issue('FINISH_NO_SAMPLES', '未参与本次烘焙');
+  if (!hasCoverage(layer)) return [issue('FINISH_NO_SAMPLES', '未参与本次烘焙')];
   const image = layer.kind === 'image';
   const needSource = image && (!fullPixels || (layer.maskMode ?? 'luminance-alpha') === 'luminance-alpha');
   const source = needSource && imageCoverageOf(layer);
-  if (image && (!layer.img || (needSource && !source))) return issue('FINISH_NO_SAMPLES', '源图像素未核验');
-  if (source && !source.maxAlpha) return issue('FINISH_NO_SAMPLES', '源裁片全透明');
-  if (!nonzeroPixels && (!image || !alphaHit())) return issue('FINISH_NO_SAMPLES', '本图集区域无样本');
+  if (image && (!layer.img || (needSource && !source))) return [issue('FINISH_NO_SAMPLES', '源图像素未核验')];
+  if (source && !source.maxAlpha) return [issue('FINISH_NO_SAMPLES', '源裁片全透明')];
+  if (!nonzeroPixels && (!image || !alphaHit())) return [issue('FINISH_NO_SAMPLES', '本图集区域无样本')];
   if (grayHeightOf(layer, p)) {
-    if (layer.maskMode !== 'alpha') return issue('RELIEF_GRAY_HEIGHT', GRAY_HEIGHT_WARNING);
-    return;
+    if (layer.maskMode !== 'alpha') return [issue('RELIEF_GRAY_HEIGHT', GRAY_HEIGHT_WARNING)];
+    return [];
   }
   const attenuation = finishCoverageWarning(layer, p, { coverage: source });
   if (attenuation) {
@@ -97,17 +97,22 @@ function reliefWarning(layer, p, atlas, alphaHit, lowPeak, rounded) {
       attenuation.message += `本次图集采样最大覆盖 ${coverageLabel(maxCoverage)}。`;
       if (source.fullPixels && !fullPixels) attenuation.message += '源裁片有满值，请核对裁切与采样。';
     }
-    return attenuation;
+    return [attenuation];
   }
+  const issues = [];
   if (!fullPixels) {
     const hint = layer.opacity < 1 ? '图层透明度限制了覆盖'
       : source?.fullPixels ? '源裁片有满值，请核对裁切与采样'
       : layer.maskMode === 'inverse-luminance-alpha' ? '请核对反亮度遮罩的黑白极性'
       : source && source.maxAlpha < 255 ? '源裁片没有全不透明像素'
       : source ? '请核对灰度遮罩' : '请核对裁切与采样';
-    return issue('FINISH_COVERAGE_LOW', `本次图集工艺覆盖未达 100%，最大 ${coverageLabel(maxCoverage)}。${hint}`);
+    issues.push(issue('FINISH_COVERAGE_LOW', `本次图集工艺覆盖未达 100%，最大 ${coverageLabel(maxCoverage)}。${hint}`));
+    // 有满值的原稿经采样后可能只有 254/255，仍须独立核对实际峰值。
+    // 半透明稿、反相或灰度遮罩的低覆盖本身不足以归因于细线。
+    if (!nonzeroPixels || layer.opacity < 1 || (image && !source.fullPixels)) return issues;
   }
-  if (lowPeak) return issue('RELIEF_LOW_PEAK', `未达到目标高度，请核对线宽、过渡宽度${rounded ? '、纸板顺应圆角' : ''}和采样率`);
+  if (lowPeak) issues.push(issue('RELIEF_LOW_PEAK', `未达到目标高度，请核对线宽、过渡宽度${rounded ? '、纸板顺应圆角' : ''}和采样率`));
+  return issues;
 }
 
 export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCanvas, paperStrength, baseRelief }) {
@@ -163,14 +168,14 @@ export function bakeRelief({ layers, panels, W, H, S, ox, oy, defaults, paperCan
       if (coverage[i]) polish[target] = patterned ? 0 : (p.embPolish3d ?? .25) * coverage[i];
       peak = Math.max(peak, Math.abs(field[i]));
     }
-    const warning = reliefWarning(layer, p, atlas, () => alphaInAtlas(layer, panels, W, H, S, ox, oy),
+    const issues = reliefIssues(layer, p, atlas, () => alphaInAtlas(layer, panels, W, H, S, ox, oy),
       !patterned && physical && depth > 0 && peak < depth * .95, roundPx > 0);
     diagnostics.push({ layerId: layer.id, model: physical ? 'heightfield' : 'legacy-displacement-in-mixed-atlas', targetHeightMm: depth,
       peakHeightMm: peak, edgeWidthMm: p.embEdgeWidth3d, roundMm: roundPx / S, pixelsPerMm: S, processedPixels: rw * rh, atlasPixels: W * H,
-      ...atlas, issues: warning ? [warning] : [],
+      ...atlas, issues,
       warnings: [...(!physical ? ['混合图集保留旧位移幅度，旧法线倍率不参与新高度场；需复核外观'] : []),
         ...(!patterned && physical && p.embEdgeWidth3d * S < 2 ? ['边缘过渡不足 2 像素，建议放大试样检查'] : []),
-        ...(warning ? [warning.message] : [])] });
+        ...issues.map(issue => issue.message)] });
   }
   const paperPixels = paperCanvas.getContext('2d').getImageData(0, 0, W, H).data;
   const combined = new Float32Array(heights.length), paper = new Float32Array(heights.length);

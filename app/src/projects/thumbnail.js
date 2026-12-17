@@ -12,7 +12,7 @@ import { heroPanelOf } from '../dieline/hero.js';
 import { hydrateLayoutLayer } from '../layout/hydrate.js';
 import { manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
 import { thermalColor } from '../materials/finishBake.js';
-import { resolvePaper } from '../materials/substrates.js';
+import { paperColorOf } from '../materials/substrates.js';
 import { projectStateOf } from './projects.js';
 
 // 项目列表不打开外部素材。托管版用绑定当前工作区的 fetch 读取本地图片。
@@ -85,7 +85,7 @@ async function renderFace(project, signal) {
     ctx.closePath();
   }
   ctx.clip('evenodd');
-  ctx.fillStyle = s.paperTint3d || resolvePaper(s.paper3d, s.materialSources).color;
+  ctx.fillStyle = paperColorOf(s);
   ctx.fillRect(left * scale, top * scale, (right - left) * scale, (bottom - top) * scale);
   const labels = new Set();
   let lastImage;

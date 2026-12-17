@@ -44,6 +44,10 @@ export const stockLabel = key => lookup(stocks, key);
 export const studioLabel = key => lookup(studios, key);
 export const finishLabel = key => lookup(finishes, key);
 export function faceLabel(key) {
+  if (language === 'en' && typeof key === 'string' && key.includes(' · ')) {
+    const parts = key.split(' · ');
+    if (parts.every(part => Object.hasOwn(faces, part))) return parts.map(part => faces[part]).join(' · ');
+  }
   if (language === 'en' && key?.length === 4) {
     const part = key.slice(0,2), face = key.slice(2);
     if (faces[part] && faces[face]) return faces[part] + ' · ' + faces[face];
