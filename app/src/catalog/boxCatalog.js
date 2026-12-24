@@ -17,7 +17,7 @@ export const PRODUCT_CLASSES = [
   { id: 'paper-tube', code: 'TUBE', name: '卷制圆筒纸盒', shortName: '圆筒', description: '连续正圆卷制纸管与独立端盖装配；不同于卡纸压痕形成的多棱近似圆筒。' },
   { id: 'folding-carton', code: 'CARTON', name: '折叠彩盒', shortName: '彩盒', description: '卡纸经模切、压痕、折叠与糊盒成型，主要参考 ECMA。' },
   { id: 'corrugated-case', code: 'CORR', name: '瓦楞纸箱', shortName: '瓦楞', description: '瓦楞纸板运输、电商与陈列包装，主要参考 FEFCO。' },
-  { id: 'rigid-set-up-box', code: 'RIGID', name: '灰板裱纸精装盒', shortName: '精装盒', description: '灰板、面纸与里纸组合裱糊的多部件硬盒；礼赠属于用途标签，不套用折叠彩盒模型。' },
+  { id: 'rigid-set-up-box', code: 'RIGID', name: '灰板裱纸精装盒', shortName: '精装盒', aliases: ['硬盒', '礼盒'], description: '灰板、面纸与里纸组合裱糊的多部件硬盒；礼赠属于用途标签，不套用折叠彩盒模型。' },
   { id: 'fitment-accessory', code: 'FIT', name: '内件与附件', shortName: '内件', description: '与主包装配合的隔板、内托、衬垫与缓冲件，可使用不同材料体系。' }
 ];
 
@@ -47,7 +47,7 @@ export const STRUCTURAL_FAMILIES = [
   { id: 'folder', name: '折叠包裹箱' },
   { id: 'tray', name: '托盘' },
   { id: 'lid-base', name: '精装天地盖' },
-  { id: 'book-style', name: '书型与磁吸' },
+  { id: 'book-style', name: '书型与磁吸', aliases: ['书型盒', '翻盖盒'] },
   { id: 'shoulder-neck', name: '肩颈盒' },
   { id: 'collapsible', name: '可折叠精装盒' },
   { id: 'divider', name: '隔板' },

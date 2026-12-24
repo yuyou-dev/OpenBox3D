@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.20",
-  "sourceRevision": "e70f881a939eb90963da1b50d15a6c44f16cc8d6",
+  "version": "1.0.0-rc.21",
+  "sourceRevision": "fac6bef16c70e4e00ea3fd9d4ffe34c6f684cbd0",
   "profileSha256": "c7b286632343d7c60ad6146e4e4b35d34eb6fa181ce8d741542ff3b32bb45388",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "ed4dc92228efcffd5cb1332dfc41f4e70acb5d1b0c4bb2596de4b0fed19fadb6",
+  "treeSha256": "c99b6114b960d37c20ecc11bfff77e1f60f8fd2b61362d10a7867a7e9835f41b",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2814,18 +2814,18 @@
     {
       "path": "app/src/catalog/boxCatalog.js",
       "source": "src/catalog/boxCatalog.js",
-      "sourceSha256": "bcad741ffe9651bb2b918ca99a48e12c4c8350cec5eb31660632ae8c048ea551",
-      "sha256": "f7aa6876951b130530484584e206171c911bda4c99c0af7fa46e0f99b7a19095",
-      "bytes": 15969,
+      "sourceSha256": "3260aa5c402d0f566f62cd66b7d51d039e7c45a55b5965ef981e711307d81bc7",
+      "sha256": "c32c7ba034fdaee4d9ff98ded9403a34f34d76b4fbff9b9565344b75f5172600",
+      "bytes": 16037,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/catalog/filter.js",
       "source": "src/catalog/filter.js",
-      "sourceSha256": "42f4ca2a64ba32570c1c6fc1a3901c7e998a3373b9e0b549114f966d666e855c",
-      "sha256": "42f4ca2a64ba32570c1c6fc1a3901c7e998a3373b9e0b549114f966d666e855c",
-      "bytes": 1328,
+      "sourceSha256": "d28c8bf355b3bd74fc1a89f56df4441aa9584caf5b38cbd05194445a4722e39d",
+      "sha256": "d28c8bf355b3bd74fc1a89f56df4441aa9584caf5b38cbd05194445a4722e39d",
+      "bytes": 1766,
       "method": "copy",
       "license": "MIT"
     },
@@ -4794,9 +4794,9 @@
     {
       "path": "app/src/ui/BoxTypeChooser.jsx",
       "source": "src/ui/BoxTypeChooser.jsx",
-      "sourceSha256": "a55801dbe0b364bfd9e2d3a66ef76f41de7bd6946b7e8c2ab979c4bc761c53b8",
-      "sha256": "4e2f7e857ebac44862104c5c7ccb55ffec2d152891835a112627d2de6f357c26",
-      "bytes": 15300,
+      "sourceSha256": "ad6831dc73465ff41ba62cead0a29b26c0a13bf09594b20e94f173b573561372",
+      "sha256": "c0eee995732162f8452522b95b9913dce1b6fb74261474a9482c07fa7c56d5d7",
+      "bytes": 15564,
       "method": "edition",
       "license": "MIT"
     },
@@ -5127,9 +5127,9 @@
     {
       "path": "app/src/ui/workspace.css",
       "source": "src/ui/workspace.css",
-      "sourceSha256": "537fc3f65ab99d38ee6c0a61678bd1b7c5a25d6d22ddc6f082320217485697b2",
-      "sha256": "537fc3f65ab99d38ee6c0a61678bd1b7c5a25d6d22ddc6f082320217485697b2",
-      "bytes": 44486,
+      "sourceSha256": "f6ceadbdcd49d2c4ed5de715e5c7bdfc7d9f3dde78c00c8fa456880124f69572",
+      "sha256": "f6ceadbdcd49d2c4ed5de715e5c7bdfc7d9f3dde78c00c8fa456880124f69572",
+      "bytes": 44525,
       "method": "copy",
       "license": "MIT"
     },
@@ -5298,9 +5298,9 @@
     {
       "path": "app/tests/catalog-filter.test.mjs",
       "source": "tests/catalog-filter.test.mjs",
-      "sourceSha256": "009dfe3f83215a4a5184f2903bdc071db868497b30fce1459013e8364c61b0ac",
-      "sha256": "009dfe3f83215a4a5184f2903bdc071db868497b30fce1459013e8364c61b0ac",
-      "bytes": 692,
+      "sourceSha256": "43237756aab647f3e1fb12722ba7a207b117ed8401bae1e97b2f1b96751e3b93",
+      "sha256": "43237756aab647f3e1fb12722ba7a207b117ed8401bae1e97b2f1b96751e3b93",
+      "bytes": 1940,
       "method": "copy",
       "license": "MIT"
     },

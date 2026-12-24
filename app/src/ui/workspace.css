@@ -307,7 +307,7 @@ h1,h2,h3,p{
   margin:0 0 18px}
 .chooser-tabs{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:10px;
   margin:0 0 18px}
 .chooser-tabs button{
@@ -614,6 +614,7 @@ h1,h2,h3,p{
 .home-topbar-actions>.muted{
   display:none}
 .chooser-tabs{
+  grid-template-columns:repeat(2,1fr);
   gap:6px}
 .chooser-tabs button{
   padding:10px}
@@ -1117,7 +1118,7 @@ input::placeholder,textarea::placeholder {color:var(--muted);opacity:1}
 .preset-detail { overflow-wrap:anywhere }
 .chooser summary { font-size:12px;cursor:pointer }
 @media(min-width:800px) {
-  .featured-filters { display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:center }
+  .featured-filters { display:grid;grid-template-columns:5fr 2fr;gap:20px;align-items:center }
   .featured-filters .chooser-tabs button { padding:8px 12px;gap:3px }
   .featured-filters .chooser-filters input { min-width:0 }
   .chooser-footer { padding-block:10px;margin-top:12px }
