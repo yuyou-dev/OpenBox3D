@@ -1,12 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDesign, editDesign, geometryOf, inspectProject, thicknessOf } from '../src/agent/design.js';
+import { catalog, createDesign, editDesign, geometryOf, inspectProject, thicknessOf } from '../src/agent/design.js';
 import { featuredIds } from '../src/catalog/assortment.js';
 import { placeLayer } from '../src/design/panelPlacement.js';
 import { cartonTuckRootCutOf } from '../src/dieline/cartonProfiles.js';
 import { geomOf } from '../src/dieline/geom.js';
 import { manufacturingMaterialOf } from '../src/manufacturing/materialProfile.js';
 import { projectFieldsOf } from '../src/projects/projects.js';
+import { BLEED_SPEC, BOX_CATALOG, stocksOf } from '../src/catalog/boxCatalog.js';
+import { filterBoxCatalog } from '../src/catalog/filter.js';
+import { MATS } from '../src/dieline/templates.js';
+import { featureSpecsOf, featureValuesOf } from '../src/dieline/featureParameters.js';
+import { dimensionPatch, structureParameterPatch, substratePatch } from '../src/dieline/parameterChanges.js';
+import { changeTemplate, initialBox } from '../src/dieline/templateChange.js';
+import { draftOutputOf } from '../src/export/delivery.js';
 
 const sample = (tpl, parameterValues = {}) => createDesign({ name: tpl, tpl, box: { parameterValues } });
 function compare(project) {
@@ -56,4 +63,60 @@ test('七个精选结构和 80 × 40 × 120 直插盒三种短切均进入真实
     paths.add(g.cutPath);
   }
   assert.equal(paths.size, 3);
+});
+
+// 界面函数与 Agent 入口逐款比对。新增盒型自动纳入，不需另写适配。
+test('全部盒型在界面与 Agent 中使用同一默认值、范围、基材和刀版', () => {
+  const same = (project, state, at) => {
+    const t = manufacturingMaterialOf(state).t, view = geomOf(state, t), agent = geometryOf(project);
+    for (const key of ['segs', 'holes', 'panels', 'sbb']) assert.deepEqual(agent[key], view[key], at);
+  };
+  for (const entry of BOX_CATALOG) {
+    const tpl = entry.tplId, base = createDesign({ name: tpl, tpl }), state = { ...initialBox(tpl), layers: [] };
+    const t = manufacturingMaterialOf(state).t, info = catalog({ tpl, box: {} });
+    same(base, state, tpl);
+    for (const key of ['name', 'aliases', 'summary', 'useCases', 'productClass']) assert.deepEqual(info[key], entry[key], `${tpl}.${key}`);
+    assert.deepEqual(info.materials.map(m => m.id), stocksOf(tpl).map(m => m.id), tpl);
+    assert.deepEqual(info.delivery.outputPolicy, draftOutputOf(state, geomOf(state, t)), tpl);
+    assert.deepEqual(editDesign(createDesign({ name: tpl, tpl: 'ste' }), { tpl }).box.parameterValues,
+      changeTemplate({ ...initialBox('ste'), layers: [] }, tpl).box.parameterValues, tpl);
+
+    const check = (box, patch, at) => {
+      if (patch.parameterError) assert.throws(() => editDesign(base, { box }), at);
+      else same(editDesign(base, { box }), { ...state, ...patch }, at);
+    };
+    const reject = box => assert.throws(() => editDesign(base, { box }), `${tpl} ${JSON.stringify(box)}`);
+    for (const p of [...info.parameters.dimensions, ...info.parameters.construction]) {
+      for (const value of [p.minimum, p.maximum]) check({ [p.key]: value }, dimensionPatch(state, p, value, t), `${tpl}.${p.key}=${value}`);
+      reject({ [p.key]: p.maximum + 1 });
+    }
+    for (const p of featureSpecsOf(tpl)) for (const value of [p.minimum, p.maximum]) {
+      const values = { ...featureValuesOf(state), [p.key]: value, ...(p.key === 'tuckRootCut' && { tuckRootCutMode: 'manual' }) };
+      check({ parameterValues: { [p.key]: value } }, structureParameterPatch(state, { parameterValues: values }, t), `${tpl}.${p.key}=${value}`);
+    }
+    for (const { id: matId } of MATS) {
+      if (stocksOf(tpl).some(m => m.id === matId)) check({ matId }, substratePatch(state, matId), `${tpl}:${matId}`);
+      else reject({ matId });
+    }
+    reject({ bleed: BLEED_SPEC.maximum + 1 });
+  }
+});
+
+test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒', () => {
+  for (const query of ['精装', '磁吸', '天地盖', '硬盒', '手提袋', 'fefco-0201']) {
+    assert.deepEqual(catalog({ query }).templates.map(e => e.tpl), filterBoxCatalog(BOX_CATALOG, { query }).map(e => e.tplId), query);
+  }
+  const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category);
+  assert.deepEqual(catalog({ category }).templates.map(e => e.tpl), rigid.map(e => e.tplId));
+  for (const entry of BOX_CATALOG) {
+    const { matches, others } = catalog({ scope: 'featured', needs: { use: entry.name } });
+    assert.ok([...matches.flatMap(g => g.variants), ...others?.templates || []].some(v => v.tpl === entry.tplId), entry.name);
+  }
+  const gift = catalog({ needs: { use: '精装礼盒' } });
+  assert.equal(gift.alternative, undefined);
+  assert.equal(gift.others.total, rigid.length);
+  assert.ok(catalog({ needs: { use: '磁吸精装酒盒' } }).others.templates.some(e => e.tpl === 'rigid-book-magnetic'));
+  const large = catalog({ needs: { use: '精装盒', productMm: [650, 100, 40] } }).others.templates.map(e => e.tpl);
+  assert.ok(large.includes('rigid-collapsible') && !large.includes('rigid-lid-base'));
+  assert.equal(catalog({ needs: { use: '未收录的用途' } }).others, undefined);
 });

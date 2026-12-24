@@ -16,7 +16,7 @@ Use the tools from the `openbox3d` MCP server. Report in the user's language. Th
 
 ## 选结构并排版
 
-- `box3d_catalog({"scope":"featured"})` 先看精选。实际需求可传 `needs`，含 `productMm`、`weightG`、`use`、`packing`、`window`、`printerTemplates` 或 `requiresLoadTest`。`maxSupportedG` 只填真实核定上限。归档用 `scope:"archive"`，完整目录用 `scope:"all"`。结构数据和软件样本不能代替实装承载测试。
+- `box3d_catalog({"scope":"featured"})` 先看精选。实际需求可传 `needs`，含 `productMm`、`weightG`、`use`、`packing`、`window`、`printerTemplates` 或 `requiresLoadTest`。`maxSupportedG` 只填真实核定上限。精选以外的匹配列在 `others`。用户点名精装盒、磁吸盒、天地盖、纸袋等结构时，用 `query` 或 `category` 搜索，例如 `box3d_catalog({"query":"磁吸"})`、`{"category":"rigid-set-up-box"}`，不用精选卡纸盒代替。全部盒型都可参数化新建和改稿。`scope:"archive"` 列出精选以外的盒型，`scope:"all"` 返回完整目录。结构数据和软件样本不能代替实装承载测试。
 - 先按 `tpl` 读取实际参数、单位和默认值。再以 `{tpl,box:{}}` 或具体尺寸查 `geometry`、`delivery`、材料与可调特征。有样式需求才传 `styleId`，窄腰封加实测 `supportMm`。改稿时样式会重新应用比例，尺寸或结构变化可能重排图层。板材、厚度和孔位不能凭外观猜。
 - 用 `box3d_capabilities({domain})` 分别查 `geometry`、`layers`、`pattern` 等所需领域。按 `geometry.panels`、`bounds`、`pts`、`local` 和 `openings` 核对毫米轮廓、面内读向、糊口与折缝。图层 `placement` 指定 `panelId`、`anchor`、`u/v`、`dxMm/dyMm` 和 `angle`。图像可用 `widthRatio/heightRatio`，文字可用 `sizeRatio`。不要与 `x/y/rot/panelId/scope` 绝对字段混填。绝对坐标下，图片和矩形取左上角，文字 x 取中心、y 取基线。只对 `bridges` 指示的连续矩形面用 `across`。切口、不同部件与孔洞分别排版。
 - 参数纹样先读 `pattern` 的公式和 `example`。把完整配方写入 `{kind:"image",pattern:recipe,placement:{panelId:"front"}}`，重开时同时保留参数和 PNG。局部变更传 `updates:[{id,patch:{pattern:recipe}}]`。如需独立入库，用 `box3d_pattern` 再展开 `layerImage`。纯几何与精确文字可全程本机完成。

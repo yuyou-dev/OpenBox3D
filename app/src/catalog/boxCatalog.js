@@ -1,5 +1,5 @@
 // 专业盒型目录：可浏览目录与可执行几何注册分离，planned 项绝不进入 TPLS。
-import { TPLS } from '../dieline/templates.js';
+import { MATS, TPLS } from '../dieline/templates.js';
 import { EXPANSION_ENTRIES } from '../dieline/expansionRegistry.js';
 import { SPECIALTY_ENTRIES } from '../dieline/specialtyRegistry.js';
 import { PLANNED_RECOMMENDATIONS, RECOMMENDED_AVAILABLE_ORDER } from './recommended100.js';
@@ -199,6 +199,10 @@ const order = new Map(RECOMMENDED_AVAILABLE_ORDER.map((id,index)=>[id,index]));
 export const BOX_CATALOG = available.sort((a,b)=>(order.get(a.tplId)??999)-(order.get(b.tplId)??999)).concat(planned);
 
 export const boxCatalogEntryOf = tplId => tplId ? BOX_CATALOG.find(x => x.tplId === tplId) || null : null;
+
+// 界面和 Agent 共用的可选范围。旧工程中的既有值照常读取。
+export const stocksOf = tpl => MATS.filter(mat => boxCatalogEntryOf(tpl).materialSystems.includes(mat.materialSystemId));
+export const BLEED_SPEC = { key: 'bleed', label: '出血', unit: 'mm', minimum: 0, maximum: 10 };
 
 export const productClassOf = id => PRODUCT_CLASSES.find(x => x.id === id) || null;
 export const structuralFamilyOf = id => STRUCTURAL_FAMILIES.find(x => x.id === id) || null;

@@ -54,7 +54,7 @@ export function checkOpening(tpl,opening,fold=100) {
   if (!assortmentOf(tpl)?.opening) throw Error(`盒型 ${tpl} 不支持开合展示`);
   if (fold!==100) throw Error('请先成型（fold=100），再调整 opening');
 }
-export const selectionStatus = tpl => assortmentOf(tpl) ? 'featured' : CANDIDATES.includes(tpl) ? 'candidate' : 'archived';
+export const selectionStatus = tpl => assortmentOf(tpl) ? 'featured' : CANDIDATES.includes(tpl) ? 'candidate' : 'available';
 export function styleOf(tpl, id) {
   const group=assortmentOf(tpl);
   if (id==null) return group?.styles[0];

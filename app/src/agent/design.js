@@ -1,4 +1,6 @@
 import { assortmentOf, featuredSummary, sleeveFitOf, recommendStyles, selectionStatus, styleOf } from '../catalog/assortment.js';
+import { BLEED_SPEC, BOX_CATALOG, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
+import { boxesForUse, filterBoxCatalog } from '../catalog/filter.js';
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { deliveryOf } from '../export/delivery.js';
 import { panelName } from '../design/panelSpace.js';
@@ -33,17 +35,46 @@ export function templateInfo(id) {
   const samples=group?.sampledMatIds??[template.defaultMatId];
   const selection = { status:selectionStatus(id), physical:'unverified', loadRating:'unknown',
     ...(group && { ...group, sampledMatIds:samples, sampledThicknessMm:samples.map(id=>MATS.find(m=>m.id===id).t), evidence:'npm run test:assortment', coverage:'离散软件样本，连续厚度范围与实装承载未知' }) };
-  return { ...template, selection, parameters: parameterSpecOf(id), features: editableFeatureSpecs(id),
+  const { name, aliases, summary, useCases } = boxCatalogEntryOf(id);
+  return { ...template, name, aliases, summary, useCases, selection, parameters: parameterSpecOf(id), features: editableFeatureSpecs(id),
+    materials: stocksOf(id).map(({id,name,t})=>({id,name,t})), bleed: BLEED_SPEC,
     defaults: { ...defaultParameterValuesOf(id), ...styleOf(id)?.box } };
 }
 
-export function catalog({scope,needs,tpl,box,styleId,supportMm}={}) {
+// 搜索与选款结果。size 依次为最小、新建默认和最大值，均可继续修改。
+function boxSummary({tplId:tpl,name,productClass,aliases,useCases,summary}) {
+  const box=initialBox(tpl);
+  return { tpl, name, productClass, status:selectionStatus(tpl), aliases, useCases, summary, materials:stocksOf(tpl).map(mat=>mat.id),
+    size:Object.fromEntries(parameterSpecOf(tpl).dimensions.map(p=>[p.key,[p.minimum,box[p.key],p.maximum]])) };
+}
+
+// 精选款核过装填条件，其余盒型只按用途、印厂清单和内尺寸上限列出。
+function recommendBoxes(needs) {
+  const found=recommendStyles(needs), {use,productMm,printerTemplates}=needs;
+  const listed=new Set(found.matches.flatMap(group=>group.variants.map(v=>v.tpl)));
+  const others=(use ? boxesForUse(BOX_CATALOG,use) : []).filter(({tplId})=>{
+    const {convention,dimensions}=parameterSpecOf(tplId);
+    return !listed.has(tplId) && (!printerTemplates || printerTemplates.includes(tplId))
+      && !(productMm && convention==='inside' && dimensions.some(p=>productMm[['L','W','H'].indexOf(p.key)]>=p.maximum));
+  });
+  if (!others.length) return found;
+  const {alternative,...rest}=found;
+  return { ...rest, others:{ total:others.length, templates:others.slice(0,20).map(boxSummary),
+    note:'装填方式、开窗和承载未筛选。选定后用 catalog(tpl,box) 核对尺寸、面板与交付' } };
+}
+
+export function catalog({scope,query,category,needs,tpl,box,styleId,supportMm}={}) {
   if (!tpl) {
     if (box || styleId || supportMm) throw Error('catalog.box / styleId 需要 tpl');
-    if (scope==='archive') return { templates:TPLS.filter(t=>!assortmentOf(t.id)).map(({id,name})=>({id,name,status:selectionStatus(id)})) };
-    if (needs && Object.keys(needs).length) return recommendStyles(needs);
-    if (scope==='featured') return { entries:featuredSummary(), unit:'mm', physical:'unverified', loadRating:'unknown' };
-    return { templates: TPLS, materials: MATS };
+    if (query?.trim() || category) {
+      const templates=filterBoxCatalog(BOX_CATALOG,{query,category}).map(boxSummary);
+      return { total:templates.length, templates, unit:'mm', physical:'unverified', loadRating:'unknown' };
+    }
+    if (needs && Object.keys(needs).length) return recommendBoxes(needs);
+    if (scope==='archive') return { templates:BOX_CATALOG.filter(e=>!assortmentOf(e.tplId)).map(({tplId:id,name,productClass})=>({id,name,productClass,status:selectionStatus(id)})) };
+    if (scope==='featured') return { entries:featuredSummary(), unit:'mm', physical:'unverified', loadRating:'unknown',
+      categories:PRODUCT_CLASSES.map(({id,name})=>({id,name,total:BOX_CATALOG.filter(e=>e.productClass===id).length})) };
+    return { templates: TPLS.map(t=>({...t,name:boxCatalogEntryOf(t.id).name})), materials: MATS };
   }
   const info=templateInfo(tpl);
   if (box===undefined && !styleId) return info;
@@ -110,6 +141,11 @@ function applyBox(project, patch) {
   const allowed = new Set([...spec.dimensions, ...spec.construction].map(p => p.key).concat(['matId', 'bleed', 'parameterValues']));
   for (const key of Object.keys(patch)) if (!allowed.has(key)) throw Error(`不可通过尺寸修改写入 ${key}`);
   if (!Object.keys(patch).length) return;
+  const {tpl,matId,bleed} = project.box;
+  if (Object.hasOwn(patch,'matId') && patch.matId!==matId && !stocksOf(tpl).some(mat=>mat.id===patch.matId))
+    throw Error(`box.matId: ${boxCatalogEntryOf(tpl).name}不支持基材 ${patch.matId}，可选 ${stocksOf(tpl).map(mat=>mat.id).join('、')}`);
+  if (Object.hasOwn(patch,'bleed') && patch.bleed!==bleed && !(patch.bleed>=BLEED_SPEC.minimum && patch.bleed<=BLEED_SPEC.maximum))
+    throw Error(`box.bleed: 须在 ${BLEED_SPEC.minimum}–${BLEED_SPEC.maximum} mm`);
   let featurePatch;
   if (Object.hasOwn(patch, 'parameterValues')) {
     const values = patch.parameterValues;

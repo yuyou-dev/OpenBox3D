@@ -14,7 +14,7 @@ const newBox=(tpl,options={})=>createDesign({tpl,name:tpl,...options});
 const dims=b=>[b.L,b.W,b.H];
 const stateOf=p=>({...p.box,...p.design});
 
-test('插口数量随登记母型，候选与归档变体不依赖精选名单',()=>{
+test('插口数量随登记母型，候选与其他变体不依赖精选名单',()=>{
   for (const [tpl,count] of [['ste',2],['carton-rte-window',2],['lock-bottom',1],['carton-auto-window',1],['drawer',0]]) {
     assert.equal(tuckEndCount(tpl),count);
   }
@@ -24,7 +24,7 @@ test('插口数量随登记母型，候选与归档变体不依赖精选名单',
     assert.equal(tuckEndCount(candidate.id),2);
     candidate.baseTpl='auto-bottom';
     assert.equal(tuckEndCount(candidate.id),1);
-    assert.equal(selectionStatus(candidate.id),'archived');
+    assert.equal(selectionStatus(candidate.id),'available');
   } finally { EXPANSION_ENTRIES.pop(); }
 });
 

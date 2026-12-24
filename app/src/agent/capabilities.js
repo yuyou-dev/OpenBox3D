@@ -32,7 +32,7 @@ export function capabilities({ domain = 'overview', category } = {}) {
     placement:'默认中心。anchor 为矩形九点之一，u/v 0–1 替换面上的目标点，dxMm/dyMm 沿阅读轴平移。文字用 size 或 sizeRatio × 短边。单面自动旋正，angle 相对旋转。不要同时指定 x/y/rot/scope/panelId。改为绝对坐标则解除面内锚点。',
     limits: ['shape 为矩形；没有已实现的任意矢量路径参数', '尺寸变更会调用正式面板重排', '参数推断与素材内容识别由 Agent 完成'] };
   if (domain === 'geometry') return { ...common, read: ['catalog(tpl, box).geometry', 'project(id).geometry'], unit:'mm',coordinates:'sheet',
-    choose:'catalog(scope=featured,needs) → catalog(tpl,styleId,box)。无参数保留旧目录。面内由 local.origin / right / down 换算。context 的 selection 返回最近一次三维命中的面、刀版和面内毫米以及从上到下的图层 ID。',
+    choose:'catalog(scope=featured,needs) 或 catalog(query,category) → catalog(tpl,styleId,box)。无参数返回全量目录。面内由 local.origin / right / down 换算。context 的 selection 返回最近一次三维命中的面、刀版和面内毫米以及从上到下的图层 ID。',
     strip:'placement.panelId 起始面，across 按 geometry.bridges 后续面 ID 排列，须连续共线并组成矩形。跨面按刀版方向，保持同一图稿相位，糊缝、孔、独立件须另查。',
     example:{kind:'shape',h:2,placement:{panelId:'front',across:['side-right'],widthRatio:1,v:.7}},
     limits: ['不同盒型尺寸含义不同，必须读取 catalog(tpl)', '面板边界不等同于无孔矩形', 'rigid-lid-base 可启用 rigidProduction 并用 lidOpen 展示可拆上盖；其它盒型按各自契约，材质不能修补裸边或错误映射'] };

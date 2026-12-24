@@ -46,7 +46,9 @@ test('display-only geometry is not reviewed as a die line', () => {
 
 test('浅邮寄盒可用侧墙长度容纳两道耳角，常规侧耳不变', () => {
   for (const matId of ['art200', 'sbs350', 'fluteB']) for (const H of [10, 10.5, 11, 32]) {
-    const project = createDesign({name:'浅邮寄盒',tpl:'mailer',box:{L:132,W:82,H,matId}});
+    const project = createDesign({name:'浅邮寄盒',tpl:'mailer',box:{L:132,W:82,H}});
+    // 旧工程可能存有目录外的薄卡，重开后仍须生成同一结构。
+    project.box.matId = matId;
     const {segs} = geometryOf(project);
     for (const [index, direction] of [[26,1],[33,-1]]) {
       const {pts} = segs[index];

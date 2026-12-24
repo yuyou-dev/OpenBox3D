@@ -14,7 +14,7 @@ The `openbox3d` server exposes the workbench's own parameter contract over MCP s
 | `box3d_context` | Without arguments, list current sessions. With `bindingId`, inspect the selected page, receipt, saved revision, view and unsaved state. 选页与回执。 |
 | `box3d_bind` | Bind one task using the intended page’s exact `sessionId` and `projectId`. Supply a distinct `taskId` for your current task. 明确目标，不凭焦点猜测。 |
 | `box3d_capabilities` | Read available domains, then call with `domain` and optional material `category`. 按领域查看参数用途、单位与范围。 |
-| `box3d_catalog` | Start with `scope:"featured"` and measured `needs`. Select `tpl`, then pass `box:{}` for geometry, bridges, openings and delivery. 查看精选、归档或完整目录。 |
+| `box3d_catalog` | Start with `scope:"featured"` and measured `needs`. When the user names a structure, search every box with `query` or `category`. Select `tpl`, then pass `box:{}` for geometry, bridges, openings, compatible stocks and delivery. 查看精选，或按名称、用途和制造体系搜索全部盒型。 |
 | `box3d_projects` | List locally saved projects. 列出本机工程。 |
 | `box3d_project` | Read `id`, revision, `project.design.layers`, panel map, preflight, `print.plates`, available delivery and URLs. 读实际图层、面板与分版。 |
 
@@ -22,6 +22,10 @@ For example, call `box3d_catalog` with each of these objects in turn. Values in 
 
 ```json
 {"scope":"featured","needs":{"packing":"tuck"}}
+```
+
+```json
+{"category":"rigid-set-up-box"}
 ```
 
 ```json

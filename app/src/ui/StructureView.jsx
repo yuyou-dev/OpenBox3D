@@ -16,7 +16,7 @@ import { expansionEntryOf } from '../dieline/expansionRegistry.js';
 import { specialtyEntryOf, specialtyLimitOf } from '../dieline/specialtyRegistry.js';
 import {designOverviewOf,mapPoint} from '../design/overview.js';
 import { structureParameterPatch, substratePatch } from '../dieline/parameterChanges.js';
-import { boxCatalogEntryOf, materialSystemOf, productClassOf, standardLabelOf, structuralFamilyOf } from '../catalog/boxCatalog.js';
+import { BLEED_SPEC, boxCatalogEntryOf, materialSystemOf, productClassOf, standardLabelOf, stocksOf, structuralFamilyOf } from '../catalog/boxCatalog.js';
 import { SheetCanvas } from './SheetCanvas.jsx';
 import { ManufacturingPanel } from './ManufacturingPanel.jsx';
 import {manufacturingConnectionsOf} from '../manufacturing/connections.js';
@@ -111,7 +111,7 @@ export function StructureView() {
   const fmt = v => Math.round(v * 10) / 10;
   const t = m.t;
   const sw = g.sbb[2] - g.sbb[0], sh = g.sbb[3] - g.sbb[1];
-  const compatibleMats = currentEntry ? MATS.filter(x => currentEntry.materialSystems.includes(x.materialSystemId)) : MATS;
+  const compatibleMats = currentEntry ? stocksOf(s.tpl) : MATS;
   const materialCompatible = !currentEntry || currentEntry.materialSystems.includes(m.materialSystemId);
   const materialOptions = materialCompatible ? compatibleMats : [m, ...compatibleMats.filter(x => x.id !== m.id)];
   const specRows = [
@@ -237,7 +237,7 @@ export function StructureView() {
       <Block>
         <ST>{tr('工艺参数','Dieline settings')}</ST>
         <div style={{ display: 'grid', gridTemplateColumns: parameterSpec.construction.length ? '1fr 1fr' : '1fr', gap: 7 }}>
-          <NumField label={tr('出血 mm','Bleed mm')} step={0.1} value={s.bleed} onCommit={commitDimension({ key: 'bleed', minimum: 0, maximum: 10 })} />
+          <NumField label={tr('出血 mm','Bleed mm')} step={0.1} value={s.bleed} onCommit={commitDimension(BLEED_SPEC)} />
           {parameterSpec.construction.map(p => <NumField key={p.key} label={`${dimensionText(p.label)} mm`} step={p.step} value={s[p.key]} onCommit={commitDimension(p)} />)}
         </div>
         {!!parameterSpec.construction.length && <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>{dimensionNotes(parameterSpec.construction)}</div>}
