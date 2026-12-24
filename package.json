@@ -28,6 +28,7 @@
     "test": "node --test app/tests/*.test.mjs",
     "test:plugin": "node app/tests/plugin-install.mjs",
     "check": "npm run check:community && npm run check:structure && npm test && npm run build && npm run build:pages && npm run check:dist && npm run check:upstream",
+    "check:local": "node scripts/check-local.mjs",
     "check:community": "node app/scripts/community.mjs check",
     "check:dist": "node scripts/verify-builds.mjs",
     "check:upstream": "node app/scripts/verify-upstream.mjs",
