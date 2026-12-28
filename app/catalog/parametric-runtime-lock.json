@@ -88,7 +88,7 @@
     },
     {
       "file": "src/dieline/geom.js",
-      "digest": "sha256:469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1"
+      "digest": "sha256:afd2f3926816d96e253becc7d1d9f48a32982b8c66253651b3debd43c14db4ad"
     },
     {
       "file": "src/dieline/heartRigidTemplates.js",
@@ -140,7 +140,7 @@
     },
     {
       "file": "src/dieline/rigidProduction.js",
-      "digest": "sha256:bbabe3a1b25a696418c9c726a610b295e213080f8ed6135f4fbfd2e9e6a5d012"
+      "digest": "sha256:1a4bab03001c18b1f5fb166c11d017e2c288be3b2f9b8697954338b3d29074ed"
     },
     {
       "file": "src/dieline/roundTubeTemplates.js",
@@ -212,7 +212,7 @@
     },
     {
       "file": "src/render3d/fold.js",
-      "digest": "sha256:2597bd9c431d923730f7b7d8b27fcfec6a397a92e33e2abc0cd7e6348b1ebc68"
+      "digest": "sha256:d457b7d7c7178bdfb317599f90404764ca77e6a304426fca923be192183ecb61"
     },
     {
       "file": "src/render3d/moonFanFinishing.js",
@@ -244,7 +244,7 @@
     },
     {
       "file": "src/render3d/rigidTrayCover.js",
-      "digest": "sha256:63ae433a8be1e384b5491753968d18c2c76cbe9c15fd49e3ac7ba65cc0f47109"
+      "digest": "sha256:c3b96a41d73fe504de53e0a3e1fc95f652eb5da30ea6da6c1510c2ad592a9c21"
     },
     {
       "file": "src/render3d/ropePath.js",
@@ -275,7 +275,7 @@
       "generator": {
         "id": "box3d:generator:fitment-cup-sleeve",
         "version": "1.0.0",
-        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
+        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -354,7 +354,7 @@
       "generator": {
         "id": "box3d:generator:fitment-interlocking-lattice",
         "version": "1.0.0",
-        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
+        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -433,7 +433,7 @@
       "generator": {
         "id": "box3d:generator:paper-bag-rope",
         "version": "1.0.0",
-        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
+        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -512,7 +512,7 @@
       "generator": {
         "id": "box3d:generator:paper-tube-shaker",
         "version": "1.0.0",
-        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
+        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -591,7 +591,7 @@
       "generator": {
         "id": "box3d:generator:rigid-lid-base",
         "version": "1.0.0",
-        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
+        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",

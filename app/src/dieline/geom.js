@@ -7,7 +7,7 @@ import { assertFeatureParameters } from './featureParameters.js';
 import { expansionEntryOf, expansionGenerate, expansionHolesFor } from './expansionRegistry.js';
 import { specialtyEntryOf, specialtyGenerate } from './specialtyRegistry.js';
 import { splitPreview } from './previewParameters.js';
-import { appendRigidProduction } from './rigidProduction.js';
+import { appendRigidProduction, rigidReturnOf } from './rigidProduction.js';
 
 let _key = null, _val = null;
 
@@ -109,6 +109,7 @@ export function geomOf(s, t) {
     genSleeve(ctx, s, t, w1 + 28);
   }
 
+  if(originalState.tpl==='rigid-lid-base')o.rigidReturn=rigidReturnOf(s,t);
   appendRigidProduction(ctx,o,s,t);
   if(specialtyEntryOf(s.tpl)?.outputPolicy.dxf===false){o.displayOnly=true;o.geometryKind='projection';}
   if(expansion?.baseTpl)for(const p of o.panels){

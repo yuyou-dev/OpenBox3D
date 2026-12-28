@@ -500,7 +500,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />面纸示意边界</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--muted)", display: 'inline-block' }} />灰板定位</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>
-          <span style={{ color: "var(--pink)" }}>自动参考包边 {g.wrapTurnIn} mm</span>
+          <span style={{ color: "var(--pink)" }}>{s.tpl==='rigid-lid-base'?tr('展开包边（含板厚）','Flat allowance incl. board'):'自动参考包边'} {g.wrapTurnIn} mm</span>
         </>) : view === 'structure' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />{tr(tr('裁切线','Cut'),'Cut')}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />{tr('压痕线（不切断）','Crease (fold only)')}</span>

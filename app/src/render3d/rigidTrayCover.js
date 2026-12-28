@@ -82,7 +82,7 @@ export function buildRigidTrayCovers(folder,pieces){
           p:point(along(u)*(1-v)+(e+(length-2*e)*u)*v,edge+(inside-edge)*v,bottom),n:[0,0,-1]
         }),rimMap,panelId(key));
         // 预览用的返折不可超过实际内深。
-        const turn=Math.min(H,wrap?wrap.turn-t:1.5);
+        const turn=pc.trayCover.innerReturnMm;
         patch('盒口内翻边',grid(e,length-e,0,length),1,(u,v)=>({
           p:point(e+(length-2*e)*u,inside,bottom+turn*v),n:normal(-sign,0)
         }),(p,u,v)=>map([p[0],p[1],-H-t-turn*v]),panelId(key));
@@ -105,7 +105,7 @@ export function buildRigidTrayCovers(folder,pieces){
         p:v?[sx<0?e:L-e,sy<0?e:W-e,bottom]:corner(u,bottom).p,n:[0,0,-1]
       }),(p,u,v)=>map([p[0],p[1],-H-t*v]),source);
     }
-    group.userData={accessory:'rigid-tray-cover',previewOffsetMm:e,previewRadiusMm:r,productionCut:false,...(wrap?{sourcePanelId:wrap.id,turnInMm:wrap.turn}: {})};
+    group.userData={accessory:'rigid-tray-cover',previewOffsetMm:e,previewRadiusMm:r,productionCut:false,turnInMm:pc.trayCover.turnInMm,innerReturnMm:pc.trayCover.innerReturnMm,...(wrap?{sourcePanelId:wrap.id}: {})};
     pc.pg.add(group);covers.push(group);
   }
   return covers;

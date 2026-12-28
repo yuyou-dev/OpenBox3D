@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {Folder,makePieces} from '../src/render3d/fold.js';
 import {geomOf} from '../src/dieline/geom.js';
+import {rigidWrapGeomOf} from '../src/dieline/rigidWrap.js';
 
 test('天地盖包边沿用面纸通道，十块板件的几何、外面 UV 和装配保持不变',()=>{
   const state={tpl:'rigid-lid-base',L:180,W:180,H:55,glue:32},t=2;
@@ -76,4 +77,42 @@ test('连续包覆跨过水平与竖直断层，圆角相切，开口保持贯�
     assert.ok(cover.children[0].geometry.attributes.uv.array.every(Number.isFinite));
     assert.ok(makePieces('rigid-lid-window',180,140,55,2,32).every(p=>!p.trayCover),'开窗变体不被包覆层封窗');
   }finally{root.traverse(n=>n.geometry?.dispose());face.dispose();core.dispose();}
+});
+
+test('天地盖分面旧稿和整纸副本按同一展开包边扣板厚，八条内翻边分别止于盖、底内深',()=>{
+  const state={tpl:'rigid-lid-base',L:180,W:140,H:55,glue:32};
+  for(const rigidProduction of [0,1]){
+    for(const [t,wrapTurnIn,lid,base] of [[2,undefined,18,18],[2,18,16,16],[2,20,18,18],[2.5,20,17.5,17.5],[2,40,32,38]]){
+      const values={rigidProduction,lidLiner:0,baseLiner:0,rigidInsert:0};
+      if(wrapTurnIn!==undefined)values.wrapTurnIn=wrapTurnIn;
+      const s={...state,parameterValues:values},g=geomOf(s,t),allowance=wrapTurnIn??20;
+      assert.deepEqual(g.rigidReturn,{allowance,board:t,lid,base,limited:allowance===40});
+      assert.equal(rigidWrapGeomOf(s,t).wrapTurnIn,allowance);
+      if(rigidProduction)assert.deepEqual(g.rigidProduction.parts.map(p=>p.turn),[allowance,allowance]);
+      else assert.deepEqual(g.segs,geomOf(state,t).segs);
+      const pieces=makePieces(s.tpl,s.L,s.W,s.H,t,s.glue,values,g);
+      const folder=new Folder(T,g.sbb),face=new T.MeshPhysicalMaterial(),core=new T.MeshStandardMaterial();
+      folder._dims={...s,t};
+      const root=folder.build(pieces,t,face,core);
+      try{
+        folder.applyFold(pieces,100);
+        assert.equal(folder.rigidTrayCovers.length,2);
+        for(const [i,cover] of folder.rigidTrayCovers.entries()){
+          const expected=pieces[i].asm?lid:base;
+          assert.equal(cover.userData.productionCut,false);
+          assert.equal(cover.userData.turnInMm,allowance);
+          assert.equal(cover.userData.innerReturnMm,expected);
+          const returns=cover.children.filter(mesh=>mesh.name==='盒口内翻边');
+          assert.equal(returns.length,4);
+          for(const {geometry} of returns){
+            geometry.computeBoundingBox();
+            const {max,min}=geometry.boundingBox;
+            assert.ok(Math.abs(max.z-min.z-expected)<1e-5);
+          }
+        }
+      }finally{root.traverse(o=>o.geometry?.dispose());face.dispose();core.dispose();}
+    }
+  }
+  assert.equal(geomOf({...state,tpl:'rigid-lid-window'},2).rigidReturn,undefined);
+  assert.equal(geomOf({...state,tpl:'lidbase'},.45).rigidReturn,undefined);
 });

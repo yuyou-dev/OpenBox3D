@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.30",
-  "sourceRevision": "ca1938a1150f20acc9bebe526ff1fbc96ae58855",
-  "profileSha256": "edff204576c7c361f8b7bf94d786ca408373dff2d4e21f8d1d9e9df52888b1c7",
-  "lockSha256": "40e5d6a23fdae30a0726d5329dd87a7249926b55bd0472455f060347c0b96d1d",
+  "version": "1.0.0-rc.31",
+  "sourceRevision": "fb68e16ef4bb4af13e57a465ce4a887964beb4bc",
+  "profileSha256": "ecfdf52f84f613af503db79d7433c0cb4bb0f5fe47f1cf852cdf1d67c15a318c",
+  "lockSha256": "5cc990e35a86e1eaf244e926c027ebbd4468082fec45242904efe33a6c157547",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -55,13 +55,13 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "84a3c6891567c3852f782597ac11d06abbdff1bbb0f3db6114a64a0df12eb0fa",
+  "treeSha256": "57b87b8f8674fa837c50a71fe71448e984f866e858577141f1990384361af876",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
       "source": "catalog/parametric-runtime-lock.json",
-      "sourceSha256": "4c2a1553e4d53fa5594f0ad25eefc05c664d56cdab13090dc3de95dfc445fcce",
-      "sha256": "b20e0af42cfed095bd73344068100ca566fbb64ea530ea2b174d059efa207698",
+      "sourceSha256": "30f9161be815084899412bd0859c1196449184717c262daef28283b344d1b76b",
+      "sha256": "70b4168a66a3aa5b78e3f2f9ecd46b2735b5d22e3bb4bfc7c6fc198c91883722",
       "bytes": 27690,
       "method": "closure",
       "license": "MIT"
@@ -3318,9 +3318,9 @@
     {
       "path": "app/src/dieline/geom.js",
       "source": "src/dieline/geom.js",
-      "sourceSha256": "469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1",
-      "sha256": "469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1",
-      "bytes": 11423,
+      "sourceSha256": "afd2f3926816d96e253becc7d1d9f48a32982b8c66253651b3debd43c14db4ad",
+      "sha256": "afd2f3926816d96e253becc7d1d9f48a32982b8c66253651b3debd43c14db4ad",
+      "bytes": 11514,
       "method": "copy",
       "license": "MIT"
     },
@@ -3462,18 +3462,18 @@
     {
       "path": "app/src/dieline/rigidProduction.js",
       "source": "src/dieline/rigidProduction.js",
-      "sourceSha256": "bbabe3a1b25a696418c9c726a610b295e213080f8ed6135f4fbfd2e9e6a5d012",
-      "sha256": "bbabe3a1b25a696418c9c726a610b295e213080f8ed6135f4fbfd2e9e6a5d012",
-      "bytes": 9600,
+      "sourceSha256": "1a4bab03001c18b1f5fb166c11d017e2c288be3b2f9b8697954338b3d29074ed",
+      "sha256": "1a4bab03001c18b1f5fb166c11d017e2c288be3b2f9b8697954338b3d29074ed",
+      "bytes": 10057,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/rigidWrap.js",
       "source": "src/dieline/rigidWrap.js",
-      "sourceSha256": "5534eff3957327f4e2ba09dab9cb7daa6afd1b38fd7edd38066d23d7ebf512fc",
-      "sha256": "5534eff3957327f4e2ba09dab9cb7daa6afd1b38fd7edd38066d23d7ebf512fc",
-      "bytes": 8353,
+      "sourceSha256": "70b7c3b3e329bd67a64908bf8690ca24824782c7a701cf63bf2ee6ff5930c1fe",
+      "sha256": "70b7c3b3e329bd67a64908bf8690ca24824782c7a701cf63bf2ee6ff5930c1fe",
+      "bytes": 8265,
       "method": "copy",
       "license": "MIT"
     },
@@ -4317,9 +4317,9 @@
     {
       "path": "app/src/render3d/fold.js",
       "source": "src/render3d/fold.js",
-      "sourceSha256": "2597bd9c431d923730f7b7d8b27fcfec6a397a92e33e2abc0cd7e6348b1ebc68",
-      "sha256": "2597bd9c431d923730f7b7d8b27fcfec6a397a92e33e2abc0cd7e6348b1ebc68",
-      "bytes": 64079,
+      "sourceSha256": "d457b7d7c7178bdfb317599f90404764ca77e6a304426fca923be192183ecb61",
+      "sha256": "d457b7d7c7178bdfb317599f90404764ca77e6a304426fca923be192183ecb61",
+      "bytes": 64197,
       "method": "copy",
       "license": "MIT"
     },
@@ -4641,9 +4641,9 @@
     {
       "path": "app/src/render3d/rigidTrayCover.js",
       "source": "src/render3d/rigidTrayCover.js",
-      "sourceSha256": "63ae433a8be1e384b5491753968d18c2c76cbe9c15fd49e3ac7ba65cc0f47109",
-      "sha256": "63ae433a8be1e384b5491753968d18c2c76cbe9c15fd49e3ac7ba65cc0f47109",
-      "bytes": 7502,
+      "sourceSha256": "c3b96a41d73fe504de53e0a3e1fc95f652eb5da30ea6da6c1510c2ad592a9c21",
+      "sha256": "c3b96a41d73fe504de53e0a3e1fc95f652eb5da30ea6da6c1510c2ad592a9c21",
+      "bytes": 7549,
       "method": "copy",
       "license": "MIT"
     },
@@ -4983,9 +4983,9 @@
     {
       "path": "app/src/ui/RigidPaper.jsx",
       "source": "src/ui/RigidPaper.jsx",
-      "sourceSha256": "ebb17c7653080943c34391ca784cfa8345c8dea62a788b81f035f648bd8b9d99",
-      "sha256": "39d902ae31ab3ceeccb56e0373dd6e8287895787829cef04fccee73b8d9e90dd",
-      "bytes": 5448,
+      "sourceSha256": "ffce2dab6394b9e88a74b604a74d193110561efb39761f68d8a3c82f42421a6d",
+      "sha256": "e7332d7fbf2f05a6b3749e95fbd7919c5caaf39f6cbeaca85ddc109c925075f9",
+      "bytes": 6649,
       "method": "edition",
       "license": "MIT"
     },
@@ -5001,9 +5001,9 @@
     {
       "path": "app/src/ui/SheetCanvas.jsx",
       "source": "src/ui/SheetCanvas.jsx",
-      "sourceSha256": "efbb0c06beaa2c47d5852fe7bc3f09ca106e01b0450fc87c049be2819c422e5e",
-      "sha256": "2876b9b47b861eae58011b789984efc80cc2c74aa38d75f34daff29f88e5c7ab",
-      "bytes": 39827,
+      "sourceSha256": "ceba3b46a64dfa0bb1ea057a4d9eedd107b23b137051e45cc0ca669762ab00bd",
+      "sha256": "b17258ddda29ee11229fe5e9dc3ca40acfba15a3c063c69cf2410e5ba6edb2c4",
+      "bytes": 39919,
       "method": "edition",
       "license": "MIT"
     },
@@ -5028,18 +5028,18 @@
     {
       "path": "app/src/ui/StructureView.jsx",
       "source": "src/ui/StructureView.jsx",
-      "sourceSha256": "ca54c2d40feeef31637b2586ce0e8ff1d468b927ed2e732bcffe715dd36db617",
-      "sha256": "c1cba4159ff72ee51595034332d6e3accf49299a25f4ee4710cccb5d6ef3d1df",
-      "bytes": 35865,
+      "sourceSha256": "447b1ca5e404287f9ff1346ee9625ede16e06afc9d3526e5bae7a2ae62172e7d",
+      "sha256": "48b561d6a276dca2e697b5ba28ff662f8178fd0e7b4e861ed118703d4b50b174",
+      "bytes": 36167,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/ui/ThreeView.jsx",
       "source": "src/ui/ThreeView.jsx",
-      "sourceSha256": "4cd2f1268ac9ae103386038f7f6dacf158a17af439407a33873d506693e380b5",
-      "sha256": "68bbd20873029097ddba49f35cac7e12dff1956008a16e05cb34ba751e42c80b",
-      "bytes": 23253,
+      "sourceSha256": "4a9aacdc84e6494c3f63ab1ff41eabe9a188bd1f4dc3721ae0456dfa20d3f5fe",
+      "sha256": "b115fb3c72dadc907c214041dbbe3b98a2a15bb7e1b772b511c66b540f6c4768",
+      "bytes": 23370,
       "method": "edition",
       "license": "MIT"
     },
@@ -5685,9 +5685,9 @@
     {
       "path": "app/tests/rigid-wrapped-edges.test.mjs",
       "source": "tests/rigid-wrapped-edges.test.mjs",
-      "sourceSha256": "a7435ff307e619cd6a56fabba1d2403c5e0c39940a9079e55983efd2d71d31a7",
-      "sha256": "a7435ff307e619cd6a56fabba1d2403c5e0c39940a9079e55983efd2d71d31a7",
-      "bytes": 5015,
+      "sourceSha256": "a82d7b5632066e29730b24a46525458260d35b31133ef2f2206a9e2d0423ca15",
+      "sha256": "a82d7b5632066e29730b24a46525458260d35b31133ef2f2206a9e2d0423ca15",
+      "bytes": 7231,
       "method": "copy",
       "license": "MIT"
     },

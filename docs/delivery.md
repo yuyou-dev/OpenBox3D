@@ -22,6 +22,9 @@ All 17 rigid structures, including the two custom models, remain unavailable for
 
 In a legacy standard rigid lid-and-base project, use **转为整纸校对副本** to save a separate proof. The lid and base each have one outer sheet. Liners and a three-compartment insert are optional. Old separate board views show board parts. They do not define printed wrap cuts. Never manufacture from the rectangular proof sheets or use their registration guides as crease lines.
 
+For standard rigid lid-and-base proofs, the flat allowance includes the board edge. The estimated return subtracts board thickness and stops at the inner depth of each part. The preview limit leaves the proof blanks unchanged. Verify all allowances with the factory.
+
+- 标准灰板天地盖的展开包边含板厚。旧分面稿和整纸副本都从盒口内侧起算预计内翻。展开量减板厚后以各自内深为限。超出内深时预览提示复核，保留毛坯尺寸。旧分面稿只延展边色，不能据此判断连续图案。纸厚、胶层及折弯另行实测。
 - 保留原工程。历史标准天地盖可另存整纸校对副本。用不对称文字、箭头和跨棱图案核对四侧读向。顶面下方是盖正面，仰视外底时底盒正面在上方。手动补偿过 180° 的旧图层应逐一核对，默认保留旋转。选择具体成盒面位后，手动移动、改字号和再次对齐仍按该面的阅读方向处理。
 - 仅在校对副本选择需要的内贴和内托。盖裙会遮住部分底盒侧墙。独立面纸 PDF 是无 ICC 的 DeviceCMYK 校对稿，图稿不含刀线和压痕。设置出血页框后仍须检查实际底色和透明图，另核工艺版及开料参考。文件标为 `DRAFT_UNVERIFIED`，未提供 PDF/X 或印厂合格证明。
 - 纸件工艺按工程中的配方编号拆版，PDF、转曲烫金 SVG 和清单按编号对应。没有可导出的工艺层时停用工艺导出，纸件内无可见覆盖时报告失败。

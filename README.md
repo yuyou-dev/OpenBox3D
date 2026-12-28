@@ -7,7 +7,7 @@ Turn [Umbra](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lan
 
 **Make it yours.** [Download Umbra](examples/umbra.boxproj?raw=1). In Artwork change UMBRA to SOLAR. Watch the raised lettering follow, then try Undo. The Live site is rebuilt from main after every check passes. [Preview this checkout](#preview-live).
 
-**[What changed in v1.0.0-rc.19](CHANGELOG.md)** · 17 rigid boxes are on hold. Existing files remain available for review.
+**[What changed in v1.0.0-rc.20](CHANGELOG.md)** · 17 rigid boxes remain on hold. Updated wrap measurements for lid and base proofs.
 
 ## Install with your agent
 

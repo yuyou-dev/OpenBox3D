@@ -24,6 +24,7 @@ import { STAGES } from '../render3d/studioPresets.js';
 import { SCENE_PRESETS, scenePreset, rigToStorePatch } from '../render3d/rig.js';
 import { SceneLights } from './SceneLights.jsx';
 import { ST, Block, ToggleRow, selectSt, btnSt } from './widgets.jsx';
+import { RigidReturn } from './RigidPaper.jsx';
 import { captureThumb } from './materialControls.jsx';
 
 
@@ -144,6 +145,7 @@ export function ThreeView({previewSlot,present}) {
             :lidFit?<p className="muted">单边名义余隙 · 左右 {lidFit.sideGapMm.toFixed(2)}，前后 {lidFit.endGapMm.toFixed(2)}，角耳处 {lidFit.cornerGapMm.toFixed(2)} mm。未计胶层，请做白样试套。</p>
             :<p className="muted">{tr('仅用于成型后观察，不改刀版和印刷稿。','Preview only. Dieline and print files stay unchanged.')}</p>}
         </div>}
+        {preview.g.rigidReturn&&<RigidReturn geometry={preview.g}/>}
         {s.tpl==='rigid-lid-base'&&s.parameterValues?.rigidProduction===1&&<div style={{marginBottom:12,fontSize:12}}>
           {s.fold<68&&<p className="control-help">正在展示灰板装配。四壁立起后显示整张外裱纸。</p>}
           <label htmlFor="rigid-lid-open">移盖展示 · {s.parameterValues.lidOpen||0}%</label>

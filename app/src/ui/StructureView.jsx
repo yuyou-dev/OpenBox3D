@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import { store, useStore } from '../state/store.js';
 import { MATS } from '../dieline/templates.js';
 import { geomOf } from '../dieline/geom.js';
-import { PaperCopyButton } from './RigidPaper.jsx';
+import { PaperCopyButton, RigidReturn } from './RigidPaper.jsx';
 import { rigidManufacturingView } from '../dieline/rigidProduction.js';
 import { rigidWrapGeomOf } from '../dieline/rigidWrap.js';
 import { roundTubeOverviewGeomOf } from '../dieline/roundTubeOverview.js';
@@ -97,7 +97,7 @@ export function StructureView({onPaperCopy}) {
   const parameterSpec = parameterSpecOf(s.tpl);
   const featureValues = featureValuesOf(s), ropeBox = s.tpl === 'rigid-rope-handle';
   const featureSpecs = featureSpecsOf(s.tpl).filter(({key})=>{
-    if(s.tpl!=='rigid-lid-base')return true;
+    if(s.tpl!=='rigid-lid-base'||key==='wrapTurnIn')return true;
     if(!featureValues.rigidProduction||key==='rigidProduction')return false;
     if(key==='linerInset')return featureValues.lidLiner||featureValues.baseLiner;
     return !key.startsWith('insert')||featureValues.rigidInsert;
@@ -127,7 +127,7 @@ export function StructureView({onPaperCopy}) {
   const materialOptions = materialCompatible ? compatibleMats : [m, ...compatibleMats.filter(x => x.id !== m.id)];
   const specRows = [
     { k: assemblyOverview ? '整体示意占位' : g.geometryKind==='projection' ? '投影幅面' : g.displayOnly ? '面纸幅面' : '展开尺寸', v: fmt(sw) + ' × ' + fmt(sh) },
-    ...(assemblyOverview || g.geometryKind==='projection' ? [] : [{ k: g.displayOnly ? '自动参考包边' : '含出血', v: g.displayOnly ? fmt(g.wrapTurnIn) + ' mm' : fmt(sw + 2 * s.bleed) + ' × ' + fmt(sh + 2 * s.bleed) }]),
+    ...(assemblyOverview || g.geometryKind==='projection' || (g.displayOnly && boardG.rigidReturn) ? [] : [{ k: g.displayOnly ? '自动参考包边' : '含出血', v: g.displayOnly ? fmt(g.wrapTurnIn) + ' mm' : fmt(sw + 2 * s.bleed) + ' × ' + fmt(sh + 2 * s.bleed) }]),
     { k: isRigid ? '灰板芯厚 t' : isFitment ? '内件材料厚度 t' : '纸厚 t', v: t + ' mm' }
   ].concat(structuralSpecRowsOf(s,t), expansionEntry ? [
     { k: '结构类型', v: expansionEntry.standardCode ? `FEFCO ${expansionEntry.standardCode}` : '母型功能变体 · 非新增标准编号' },
@@ -155,7 +155,7 @@ export function StructureView({onPaperCopy}) {
     'fitment-cushion': '当前为两件相同瓦楞 U 型端撑的几何结构；不根据外形推定缓冲或跌落性能'
   }[s.tpl];
   const expansionNote = expansionEntry ? `${expansionEntry.summary} ${expansionEntry.baseTpl ? `尺寸与装配沿用母型 ${expansionEntry.baseTpl} 的参数口径，开孔为本地工程变体，不声称获得新的 FEFCO 编号。` : '采用本款压线/开料基准制造尺寸，不等于保证的成品内尺寸；纸厚、压溃和配合补偿仅按当前款式明确公式处理，最终须核型。'} ${isRigid ? rigidLayer === 'wrap' ? '当前连续面纸只作裱糊排布示意，不进入生产导出。' : '当前为独立灰板开料参考，未包含面纸、里纸、包边和附件 BOM。' : ''} ${expansionEntry.manufacturingLimit || '当前参数范围仅是模板工程限制，不是行业统一公差；仍须按材料、刀模设备及实物装配打样核定。'}` : '';
-  const compNote = (boardG.rigidProduction?`上盖、底盒各一张面纸，包边 ${boardG.rigidProduction.turnIn} mm。内贴、内托可选，尺寸推定。矩形为原稿毛坯，蓝色定位线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为灰板分件裱糊示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，自动参考包边 ${fmt(g.wrapTurnIn)} mm；面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? tr('当前：W+t · L+t · W+t · L+2t，高度 H+t','Panels · W+t · L+t · W+t · L+2t, height H+t') : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? tr('当前：L 为套筒深度，W/H 为截面内尺寸','L is the sleeve depth. W and H are the inner opening dimensions.') : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : tr('当前：盖/套筒按 +1mm/边 放量','Lid or sleeve allowance · 1 mm per side')));
+  const compNote = (boardG.rigidProduction?`上盖、底盒各一张面纸，展开包边含板厚。内贴、内托可选，尺寸推定。矩形为原稿毛坯，蓝色定位线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为灰板分件裱糊示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，展开包边 ${fmt(g.wrapTurnIn)} mm。面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? tr('当前：W+t · L+t · W+t · L+2t，高度 H+t','Panels · W+t · L+t · W+t · L+2t, height H+t') : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? tr('当前：L 为套筒深度，W/H 为截面内尺寸','L is the sleeve depth. W and H are the inner opening dimensions.') : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : tr('当前：盖/套筒按 +1mm/边 放量','Lid or sleeve allowance · 1 mm per side')));
   const editable = canEditLineTypes(s, g), editOn = s.editMode && editable;
   const typeOvrCount = Object.keys(s.typeOvr).length;
   const selSegOk = editOn && s.selSeg != null && g.segs[s.selSeg];
@@ -212,7 +212,7 @@ export function StructureView({onPaperCopy}) {
       </Block>}
       {parameterTab === 'details' && !!featureSpecs.length && <Block>
         <ST>{ropeBox ? '穿绳孔与提绳' : hasTuckRoot ? '插舌与根部裁切' : '盒型专属参数'}</ST>
-        {s.tpl==='rigid-lid-base'&&<p className="control-help">上盖和底盒各一张面纸。仅按实际构造选用内贴或内托，以下均为打样前推定值。</p>}
+        {s.tpl==='rigid-lid-base'&&<p className="control-help">{boardG.rigidProduction?'上盖和底盒各一张面纸。仅按实际构造选用内贴或内托，以下均为打样前推定值。':tr('调整包边只改变定位示意和三维内翻，保留原灰板分件。','Adjusting the allowance changes the guide and 3D return only. Board parts stay unchanged.')}</p>}
         <div style={{ display: 'grid', gap: 9 }}>{featureSpecs.map(p => <div key={p.key} data-feature-key={p.key}>
           <FeatureEditor spec={p} value={featureValues[p.key]} />
           <div style={{ marginTop: 4, color: "var(--muted)", fontSize: 12, lineHeight: 1.5 }}>{p.meaning}</div>
@@ -290,7 +290,7 @@ export function StructureView({onPaperCopy}) {
 
     <div className="structure-properties" style={{ width: 258, flex: 'none', background: "var(--surface)", borderLeft: "1px solid var(--hairline)", overflowY: 'auto' }}>
       <div className="inspector-tabs segmented"><button aria-pressed={inspectionTab === 'overview'} onClick={() => setInspectionTab('overview')}>{tr('规格概览','Overview')}</button><button aria-pressed={inspectionTab === 'manufacturing'} onClick={() => setInspectionTab('manufacturing')}>{tr('制造校核','Production')}</button></div>
-      {inspectionTab === 'overview' && <Block><ST>{assemblyOverview ? '整体展开 · 非生产排版' : g.geometryKind==='projection'?'模塑形面投影尺寸':g.displayOnly ? '面纸裱糊示意尺寸' : tr('制造参考尺寸 · 补偿待核型','Reference sizes · Verify allowances')}</ST>{specRows.map(r => <KV key={r.k} k={describe(r.k)} v={typeof r.v === 'string' ? describe(r.v) : r.v} />)}</Block>}
+      {inspectionTab === 'overview' && <Block><ST>{assemblyOverview ? '整体展开 · 非生产排版' : g.geometryKind==='projection'?'模塑形面投影尺寸':g.displayOnly ? '面纸裱糊示意尺寸' : tr('制造参考尺寸 · 补偿待核型','Reference sizes · Verify allowances')}</ST>{specRows.map(r => <KV key={r.k} k={describe(r.k)} v={typeof r.v === 'string' ? describe(r.v) : r.v} />)}{boardG.rigidReturn&&<RigidReturn geometry={boardG}/>}</Block>}
       {inspectionTab === 'manufacturing' && <><ManufacturingPanel s={s} g={boardG}/>
       <ManufacturingEngineeringPanel s={s} g={boardG} t={m.t} graph={manufacturingGraph}/></>}
       <Block>

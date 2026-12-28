@@ -480,7 +480,12 @@ export class Folder {
 export function makePieces(tpl,L,W,H,t,glue,parameterValues={},dieline) {
   const parts=makePiecesRaw(tpl,L,W,H,t,glue,parameterValues);
   const source=dieline ?? geomOf({tpl,L,W,H,glue,parameterValues,bleed:0},t);
-  if(tpl==='rigid-lid-base')for(const pc of parts){pc.trayCover={height:pc.lift};pc.rigidProduction=source.rigidProduction;pc.lidOpen=parameterValues.lidOpen??0;}
+  if(tpl==='rigid-lid-base')for(const pc of parts){
+    const {allowance,lid,base}=source.rigidReturn;
+    pc.trayCover={height:pc.lift,turnInMm:allowance,innerReturnMm:pc.asm?lid:base};
+    pc.rigidProduction=source.rigidProduction;
+    pc.lidOpen=parameterValues.lidOpen??0;
+  }
   if(tpl==='rigid-book-magnetic')for(const pc of parts)pc.bookCover=true;
   if(tpl!=='rigid-lid-base' && tpl!=='custom-moon-fan' && TPLS.find(t=>t.id===tpl)?.productClass==='rigid-set-up-box'){
     const mark=n=>{

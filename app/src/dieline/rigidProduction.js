@@ -17,6 +17,14 @@ export const RIGID_PRODUCTION_SPECS = [
   spec('insertTopPercent','右上格净深占比（推定 %）','扣除侧墙和横隔板后，右上格占可用净深的百分比',20,80,55,1,'count'),
   spec('lidOpen','移盖展示（%）','可拆上盖的翻放展示姿态；不改变开料，不代表铰链',0,100,0,1,'count')
 ];
+export const wrapTurnInOf = s => s.parameterValues?.wrapTurnIn ?? RIGID_PRODUCTION_SPECS.find(p=>p.key==='wrapTurnIn').default;
+
+// 仅供标准天地盖校对。展开量含跨板厚的部分，内翻示意止于各自内壁末端。
+export function rigidReturnOf(s,t) {
+  const allowance=wrapTurnInOf(s),depth=Math.max(0,allowance-t);
+  return {allowance,board:t,lid:Math.min(s.glue,depth),base:Math.min(s.H,depth),limited:depth>Math.min(s.glue,s.H)};
+}
+
 export function rigidProductionOf(s,t) {
   if(!rigidProductionEnabled(s))return null;
   const v={...Object.fromEntries(RIGID_PRODUCTION_SPECS.map(p=>[p.key,p.default])),...s.parameterValues};

@@ -4,6 +4,7 @@ import {frameOf, panelName} from '../design/panelSpace.js';
 import {Dialog} from './Dialog.jsx';
 import {selectSt} from './widgets.jsx';
 import {store} from '../state/store.js';
+import {t as tr} from './language.js';
 
 async function reviewCopy(undoHalfTurns=false) {
   const state=store.get(),t=store.mat().t;
@@ -85,4 +86,17 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
       </g>;
     })}
   </g>;
+}
+
+export function RigidReturn({geometry}) {
+  const {allowance,board,lid,base,limited}=geometry.rigidReturn;
+  const mm=n=>Number(n.toFixed(2))+' mm';
+  return <div style={{fontSize:12,lineHeight:1.6,margin:'9px 0'}} data-testid="rigid-return">
+    <div>{tr('展开包边（含板厚）','Flat allowance incl. board')} <b>{mm(allowance)}</b></div>
+    <div>{tr('预计内翻深度','Estimated inner return')}</div>
+    <div><b>{tr('上盖','Lid')} {mm(lid)} · {tr('底盒','Base')} {mm(base)}</b></div>
+    <div className="muted">{tr(`已扣板厚 ${mm(board)}，未计纸厚、胶层与折弯。仅供校对。`,`Subtracts ${mm(board)} of board. Paper, glue and bends excluded. Proof only.`)}</div>
+    {limited&&<div role="note" style={{color:'var(--pink)'}}>{tr('余量超出内深，预览止于内壁末端。请核对收边。','Excess wrap stops at the end of the inner wall in preview. Check the return.')}</div>}
+    {!geometry.rigidProduction&&<div className="muted">{tr('旧分面稿仅延展边色，跨边图案须在整纸副本中检查。','Legacy panels extend edge colours only. Check artwork across folds in a wrap copy.')}</div>}
+  </div>;
 }

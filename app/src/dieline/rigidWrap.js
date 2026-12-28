@@ -1,6 +1,6 @@
 // 精装盒结构页的面纸裱糊展开示意。
 // 这是独立的展示几何：连续面纸承载分件灰板，不能替代 geomOf 的灰板开料权威或生产导出。
-import { RIGID_PRODUCTION_SPECS } from './rigidProduction.js';
+import { wrapTurnInOf } from './rigidProduction.js';
 import { rigidLayout } from './templates.js';
 import { ropeHolesOf } from './featureParameters.js';
 import { expansionEntryOf, expansionHolesFor } from './expansionRegistry.js';
@@ -14,7 +14,7 @@ export function rigidWrapGeomOf(s, t) {
   if(variant?.baseTpl)s={...s,tpl:variant.baseTpl};
   if (!s.tpl.startsWith('rigid-')) throw new Error(`盒型 ${s.tpl} 不是灰板裱纸精装盒`);
   const kind = s.tpl.slice(6), layout = rigidLayout(s, t, kind), byId = new Map(layout.parts.map(p => [p.panelId || p.key, p]));
-  const turn = s.parameterValues?.wrapTurnIn ?? RIGID_PRODUCTION_SPECS.find(p=>p.key==='wrapTurnIn').default;
+  const turn = wrapTurnInOf(s);
   const gap = Math.max(3, t + 1), groups = [];
   const group = title => ({ title, paper: [], boards: [], connectors: [] });
   const addBoard = (g, id, x, y, rotate = false) => {
