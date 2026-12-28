@@ -1,6 +1,6 @@
 // Only an explicit choice creates a new structure. Opening a file never calls this.
 import { assortmentOf, sleeveFitIssue, sleeveFitOf, styleOf } from '../catalog/assortment.js';
-import { boxCatalogEntryOf } from '../catalog/boxCatalog.js';
+import { boxCatalogEntryOf, requireSelectable } from '../catalog/boxCatalog.js';
 import { manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
 import { reflowLayersToContainers } from '../design/containers.js';
 import { defaultParameterValuesOf, parameterSpecOf } from './parameterSpecs.js';
@@ -18,6 +18,7 @@ export function initialBox(tpl, styleId, supportMm) {
 }
 
 export function changeTemplate(state, tpl, styleId, supportMm) {
+  requireSelectable(tpl);
   const group = assortmentOf(tpl);
   const variant = group && group===assortmentOf(state.tpl) && !styleId;
   const box = initialBox(tpl, styleId, supportMm);

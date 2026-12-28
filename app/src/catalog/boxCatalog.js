@@ -200,6 +200,18 @@ export const BOX_CATALOG = available.sort((a,b)=>(order.get(a.tplId)??999)-(orde
 
 export const boxCatalogEntryOf = tplId => tplId ? BOX_CATALOG.find(x => x.tplId === tplId) || null : null;
 
+// TPLS 和 BOX_CATALOG 仍供旧工程解码和几何回归。精装结构尚无经核定的工厂版本，
+// 不能由工程字段、理论规则、印前检查或用户签名自行解锁。
+export const RIGID_HOLD = '精装盒尚未完成结构审核和工厂签样，已暂停新建。历史工程仅供校对，禁止投产。';
+export const reviewOnly = entry => entry?.productClass === 'rigid-set-up-box';
+export const SELECTABLE_CATALOG = BOX_CATALOG.filter(entry => !reviewOnly(entry) && entry.availability === 'available');
+export function requireSelectable(tpl) {
+  const entry = boxCatalogEntryOf(tpl);
+  if (reviewOnly(entry)) throw Error(RIGID_HOLD);
+  if (entry?.availability !== 'available') throw Error(`未知或未实现盒型：${tpl}`);
+  return entry;
+}
+
 // 界面和 Agent 共用的可选范围。旧工程中的既有值照常读取。
 export const stocksOf = tpl => MATS.filter(mat => boxCatalogEntryOf(tpl).materialSystems.includes(mat.materialSystemId));
 export const BLEED_SPEC = { key: 'bleed', label: '出血', unit: 'mm', minimum: 0, maximum: 10 };

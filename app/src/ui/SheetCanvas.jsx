@@ -1,5 +1,6 @@
 import {t as tr, useLanguage} from './language.js';
 import { paperColorOf } from '../materials/substrates.js';
+import { PaperGuides } from './RigidPaper.jsx';
 import { layerDomId } from '../design/identity.js';
 import { snapAxis, snapGuideLines, zoomAt } from '../design/canvas.js';
 import {layoutNamespace} from '../layout/model.js';
@@ -37,13 +38,13 @@ function FinishMask({ id, layer, children }) {
   </defs>;
 }
 
-export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, editorStore = defaultStore, manufacturingZones=[], focusRequest }) {
+export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, editorStore = defaultStore, manufacturingZones=[], focusRequest, visibleLayers, paperFace }) {
   useLanguage();
   const store = editorStore;
   const s = useSyncExternalStore(store.subscribe, store.get, store.get);
   const g = layout?.g || sourceG;
   const paperColor = paperColorOf(s);
-  const layers = layout ? s.layers.map(layout.toLayer) : s.layers;
+  const layers = layout ? s.layers.map(layout.toLayer) : visibleLayers||s.layers;
   // 交互在可见坐标中计算，只有实际修改的图层才反算写回；切排版不写工程。
   const setLayers = fn => store.set(st => ({ layers: st.layers.map(raw => {
     const shown = layout ? layout.toLayer(raw) : raw, next = fn(shown);
@@ -394,11 +395,12 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
             {s.show.safe && <path d={g.safePath} fill="none" stroke="#c9a227" strokeWidth={0.45} strokeDasharray="2.2 1.8" />}
             {g.boundaryPath && <path d={g.boundaryPath} fill="none" stroke="var(--pink)" strokeWidth={1.4} strokeDasharray={g.geometryKind === 'assembly-overview' ? undefined : '7 3'} style={{ vectorEffect: 'non-scaling-stroke' }} />}
             {g.connectionPath && <path data-testid="assembly-connections" d={g.connectionPath} fill="none" stroke="#4382bd" strokeWidth={1.3} strokeDasharray="5 4" style={{ vectorEffect: 'non-scaling-stroke' }} />}
-            {g.referencePath && <path d={g.referencePath} fill="none" stroke={g.productionView?"#417dae":"#6d6557"} strokeWidth={1.2} style={{ vectorEffect: 'non-scaling-stroke' }} />}
+            {g.productionView==='paper'&&<PaperGuides g={g} k={k} showLabels={s.show.labels} showLines={lineMode!=='none'}/>}
+            {g.productionView!=='paper'&&g.referencePath && <path d={g.referencePath} fill="none" stroke={g.productionView?"#417dae":"#6d6557"} strokeWidth={1.2} style={{ vectorEffect: 'non-scaling-stroke' }} />}
             {!lineControls&&<><path d={g.creasePath} fill="none" stroke="#2E7D46" strokeWidth={1.5} style={{ vectorEffect: 'non-scaling-stroke' }} /><path d={g.cutPath} fill="none" stroke="#C8102E" strokeWidth={1.6} style={{ vectorEffect: 'non-scaling-stroke' }} /></>}
             {g.boardPath && <path d={g.boardPath} fillRule={g.holes?.length ? 'evenodd' : 'nonzero'} fill="rgba(109,101,87,0.06)" stroke="#6d6557" strokeWidth={1.2} strokeDasharray="5 3" style={{ vectorEffect: 'non-scaling-stroke' }} />}
             {!g.displayOnly && s.show.safe && (g.holes || []).filter(hole=>Number.isFinite(hole.r)).map(hole => <circle key={hole.id} cx={hole.cx} cy={hole.cy} r={hole.r + 3} fill="none" stroke="#c9a227" strokeWidth={0.4} strokeDasharray="2 1" />)}
-            {s.show.labels && <g>{g.labels.map((p, i) => <text key={i} x={p.x} y={p.y} fontSize={g.geometryKind === 'assembly-overview' ? Math.max(p.fs, 10 / k) : p.fs} textAnchor="middle" style={{ fill: "var(--muted)", fontWeight: 500, userSelect: 'none' }}>{p.name}</text>)}</g>}
+            {s.show.labels && <g>{g.labels.map((p, i) => <text key={i} x={p.x} y={p.y} fontSize={g.geometryKind === 'assembly-overview'||g.rigidLayer||g.productionView ? Math.max(p.fs, 10 / k) : p.fs} textAnchor="middle" style={{ fill: "var(--muted)", fontWeight: 500, userSelect: 'none' }}>{p.name}</text>)}</g>}
             {s.show.dims && <g>{g.dims.map((d, i) => (
               <g key={i} transform={d.gtf}>
                 <line x1={0} y1={0} x2={d.len} y2={0} stroke="#8a8071" strokeWidth={1} style={{ vectorEffect: 'non-scaling-stroke' }} />
@@ -427,17 +429,33 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
             {layers.filter(l => l.visible !== false).map(renderLayer)}
             {(g.holes || []).map(hole => <g key={hole.id} pointerEvents="none">{Number.isFinite(hole.r)?<><circle cx={hole.cx} cy={hole.cy} r={hole.r} fill="#e5dfd1" /><circle cx={hole.cx} cy={hole.cy} r={hole.r + 3} fill="none" stroke="#c9a227" strokeWidth={0.3} strokeDasharray="2 1" /></>:<path d={'M'+hole.pts.map(p=>p.join(' ')).join('L')+'Z'} fill="#e5dfd1"/>}</g>)}
             {g.panels.filter(panel => panel.panelId === activePanelId).map(panel => <polygon key={panel.panelId} data-active-panel={panel.panelId} points={panel.pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--pink)" strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
+            {g.productionView==='paper'&&<PaperGuides g={g} k={k} showLabels={s.designShowLabels!==false} showLines={lineMode!=='none'&&s.showManufacturing!==false} active={paperFace}/>}
             {s.designShowLabels !== false && g.panels.map(panel => {
+              if(g.productionView==='paper'&&panel.productionKind==='wrap')return null;
               const b = bboxOfPts(panel.pts);
               const fullName = panelIdentity(sourceG, panel, layout).label;
               const name = fullName;
               const active = activePanelId === panel.panelId;
               if ((panel.componentId||layout?.groupLabels?.length) && !active && Math.min(b[2] - b[0], b[3] - b[1]) * k < 28) return null;
               const vertical = (b[2] - b[0]) * k < name.length * 11 && (b[3] - b[1]) > (b[2] - b[0]);
-              const labelX = vertical ? b[0] + 12 / k : (b[0] + b[2]) / 2, labelY = vertical ? (b[1] + b[3]) / 2 : b[1] + 14 / k;
+              let labelX = vertical ? b[0] + 12 / k : (b[0] + b[2]) / 2, labelY = vertical ? (b[1] + b[3]) / 2 : b[1] + 14 / k;
               // 窄止挡/垫片不让长名称越出画布；完整名称保留在选中面详情。
               const labelLimit = Math.max(3, Math.floor(((vertical ? b[3]-b[1] : b[2]-b[0])*k-16)/11));
               const shownName = name.length > labelLimit ? name.slice(0,labelLimit-1)+'…' : name;
+              if(layout?.groupLabels?.length || g.rigidProduction){
+                // 屏幕标注不能盖住待核对的实字。避让后仍无空间时，保留图层栏完整名称。
+                const width=(shownName.length*11+4)/k,height=15/k;
+                const dx=(vertical?height:width)/2,dy=(vertical?width:height)/2;
+                const text=layers.filter(l=>l.visible!==false&&l.kind==='text'&&l.panelId===panel.panelId);
+                const clear=([x,y])=>x-dx>=b[0]&&x+dx<=b[2]&&y-dy>=b[1]&&y+dy<=b[3]&&text.every(l=>{
+                  const [u,v,w,h]=visualBoundsOf(l);
+                  return x+dx<u||x-dx>u+w||y+dy<v||y-dy>v+h;
+                });
+                const spot=[[labelX,labelY-(vertical?0:4/k)],[b[0]+dx+3/k,b[1]+dy+3/k],[b[2]-dx-3/k,b[3]-dy-3/k]].find(clear);
+                if(!spot)return null;
+                [labelX,labelY]=spot;
+                if(!vertical)labelY+=4/k;
+              }
               return <g key={panel.panelId} data-design-panel={panel.panelId} pointerEvents="none">
                 <text x={labelX} y={labelY} transform={vertical ? `rotate(-90 ${labelX} ${labelY})` : undefined} textAnchor="middle" fontSize={11 / k} fill={active ? '#be1248' : '#45454a'} stroke="#faf7f0" strokeWidth={3 / k} paintOrder="stroke" fontWeight={active ? 700 : 400}><title>{fullName}</title>{shownName}</text>
               </g>;
@@ -459,7 +477,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
       <details className="sheet-legend" open={legendOpen} onToggle={e=>setLegendOpen(e.currentTarget.open)}>
         <summary>{tr('图例','Key')}</summary>
         <div>
-        {g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
+        {g.productionView==='paper'?<span>红框为矩形毛坯　蓝虚线为裱糊定位　斜线为合盖遮挡　均非量产刀模</span>:g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />面纸示意边界</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--muted)", display: 'inline-block' }} />灰板定位</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>

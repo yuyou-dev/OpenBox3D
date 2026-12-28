@@ -15,7 +15,7 @@ export function pointInPolygon(pt, pts) {
   return inside;
 }
 
-export const heroContainerOf = g => (g.panels || []).find(p => p.role === 'hero' && p.surface === 'outside') || null;
+export const heroContainerOf = g => (g.rigidProduction && g.panels.find(p=>p.panelId==='lid-wrap')) || (g.panels || []).find(p => p.role === 'hero' && p.surface === 'outside') || null;
 export const containerById = (g, id) => id == null ? null : (g.panels || []).find(p => p.panelId === id) || null;
 export const clipPtsOf = (panels, layer) => {
   if (layer?.scope === 'sheet') return null;

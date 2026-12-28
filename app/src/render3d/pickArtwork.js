@@ -25,9 +25,11 @@ export function sheetHit(engine,ndc,g) {
   const sheetMm=[l+u*(r-l),t+(1-v)*(d-t)];
   const panel=entry?g.panels.find(p=>p.panelId===entry.id):containerAt(g,sheetMm);
   if(!panel || !pointInPolygon(sheetMm,panel.pts) || g.holes?.some(h=>pointInPolygon(sheetMm,h.pts))) return null;
+  const face=g.rigidProduction?.faces.find(f=>f.panelId===panel.panelId&&pointInPolygon(sheetMm,f.pts));
   const rounded=v=>+v.toFixed(3);
   return {panelId:panel.panelId,sheetMm:sheetMm.map(rounded),
-    ...(panel.up && {localMm:localPoint(frameOf(panel),...sheetMm).map(rounded)})};
+    ...(face&&{faceId:face.id}),
+    ...((face||panel.up)&&{localMm:localPoint(frameOf(face||panel),...sheetMm).map(rounded)})};
 }
 
 export function pickArtwork(engine,e,g,layers) {

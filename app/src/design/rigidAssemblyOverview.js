@@ -1,4 +1,4 @@
-// 五款分件精装的设计整体示意：只排列源面板，不生成面纸、里纸或五金生产轮廓。
+// 分件精装的设计整体示意：只排列源面板，不生成面纸、里纸或五金生产轮廓。
 import { bboxOfPts } from './containers.js';
 import {moonFanOverviewOf} from './moonFanOverview.js';
 
@@ -9,7 +9,7 @@ const path = points => 'M' + points.map(p => p.join(' ')).join('L');
 
 export function rigidAssemblyOverviewOf(s, t, sourceG, options = {}) {
   if(s.tpl==='custom-moon-fan')return moonFanOverviewOf(s,t,sourceG,options);
-  if (!RIGID_ASSEMBLY_IDS.includes(s.tpl)) return null;
+  if (!RIGID_ASSEMBLY_IDS.includes(s.tpl) && s.tpl!=='custom-heart-lid-base') return null;
   const gap = options.gap ?? Math.max(3, t + 1), sheetGap = Math.max(24, gap * 2), panels = new Map(sourceG.panels.map(p => [p.panelId, p])), groups = [];
   if (!Number.isFinite(gap) || gap < 0) throw new Error('整体示意间隙须为非负毫米数');
   const shape = (id, angle = 0) => {
@@ -31,8 +31,9 @@ export function rigidAssemblyOverviewOf(s, t, sourceG, options = {}) {
   };
   const tray = (prefix, title, bottomId = `${prefix}-bottom`) => {
     const g = group(title), b = add(g, bottomId, 0, 0), f = shape(`${prefix}-front`), k = shape(`${prefix}-back`), l = shape(`${prefix}-left`, -90), r = shape(`${prefix}-right`, 90);
-    const front = add(g, f.panelId, 0, -(b.h + f.h) / 2 - gap), back = add(g, k.panelId, 0, (b.h + k.h) / 2 + gap, 180);
-    const left = add(g, l.panelId, -(b.w + l.w) / 2 - gap, 0, -90), right = add(g, r.panelId, (b.w + r.w) / 2 + gap, 0, 90);
+    const sign = bottomId.endsWith('-top') ? 1 : -1;
+    const front = add(g, f.panelId, 0, sign*((b.h + f.h) / 2 + gap)), back = add(g, k.panelId, 0, -sign*((b.h + k.h) / 2 + gap), 180);
+    const left = add(g, l.panelId, -(b.w + l.w) / 2 - gap, 0, sign*90), right = add(g, r.panelId, (b.w + r.w) / 2 + gap, 0, -sign*90);
     for (const p of [front, back, left, right]) link(g, b, p);
     return { g, bottom: b, front, back, left, right };
   };
@@ -41,12 +42,20 @@ export function rigidAssemblyOverviewOf(s, t, sourceG, options = {}) {
     return ids.map((id, i) => { const p = add(g, id, x + widths[i] / 2, y, 0, title); x += widths[i] + gap; return p; });
   };
 
-  if (s.tpl === 'rigid-double-door') {
+  if (s.tpl === 'custom-heart-lid-base') {
+    for(const prefix of ['base','lid']) {
+      const g=group(prefix==='base'?'心形底盒':'心形上盖');
+      const center=add(g,prefix+'-plate',0,0,180);
+      const ids=sourceG.panels.map(p=>p.panelId).filter(id=>id.startsWith(prefix+'-wall-'));
+      const height=shape(ids[0]).h;
+      for(let i=0;i<ids.length;i+=12) strip(g,ids.slice(i,i+12),center.h/2+height/2+gap+(i/12)*(height+gap));
+    }
+  } else if (s.tpl === 'rigid-double-door') {
     const { g, left, right } = tray('base', '底盒');
     for (const [side, wall, direction, angle] of [['left', left, -1, -90], ['right', right, 1, 90]]) {
       const title = side === 'left' ? '左门与书脊' : '右门与书脊', spineShape = shape(`door-${side}-spine`, angle), lidShape = shape(`door-${side}-lid`, angle);
       const spine = add(g, spineShape.panelId, wall.target[0] + direction * ((wall.w + spineShape.w) / 2 + gap), 0, angle, title);
-      const lid = add(g, lidShape.panelId, spine.target[0] + direction * ((spine.w + lidShape.w) / 2 + gap), 0, angle, title);
+      const lid = add(g, lidShape.panelId, spine.target[0] + direction * ((spine.w + lidShape.w) / 2 + gap), 0, -angle, title);
       link(g, wall, spine); link(g, spine, lid);
     }
     const b = bounds(g.records), stop = shape('door-centre-stop', 90);
@@ -66,7 +75,7 @@ export function rigidAssemblyOverviewOf(s, t, sourceG, options = {}) {
     }
   } else if (s.tpl === 'rigid-friction-hinged') {
     const { g, back } = tray('base', '底盒与翻盖'), lidSize = shape('friction-lid'), tongueSize = shape('friction-tongue');
-    const lid = add(g, lidSize.panelId, 0, back.target[1] + (back.h + lidSize.h) / 2 + gap, 180);
+    const lid = add(g, lidSize.panelId, 0, back.target[1] + (back.h + lidSize.h) / 2 + gap, 0);
     const tongue = add(g, tongueSize.panelId, 0, lid.target[1] + (lid.h + tongueSize.h) / 2 + gap, 180, '纸质插锁舌');
     link(g, back, lid); link(g, lid, tongue);
     const receiver = group('接收夹层 · 内部配件');
@@ -80,7 +89,9 @@ export function rigidAssemblyOverviewOf(s, t, sourceG, options = {}) {
       const g = group(prefix === 'base' ? '八边底盒' : '八边上盖'), middle = add(g, `${prefix}-plate`, 0, 0), plate = panels.get(middle.panelId), c = center(bboxOfPts(plate.pts));
       const walls = plate.pts.map((p, i) => {
         const q = plate.pts[(i + 1) % plate.pts.length], midpoint = [(p[0] + q[0]) / 2 - c[0], (p[1] + q[1]) / 2 - c[1]];
-        const angle = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+        // 盖面俯视时 +Z 正面在下，底板仰视时正面在上。
+        if (prefix==='lid') midpoint[1] *= -1;
+        const angle = Math.atan2((q[1] - p[1])*(prefix==='lid'?-1:1), q[0] - p[0]) * 180 / Math.PI;
         return { ...shape(`${prefix}-wall-${i}`, angle), col: Math.sign(Math.abs(midpoint[0]) < 1e-6 ? 0 : midpoint[0]), row: Math.sign(Math.abs(midpoint[1]) < 1e-6 ? 0 : midpoint[1]) };
       });
       // 直边中点可能因浮点残差偏移；真实轴向边应居中，而非落入角墙位置。

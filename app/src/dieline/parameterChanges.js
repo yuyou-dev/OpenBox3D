@@ -25,6 +25,8 @@ export function structureParameterPatch(state,patch,oldThickness,nextThickness=o
   if(next.tpl!==state.tpl)throw Error('换盒型须使用显式确认流程');
   const error=sleeveFitIssue(next) || featureParameterError(next,nextThickness);if(error)throw Error(error);
   const oldG=geomOf(state,oldThickness),nextG=geomOf(next,nextThickness);
+  if(!!oldG.rigidProduction!==!!nextG.rigidProduction && state.layers.length)
+    throw Error('旧分面与整纸图稿坐标不同，请使用整纸校对副本，保留原稿');
   for(const layer of state.layers){
    const panel=containerOfLayer(oldG,layer);
    if(panel&&!containerById(nextG,panel.panelId))throw Error(`零件 ${panel.panelId} 上仍有设计，请先转移或删除该设计，再减少零件数量`);

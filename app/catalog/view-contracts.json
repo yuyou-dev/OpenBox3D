@@ -1533,7 +1533,7 @@
       "family": "rigid-set-up-box",
       "structureStrategy": "source-dieline",
       "design": {
-        "strategy": "source-layout",
+        "strategy": "assembly-overview",
         "status": "implemented-review-required"
       },
       "formingStrategy": "board-assembly",

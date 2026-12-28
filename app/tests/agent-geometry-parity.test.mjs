@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalog, createDesign, editDesign, geometryOf, inspectProject, thicknessOf } from '../src/agent/design.js';
+import { catalog, createDesign, buildDesign, templateInfo, editDesign, geometryOf, inspectProject, thicknessOf } from '../src/agent/design.js';
 import { featuredIds } from '../src/catalog/assortment.js';
 import { placeLayer } from '../src/design/panelPlacement.js';
 import { cartonTuckRootCutOf } from '../src/dieline/cartonProfiles.js';
 import { geomOf } from '../src/dieline/geom.js';
 import { manufacturingMaterialOf } from '../src/manufacturing/materialProfile.js';
 import { projectFieldsOf } from '../src/projects/projects.js';
-import { BLEED_SPEC, BOX_CATALOG, stocksOf } from '../src/catalog/boxCatalog.js';
+import { BLEED_SPEC, BOX_CATALOG, SELECTABLE_CATALOG, reviewOnly, stocksOf } from '../src/catalog/boxCatalog.js';
 import { filterBoxCatalog } from '../src/catalog/filter.js';
 import { MATS } from '../src/dieline/templates.js';
 import { featureSpecsOf, featureValuesOf } from '../src/dieline/featureParameters.js';
@@ -35,7 +35,7 @@ test('模塑结构的壁厚来自专用参数，工程未附制造档案也不�
 });
 
 test('天地盖分件按各自刀版左上角定位，不推定装配后的阅读方向或跨件连续性', () => {
-  const project = sample('rigid-lid-base', { rigidProduction: 1 });
+  const project = buildDesign({name:'旧稿',tpl:'rigid-lid-base',box:{parameterValues:{rigidProduction:1}}});
   const g = compare(project);
   const parts = inspectProject(project).geometry.panels.filter(p => p.productionKind);
   assert.equal(parts.length, 11);
@@ -72,13 +72,14 @@ test('全部盒型在界面与 Agent 中使用同一默认值、范围、基材�
     for (const key of ['segs', 'holes', 'panels', 'sbb']) assert.deepEqual(agent[key], view[key], at);
   };
   for (const entry of BOX_CATALOG) {
-    const tpl = entry.tplId, base = createDesign({ name: tpl, tpl }), state = { ...initialBox(tpl), layers: [] };
-    const t = manufacturingMaterialOf(state).t, info = catalog({ tpl, box: {} });
+    const tpl = entry.tplId, base = buildDesign({ name: tpl, tpl }), state = { ...initialBox(tpl), layers: [] };
+    const t = manufacturingMaterialOf(state).t, info = reviewOnly(entry) ? templateInfo(tpl) : catalog({ tpl, box: {} });
     same(base, state, tpl);
     for (const key of ['name', 'aliases', 'summary', 'useCases', 'productClass']) assert.deepEqual(info[key], entry[key], `${tpl}.${key}`);
     assert.deepEqual(info.materials.map(m => m.id), stocksOf(tpl).map(m => m.id), tpl);
-    assert.deepEqual(info.delivery.outputPolicy, draftOutputOf(state, geomOf(state, t)), tpl);
-    assert.deepEqual(editDesign(createDesign({ name: tpl, tpl: 'ste' }), { tpl }).box.parameterValues,
+    const delivery = reviewOnly(entry) ? inspectProject(base).delivery : info.delivery;
+    assert.deepEqual(delivery.outputPolicy, draftOutputOf(state, geomOf(state, t)), tpl);
+    if (!reviewOnly(entry)) assert.deepEqual(editDesign(createDesign({ name: tpl, tpl: 'ste' }), { tpl }).box.parameterValues,
       changeTemplate({ ...initialBox('ste'), layers: [] }, tpl).box.parameterValues, tpl);
 
     const check = (box, patch, at) => {
@@ -107,16 +108,40 @@ test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒',
     assert.deepEqual(catalog({ query }).templates.map(e => e.tpl), filterBoxCatalog(BOX_CATALOG, { query }).map(e => e.tplId), query);
   }
   const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category);
-  assert.deepEqual(catalog({ category }).templates.map(e => e.tpl), rigid.map(e => e.tplId));
-  for (const entry of BOX_CATALOG) {
+  assert.deepEqual(catalog({ category }).templates, []);
+  assert.ok(!catalog({scope:'featured'}).categories.some(c=>c.id===category));
+  const available = catalog().templates.map(e=>e.id);
+  const archive = catalog({scope:'archive'}).templates.map(e=>e.id);
+  assert.deepEqual(available.sort(), SELECTABLE_CATALOG.map(e=>e.tplId).sort());
+  const carton = createDesign({ name:'彩盒', tpl:'ste' });
+  for (const {tplId:tpl} of rigid) {
+    assert.ok(!archive.includes(tpl));
+    const held=rigid.find(e=>e.tplId===tpl);
+    for(const q of [tpl,held.name,...held.aliases]){
+      assert.deepEqual(catalog({query:q}).templates,[]);
+      assert.match(catalog({query:q}).reason,/暂停新建/);
+      assert.deepEqual(catalog({needs:{use:'需要'+q}}).matches,[]);
+    }
+    assert.throws(()=>catalog({tpl}),/暂停新建/);
+    assert.throws(()=>catalog({tpl,box:{}}),/暂停新建/);
+    assert.throws(()=>createDesign({name:tpl,tpl}),/暂停新建/);
+    assert.throws(()=>editDesign(carton,{tpl}),/暂停新建/);
+    assert.throws(()=>changeTemplate(initialBox('ste'),tpl),/暂停新建/);
+    const doc = editDesign(buildDesign({tpl,name:tpl}),{name:'历史校对副本',overwrite:false});
+    const inspection = inspectProject(doc);
+    assert.equal(inspection.parameters.selection.status,'review-only');
+    assert.equal(inspection.delivery.pressEligible,false);
+  }
+  for (const entry of SELECTABLE_CATALOG) {
     const { matches, others } = catalog({ scope: 'featured', needs: { use: entry.name } });
     assert.ok([...matches.flatMap(g => g.variants), ...others?.templates || []].some(v => v.tpl === entry.tplId), entry.name);
   }
-  const gift = catalog({ needs: { use: '精装礼盒' } });
-  assert.equal(gift.alternative, undefined);
-  assert.equal(gift.others.total, rigid.length);
-  assert.ok(catalog({ needs: { use: '磁吸精装酒盒' } }).others.templates.some(e => e.tpl === 'rigid-book-magnetic'));
-  const large = catalog({ needs: { use: '精装盒', productMm: [650, 100, 40] } }).others.templates.map(e => e.tpl);
-  assert.ok(large.includes('rigid-collapsible') && !large.includes('rigid-lid-base'));
+  for (const needs of [{use:'精装礼盒'},{use:'磁吸精装酒盒'},{use:'rigid-drawer'},{printerTemplates:rigid.map(e=>e.tplId)}]) {
+    const result=catalog({needs});
+    assert.deepEqual(result.matches,[]);
+    assert.match(result.reason,/暂停新建/);
+    assert.equal(result.alternative,undefined);
+    assert.equal(result.others,undefined);
+  }
   assert.equal(catalog({ needs: { use: '未收录的用途' } }).others, undefined);
 });

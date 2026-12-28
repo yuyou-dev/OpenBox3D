@@ -1,8 +1,13 @@
 // 天地盖的裱纸、内贴与三格内托。数字为名义尺寸，纸/胶厚不折算成已验证公差。
+import {lidSeatOffset} from './trayFit.js';
 export const rigidProductionEnabled = s => s.tpl === 'rigid-lid-base' && s.parameterValues?.rigidProduction === 1;
 const spec = (key,label,meaning,minimum,maximum,value,step=.1,unit='mm') => ({key,label,meaning,minimum,maximum,default:value,step,unit,role:'feature'});
 export const RIGID_PRODUCTION_SPECS = [
-  spec('rigidProduction','裱纸与内件（0关 / 1开）','独立裱纸、内贴和三格内托；旧工程默认关闭',0,1,0,1,'count'),
+  spec('rigidProduction','整张外裱纸','上盖与底盒各用一张连续面纸，旧分面工程仅在副本中转换',0,1,0,1,'count'),
+  // 历史整纸工程始终有两张内贴和三格内托。仅新转换的副本显式关闭。
+  spec('lidLiner','上盖内贴','单独增加盖内贴纸，尺寸待打样核实',0,1,1,1,'count'),
+  spec('baseLiner','底盒内贴','单独增加底盒内贴纸，尺寸待打样核实',0,1,1,1,'count'),
+  spec('rigidInsert','三格内托','增加七块内托板件，粘接与装配待打样核实',0,1,1,1,'count'),
   spec('wrapTurnIn','面纸包边','从侧面外缘向内包入的展开长度；含越过板厚的部分',5,40,20),
   spec('linerInset','内贴收进（推定）','内贴相对底板四边收进；上下内贴同值',0,10,1),
   spec('insertClearance','内托单侧间隙（推定）','内托外壁与底盒内壁之间的名义间隙',.2,10,1),
@@ -20,27 +25,37 @@ export function rigidProductionOf(s,t) {
   for(const [prefix,l,w,h] of [['lid',L2,W2,s.glue],['base',L,W,H]]) {
     const faceW=l+2*t,faceH=w+2*t,side=h+t,margin=side+v.wrapTurnIn;
     add(`${prefix}-wrap`,`${prefix==='lid'?'上盖':'底盒'}裱纸`,faceW+2*margin,faceH+2*margin,'wrap',{faceW,faceH,side,turn:v.wrapTurnIn,margin,thicknessSource:'unknown'});
-    add(`${prefix}-liner`,`${prefix==='lid'?'上盖':'底盒'}内贴（尺寸推定）`,l-2*v.linerInset,w-2*v.linerInset,'liner',{inset:v.linerInset,dimensionSource:'assumed'});
+    if(v[`${prefix}Liner`])add(`${prefix}-liner`,`${prefix==='lid'?'上盖':'底盒'}内贴（尺寸推定）`,l-2*v.linerInset,w-2*v.linerInset,'liner',{inset:v.linerInset,dimensionSource:'assumed'});
   }
-  const c=v.insertClearance,q=v.insertThickness,iw=L-2*c,id=W-2*c,ih=v.insertHeight, wallH=ih-q;
-  const left=(iw-3*q)*v.insertLeftPercent/100,right=iw-3*q-left,top=(id-3*q)*v.insertTopPercent/100,bottom=id-3*q-top;
-  const insert={x:c,y:c,w:iw,d:id,h:ih,t:q,left,right,top,bottom,dimensionSource:'assumed',construction:'粘接式直板三格内托；材料、接合方式和全部尺寸推定，未核验缓冲性能'};
-  add('insert-floor','内托底板（推定）',iw,id,'insert',{thickness:q});
-  for(const side of ['front','back'])add(`insert-${side}`,`内托${side==='front'?'前':'后'}墙（推定）`,iw,wallH,'insert',{thickness:q});
-  for(const side of ['left','right'])add(`insert-${side}`,`内托${side==='left'?'左':'右'}墙（推定）`,id-2*q,wallH,'insert',{thickness:q});
-  add('insert-divider','内托纵隔板（推定）',id-2*q,wallH,'insert',{thickness:q});
-  add('insert-cross','内托右横隔板（推定）',right,wallH,'insert',{thickness:q});
-  return {schemaVersion:1,turnIn:v.wrapTurnIn,linerInset:v.linerInset,insert,parts,assumptions:['底盒尺寸、套合总间隙 0.8 mm、内贴尺寸、三格内托材料/尺寸/接合均待实测','裱纸为原稿矩形毛坯；角部修切及搭口做法尚无原始刀模，不把定位参考线作为刀线','纸张克重不推算纸厚；胶层、伸缩补偿、纹向及烫金机公差待工厂核定']};
+  let insert=null;
+  if(v.rigidInsert){
+    const c=v.insertClearance,q=v.insertThickness,iw=L-2*c,id=W-2*c,ih=v.insertHeight, wallH=ih-q;
+    const left=(iw-3*q)*v.insertLeftPercent/100,right=iw-3*q-left,top=(id-3*q)*v.insertTopPercent/100,bottom=id-3*q-top;
+    insert={x:c,y:c,w:iw,d:id,h:ih,t:q,left,right,top,bottom,dimensionSource:'assumed',construction:'粘接式直板三格内托；材料、接合方式和全部尺寸推定，未核验缓冲性能'};
+    add('insert-floor','内托底板（推定）',iw,id,'insert',{thickness:q});
+    for(const side of ['front','back'])add(`insert-${side}`,`内托${side==='front'?'前':'后'}墙（推定）`,iw,wallH,'insert',{thickness:q});
+    for(const side of ['left','right'])add(`insert-${side}`,`内托${side==='left'?'左':'右'}墙（推定）`,id-2*q,wallH,'insert',{thickness:q});
+    add('insert-divider','内托纵隔板（推定）',id-2*q,wallH,'insert',{thickness:q});
+    add('insert-cross','内托右横隔板（推定）',right,wallH,'insert',{thickness:q});
+  }
+  return {schemaVersion:1,turnIn:v.wrapTurnIn,linerInset:v.lidLiner||v.baseLiner?v.linerInset:null,insert,parts,assumptions:[
+    '底盒尺寸、套合总间隙 0.8 mm 待实测',
+    ...(v.lidLiner||v.baseLiner?['内贴尺寸待实测']:[]),
+    ...(insert?['三格内托材料、尺寸、接合待实测']:[]),
+    '裱纸为原稿矩形毛坯；角部修切及搭口做法尚无原始刀模，不把定位参考线作为刀线','纸张克重不推算纸厚；胶层、伸缩补偿、纹向及烫金机公差待工厂核定']};
 }
 export function rigidProductionError(s,t) {
   if(s.tpl==='rigid-lid-base'){
-    if(![0,1].includes(s.parameterValues?.rigidProduction??0))return '裱纸与内件只接受 0（关）或 1（开）';
-    if((s.parameterValues?.lidOpen??0)>0&&!rigidProductionEnabled(s))return '移盖展示须先启用裱纸与内件';
+    for(const spec of RIGID_PRODUCTION_SPECS.filter(p=>p.maximum===1)){
+      if(![0,1].includes(s.parameterValues?.[spec.key]??spec.default))return spec.label+'只接受 0（关）或 1（开）';
+    }
+    if((s.parameterValues?.lidOpen??0)>0&&!rigidProductionEnabled(s))return '移盖展示须先使用整纸副本';
   }
   const p=rigidProductionOf(s,t);if(!p)return '';
   const i=p.insert;
-  if(p.parts.some(p=>p.w<=0||p.h<=0)||Math.min(i.left,i.right,i.top,i.bottom)<5)return '内托各格净尺寸至少 5 mm；请调整间隙、板厚和分格比例';
-  if(i.h>s.H-1)return '内托总高须比底盒墙高至少低 1 mm';
+  if(p.parts.some(p=>p.w<=0||p.h<=0))return '纸张和内件的尺寸须大于 0 mm';
+  if(i&&Math.min(i.left,i.right,i.top,i.bottom)<5)return '内托各格净尺寸至少 5 mm；请调整间隙、板厚和分格比例';
+  if(i&&i.h>s.H-1)return '内托总高须比底盒墙高至少低 1 mm';
   if(p.turnIn<=t)return '包边长度须大于板厚，以保留内翻粘接区';
   if(Object.keys(s.ovr||{}).length||Object.keys(s.typeOvr||{}).length)return '裱纸与内件模式请使用参数编辑，不支持手动刀线覆盖';
   return '';
@@ -58,12 +73,30 @@ export function appendRigidProduction(ctx,o,s,t) {
     if(part.kind==='wrap')for(const d of [part.turn,part.margin,part.h-part.margin,part.h-part.turn])ctx.reference([[x,y+d],[x+part.w,y+d]]);
     x+=part.w+18;rowH=Math.max(rowH,part.h);
   }
+  // 同一张纸上的定位区，永不登记为独立裁片或压痕。坐标与 rigidWrapPoint 同源。
+  p.bleed=s.bleed??0;
+  p.faces=p.parts.filter(part=>part.kind==='wrap').flatMap(part=>wrapFaces(part,t,s.glue));
   o.rigidProduction=p;
+}
+function wrapFaces(part,t,lidHeight) {
+  const {id:panelId,faceW:w,faceH:h,side:d,margin,turn}=part;
+  const lid=panelId==='lid-wrap',prefix=lid?'lid':'base',x=part.x+margin,y=part.y+margin;
+  const face=(side,up,left,top,width,height)=>({
+    id:prefix+'-'+side,panelId,up,turn,pts:[[left,top],[left+width,top],[left+width,top+height],[left,top+height]],
+    coveredFromTopMm:lid||side==='bottom'?0:Math.min(d,Math.max(0,lidHeight-lidSeatOffset(t)))
+  });
+  return [
+    face(lid?'top':'bottom','top',x,y,w,h),
+    face('front','top',x,lid?y+h:y-d,w,d),
+    face('back','bottom',x,lid?y-d:y+h,w,d),
+    face('left',lid?'right':'left',x-d,y,d,h),
+    face('right',lid?'left':'right',x+w,y,d,h)
+  ];
 }
 // 独立生产页仍来自 geomOf 的同一个部件。全局坐标不变，避免重新缩放/移动画稿。
 export function rigidPartGeometry(g,part) {
   const panel=g.panels.find(p=>p.panelId===part.id),pts=panel.pts,path='M'+pts.map(p=>p.join(' ')).join('L')+'Z';
-  return {...g,rigidProduction:undefined,panels:[panel],fills:[pts],holes:[],segs:[{t:'cut',pts:[...pts,pts[0]]}],sbb:[part.x,part.y,part.x+part.w,part.y+part.h],vbb:[part.x,part.y,part.x+part.w,part.y+part.h],cutPath:path,fillPath:path,holePath:'',creasePath:'',referencePath:'',safePath:'',labels:[],dims:[],safes:[],arcRuns:[],cutN:1,creaseN:0,cutLen:2*(part.w+part.h),creaseLen:0};
+  return {...g,rigidProduction:undefined,rigidPaperProof:['wrap','liner'].includes(part.kind),referenceLines:[],panels:[panel],fills:[pts],holes:[],segs:[{t:'cut',pts:[...pts,pts[0]]}],sbb:[part.x,part.y,part.x+part.w,part.y+part.h],vbb:[part.x,part.y,part.x+part.w,part.y+part.h],cutPath:path,fillPath:path,holePath:'',creasePath:'',referencePath:'',safePath:'',labels:[],dims:[],safes:[],arcRuns:[],cutN:1,creaseN:0,cutLen:2*(part.w+part.h),creaseLen:0};
 }
 // 折成盒时，纸张的正面朝向。base 与 lid 共用局部坐标，翻盒由装配树负责。
 export function rigidWrapPoint(part,t,point,edge='top') {

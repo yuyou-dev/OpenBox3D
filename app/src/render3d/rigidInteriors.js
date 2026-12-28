@@ -5,12 +5,15 @@ export function buildRigidInteriors(folder,pieces) {
   for(const pc of pieces){
     const production=pc.rigidProduction;if(!production)continue;
     const prefix=pc.asm?'lid':'base',parts=new Map(production.parts.map(p=>[p.id,p])),group=new T.Group();group.name=`${prefix} · 内贴与内托（推定尺寸）`;
-    const liner=parts.get(`${prefix}-liner`),geo=new T.PlaneGeometry(liner.w,liner.h);
-    geo.rotateX(Math.PI);geo.translate(pc.tree.lx/2,pc.tree.ly/2,-.06);
-    const pos=geo.attributes.position,tex=geo.attributes.uv;
-    for(let j=0;j<pos.count;j++)tex.setXY(j,...uv(liner,(pos.getX(j)-liner.inset)/liner.w,(pos.getY(j)-liner.inset)/liner.h));
-    const mesh=new T.Mesh(geo,folder.faceMat);mesh.name=liner.name;mesh.receiveShadow=true;mesh.castShadow=true;mesh.userData={sourcePanelId:liner.id,accessory:'rigid-liner',previewOffsetMm:.06};group.add(mesh);
-    if(prefix==='base'){
+    const liner=parts.get(`${prefix}-liner`);
+    if(liner){
+      const geo=new T.PlaneGeometry(liner.w,liner.h);
+      geo.rotateX(Math.PI);geo.translate(pc.tree.lx/2,pc.tree.ly/2,-.06);
+      const pos=geo.attributes.position,tex=geo.attributes.uv;
+      for(let j=0;j<pos.count;j++)tex.setXY(j,...uv(liner,(pos.getX(j)-liner.inset)/liner.w,(pos.getY(j)-liner.inset)/liner.h));
+      const mesh=new T.Mesh(geo,folder.faceMat);mesh.name=liner.name;mesh.receiveShadow=true;mesh.castShadow=true;mesh.userData={sourcePanelId:liner.id,accessory:'rigid-liner',previewOffsetMm:.06};group.add(mesh);
+    }
+    if(prefix==='base'&&production.insert){
       const i=production.insert,{x,y,w,d,h,t:q,left,right,top}=i;
       const board=(id,cx,cy,cz,lx,ly,lz)=>{
         const part=parts.get(id),g=new T.BoxGeometry(lx,ly,lz),tex=g.attributes.uv;
@@ -19,12 +22,12 @@ export function buildRigidInteriors(folder,pieces) {
       };
       board('insert-floor',x+w/2,y+d/2,-q/2-.1,w,d,q);
       const z=-(h+q)/2-.1,wall=h-q;
-      board('insert-front',x+w/2,y+q/2,z,w,q,wall);board('insert-back',x+w/2,y+d-q/2,z,w,q,wall);
+      board('insert-back',x+w/2,y+q/2,z,w,q,wall);board('insert-front',x+w/2,y+d-q/2,z,w,q,wall);
       board('insert-left',x+q/2,y+d/2,z,q,d-2*q,wall);board('insert-right',x+w-q/2,y+d/2,z,q,d-2*q,wall);
       board('insert-divider',x+q+left+q/2,y+d/2,z,q,d-2*q,wall);
-      board('insert-cross',x+2*q+left+right/2,y+d-q-top-q/2,z,right,q,wall);
+      board('insert-cross',x+2*q+left+right/2,y+q+top+q/2,z,right,q,wall);
     }
-    pc.pg.add(group);groups.push(group);
+    if(group.children.length){pc.pg.add(group);groups.push(group);}
   }
   return groups;
 }

@@ -60,11 +60,37 @@ function stripOf(g,ids) {
   return {up:'top',pts};
 }
 
+// 纸上区域只决定落位方向和坐标，裁切仍由整张纸承担，图案可连续越过棱线。
+export function wrapFrame(g,panelId,faceId,area) {
+  const face=g.rigidProduction?.faces.find(f=>f.id===faceId&&f.panelId===panelId);
+  if(!face)throw Error(`面纸 ${panelId} 不含定位区 ${faceId}`);
+  const frame=frameOf(face);
+  if(area==='visible'&&face.coveredFromTopMm){
+    if(face.coveredFromTopMm>=frame.height)throw Error('合盖后完全遮挡，请重新选择落位区域');
+    frame.origin=sheetPoint(frame,0,face.coveredFromTopMm);
+    frame.height-=face.coveredFromTopMm;
+  }
+  if(area==='turn'&&!['lid-top','base-bottom'].includes(face.id)){
+    if(panelId==='base-wrap')frame.origin=sheetPoint(frame,0,-face.turn);
+    frame.height+=face.turn;
+  }
+  return frame;
+}
+
 export function placeLayer(layer,g) {
   const {panelId,across=[],anchor='center',dxMm=0,dyMm=0,angle=0,widthRatio,heightRatio,sizeRatio}=layer.placement;
   const panel=g.panels.find(p=>p.panelId===panelId);
   if(!panel) throw Error(`排版面 ${panelId} 不存在，请查询 geometry.panels`);
-  const frame=placementFrame(across.length?stripOf(g,[panelId,...across]):panel);
+  const {faceId,area}=layer.placement;
+  if(faceId&&across.length)throw Error('面纸定位区不能跨不同裁片');
+  const frame=faceId?wrapFrame(g,panelId,faceId,area):placementFrame(across.length?stripOf(g,[panelId,...across]):panel);
+  if(area==='stock'){
+    if(panel.productionKind!=='wrap'||across.length||faceId)throw Error('整纸出血仅用于独立外裱纸');
+    const b=g.rigidProduction.bleed;
+    frame.origin=sheetPoint(frame,-b,-b);
+    frame.width+=2*b;
+    frame.height+=2*b;
+  }
   const out={...layer,rot:frame.angle+angle};
   if (across.length) {out.scope='sheet';delete out.panelId;}
   else {out.panelId=panelId;delete out.scope;}

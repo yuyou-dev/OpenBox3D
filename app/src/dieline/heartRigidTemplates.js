@@ -24,6 +24,13 @@ export function layout(s,t=1.5){
    add(`${prefix}-wall-${i}`,w,h,`${isLid?'盖裙':'底围'} ${i+1}`,'design',null,{x:p[0]+dx*trim/length-.5*Math.sin(ry),y:floor,z:-p[1]-dy*trim/length-.5*Math.cos(ry),ry},true);
   }
  }
+ // 正面朝 +Z，俯视时凹口向上，尖端朝前。旧工程的板件坐标、刀线与编号不动。
+ for (const {tree,pose,stand} of pcs) {
+   pose.x=s.L-pose.x;
+   pose.z=-s.W-pose.z;
+   pose.ry=(pose.ry||0)+Math.PI;
+   if (!stand) tree.up='bottom';
+ }
  return{parts,pcs,features:v,baseContour:base,lidContour:lid};
 }
 export const pieces=(s,t)=>layout(s,t).pcs;

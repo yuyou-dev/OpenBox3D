@@ -52,6 +52,10 @@ export function designOverviewOf(s, t, sourceG, options = {}) {
       records = overview.records;
     } else {
       overview = rigidWrapGeomOf(s, t);
+      // 老稿仍是独立灰板。图稿页只留组标题，不把结构示意误称为连续面纸。
+      overview.labels=overview.labels.slice(0,overview.wrapSheetCount).map(l=>({
+        ...l,name:l.name.replace(/连续(面纸|裱纸)/,' · 灰板分件')
+      }));
       records = overview.overviewBoards.map(p => ({ ...p, target: center(bboxOfPts(p.pts)) }));
     }
   } else return null;

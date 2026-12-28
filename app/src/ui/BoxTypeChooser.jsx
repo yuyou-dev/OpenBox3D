@@ -1,8 +1,8 @@
 import { layerDomId } from '../design/identity.js';
 import React, { useMemo, useState } from 'react';
-import { filterBoxCatalog } from '../catalog/filter.js';
+import { filterBoxCatalog, heldBoxQuery } from '../catalog/filter.js';
 import { assortmentOf, fitIssue, primaryTemplate, selectionStatus, styleOf } from '../catalog/assortment.js';
-import { BOX_CATALOG, PRODUCT_CLASSES, STRUCTURAL_FAMILIES, MATERIAL_SYSTEMS, boxCatalogEntryOf, standardLabelOf } from '../catalog/boxCatalog.js';
+import { SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, PRODUCT_CLASSES, STRUCTURAL_FAMILIES, MATERIAL_SYSTEMS, boxCatalogEntryOf, standardLabelOf } from '../catalog/boxCatalog.js';
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { holeConflicts } from '../design/layerFootprint.js';
 import { panelName } from '../design/panelSpace.js';
@@ -72,7 +72,7 @@ function StructureImpact({change,current}) {
 }
 
 export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm, creating=false, busy=false }) {
-  const [tab,setTab]=useState(assortmentOf(selectedTpl)?'simple':isRigid(boxCatalogEntryOf(selectedTpl))?'rigid':'all');
+  const [tab,setTab]=useState(assortmentOf(selectedTpl)?'simple':rigidCount && isRigid(boxCatalogEntryOf(selectedTpl))?'rigid':'all');
   const [selected,setSelected]=useState(selectedTpl), [query,setQuery]=useState('');
   const [category,setCategory]=useState('all'), [name,setName]=useState('');
   const [family,setFamily]=useState('all'), [availability,setAvailability]=useState('all');
@@ -115,16 +115,16 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
     <div className={compact?'featured-filters':undefined}>
     <div className="chooser-tabs" role="group" aria-label={t('设计起点','Choose a starting point')}>{t(tabs,[
       ['simple','Featured','7 designs'], ['rigid','Rigid boxes',`${rigidCount} · Chinese`], ['all','All boxes',`${BOX_CATALOG.length} · Chinese`], ['custom','Specialty','Chinese']
-    ]).map(([id,title,desc])=>
+    ]).filter(([id])=>id!=='rigid'||rigidCount).map(([id,title,desc])=>
       <button key={id} aria-pressed={tab===id} onClick={()=>filterTab(id)}><strong>{title}</strong><span>{desc}</span></button>)}</div>
     <div className="chooser-filters">
       <input aria-label={t('搜索盒型','Search boxes')} placeholder={t('搜索名称、用途或编号',tab==='simple'?'Search by name, use or ID':'Search in Chinese or by ID')} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);setStyleId('');}} />
       {!compact && <select aria-label={t('制造体系','Box type')} value={category} onChange={e=>{setCategory(e.target.value);setPage(0);}}>
-        <option value="all">{t('全部制造体系','All box types')}</option>{PRODUCT_CLASSES.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+        <option value="all">{t('全部制造体系','All box types')}</option>{PRODUCT_CLASSES.filter(c=>BOX_CATALOG.some(e=>e.productClass===c.id)).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
     </div>
     </div>
     {!compact && <details><summary>{t('高级筛选','Advanced filters · Chinese')}</summary><div className="chooser-filters">
-      <select aria-label={t('结构家族','Structure family')} value={family} onChange={e=>{setFamily(e.target.value);setPage(0);}}><option value="all">{t('全部结构家族','All families')}</option>{STRUCTURAL_FAMILIES.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select>
+      <select aria-label={t('结构家族','Structure family')} value={family} onChange={e=>{setFamily(e.target.value);setPage(0);}}><option value="all">{t('全部结构家族','All families')}</option>{STRUCTURAL_FAMILIES.filter(f=>BOX_CATALOG.some(e=>e.familyId===f.id)).map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select>
       <select aria-label={t('可用状态','Availability')} value={availability} onChange={e=>{setAvailability(e.target.value);setPage(0);}}><option value="all">{t('全部可用状态','All statuses')}</option><option value="available">{t('软件可创建','Available')}</option><option value="planned">{t('规划中 · 不可创建','Planned · unavailable')}</option></select>
     </div></details>}
     <div className="chooser-body"><div className="chooser-list">
@@ -134,7 +134,7 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
           <strong>{cardName(e)}</strong>{tab==='simple' && <span>{e.group?t(e.group.uses.join(' · '),featured[e.group.id][1]):t(e.useCases.join(' · '),e.tplId)}</span>}
         </button>)}
       </div>
-      {!entries.length && <p className="notice">{t(`没有匹配盒型，请换个叫法${compact?'':'或调整筛选'}。`,compact?'No matches. Try a different search.':'No matches. Try a different search or filter.')}</p>}
+      {!entries.length && <p className="notice">{heldBoxQuery(query)?t(RIGID_HOLD,'Rigid boxes are unavailable pending factory approval. Existing projects are for review only.'):t(`没有匹配盒型，请换个叫法${compact?'':'或调整筛选'}。`,compact?'No matches. Try a different search.':'No matches. Try a different search or filter.')}</p>}
       {entries.length>8 && <div className="pagination">
         <button className="button" disabled={!page} onClick={()=>setPage(p=>p-1)}>{t('上一页','Previous')}</button><span>{page+1} / {Math.ceil(entries.length/8)} · {entries.length} {t('款','designs')}</span>
         <button className="button" disabled={(page+1)*8>=entries.length} onClick={()=>setPage(p=>p+1)}>{t('下一页','Next')}</button>

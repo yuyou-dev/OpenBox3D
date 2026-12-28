@@ -85,10 +85,13 @@ test('换型、还原或切换分件后，旧线型编辑状态不能锁死禁�
   const canEdit = (s, g) => s.editMode && canEditLineTypes(s, g);
   const drawer = geomOf(state, .45);
   assert.ok(canEdit(state, drawer));
-  for (const tpl of ['fefco-0205', 'paper-bag-floral-panels', 'rigid-rope-handle', 'ste']) {
+  for (const tpl of ['fefco-0205', 'paper-bag-floral-panels', 'ste']) {
     const {box,g} = changeTemplate(state, tpl);
     assert.equal(canEdit({...state,...box}, g), false, tpl);
   }
+  assert.throws(()=>changeTemplate(state,'rigid-rope-handle'), /暂停新建/);
+  const legacyRope = {...state,...initialBox('rigid-rope-handle')};
+  assert.equal(canEdit(legacyRope,geomOf(legacyRope,2)),false);
   assert.equal(canEdit(state, {...drawer,displayOnly:true}), false);
   const rigid = {...initialBox('rigid-lid-base'), editMode:true};
   assert.ok(canEdit(rigid, geomOf(rigid, 2)));

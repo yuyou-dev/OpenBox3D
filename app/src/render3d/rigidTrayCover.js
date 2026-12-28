@@ -14,11 +14,13 @@ export function buildRigidTrayCovers(folder,pieces){
     // 在各板件完全立起的坐标系中建立图稿映射，随后恢复展开姿态。
     for(const n of walls)n.fg.rotation.x=n.sign*n.angle;
     pc.pg.updateMatrixWorld(true);
+    // 分件旧稿没有跨边图案。仅沿板边延展邻近可见色，平面内保持原始毫米坐标。
+    const inset=.4;
     const sourceMap=mesh=>{
       const inverse=new T.Matrix4().multiplyMatrices(mesh.matrixWorld.clone().invert(),pc.pg.matrixWorld);
       return p=>{
         const q=new T.Vector3(...p).applyMatrix4(inverse),[w,h]=mesh._previewSize;
-        const [x,y]=mesh._previewMap(clamp(q.x,0,w),clamp(q.y,0,h)),[sx,sy,ex,ey]=folder.sbb;
+        const [x,y]=mesh._previewMap(clamp(q.x,inset,w-inset),clamp(q.y,inset,h-inset)),[sx,sy,ex,ey]=folder.sbb;
         return [(x-sx)/(ex-sx),1-(y-sy)/(ey-sy)];
       };
     };
@@ -27,12 +29,19 @@ export function buildRigidTrayCovers(folder,pieces){
     const topMap=wrap?mapWrap('top'):sourceMap(rootMesh),wallMap=Object.fromEntries(walls.map(n=>[n.spec.edge,wrap?mapWrap(n.spec.edge):sourceMap(n.mesh)]));
     for(const n of walls)n.fg.rotation.x=0;
     pc.pg.updateMatrixWorld(true);
-    const paper=()=>folder.innerUV;
+    const panelId=key=>wrap?.id || walls.find(n=>n.spec.edge===key).spec.panelId;
     const segments=length=>folder.hasEmb?Math.max(40,Math.min(240,Math.round(length*2.2))):1;
-    const patch=(name,nu,nv,point,map,sourcePanelId)=>{
+    // 在灰板边缘插入采样节点，避免把边缘延展量均摊到整张贴图。
+    const grid=(lo,hi,first,last)=>{
+      const count=segments(hi-lo),values=Array.from({length:count+1},(_,i)=>i/count);
+      if(!wrap)for(const n of [first+inset,last-inset])if(n>lo&&n<hi)values.push((n-lo)/(hi-lo));
+      return [...new Set(values)].sort((a,b)=>a-b);
+    };
+    const patch=(name,us,vs,point,map,sourcePanelId)=>{
+      const nu=us.length ? us.length-1 : us, nv=vs.length ? vs.length-1 : vs;
       const positions=[],normals=[],uvs=[],indices=[];
       for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
-        const {p,n}=point(i/nu,j/nv);positions.push(...p);normals.push(...n);uvs.push(...map(p));
+        const u=us[i]??i/nu, v=vs[j]??j/nv, {p,n}=point(u,v);positions.push(...p);normals.push(...n);uvs.push(...map(p,u,v));
       }
       const triangle=(i,j,k)=>{
         const p=new T.Vector3().fromArray(positions,i*3),u=new T.Vector3().fromArray(positions,j*3).sub(p),v=new T.Vector3().fromArray(positions,k*3).sub(p),cross=u.cross(v);
@@ -45,30 +54,56 @@ export function buildRigidTrayCovers(folder,pieces){
       const mesh=new T.Mesh(geometry,folder.faceMat);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;
       mesh.userData={accessory:'rigid-tray-cover',sourcePanelIds:wrap?[wrap.id]:[pc.tree.panelId,...pc.tree.kids.map(n=>n.panelId)],...(sourcePanelId?{sourcePanelId}:{}),productionCut:false};group.add(mesh);
     };
-    patch('包覆顶面',segments(L),segments(W),(u,v)=>({p:[a+r+(b-a-2*r)*u,c+r+(d-c-2*r)*v,top],n:[0,0,1]}),topMap,wrap?.id||pc.tree.panelId);
+    patch('包覆顶面',grid(a+r,b-r,0,L),grid(c+r,d-r,0,W),(u,v)=>({p:[a+r+(b-a-2*r)*u,c+r+(d-c-2*r)*v,top],n:[0,0,1]}),topMap,wrap?.id||pc.tree.panelId);
     for(const [axis,lo,hi,start,end,negative,positive] of [[0,a,b,c,d,'xmin','xmax'],[1,c,d,a,b,'near','far']]){
       for(const sign of [-1,1]){
         const key=sign<0?negative:positive,edge=sign<0?lo:hi,center=edge-sign*r,map=wallMap[key];
         const point=(along,across,height)=>axis===0?[across,along,height]:[along,across,height];
         const normal=(across,height)=>axis===0?[across,0,height]:[0,across,height];
-        patch('连续侧面',segments(end-start),segments(H),(u,v)=>({p:point(start+r+(end-start-2*r)*u,edge,bottom+(z-bottom)*v),n:normal(sign,0)}),map,wrap?.id||walls.find(n=>n.spec.edge===key).spec.panelId);
-        patch('盖沿圆弧',segments(end-start),12,(u,v)=>{const theta=v*Math.PI/2;return {p:point(start+r+(end-start-2*r)*u,center+sign*r*Math.sin(theta),z+r*Math.cos(theta)),n:normal(sign*Math.sin(theta),Math.cos(theta))};},wrap?map:paper);
+        const length=axis===0?W:L, alongGrid=grid(start+r,end-r,0,length);
+        const along=u=>start+r+(end-start-2*r)*u;
+        patch('连续侧面',alongGrid,grid(bottom,z,-H,0),(u,v)=>({
+          p:point(along(u),edge,bottom+(z-bottom)*v),n:normal(sign,0)
+        }),map,panelId(key));
+        // 弧面与平面共享端点。整张裱纸沿弧连续过渡，分件时使用相邻墙板的边色。
+        const arcMap=(p,u,v)=>{
+          if(!wrap)return map(p);
+          const from=topMap(point(along(u),center,top)),to=map(point(along(u),edge,z));
+          return from.map((x,i)=>x+(to[i]-x)*v);
+        };
+        patch('盖沿圆弧',alongGrid,12,(u,v)=>{
+          const theta=v*Math.PI/2;
+          return {p:point(along(u),center+sign*r*Math.sin(theta),z+r*Math.cos(theta)),n:normal(sign*Math.sin(theta),Math.cos(theta))};
+        },arcMap,panelId(key));
+        // 盒口逐边展开，板厚 t 占用包边，余量沿内壁向下返折。仍保留中间开口。
+        const inside=sign<0?e:(axis===0?L:W)-e;
+        const rimMap=(p,u,v)=>map([p[0],p[1],-H-t*v]);
+        patch('连续包口',alongGrid,1,(u,v)=>({
+          p:point(along(u)*(1-v)+(e+(length-2*e)*u)*v,edge+(inside-edge)*v,bottom),n:[0,0,-1]
+        }),rimMap,panelId(key));
+        // 预览用的返折不可超过实际内深。
+        const turn=Math.min(H,wrap?wrap.turn-t:1.5);
+        patch('盒口内翻边',grid(e,length-e,0,length),1,(u,v)=>({
+          p:point(e+(length-2*e)*u,inside,bottom+turn*v),n:normal(-sign,0)
+        }),(p,u,v)=>map([p[0],p[1],-H-t-turn*v]),panelId(key));
       }
     }
     for(const sx of [-1,1])for(const sy of [-1,1]){
       const x=sx<0?a+r:b-r,y=sy<0?c+r:d-r;
-      patch('竖向圆角',12,segments(H),(u,v)=>{const angle=u*Math.PI/2,n=[sx*Math.cos(angle),sy*Math.sin(angle),0];return {p:[x+r*n[0],y+r*n[1],bottom+(z-bottom)*v],n};},paper);
-      patch('三面圆角',12,12,(u,v)=>{const theta=u*Math.PI/2,phi=v*Math.PI/2,n=[sx*Math.sin(theta)*Math.cos(phi),sy*Math.sin(theta)*Math.sin(phi),Math.cos(theta)];return {p:[x+r*n[0],y+r*n[1],z+r*n[2]],n};},paper);
-    }
-    // 盒口环面跨过四块墙板端部缺角，中间保持开口，并翻入内壁一小段。
-    const rim=new T.Shape();rim.moveTo(a+r,c);rim.lineTo(b-r,c);rim.absarc(b-r,c+r,r,-Math.PI/2,0,false);rim.lineTo(b,d-r);rim.absarc(b-r,d-r,r,0,Math.PI/2,false);rim.lineTo(a+r,d);rim.absarc(a+r,d-r,r,Math.PI/2,Math.PI,false);rim.lineTo(a,c+r);rim.absarc(a+r,c+r,r,Math.PI,Math.PI*1.5,false);
-    const hole=new T.Path();hole.moveTo(e,e);hole.lineTo(e,W-e);hole.lineTo(L-e,W-e);hole.lineTo(L-e,e);hole.closePath();rim.holes.push(hole);
-    const rimGeometry=new T.ShapeGeometry(rim,12),rp=rimGeometry.attributes.position,rn=rimGeometry.attributes.normal,ru=rimGeometry.attributes.uv,ri=rimGeometry.index;
-    for(let i=0;i<rp.count;i++){rp.setZ(i,bottom);rn.setXYZ(i,0,0,-1);ru.setXY(i,...folder.innerUV);}
-    for(let i=0;i<ri.count;i+=3){const j=ri.getX(i+1);ri.setX(i+1,ri.getX(i+2));ri.setX(i+2,j);}
-    const rimMesh=new T.Mesh(rimGeometry,folder.faceMat);rimMesh.name='连续包口';rimMesh.userData={accessory:'rigid-tray-cover',productionCut:false};rimMesh.castShadow=true;rimMesh.receiveShadow=true;group.add(rimMesh);
-    for(const [axis,length,across] of [[0,W,L],[1,L,W]])for(const sign of [-1,1]){
-      patch('盒口内翻边',1,1,(u,v)=>{const along=e+(length-2*e)*u,edge=sign<0?e:across-e,height=bottom+(wrap?Math.max(0,wrap.turn-t):1.5)*v;return {p:axis===0?[edge,along,height]:[along,edge,height],n:axis===0?[-sign,0,0]:[0,-sign,0]};},wrap?p=>{const key=axis===0?(sign<0?'xmin':'xmax'):(sign<0?'near':'far');return mapWrap(key)([p[0],p[1],bottom-(p[2]-bottom)-t]);}:paper);
+      // 角部搭口未获刀模核准。示意采用前后墙延色，不从纸芯色或相邻板件取样。
+      const key=sy<0?'near':'far',map=wallMap[key],source=panelId(key);
+      const corner=(u,height)=>{
+        const angle=u*Math.PI/2,n=[sx*Math.cos(angle),sy*Math.sin(angle),0];
+        return {p:[x+r*n[0],y+r*n[1],height],n};
+      };
+      patch('竖向圆角',12,grid(bottom,z,-H,0),(u,v)=>corner(u,bottom+(z-bottom)*v),map,source);
+      patch('三面圆角',12,12,(u,v)=>{
+        const theta=u*Math.PI/2,phi=v*Math.PI/2,n=[sx*Math.sin(theta)*Math.cos(phi),sy*Math.sin(theta)*Math.sin(phi),Math.cos(theta)];
+        return {p:[x+r*n[0],y+r*n[1],z+r*n[2]],n};
+      },map,source);
+      patch('包口圆角',12,1,(u,v)=>({
+        p:v?[sx<0?e:L-e,sy<0?e:W-e,bottom]:corner(u,bottom).p,n:[0,0,-1]
+      }),(p,u,v)=>map([p[0],p[1],-H-t*v]),source);
     }
     group.userData={accessory:'rigid-tray-cover',previewOffsetMm:e,previewRadiusMm:r,productionCut:false,...(wrap?{sourcePanelId:wrap.id,turnInMm:wrap.turn}: {})};
     pc.pg.add(group);covers.push(group);

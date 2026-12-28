@@ -6,7 +6,7 @@ import {rigidPartGeometry,rigidWrapPoint,rigidManufacturingView} from '../src/di
 import {previewKeysOf} from '../src/dieline/previewParameters.js';
 import {Folder,makePieces} from '../src/render3d/fold.js';
 import {groundVisibleObject} from '../src/render3d/rigidInteriors.js';
-import {rigidPartState,rigidProductionManifest,outlinedFoilSVG} from '../src/export/rigidProduction.js';
+import {rigidProductionManifest,outlinedFoilSVG,exportRigidProduction} from '../src/export/rigidProduction.js';
 import {pageBoxes} from '../src/export/pdf.js';
 import {blankSource,sourceKey} from '../vendor/card-layout/v1/src/layout/index.mjs';
 import {exportDXF} from '../src/export/dxf.js';
@@ -75,4 +75,126 @@ test('实际 DXF 写出 17 块板共 68 条边，不混入四张纸的填充或�
   const previous=getOutputSink();let blob;
   try{setOutputSink(b=>{blob=b;});const result=exportDXF(s,{t});assert.equal(result.lineN,68);assert.equal(result.arcN,0);const text=await blob.text();assert.equal((text.match(/\nLINE\n/g)||[]).length,68);assert.doesNotMatch(text,/\n638.2\n/);}
   finally{setOutputSink(previous);}
+});
+
+import {createCanvas} from '@napi-rs/canvas';
+import {paperCopyDefaults,rigidPartState,rigidPaperIssue,rigidBleedNotes,paperTargets,paperCopy,addToPaper} from '../src/design/rigidPaper.js';
+import {heroPanelOf} from '../src/dieline/hero.js';
+import {structureParameterPatch} from '../src/dieline/parameterChanges.js';
+import {placeLayer} from '../src/design/panelPlacement.js';
+import {frameOf,localPoint} from '../src/design/panelSpace.js';
+import {exportPDF} from '../src/export/pdf.js';
+import {exportSeparations} from '../src/export/separations.js';
+import {printPlanOf} from '../src/export/printPlan.js';
+const shallow={...s,L:96,W:62,H:22,glue:18,parameterValues:{...paperCopyDefaults},layers:[]};
+const oldState=()=>{
+  const state={...shallow,parameterValues:{}};
+  const g=geomOf(state,t);
+  state.layers=g.panels.map((p,index)=>placeLayer({id:index+1,kind:'shape',color:index<5?'#00675F':'#153881',
+    placement:{panelId:p.panelId,widthRatio:1,heightRatio:1}},g));
+  return state;
+};
+
+test('浅盒仅两张整纸，独立内贴及内托的八种组合都与三维清单相符',()=>{
+  for(const lidLiner of [0,1])for(const baseLiner of [0,1])for(const rigidInsert of [0,1]){
+    const state={...shallow,parameterValues:{...paperCopyDefaults,lidLiner,baseLiner,rigidInsert,insertHeight:15}};
+    const g=geomOf(state,t),paper=rigidManufacturingView(g,'paper'),board=rigidManufacturingView(g,'board');
+    assert.equal(paper.panels.length,2+lidLiner+baseLiner);
+    assert.equal(board.panels.length,10+7*rigidInsert);
+    assert.equal(paper.creaseN,0);assert.equal(paper.cutN,paper.panels.length);
+    const hero=heroPanelOf(g),wrap=g.rigidProduction.parts[0];
+    assert.equal(hero.panelId,'lid-wrap');near(hero.box[2]-hero.box[0],wrap.faceW);near(hero.box[3]-hero.box[1],wrap.faceH);
+    const parts=makePieces(state.tpl,state.L,state.W,state.H,t,state.glue,state.parameterValues,g);
+    const folder=new Folder(T,g.sbb),material=new T.MeshBasicMaterial();
+    folder._dims={...state,t};
+    const root=folder.build(parts,t,material,material);
+    folder.applyFold(parts,100);
+    const extras=new Map();
+    root.traverseVisible(m=>{if(['rigid-liner','rigid-insert'].includes(m.userData.accessory))extras.set(m.userData.sourcePanelId,m)});
+    assert.deepEqual([...extras.keys()].sort(),g.rigidProduction.parts.filter(p=>p.kind!=='wrap').map(p=>p.id).sort());
+    if(rigidInsert)assert.ok(extras.get('insert-front').getWorldPosition(new T.Vector3()).z>extras.get('insert-back').getWorldPosition(new T.Vector3()).z);
+    root.traverse(m=>m.geometry?.dispose());material.dispose();
+  }
+  assert.throws(()=>geomOf({...shallow,parameterValues:{...paperCopyDefaults,rigidInsert:.5}},t),/只接受|整数|步/);
+  assert.throws(()=>geomOf({...shallow,parameterValues:{...paperCopyDefaults,rigidInsert:1}},t),/内托总高/);
+});
+
+test('正面零度、后墙半周、两侧反向，底盒定位避开盖裙，改尺寸仍跟随对应面',()=>{
+  const g=geomOf(shallow,t),targets=paperTargets(g);
+  assert.equal(targets.length,12);
+  const layers=targets.filter(a=>a.placement.faceId).map(a=>addToPaper({id:a.key,kind:'text',size:3,content:'F↑'},a,g));
+  assert.deepEqual(layers.map(l=>l.rot),[0,0,180,90,-90,0,0,180,-90,90]);
+  const patch=structureParameterPatch({...shallow,layers},{L:200,W:97,H:45,glue:28},t);
+  assert.equal(patch.parameterError,'');
+  const next=geomOf({...shallow,...patch},t);
+  for(const l of patch.layers){
+    const f=next.rigidProduction.faces.find(f=>f.id===l.id),a=frameOf(f);
+    const [x,y]=localPoint(a,l.x,l.y-l.size*.345);
+    near(x,a.width/2);near(y,(a.height+f.coveredFromTopMm)/2);
+    assert.equal(l.panelId,f.panelId);assert.equal(l.rot,a.angle);
+  }
+  const blocked=structureParameterPatch({...shallow,layers},{glue:40},t);
+  assert.match(blocked.parameterError,/遮挡/);
+  assert.equal(paperTargets(geomOf({...shallow,glue:40},t)).filter(a=>a.hidden).length,4);
+  const old=oldState();
+  assert.match(structureParameterPatch(old,{parameterValues:paperCopyDefaults},t).parameterError,/副本/);
+  const liner={...shallow,parameterValues:{...paperCopyDefaults,baseLiner:1},layers:[{...layers[0],panelId:'base-liner'}]};
+  assert.match(structureParameterPatch(liner,{parameterValues:paperCopyDefaults},t).parameterError,/base-liner/);
+});
+
+test('分面转换只在副本上旋转并保留工艺关联，列出遮挡、半周补偿与跨界',()=>{
+  const s=oldState(),g=geomOf(s,t);
+  const l=placeLayer({id:11,kind:'text',size:4,content:'正面↑',placement:{panelId:'lid-front',angle:180,dxMm:7}},g);
+  s.layers.push(l,{...l,id:12,finish:'foil',finishLink:{mode:'artwork',sourceLayerId:11}},
+    placeLayer({...l,id:13,placement:{panelId:'base-front',dyMm:-7}},g),
+    placeLayer({...l,id:14,placement:{panelId:'lid-right',dxMm:31}},g));
+  const original=structuredClone(s),{patch,halfTurns,covered,edgeChecks}=paperCopy(s,t);
+  assert.deepEqual(s,original);assert.equal(patch.layers.length,14);
+  assert.deepEqual(halfTurns,[11]);assert.deepEqual(covered,[13]);assert.deepEqual(edgeChecks,[14]);
+  assert.equal(patch.layers[10].rot,180);assert.equal(patch.layers[10].panelId,'lid-wrap');
+  const straight=paperCopy(s,t,{undoHalfTurns:true}).patch;
+  for(const i of [10,11])assert.equal(straight.layers[i].rot,0);
+  assert.equal(straight.layers[11].finish,'foil');assert.deepEqual(straight.layers[11].placement,straight.layers[10].placement);
+  assert.equal(straight.layers[13].rot,-90);
+  const next={...s,...patch};
+  assert.ok(rigidBleedNotes(next,geomOf(next,t)).every(a=>a.status==='solid-extends-to-bleed'));
+  const resized={...next,...structureParameterPatch(next,{bleed:5,W:78},t)};
+  assert.ok(rigidBleedNotes(resized,geomOf(resized,t)).every(a=>a.status==='solid-extends-to-bleed'));
+  assert.throws(()=>paperCopy({...s,layers:[{...l,scope:'sheet'}]},t),/明确的灰板归属/);
+  assert.throws(()=>paperCopy({...s,layers:[{...l,panelId:undefined}]},t),/明确的灰板归属/);
+  s.layers[1].color='#000000';
+  assert.equal(rigidBleedNotes(paperCopy(s,t).patch,geomOf(next,t)).find(n=>n.id==='base-wrap').status,'check-artwork');
+});
+
+test('校对分件实际输出无模切专色、无生产声明，实色覆盖到出血边缘，混入灰板稿时拒绝漏层',async ctx=>{
+  const previous=globalThis.document;
+  let canvas;
+  globalThis.document={createElement:()=>canvas=createCanvas(1,1)};
+  ctx.after(()=>{globalThis.document=previous});
+  const state={...shallow,...paperCopy(oldState(),t).patch};
+  const g=geomOf(state,t),files=[];
+  const output=async(blob,name)=>{
+    files.push(name);
+    if(!name.endsWith('.pdf'))return;
+    const pdf=Buffer.from(await blob.arrayBuffer()).toString('latin1');
+    assert.match(pdf,/DeviceCMYK/);assert.match(pdf,/DRAFT_UNVERIFIED/);
+    assert.doesNotMatch(pdf,/CutContour|Crease|Professional Print|\/Separation/);
+    const part=g.rigidProduction.parts.find(p=>name.startsWith(p.id));
+    assert.ok(pdf.includes('/TrimBox ['+pageBoxes(state,rigidPartGeometry(g,part)).trim+']'));
+    const context=canvas.getContext('2d');
+    for(const x of [2,canvas.width-3])for(const y of [2,canvas.height-3]){
+      assert.deepEqual([...context.getImageData(x,y,1,1).data].slice(0,3),part.id==='lid-wrap'?[21,56,129]:[0,103,95]);
+    }
+  };
+  assert.equal(printPlanOf(state).dieLines,null);
+  await exportRigidProduction(state,{t},'print',{output});
+  assert.equal(files.length,5);assert.ok(files.every(name=>name.includes('DRAFT_UNVERIFIED')));
+  await assert.rejects(exportPDF(state,{t},'professional',{output}),/精装盒/);
+  await assert.rejects(exportSeparations(state,{t},{output}),/工艺分版/);
+  for(const extra of [oldState().layers[3],{...state.layers[0],scope:'sheet'}]){
+    const mixed={...state,layers:[...state.layers,extra]};
+    assert.match(rigidPaperIssue(mixed,g),/漏稿/);
+    await assert.rejects(exportRigidProduction(mixed,{t},'print',{output}),/漏稿/);
+  }
+  assert.equal(files.length,5);
 });

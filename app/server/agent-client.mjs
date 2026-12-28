@@ -10,6 +10,7 @@ import { DATA_DIR,libraryIdentity } from './paths.mjs';
 import { inspectMaterialProject } from './materials/inspect.mjs';
 import { capabilities } from '../src/agent/capabilities.js';
 import {sceneOptions} from './agent/lighting.mjs';
+import { requireSelectable } from '../src/catalog/boxCatalog.js';
 import { catalog, createDesign, editDesign, inspectProject } from '../src/agent/design.js';
 import { AGENT_VERSION } from '../src/agent/version.js';
 export { AGENT_VERSION };
@@ -116,6 +117,7 @@ export function createAgentClient({ directory, origin, request, pluginVersion, i
           return { ...result, ...inspectProject(result.project), ...projectLinks(origin, input.id) };
         }
         case 'create': {
+          requireSelectable(input.tpl);
           const project = createDesign(await prepareArtwork(input));
           return input.dryRun === true ? { ok: true, dryRun: true, ...inspectProject(project) } : save(project);
         }

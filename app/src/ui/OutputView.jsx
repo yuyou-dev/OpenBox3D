@@ -28,6 +28,7 @@ import { exportPDF } from '../export/pdf.js';
 import { exportSeparations } from '../export/separations.js';
 import { BlenderOutput } from './BlenderOutput.jsx';
 import { exportRigidProduction } from '../export/rigidProduction.js';
+import { rigidPaperIssue, rigidBleedNotes } from '../design/rigidPaper.js';
 
 export function OutputView({dirty=false}) {
   const s=useStore();
@@ -82,7 +83,7 @@ function DeliveryWorkspace({s,dirty}) {
     ...(g.holes.length ? [{ label: `当前几何共 ${g.holes.length} 处贯穿孔/槽；按真实圆弧或多边形轮廓输出，孔边料桥和装配承重须实样核定`, dot: "var(--muted)" }] : []),
     ...(expansionEntry ? [{ label: `${expansionEntry.summary} ${expansionEntry.baseTpl ? '功能变体沿用母型尺寸与输出边界，不是新增官方编号。' : '制造基准不是保证的成品内尺寸；纸厚、压线与装配配合须核型。'}`, dot: "var(--muted)" }] : []),
     ...(draftOutput ? [{ label: '当前盒型尚未完成专家核型与实物打样；所有文件将标记 DRAFT_UNVERIFIED，不得直接作为量产放行依据', dot: "var(--danger)" }] : []),
-    ...(rigidOutput ? [{ label: g.rigidProduction ? `天地盖独立裱纸、内贴和三格内托已纳入装配；包边 ${g.rigidProduction.turnIn} mm。内托与内贴尺寸推定，裱纸角部修切待核。` : '精装盒当前仅输出分件灰板开料与外表面设计参考；不含面纸、里纸、包边、V 槽、磁件、胶水和 BOM 生产文件', dot: "var(--danger)" }] : []),
+    ...(rigidOutput ? [{ label: g.rigidProduction ? `天地盖整纸校对，包边 ${g.rigidProduction.turnIn} mm。内贴、内托以部件清单为准。裱纸修角和搭口待核。` : '精装盒当前仅输出分件灰板开料与外表面设计参考；不含面纸、里纸、包边、V 槽、磁件、胶水和 BOM 生产文件', dot: "var(--danger)" }] : []),
     ...(fitmentOutput ? [{ label: '当前是独立内件结构工程，不含与外盒的装配定位、配合间隙、碰撞检查或组合 BOM', dot: "var(--danger)" }] : []),
     ...(!materialCompatible ? [{ label: '当前材料与盒型体系不兼容，已阻止导出；请回结构页选择兼容材料', dot: "var(--danger)" }] : []),
     ...(referenceOnly
@@ -168,12 +169,14 @@ function DeliveryWorkspace({s,dirty}) {
       </section>
 
       {g.rigidProduction&&<section className="delivery-box">
-        <h3>天地盖 · 裱纸 / 内贴 / 三格内托</h3>
+        <h3>天地盖 · 校对部件清单</h3>
+        {rigidPaperIssue(s,g)&&<p className="error" role="alert">{rigidPaperIssue(s,g)}</p>}
+        {rigidBleedNotes(s,g).some(p=>p.status==='check-artwork')&&<p role="note">请核对实际出血。页面留边不会自动补齐图案，满版背景须延伸至出血边界。</p>}
         {g.rigidProduction.parts.map(p=><div key={p.id}>{p.name} · {fmt(p.w)} × {fmt(p.h)} mm{p.thickness?` · 厚 ${p.thickness} mm`:''}</div>)}
-        <p>独立 1∶1 裱纸与内贴 CMYK PDF（300 DPI、无 ICC），烫金 DeviceGray PDF，转曲覆盖另附矢量 SVG。四色与烫金同原点、同出血。矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。</p>
+        <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），烫金 DeviceGray PDF，转曲覆盖另附矢量 SVG。四色与烫金同原点、同出血。矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。</p>
         <div className="delivery-row">
-          <button className="button" disabled={disabled} onClick={run('rigid',['裱纸与内贴',opts=>exportRigidProduction(s,m,'print',opts)])}>导出裱纸与内贴生产稿（推定项附清单）</button>
-          <button className="button" disabled={disabled} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>导出对应烫金分版 PDF / 矢量 SVG</button>
+          <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('rigid',['裱纸与内贴',opts=>exportRigidProduction(s,m,'print',opts)])}>导出裱纸校对稿（未签样，禁止投产）</button>
+          <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>导出对应烫金分版 PDF / 矢量 SVG</button>
         </div>
       </section>}
 
@@ -185,7 +188,7 @@ function DeliveryWorkspace({s,dirty}) {
           </label>)}
           <button className="button" disabled={disabled} onClick={run(s.pdfMode==='rgb'?'review':s.pdfMode||'cmyk',['印刷 PDF',opts=>exportPDF(s,m,s.pdfMode,opts)])}>{tr('导出印刷 PDF','Export print PDF')}</button>
         </div>}
-        <p>{specialty ? specialtyLimitOf(s.tpl) + ' 当前不开放印刷生产稿与工艺分版，须按实际材料和设备核型打样。' : g.rigidProduction ? '灰板及内托 DXF 不含裱纸。裱纸矩形毛坯与参考定位线另附 SVG。三格内托为粘接直板构造推定，所需实测项随生产清单导出。此稿用于重新打样核对。' : rigidOutput ? '精装盒仅开放灰板芯板 CUT 草案。RGB PDF 仅用于当前灰板外表面设计校对，结构页的连续面纸为自动排布示意。面纸、里纸、包边、V 槽、磁件和 BOM 不进入导出。' : fitmentOutput ? '内件仅作独立结构工程保存。十字隔板与瓦楞端撑只开放 DXF 草案，围边卡纸内托另开放 RGB 画面评审。须按外盒内腔、材料方向、设备刀缝及实物装配核定。' : 'DXF R12 使用真 ARC 实体，CUT / CREASE 分层，单位 mm，比例 1∶1，含线型调整。专业净稿只保留普通四色图层和专色刀线，未设计区域为纯白，无页内说明。兼容稿保留工艺预览与可视说明。两种 CMYK 都用 300 DPI 数值转换，无 ICC，未声明 PDF/X。各工艺请另导 300 DPI DeviceGray 无损 PDF，黑色为工艺覆盖区，不含刀线或标注。'}</p>
+        <p>{specialty ? specialtyLimitOf(s.tpl) + ' 当前不开放印刷生产稿与工艺分版，须按实际材料和设备核型打样。' : g.rigidProduction ? '灰板和已选内托另导 DXF，不含裱纸。裱纸的矩形毛坯与定位线另附 SVG。清单中的工艺假设须向工厂核实，禁止按此稿投产。' : rigidOutput ? '精装盒仅开放灰板芯板 CUT 草案。RGB PDF 仅用于当前灰板外表面设计校对，结构页是裱糊定位示意。面纸、里纸、包边、V 槽、磁件和 BOM 不进入导出。' : fitmentOutput ? '内件仅作独立结构工程保存。十字隔板与瓦楞端撑只开放 DXF 草案，围边卡纸内托另开放 RGB 画面评审。须按外盒内腔、材料方向、设备刀缝及实物装配核定。' : 'DXF R12 使用真 ARC 实体，CUT / CREASE 分层，单位 mm，比例 1∶1，含线型调整。专业净稿只保留普通四色图层和专色刀线，未设计区域为纯白，无页内说明。兼容稿保留工艺预览与可视说明。两种 CMYK 都用 300 DPI 数值转换，无 ICC，未声明 PDF/X。各工艺请另导 300 DPI DeviceGray 无损 PDF，黑色为工艺覆盖区，不含刀线或标注。'}</p>
       </details>
       <details className="delivery-box">
         <summary>{tr('项目参数与导出检查 · ','Project checks · ')}{draftOutput?tr('结构待核型','Fit unverified'):'结构参数'}</summary>

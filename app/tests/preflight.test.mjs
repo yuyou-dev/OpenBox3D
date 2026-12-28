@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { createDesign, preflightOfProject, geometryOf, thicknessOf } from '../src/agent/design.js';
+import { buildDesign,createDesign, preflightOfProject, geometryOf, thicknessOf } from '../src/agent/design.js';
 import { preflightOf, layerOverlapsGlue } from '../src/export/preflight.js';
 import sharp from 'sharp';
 import { preflightSavedProject } from '../server/print/preflight.mjs';
@@ -114,7 +114,7 @@ test('finishes on the glue flap are errors; lamination over glue is a warning', 
 test('die-line audit: every catalog outline is closed; duplicates are merged for output', () => {
   const open = [];
   for (const tp of TPLS) {
-    let g; try { g = geometryOf(createDesign({ name: 'd', tpl: tp.id })); } catch { continue; }
+    let g; try { g = geometryOf(buildDesign({ name: 'd', tpl: tp.id })); } catch { continue; }
     const audit = dielineAuditOf(g);
     if (audit.issues.some(i => i.code === 'DIE_ZERO_LENGTH')) open.push(tp.id + ':zero');
     if (audit.issues.some(i => i.code === 'DIE_OPEN_CONTOUR')) open.push(tp.id);

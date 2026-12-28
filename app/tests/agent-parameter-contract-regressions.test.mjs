@@ -9,25 +9,25 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createAgentMcp,prepareInput} from '../server/agent-mcp.mjs';
 import {createAgentClient} from '../server/agent-client.mjs';
-import {createDesign,editDesign,geometryOf,templateInfo} from '../src/agent/design.js';
+import {buildDesign,createDesign,editDesign,geometryOf,templateInfo} from '../src/agent/design.js';
 import {TPLS} from '../src/dieline/templates.js';
 import {featureValuesOf} from '../src/dieline/featureParameters.js';
 
-test('Agent 新建对每个已实现盒型拒绝本次传入的未知特征参数', () => {
+test('构建器对每个已实现盒型拒绝本次传入的未知特征参数', () => {
   for(const template of TPLS){
-    assert.throws(()=>createDesign({name:'契约回归',tpl:template.id,box:{parameterValues:{auditUnknownParameter:17}}}),
+    assert.throws(()=>buildDesign({name:'契约回归',tpl:template.id,box:{parameterValues:{auditUnknownParameter:17}}}),
       /未声明特征参数 auditUnknownParameter/,template.id);
   }
 });
 
-test('Agent 对每个已实现盒型接受现有默认特征键且保持刀线', () => {
+test('构建器对每个已实现盒型接受现有默认特征键且保持刀线', () => {
   for(const template of TPLS){
-    const original=createDesign({name:'合法字段兼容',tpl:template.id});
+    const original=buildDesign({name:'合法字段兼容',tpl:template.id});
     const parameterValues=structuredClone(original.box.parameterValues);
     const changed=editDesign(original,{box:{parameterValues}});
     assert.deepEqual(changed.box.parameterValues,parameterValues,template.id);
     assert.equal(geometryOf(changed).cutPath,geometryOf(original).cutPath,template.id);
-    assert.deepEqual(createDesign({name:'合法新建字段',tpl:template.id,box:{parameterValues}}).box.parameterValues,parameterValues,template.id);
+    assert.deepEqual(buildDesign({name:'合法新建字段',tpl:template.id,box:{parameterValues}}).box.parameterValues,parameterValues,template.id);
   }
 });
 

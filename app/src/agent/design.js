@@ -1,6 +1,6 @@
 import { assortmentOf, featuredSummary, sleeveFitOf, recommendStyles, selectionStatus, styleOf } from '../catalog/assortment.js';
-import { BLEED_SPEC, BOX_CATALOG, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
-import { boxesForUse, filterBoxCatalog } from '../catalog/filter.js';
+import { BLEED_SPEC, SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, requireSelectable, reviewOnly, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
+import { boxesForUse, filterBoxCatalog, heldBoxQuery } from '../catalog/filter.js';
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { deliveryOf } from '../export/delivery.js';
 import { panelName } from '../design/panelSpace.js';
@@ -33,7 +33,7 @@ export function templateInfo(id) {
   if (!template) throw Error(`未知或未实现盒型：${id}`);
   const group=assortmentOf(id);
   const samples=group?.sampledMatIds??[template.defaultMatId];
-  const selection = { status:selectionStatus(id), physical:'unverified', loadRating:'unknown',
+  const selection = { status:reviewOnly(boxCatalogEntryOf(id)) ? 'review-only' : selectionStatus(id), physical:'unverified', loadRating:'unknown',
     ...(group && { ...group, sampledMatIds:samples, sampledThicknessMm:samples.map(id=>MATS.find(m=>m.id===id).t), evidence:'npm run test:assortment', coverage:'离散软件样本，连续厚度范围与实装承载未知' }) };
   const { name, aliases, summary, useCases } = boxCatalogEntryOf(id);
   return { ...template, name, aliases, summary, useCases, selection, parameters: parameterSpecOf(id), features: editableFeatureSpecs(id),
@@ -51,6 +51,9 @@ function boxSummary({tplId:tpl,name,productClass,aliases,useCases,summary}) {
 // 精选款核过装填条件，其余盒型只按用途、印厂清单和内尺寸上限列出。
 function recommendBoxes(needs) {
   const found=recommendStyles(needs), {use,productMm,printerTemplates}=needs;
+  if (heldBoxQuery(use)
+      || (printerTemplates?.length && printerTemplates.every(id=>reviewOnly(boxCatalogEntryOf(id)))))
+    return { matches:[], reason:RIGID_HOLD };
   const listed=new Set(found.matches.flatMap(group=>group.variants.map(v=>v.tpl)));
   const others=(use ? boxesForUse(BOX_CATALOG,use) : []).filter(({tplId})=>{
     const {convention,dimensions}=parameterSpecOf(tplId);
@@ -68,14 +71,16 @@ export function catalog({scope,query,category,needs,tpl,box,styleId,supportMm}={
     if (box || styleId || supportMm) throw Error('catalog.box / styleId 需要 tpl');
     if (query?.trim() || category) {
       const templates=filterBoxCatalog(BOX_CATALOG,{query,category}).map(boxSummary);
-      return { total:templates.length, templates, unit:'mm', physical:'unverified', loadRating:'unknown' };
+      return { total:templates.length, templates, unit:'mm', physical:'unverified', loadRating:'unknown',
+        ...((heldBoxQuery(query)||category==='rigid-set-up-box')&&{reason:RIGID_HOLD}) };
     }
     if (needs && Object.keys(needs).length) return recommendBoxes(needs);
     if (scope==='archive') return { templates:BOX_CATALOG.filter(e=>!assortmentOf(e.tplId)).map(({tplId:id,name,productClass})=>({id,name,productClass,status:selectionStatus(id)})) };
     if (scope==='featured') return { entries:featuredSummary(), unit:'mm', physical:'unverified', loadRating:'unknown',
-      categories:PRODUCT_CLASSES.map(({id,name})=>({id,name,total:BOX_CATALOG.filter(e=>e.productClass===id).length})) };
-    return { templates: TPLS.map(t=>({...t,name:boxCatalogEntryOf(t.id).name})), materials: MATS };
+      categories:PRODUCT_CLASSES.map(({id,name})=>({id,name,total:BOX_CATALOG.filter(e=>e.productClass===id).length})).filter(c=>c.total) };
+    return { templates: TPLS.filter(t=>!reviewOnly(t)).map(t=>({...t,name:boxCatalogEntryOf(t.id).name})), materials: MATS };
   }
+  requireSelectable(tpl);
   const info=templateInfo(tpl);
   if (box===undefined && !styleId) return info;
   const project=createDesign({name:'面板查询',tpl,box,styleId,supportMm});
@@ -120,7 +125,13 @@ export function inspectProject(project) {
     parameters:templateInfo(project.box.tpl), geometry:panelGeometry(g,project) };
 }
 
-export function createDesign({ name, tpl, styleId, supportMm, box = {}, layers = [], materials = [], previewEffects = {}, scenePresetId, lighting, background }) {
+export function createDesign(input) {
+  requireSelectable(input.tpl);
+  return buildDesign(input);
+}
+
+// Also used by geometry audits for withdrawn templates. Public creation always uses createDesign.
+export function buildDesign({ name, tpl, styleId, supportMm, box = {}, layers = [], materials = [], previewEffects = {}, scenePresetId, lighting, background }) {
   const base = initialBox(tpl, styleId, supportMm);
   if (typeof name !== 'string' || !name.trim()) throw Error('需要工程名称 name');
   const project = makeProject({ ...base, layers: [], seq: 1,

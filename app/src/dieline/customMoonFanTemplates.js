@@ -157,5 +157,10 @@ export function layout(s,t=2) {
   applyMoonFanPose(result.pcs,result.features);
   return result;
 }
-export const pieces=(s,t)=>layout(s,t).pcs;
+export function pieces(s,t) {
+  const pcs=layout(s,t).pcs;
+  // 仅调整折合后的外墙取样，内部食匣按打开后的方向阅读。旧开料与装配基准不变。
+  for (const {tree} of pcs) if (tree.panelId.startsWith('upper-wall-')) tree.uvFrame={rotation:180,flip:''};
+  return pcs;
+}
 export const generate=(c,s,t)=>drawPanels(c,compileMoonFan(s,t).parts);

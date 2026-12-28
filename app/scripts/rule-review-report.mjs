@@ -2,13 +2,13 @@
 // 默认只读校验（规则或几何变化须重新生成并复核）；--write 重写报告。这不是实物打样结论。
 import fs from 'node:fs';
 import { TPLS } from '../src/dieline/templates.js';
-import { createDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
+import { buildDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
 import { ruleReviewOf, ruleReviewSummary, RULE_REVIEW_PROFILE } from '../src/manufacturing/ruleReview.js';
 
 const file = new URL('../catalog/rule-review.json', import.meta.url);
 const templates = {};
 for (const tp of TPLS) {
-  const p = createDesign({ name: '核型', tpl: tp.id }), r = ruleReviewOf({ ...p.box, ...p.design }, geometryOf(p), thicknessOf(p));
+  const p = buildDesign({ name: '核型', tpl: tp.id }), r = ruleReviewOf({ ...p.box, ...p.design }, geometryOf(p), thicknessOf(p));
   const { status, counts, findings } = ruleReviewSummary(r);
   templates[tp.id] = { status, size: r.size, counts, findings };
 }

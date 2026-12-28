@@ -4,7 +4,7 @@ import { designPanelName } from './overview.js';
 import { layerNameOf } from './layers.js';
 
 const parts = { lid: '盒盖', base: '盒底', drawer: '抽屉', sleeve: '外套', book: '书型盒', insert: '内托' };
-const faces = { top: '顶面', bottom: '底面', front: '正面', back: '背面', left: '左侧', right: '右侧', 'side-left': '左侧', 'side-right': '右侧' };
+const faces = { wrap:'整张外裱纸', liner:'内贴', top: '顶面', bottom: '底面', front: '正面', back: '背面', left: '左侧', right: '右侧', 'side-left': '左侧', 'side-right': '右侧' };
 export function panelIdentity(g, panel, overview) {
   if (!panel) return { part: '', face: '未绑定', label: '未绑定' };
   const id = panel.panelId, prefix = id.split('-')[0];

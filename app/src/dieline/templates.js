@@ -251,7 +251,7 @@ export function rigidLayout(s, t, kind) {
   const parts = [], add = (w, h, panelId, name, role = 'design', up = 'top') => parts.push({ w, h, panelId, name, role, up });
   const tray = (prefix, Lt, Wt, hh, heroBottom = false) => {
     add(Lt, Wt, prefix === 'lid' ? 'lid-top' : `${prefix}-bottom`, `${prefix === 'lid' ? '盖面' : '底板'}`, heroBottom ? 'hero' : 'design');
-    add(Lt, hh, `${prefix}-front`, '前墙'); add(Lt, hh, `${prefix}-back`, '后墙');
+    add(Lt, hh, `${prefix}-front`, '前墙'); add(Lt, hh, `${prefix}-back`, '后墙', 'design', kind==='rope-handle' && prefix==='base' ? 'bottom' : 'top');
     add(Wt, hh, `${prefix}-left`, '左墙'); add(Wt, hh, `${prefix}-right`, '右墙');
   };
   if (kind === 'lid-base' || kind === 'rope-handle') {
@@ -262,8 +262,9 @@ export function rigidLayout(s, t, kind) {
   } else if (kind === 'drawer') {
     const fit = v, Ls = L + 2 * t + fit, Ws = W + 2 * t + fit, Hs = H + t + fit;
     tray('drawer', L, W, H);
-    add(Ls, Ws, 'rigid-sleeve-top', '外套顶面', 'hero'); add(Ls, Hs, 'rigid-sleeve-left', '外套左墙');
-    add(Ls, Ws, 'rigid-sleeve-bottom', '外套底面'); add(Ls, Hs, 'rigid-sleeve-right', '外套右墙');
+    // 延用旧工程标识。抽屉沿 X 轴抽出，外套两道长墙分别朝背面和正面。
+    add(Ls, Ws, 'rigid-sleeve-top', '外套顶面', 'hero'); add(Ls, Hs, 'rigid-sleeve-left', '外套背面');
+    add(Ls, Ws, 'rigid-sleeve-bottom', '外套底面'); add(Ls, Hs, 'rigid-sleeve-right', '外套正面');
   } else if (kind === 'book-magnetic') {
     add(L, W, 'book-bottom', '盒底'); add(L, H, 'book-front', '前墙'); add(L, H, 'book-back', '书脊墙');
     add(W, H, 'book-left', '左墙'); add(W, H, 'book-right', '右墙');

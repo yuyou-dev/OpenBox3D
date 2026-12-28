@@ -64,16 +64,18 @@ test('A真实Folder首命中矩形UV消费两轴物理坡度；旧shader反例�
   camera.position.copy(center).addScaledVector(normal,300);camera.up.set(0,1,0).transformDirection(sourceMesh.matrixWorld);camera.lookAt(center);camera.updateMatrixWorld();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(0,0),camera);const meshes=[];root.traverseVisible(m=>{if(m.isMesh)meshes.push(m);});const hit=ray.intersectObjects(meshes,false)[0],mesh=hit.object;
   assert.equal(mesh.userData.sourcePanelId,'lid-right');assert.equal(mesh.geometry.attributes.tangent,undefined);
   const sourceUV=mesh.geometry.attributes.uv.array.slice(),positions=mesh.geometry.attributes.position.array.slice(),metric=physicalTriangleMapping(mesh,hit.face,sourceUV,g.sbb).physicalPerDesign,panel=g.panels.find(p=>p.panelId==='lid-right'),bounds=bboxOfPts(panel.pts),plan=physicalTextureSize(bounds,3,4096,metric,4096/646.4),origin=[bounds[0]-3,bounds[1]-3],atlas=[...origin,origin[0]+plan.workSize[0]/plan.workScale/metric[0],origin[1]+plan.workSize[1]/plan.workScale/metric[1]],uv=remapPartUV(sourceUV,g.sbb,atlas,folder.innerUV,[.5/plan.w,1-.5/plan.h]);
-  assert.deepEqual([plan.w,plan.h],[766,2205]);apply(face,legacy);const oldSource=shaderOf(face);apply(face,physical);const newSource=shaderOf(face);
+  // 右墙正读的两条设计轴与实际墙宽、高一一对应。原先的颠倒和拉伸会误把长边排成纵向。
+  metric.forEach(mm=>near(mm,1,3e-5));
+  assert.deepEqual([plan.w,plan.h],[1933,577]);apply(face,legacy);const oldSource=shaderOf(face);apply(face,physical);const newSource=shaderOf(face);
   for(const mirrored of [false,true])for(const rotation of [0,.41]){
    root.rotation.set(rotation,rotation*.7,-rotation*.4);root.updateMatrixWorld(true);
    const mapped=uv.slice();if(mirrored)for(let i=0;i<mapped.length;i+=2)mapped[i]=1-mapped[i];
    const raw=derivativeFrame(mesh,[hit.face.a,hit.face.b,hit.face.c],mapped),old=frameFromShader(oldSource,...raw),fixed=frameFromShader(newSource,...raw);
-   near(fixed[0].length(),1);near(fixed[1].length(),1);near(old[1].length(),.22913635594127782,2e-6);
+   near(fixed[0].length(),1);near(fixed[1].length(),1);near(old[0].length(),plan.h/plan.w,6e-4);near(old[1].length(),1);
    for(const axis of [0,1]){
     const slope=.1/metric[axis],mapN=new T.Vector3(axis===0?-slope:0,axis===1?slope:0,1).normalize();
     const effective=frame=>{const n=frame[0].clone().multiplyScalar(mapN.x).addScaledVector(frame[1],mapN.y).addScaledVector(frame[2],mapN.z).normalize();return Math.abs(n.dot(frame[axis].clone().normalize())/n.dot(frame[2]));};
-    near(effective(fixed),slope);if(axis===1)assert.ok(effective(old)<slope*.24,'old common-scale shader must expose the lost Y slope');
+    near(effective(fixed),slope);if(axis===0)assert.ok(effective(old)<slope*.3,'old common-scale shader must expose the lost X slope');
    }
   }
   assert.deepEqual(mesh.geometry.attributes.uv.array,sourceUV);assert.deepEqual(mesh.geometry.attributes.position.array,positions);

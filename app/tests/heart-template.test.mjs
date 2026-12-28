@@ -19,7 +19,9 @@ test('心形真实轮廓、开料与多段装配保持一致；揭盖不改变�
   for(const [id,contour]of[['base-plate',d.baseContour],['lid-plate',d.lidContour]]){
    let mesh;root.traverse(n=>{if(n.isMesh&&n.userData.panel?.panelId===id)mesh=n;});
    const a=mesh.geometry.attributes.position,points=Array.from({length:a.count},(_,i)=>mesh.localToWorld(new THREE.Vector3(a.getX(i),a.getY(i),a.getZ(i))));
-   for(const [x,y]of contour)assert.ok(points.some(p=>Math.hypot(p.x-x,p.z+y)<1e-4),'底盖轮廓不得沿前后方向镜像');
+   // 底盖一起绕 Y 轴转 180°，保留完整轮廓与编号，心尖在前（+Z），凹口朝后。
+   for(const [x,y]of contour)assert.ok(points.some(p=>Math.hypot(p.x-(s.L-x),p.z-(y-s.W))<1e-4),'底盖轮廓与成盒读向不一致');
+   assert.ok(meshes[id].max.z>=-1e-5 && meshes[id].min.z<=-s.W+1e-5);
   }
   assert.ok(Math.abs(meshes['base-plate'].max.y-meshes['base-wall-12'].min.y)<1e-5,'底板与墙底不能悬空');assert.ok(Math.abs(meshes['lid-plate'].min.y-meshes['lid-wall-12'].max.y)<1e-5,'盖板与盖裙接合');
   root.traverse(n=>n.geometry?.dispose());m.dispose();

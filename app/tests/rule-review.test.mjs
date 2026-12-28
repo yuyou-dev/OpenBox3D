@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
+import { buildDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
 import { ruleReviewOf } from '../src/manufacturing/ruleReview.js';
 import { TPLS } from '../src/dieline/templates.js';
 
-const review = (tpl, box = {}) => { const p = createDesign({ name: '核型', tpl, box }); return ruleReviewOf({ ...p.box, ...p.design }, geometryOf(p), thicknessOf(p)); };
+const review = (tpl, box = {}) => { const p = buildDesign({ name: '核型', tpl, box }); return ruleReviewOf({ ...p.box, ...p.design }, geometryOf(p), thicknessOf(p)); };
 const LAUNCH = ['rte', 'ste', 'auto-bottom', 'lock-bottom', 'mailer', 'fefco-0427', 'fefco-0201', 'lidbase', 'drawer', 'rigid-lid-base', 'rigid-drawer'];
 
 test('launch box types pass every family rule at their default size', () => {
@@ -28,7 +28,7 @@ test('rules catch real structural mistakes', () => {
   const thinGlue = review('rte', { glue: 10 });
   assert.equal(thinGlue.rules.find(x => x.id === 'G-07').status, 'warn');
   assert.equal(thinGlue.status, 'passed-with-warnings');
-  const p = createDesign({ name: 'x', tpl: 'lidbase' }), g = geometryOf(p), s = { ...p.box, ...p.design };
+  const p = buildDesign({ name: 'x', tpl: 'lidbase' }), g = geometryOf(p), s = { ...p.box, ...p.design };
   // 盖与底盒同尺寸（不留板厚余隙）应判为不合格
   const lid = g.panels.find(x => x.panelId === 'lid-top'), base = g.panels.find(x => x.panelId === 'base-bottom');
   const shrunk = { ...g, panels: g.panels.map(x => x === lid ? { ...x, pts: base.pts } : x) };
@@ -46,7 +46,7 @@ test('display-only geometry is not reviewed as a die line', () => {
 
 test('浅邮寄盒可用侧墙长度容纳两道耳角，常规侧耳不变', () => {
   for (const matId of ['art200', 'sbs350', 'fluteB']) for (const H of [10, 10.5, 11, 32]) {
-    const project = createDesign({name:'浅邮寄盒',tpl:'mailer',box:{L:132,W:82,H}});
+    const project = buildDesign({name:'浅邮寄盒',tpl:'mailer',box:{L:132,W:82,H}});
     // 旧工程可能存有目录外的薄卡，重开后仍须生成同一结构。
     project.box.matId = matId;
     const {segs} = geometryOf(project);

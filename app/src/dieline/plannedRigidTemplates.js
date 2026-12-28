@@ -23,7 +23,7 @@ function boards(){let x=0,y=0,row=0;const parts=[],pcs=[];
 export function layout(s,t){const e=entryOf(s),err=validate(s);if(err)throw new Error(err);if(!e)throw new Error('未知新增精装结构');if(!(t>=.8&&t<=5))throw new Error('精装灰板厚度须为0.8–5mm');const v=features(s,e),{L,W,H}=s,b=boards();
  if(e.id==='rigid-double-door'){
   b.tray('base',L,W,H);const inset=t+v.hingeGap,span=(L-v.doorGap)/2+inset;
-  for(const [side,x,z,ry]of[['left',-inset,-W,-Math.PI/2],['right',L+inset,0,Math.PI/2]]){const spine=b.add(`door-${side}-spine`,W,H+t,`${side}·独立书脊`),lid=b.add(`door-${side}-lid`,W,span,`${side}·硬盖`,side==='left'?'hero':'design');lid.edge='far';lid.out=span;lid.attach='t';lid.angle=90;lid.uvFrame={rotation:0,flip:''};delete lid.lx;delete lid.ly;spine.kids=[lid];b.put(spine,{x,y:0,z,ry},true,{sign:-1});}
+  for(const [side,x,z,ry]of[['left',-inset,-W,-Math.PI/2],['right',L+inset,0,Math.PI/2]]){const spine=b.add(`door-${side}-spine`,W,H+t,`${side}·独立书脊`),lid=b.add(`door-${side}-lid`,W,span,`${side}·硬盖`,side==='left'?'hero':'design');lid.up=side;lid.edge='far';lid.out=span;lid.attach='t';lid.angle=90;lid.uvFrame={rotation:0,flip:''};delete lid.lx;delete lid.ly;spine.kids=[lid];b.put(spine,{x,y:0,z,ry},true,{sign:-1});}
   b.flat('door-centre-stop',v.stopWidth,W,'门缝下承托止挡',{x:(L-v.stopWidth)/2,y:H-.5,z:0},'structural');
  }else if(e.id==='rigid-opposed-drawers'){
   if(v.centreGap<6*t+.4)throw new Error('中央留量须至少为6倍灰板厚加0.4mm，以容纳双墙、双止挡和中央隔板');
@@ -37,8 +37,8 @@ export function layout(s,t){const e=entryOf(s),err=validate(s);if(err)throw new 
  }else if(e.id==='rigid-friction-hinged'){
   const base=b.tray('base',L,W,H),lid=b.add('friction-lid',L,W,'独立翻盖硬板','hero'),tongue=b.add('friction-tongue',v.lockWidth,v.lockDepth,'纸质摩擦插锁舌','structural',[[0,0],[v.lockWidth,0],[v.lockWidth-2,v.lockDepth],[2,v.lockDepth]]);
   // 以独立后墙作为装配铰接轴；二维仍分别开料，不捏造灰板压线。
-  lid.edge='far';lid.out=W;lid.angle=90;lid.uvFrame={rotation:0,flip:''};delete lid.lx;delete lid.ly;
-  tongue.edge='far';tongue.out=v.lockDepth;tongue.len=v.lockWidth;tongue.hingeShift=(L-v.lockWidth)/2;tongue.angle=90;tongue.sheetOffset=-t;tongue.uvFrame={rotation:0,flip:''};delete tongue.lx;delete tongue.ly;lid.kids=[tongue];base.back.kids=[lid];b.pcs.find(p=>p.tree===base.back).sign=-1;
+  lid.edge='far';lid.out=W;lid.angle=90;lid.uvFrame={rotation:180,flip:''};delete lid.lx;delete lid.ly;
+  tongue.up='bottom';tongue.edge='far';tongue.out=v.lockDepth;tongue.len=v.lockWidth;tongue.hingeShift=(L-v.lockWidth)/2;tongue.angle=90;tongue.sheetOffset=-t;tongue.uvFrame={rotation:0,flip:''};delete tongue.lx;delete tongue.ly;lid.kids=[tongue];base.back.kids=[lid];b.pcs.find(p=>p.tree===base.back).sign=-1;
   const receiverZ=-t-v.lockClearance-t;b.wall('receiver-inner',v.lockWidth+12,v.receiverHeight,'接收袋背板',{x:(L-v.lockWidth-12)/2,y:H-v.receiverHeight,z:receiverZ},'structural');
   for(const [side,x]of[['left',(L-v.lockWidth)/2-6],['right',(L+v.lockWidth)/2+v.lockClearance]])b.wall(`receiver-${side}-spacer`,t+v.lockClearance,v.receiverHeight,'接收夹层侧隔条',{x,y:H-v.receiverHeight,z:-t,ry:Math.PI/2},'structural');
   // 前墙上缘窄孔是真切槽，位于舌片进入的前夹层；纸厚方向配合须打样。
@@ -59,7 +59,15 @@ export function layout(s,t){const e=entryOf(s),err=validate(s);if(err)throw new 
   const delta=t+v.fitGap/2,a=L+2*delta,d=W+2*delta,c=C+delta*(2-Math.SQRT2);oct('lid',a,d,c,v.lidDepth,-delta,H-v.lidDepth+t,delta,true);
  }
  // 每片灰板使用自己的开料框，不随装配树累计旋转扭曲纹理。
- for(const pc of b.pcs)annotateTree(pc.tree);return {...b,features:v};
+ for(const pc of b.pcs){
+  const n=pc.tree;
+  if(n.panelId.endsWith('-bottom') || n.panelId==='base-plate' || n.panelId==='sleeve-floor'){
+   // 保留原板厚占位，翻转印面朝向盒底外侧。此处底板轮廓均前后对称。
+   pc.flip=1;pc.pose.z-=n.ly;pc.pose.y+=t;
+  }
+  annotateTree(n);
+ }
+ return {...b,features:v};
 }
 export const pieces=(s,t)=>layout(s,t).pcs;
 export const generate=(c,s,t)=>drawPanels(c,layout(s,t).pcs.flatMap(p=>flatten(p.tree)));

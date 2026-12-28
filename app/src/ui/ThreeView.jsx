@@ -118,7 +118,7 @@ export function ThreeView({previewSlot,present}) {
     {reviewing ? <ReviewControls s={s} shot={shot} update={setShot}/> : <MaterialInspector />}
     <main className="preview-canvas" aria-label={tr('盒子三维预览','3D box preview')} onPointerDownCapture={startPick} onPointerUpCapture={finishPick} onPointerCancel={()=>{press.current=null;}}><BoxPreview onPresented={(layers,phase)=>present?.(layers,s.view,phase)} previewSlot={HOSTED_MODE?null:previewSlot} interactive reviewShot={reviewing?shot:null} s={display} m={m} context={preview} fitFold={foldPlaying} engineRef={engRef} onFoldSurfaceReady={setFoldSurface} />
       {s.picked ? <div className="canvas-caption pick-caption">
-        <span>{faceLabel(panelName(s.picked.panelId))} {s.picked.localMm?.map(n=>n.toFixed(1)).join(' × ')} mm</span>
+        <span>{faceLabel(panelName(s.picked.faceId||s.picked.panelId))} {s.picked.localMm?.map(n=>n.toFixed(1)).join(' × ')} mm</span>
         <select aria-label={tr('点选的面或图层','Picked face or layer')} value={s.picked.layerIds.indexOf(s.sel)}
           onChange={e=>store.set({sel:s.picked.layerIds[Number(e.target.value)]??null})}>
           <option value={-1}>{tr('仅选择此面','Face only')}</option>
@@ -145,9 +145,10 @@ export function ThreeView({previewSlot,present}) {
             :<p className="muted">{tr('仅用于成型后观察，不改刀版和印刷稿。','Preview only. Dieline and print files stay unchanged.')}</p>}
         </div>}
         {s.tpl==='rigid-lid-base'&&s.parameterValues?.rigidProduction===1&&<div style={{marginBottom:12,fontSize:12}}>
+          {s.fold<68&&<p className="control-help">正在展示灰板装配。四壁立起后显示整张外裱纸。</p>}
           <label htmlFor="rigid-lid-open">移盖展示 · {s.parameterValues.lidOpen||0}%</label>
           <input id="rigid-lid-open" aria-label="移盖展示" type="range" min="0" max="100" value={s.parameterValues.lidOpen||0} onChange={e=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:Number(e.target.value)}}));}} style={{width:'100%',accentColor:'var(--pink)'}}/>
-          <div style={{display:'flex',gap:6}}>{[[0,'合盖'],[100,'查看内贴与三格内托']].map(([value,label])=><button key={value} className="button" onClick={()=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:value}}));}}>{label}</button>)}</div>
+          <div style={{display:'flex',gap:6}}>{[[0,'合盖'],[100,'移开上盖']].map(([value,label])=><button key={value} className="button" onClick={()=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:value}}));}}>{label}</button>)}</div>
           <p className="muted">可拆上盖翻放；内贴、内托尺寸推定。</p>
         </div>}
         <div style={{ display: 'flex', gap: 7 }}>

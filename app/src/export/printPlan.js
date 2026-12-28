@@ -1,4 +1,5 @@
 import { hasCoverage } from '../design/artworkStatus.js';
+import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
 import { imageResolution, dpiLabel } from './imageResolution.js';
 import { FIN_NAMES, dpiDetailsOf } from '../design/layers.js';
@@ -63,6 +64,6 @@ export function printPlanOf(state) {
   if (!projection && state.bleed < 3) warn('BLEED_REVIEW', '当前出血小于 3 mm；按印厂和盒型要求确认');
   return { units:'mm', plates, errors, warnings, colorManagement:{ icc:false, pdfxDeclared:false },
     plateFormat:'300 DPI DeviceGray coverage, black=process; no annotation or dielines',
-    dieLines:projection ? null : { cut:'CutContour', crease:'Crease', processingStepsDeclared:false },
+    dieLines:projection || reviewOnly(boxCatalogEntryOf(state.tpl)) ? null : { cut:'CutContour', crease:'Crease', processingStepsDeclared:false },
     productionStatus:'unverified', certifiedForPrint:false };
 }

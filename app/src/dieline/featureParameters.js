@@ -75,7 +75,7 @@ export function featureParameterError(s,t) {
   }
   return '';
 }
-export function assertFeatureParameters(s) { const error = featureParameterError(s); if (error) throw new Error(error); return featureValuesOf(s); }
+export function assertFeatureParameters(s,t) { const error = featureParameterError(s,t); if (error) throw new Error(error); return featureValuesOf(s); }
 
 // 坐标为板件开料局部坐标；前墙上缘在 y=0，后墙上缘在 y=H。
 // 与折叠树的 attach/UV 方向相符，两个孔左右对称。

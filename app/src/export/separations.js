@@ -4,6 +4,7 @@ import { printPlanOf } from './printPlan.js';
 import {layoutExportState} from '../layout/hydrate.js';
 // 工艺覆盖净版：每个工艺一个单色 1:1 PDF；不包含刀线或标注，需印厂核验。
 import { geomOf } from '../dieline/geom.js';
+import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
 import { drawLayer } from '../design/layers.js';
 import { clipPtsOf } from '../design/containers.js';
@@ -11,6 +12,7 @@ import { writePdf, pageBoxes, zlib, pdfTextStream, assertRasterBudget } from './
 
 export async function exportSeparations(s, mat, options = {}) {
   if (specialtyEntryOf(s.tpl)?.outputPolicy.separations === false) throw new Error('本款尚未建立生产工艺层，不开放工艺分版');
+  if(reviewOnly(boxCatalogEntryOf(s.tpl))&&!options.geometry?.rigidPaperProof)throw Error('精装盒未开放生产工艺分版，独立面纸仅供校对');
   await loadLayerFonts(s.layers);
   const missing = s.layers.filter(l => hasCoverage(l) && l.finish && l.finish !== 'none' && l.kind === 'image' && !l.img);
   if (missing.length && !options.onFailure) throw new Error('工艺分版未导出：存在 ' + missing.length + ' 个尚未加载的工艺图片图层。');

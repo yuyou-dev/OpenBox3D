@@ -12,7 +12,7 @@ import { PreviewLoading } from './ui/PreviewLoading.jsx';
 import { IconHome, IconDownload, IconDeviceFloppy } from '@tabler/icons-react';
 // 工程首页 + 工作台外壳：项目持久化、顶栏、四个工作区与状态栏
 import React, { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { store, useStore } from './state/store.js';
+import { store, useStore, withheldLink } from './state/store.js';
 import { geomOf, creaseSegsOf } from './dieline/geom.js';
 import { rigidWrapGeomOf } from './dieline/rigidWrap.js';
 import { rigidManufacturingView } from './dieline/rigidProduction.js';
@@ -20,7 +20,7 @@ import { roundTubeOverviewGeomOf } from './dieline/roundTubeOverview.js';
 import { TPLS } from './dieline/templates.js';
 import { initialBox } from './dieline/templateChange.js';
 import { primaryTemplate } from './catalog/assortment.js';
-import { boxCatalogEntryOf } from './catalog/boxCatalog.js';
+import { boxCatalogEntryOf, reviewOnly, RIGID_HOLD } from './catalog/boxCatalog.js';
 import { specialtyEntryOf } from './dieline/specialtyRegistry.js';
 import { artworkStatusOf } from './design/artworkStatus.js';
 import { warnsOf } from './design/layers.js';
@@ -56,7 +56,7 @@ export function App() {
   const [entryProject] = useState(() => DEMO_MODE ? '' : new URLSearchParams(location.search).get('project') || '');
   const [entryExample] = useState(() => !entryProject && edition.readExample && new URLSearchParams(location.search).get('example'));
   const entryLoaded = useRef(false);
-  const [page, setPage] = useState(() => entryProject || entryExample ? 'loading' : !edition.readExample && new URLSearchParams(location.search).has('view') ? 'workspace' : 'home');
+  const [page, setPage] = useState(() => entryProject || entryExample ? 'loading' : !withheldLink && !edition.readExample && new URLSearchParams(location.search).has('view') ? 'workspace' : 'home');
   const [project, setProject] = useState(() => DEMO_MODE && new URLSearchParams(location.search).has('view') ? DEMO_PROJECT : null);
   const [preview, setPreview] = useState(null);
   const example = preview && preview.id === project?.id ? preview.key : '';
@@ -72,6 +72,9 @@ export function App() {
     store.set({editError:''});
   },[s.editError,notificationScope,notifications]);
   const reportProjectError = error => notifications.publish({ id: 'project-operation', scope: notificationScope, kind: 'project.failed', message: error.message, actions: [{ label: '知道了', run: () => notifications.resolve('project-operation', notificationScope) }] });
+  useEffect(() => {
+    if (withheldLink) notifications.publish({id:'template-hold',scope:null,kind:'project.failed',message:t(RIGID_HOLD,'Rigid boxes are unavailable pending factory approval. Existing files are for review only.')});
+  },[notifications]);
   const m = store.mat();
   const g = geomOf(s, m.t);
   const fmt = v => Math.round(v * 10) / 10;
@@ -80,7 +83,8 @@ export function App() {
   const rigidOutput = currentProductClass === 'rigid-set-up-box';
   const fitmentOutput = currentProductClass === 'fitment-accessory';
   const specialtyOutput = !!specialtyEntryOf(s.tpl);
-  const statusG = s.view === 'structure' && g.rigidProduction ? rigidManufacturingView(g, s.rigidSheetMode === 'board' ? 'board' : 'paper') : s.view === 'structure' && currentProductClass === 'paper-tube' && s.tubeSheetMode !== 'parts' ? roundTubeOverviewGeomOf(s, m.t) : s.view === 'structure' && rigidOutput && !specialtyOutput && s.rigidSheetMode !== 'board' ? rigidWrapGeomOf(s, m.t) : g;
+  const statusG = s.view==='design' && g.rigidProduction && s.designSheetMode!=='parts' ? rigidManufacturingView(g,'paper')
+    : s.view === 'structure' && g.rigidProduction ? rigidManufacturingView(g, s.rigidSheetMode === 'board' ? 'board' : 'paper') : s.view === 'structure' && currentProductClass === 'paper-tube' && s.tubeSheetMode !== 'parts' ? roundTubeOverviewGeomOf(s, m.t) : s.view === 'structure' && rigidOutput && !specialtyOutput && s.rigidSheetMode !== 'board' ? rigidWrapGeomOf(s, m.t) : g;
   const sw = statusG.sbb[2] - statusG.sbb[0], sh = statusG.sbb[3] - statusG.sbb[1];
   const creaseSegs = creaseSegsOf(g);
   const artwork=artworkStatusOf(s.layers);
@@ -186,7 +190,7 @@ export function App() {
 
   const createProject = async (tplId=primaryTemplate, name, {box}={}) => {
     const entry = boxCatalogEntryOf(tplId);
-    if (entry?.availability !== 'available') return;
+    if (entry?.availability !== 'available' || reviewOnly(entry) || (box && box.tpl!==tplId)) return;
     const serial = ++openSerial.current;
     store.reset({ ...(box || initialBox(tplId)), view:'structure', foldFromQuery:false, sel:null, selSeg:null, editMode:false, uiCrop:false });
     if (DEMO_MODE) {
@@ -219,6 +223,14 @@ export function App() {
       setProject(doc.meta); setSaveState('已保存'); setSaveError(''); setPage('workspace');
       return true;
     } catch (e) { if (serial === openSerial.current) reportProjectError(e); return false; }
+  };
+  const savePaperCopy = DEMO_MODE ? null : async patch => {
+    const session=saveSession.current,source=store.get();
+    if(!session?.canSync())throw Error('请先完成当前工程的保存，再打开校对副本。');
+    const copy=await saveProject({...source,...patch,projectThumbnail:''},{name:copyProjectName('整纸校对 · '+project.name)});
+    if(session===saveSession.current && session.canSync()){
+      await openProject(copy.meta.id,'design');
+    }else throw Error('已保存整纸副本。当前工程有变化，请从项目首页打开副本。');
   };
   const importProject = async (read = chooseProjectFile, view, exampleKey) => {
     const serial = ++openSerial.current, previous = saveSession.current;
@@ -290,6 +302,7 @@ export function App() {
         <button className="button" onClick={backHome}><IconHome size={16} />{t('项目','Home')}</button>
         <nav className="segmented" aria-label={t('工作区','Workspace')}>{tabs.map(([id, label]) => <button key={id} aria-pressed={s.view === id || (id === 'three' && s.view === 'material')} onClick={() => store.set({ view: id, ...(id === 'three' ? { check: 'art' } : {}) })}>{t(label, tabNames[id] || label)}</button>)}</nav>
         <div className="workspace-document">
+          {rigidOutput && <b className="review-only" title={RIGID_HOLD}>{t('仅供校对 · 禁止投产','Review only · Do not print')}</b>}
           <strong title={project?.name}>{project?.name || t('未保存设计','Unsaved design')}</strong>
           <span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{t(saveState, saveLabels[saveState] || saveState)}</span>
           <span role="status" className="number-pending">{t('回车应用 · Esc 取消','Enter applies · Esc cancels')}</span>
@@ -298,13 +311,13 @@ export function App() {
       </header>
       <PanelSwitch view={s.view} panel={panel} setPanel={setPanel}/>
       <div className="workspace-content" data-view={s.view} data-panel={panel}><Suspense fallback={s.view === 'three' || s.view === 'material' || s.view === 'review' ? <div className="preview-startup"><PreviewLoading /></div> : <p className="notice">{t('正在加载工作区…','Loading workspace…')}</p>}>
-        {s.view === 'structure' && <StructureView />}
-        {s.view === 'design' && <DesignView present={agentWorkspace.present} dirty={dirty} />}
+        {s.view === 'structure' && <StructureView onPaperCopy={savePaperCopy} />}
+        {s.view === 'design' && <DesignView onPaperCopy={savePaperCopy} present={agentWorkspace.present} dirty={dirty} />}
         {(s.view === 'three' || s.view === 'material' || s.view === 'review') && <ThreeView present={agentWorkspace.present} previewSlot={previewSlot} key={notificationScope}/>}
         {s.view === 'output' && <OutputView key={notificationScope} dirty={dirty} />}
       </Suspense></div>
 
-      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {fmt(sw)} × {fmt(sh)} mm</span><span>{workStatus} · {t('制造待核型','Fit unverified')}</span></footer>
+      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {fmt(sw)} × {fmt(sh)} mm</span><span>{rigidOutput ? t('精装盒已下线 · 结构未审核 · 未经工厂签样','Withdrawn · No structural review or factory approval') : <>{workStatus} · {t('制造待核型','Fit unverified')}</>}</span></footer>
       {edition.Notice && <edition.Notice />}
     </div>
   );

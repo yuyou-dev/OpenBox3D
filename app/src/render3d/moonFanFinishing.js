@@ -58,7 +58,10 @@ export function buildMoonFanFinishing(folder,root,pieces){
   for(let i=0;i<poly.length;i++){
    const j=(i+1)%poly.length,id=`${shell.id}-wall-${i}`,board=source.get(id),a=poly[i],b=poly[j],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),trim=Math.hypot(board.coverEdge[0][0]-a[0],board.coverEdge[0][1]-a[1]);wallIds.push(id);
    // 原面板尺度不拉伸；包过板端的窄余量沿原边界延展颜色。生产裱纸稿须另做连续裁版。
-   const map=(p,y)=>uv(board.uv[0]+clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/len-trim,0,board.lx),board.uv[1]+board.ly-clamp(y-(shell.floor+f.t),0,board.ly));
+   const map=(p,y)=>{
+     const x=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/len-trim,0,board.lx), h=clamp(y-(shell.floor+f.t),0,board.ly);
+     return board.uvFrame?.rotation===180 ? uv(board.uv[0]+board.lx-x,board.uv[1]+h) : uv(board.uv[0]+x,board.uv[1]+board.ly-h);
+   };
    const lo=shell.baseDown?shell.floor-e:shell.floor,hi=shell.top+e;
    data.quad(at(outer[i],lo),at(outer[j],lo),at(outer[j],hi),at(outer[i],hi),map(outer[i],lo),map(outer[j],lo),map(outer[j],hi),map(outer[i],hi));
    data.quad(at(outer[i],hi),at(outer[j],hi),at(inner[j],hi),at(inner[i],hi));

@@ -1,5 +1,6 @@
 // 精装盒结构页的面纸裱糊展开示意。
 // 这是独立的展示几何：连续面纸承载分件灰板，不能替代 geomOf 的灰板开料权威或生产导出。
+import { RIGID_PRODUCTION_SPECS } from './rigidProduction.js';
 import { rigidLayout } from './templates.js';
 import { ropeHolesOf } from './featureParameters.js';
 import { expansionEntryOf, expansionHolesFor } from './expansionRegistry.js';
@@ -13,14 +14,20 @@ export function rigidWrapGeomOf(s, t) {
   if(variant?.baseTpl)s={...s,tpl:variant.baseTpl};
   if (!s.tpl.startsWith('rigid-')) throw new Error(`盒型 ${s.tpl} 不是灰板裱纸精装盒`);
   const kind = s.tpl.slice(6), layout = rigidLayout(s, t, kind), byId = new Map(layout.parts.map(p => [p.panelId || p.key, p]));
-  const turn = 18, gap = Math.max(3, t + 1), groups = [];
+  const turn = s.parameterValues?.wrapTurnIn ?? RIGID_PRODUCTION_SPECS.find(p=>p.key==='wrapTurnIn').default;
+  const gap = Math.max(3, t + 1), groups = [];
   const group = title => ({ title, paper: [], boards: [], connectors: [] });
   const addBoard = (g, id, x, y, rotate = false) => {
     const p = byId.get(id); if (!p) throw new Error(`${s.tpl} 缺少面纸示意板件 ${id}`);
     const w = rotate ? p.h : p.w, h = rotate ? p.w : p.h;
-    const holes = [...ropeHolesOf(s, id),...expansionHolesFor(originalState,id,[p.x,p.y,p.w,p.h])].map(hole => ({ ...hole, cx: x + (rotate ? hole.cy : hole.cx), cy: y + (rotate ? hole.cx : hole.cy) }));
-    // 设计页只复用板件排布；画稿采用旋转，不复用示意孔位的坐标交换。
-    const angle = rotate ? (id.endsWith('-left') ? -90 : 90) : /-(back|lid|magnetic-flap)$/.test(id) ? 180 : 0;
+    // 成品俯看盖面、仰看底板，外侧阅读轴相反。孔和画稿绕同一个中心旋转。
+    const sideAngle = (id.endsWith('-left')?-90:90) * (id.startsWith('lid-')?-1:1);
+    const angle = rotate ? sideAngle : (id.endsWith('-back') || id==='rigid-sleeve-left') && p.up!=='bottom' ? 180 : 0;
+    const holes = [...ropeHolesOf(s,id),...expansionHolesFor(originalState,id,[p.x,p.y,p.w,p.h])].map(hole => {
+      const [u,v] = angle===90 ? [p.h-hole.cy,hole.cx] : angle===-90 ? [hole.cy,p.w-hole.cx] :
+        angle===180 ? [p.w-hole.cx,p.h-hole.cy] : [hole.cx,hole.cy];
+      return {...hole,cx:x+u,cy:y+v};
+    });
     g.boards.push({ id, name: p.name, pts: rect(x, y, w, h), holes, angle });
     return { w, h };
   };
@@ -32,7 +39,10 @@ export function rigidWrapGeomOf(s, t) {
     const g = group(title), centerId = prefix === 'lid' ? 'lid-top' : `${prefix}-bottom`, center = byId.get(centerId);
     const front = byId.get(`${prefix}-front`), back = byId.get(`${prefix}-back`), left = byId.get(`${prefix}-left`), right = byId.get(`${prefix}-right`);
     const x0 = left.h + gap, y0 = front.h + gap;
-    addBoard(g, centerId, x0, y0); addBoard(g, `${prefix}-front`, x0, 0); addBoard(g, `${prefix}-back`, x0, y0 + center.h + gap);
+    const lid=prefix==='lid';
+    addBoard(g, centerId, x0, y0);
+    addBoard(g, `${prefix}-front`, x0, lid ? y0 + center.h + gap : 0);
+    addBoard(g, `${prefix}-back`, x0, lid ? 0 : y0 + center.h + gap);
     addBoard(g, `${prefix}-left`, 0, y0, true); addBoard(g, `${prefix}-right`, x0 + center.w + gap, y0, true);
     const x1 = x0 + center.w, y1 = y0 + center.h, leftX = -turn, rightX = x1 + gap + right.h + turn, topY = -turn, bottomY = y1 + gap + back.h + turn;
     g.paper.push([[x0 - turn, topY], [x1 + turn, topY], [x1 + turn, y0 - turn], [rightX, y0 - turn], [rightX, y1 + turn], [x1 + turn, y1 + turn], [x1 + turn, bottomY], [x0 - turn, bottomY], [x0 - turn, y1 + turn], [leftX, y1 + turn], [leftX, y0 - turn], [x0 - turn, y0 - turn]]);
@@ -58,7 +68,7 @@ export function rigidWrapGeomOf(s, t) {
   };
 
   if (s.tpl === 'rigid-lid-base' || s.tpl === 'rigid-rope-handle') { tray('base', '底盒连续面纸'); tray('lid', '上盖连续面纸'); }
-  else if (s.tpl === 'rigid-drawer') { tray('drawer', '抽屉连续面纸'); verticalStrip(['rigid-sleeve-top', 'rigid-sleeve-left', 'rigid-sleeve-bottom', 'rigid-sleeve-right'], '外套连续面纸'); }
+  else if (s.tpl === 'rigid-drawer') { tray('drawer', '抽屉连续面纸'); verticalStrip(['rigid-sleeve-left', 'rigid-sleeve-top', 'rigid-sleeve-right', 'rigid-sleeve-bottom'], '外套连续面纸'); }
   else if (s.tpl === 'rigid-book-magnetic') bookLike({ bottom: 'book-bottom', front: 'book-front', left: 'book-left', right: 'book-right', tail: ['book-back', 'book-lid', 'book-magnetic-flap'] }, '书型盒连续面纸');
   else if (s.tpl === 'rigid-shoulder-neck') { tray('base', '底盒连续面纸'); horizontalStrip(['neck-front', 'neck-left', 'neck-back', 'neck-right'], '肩颈周长连续裱纸'); tray('lid', '上盖连续面纸'); }
   else if (s.tpl === 'rigid-collapsible') bookLike({ bottom: 'collapsible-bottom', front: 'collapsible-front', left: 'collapsible-left', right: 'collapsible-right', tail: ['collapsible-back', 'collapsible-lid', 'collapsible-magnetic-flap'] }, '可折叠盒连续面纸');

@@ -4,6 +4,8 @@ import { store } from '../state/store.js';
 import { containInHero } from '../dieline/hero.js';
 import { bboxOfPts } from './containers.js';
 import { randomImageName } from './layers.js';
+import { frameOf, localPoint } from './panelSpace.js';
+import { placeLayer } from './panelPlacement.js';
 import { allocateLayerIds } from './identity.js';
 
 export const imageFilesOf = files => Array.from(files || []).filter(f => /^image\/(png|jpeg|webp)$/i.test(f.type));
@@ -50,13 +52,24 @@ async function importImages(files, projectId, signal, apply, target) {
   store.historyBoundary();
 }
 
-export function dropImages(files, point, panel, signal) {
+// 在定位区拖入图片时，按该面的读向和净宽高放置；翻边、角部保留纸上原坐标。
+function imageOnPaper(id,asset,panel,point,g) {
+  for(const face of g.rigidProduction.faces){
+    if(face.panelId!==panel.panelId)continue;
+    const frame=frameOf(face),[x,y]=localPoint(frame,...point),{width:w,height:h}=frame;
+    if(x<0||x>w||y<0||y>h)continue;
+    const layer=imageLayerAt(id,asset,{...panel,pts:[[0,0],[w,h]]},[x,y]);
+    return placeLayer({...layer,placement:{panelId:panel.panelId,faceId:face.id,u:(layer.x+layer.w/2)/w,v:(layer.y+layer.h/2)/h}},g);
+  }
+  return imageLayerAt(id,asset,panel,point);
+}
+export function dropImages(files, point, panel, signal, paper) {
   const images = imageFilesOf(files);
   if (!images.length || !panel) return;
   return importImages(images, store.get().projectId, signal, assets => {
     store.set(st => {
       const { ids, seq } = allocateLayerIds(st, assets.length);
-      const added = assets.map((asset, i) => imageLayerAt(ids[i], asset, panel, [point[0] + i * 2, point[1] + i * 2]));
+      const added = assets.map((asset, i) => (paper?imageOnPaper:imageLayerAt)(ids[i], asset, panel, [point[0] + i * 2, point[1] + i * 2],paper));
       return { layers: st.layers.concat(added), seq, sel: added.at(-1).id };
     });
   });

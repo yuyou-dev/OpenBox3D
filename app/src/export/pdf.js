@@ -1,5 +1,6 @@
 import { paperColorOf } from '../materials/substrates.js';
-import { hasCoverage } from '../design/artworkStatus.js';
+import { hasCoverage, isOrdinaryInk } from '../design/artworkStatus.js';
+import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
 import { loadLayerFonts } from '../design/layerFonts.js';
 import {layoutExportState} from '../layout/hydrate.js';
 // PDF 导出：1:1 矢量刀线 + 专色 Separation（CutContour/Crease）+ 叠印 + TrimBox/BleedBox
@@ -100,8 +101,8 @@ async function renderArt(s, g, boxes, S, mode) {
   }
   c.save(); c.translate(-boxes.ox * S, -boxes.oy * S);
   for (const l of s.layers) {
-    if (!hasCoverage(l) || (processOnly && (l.finish || 'none') !== 'none')) continue;
-    const useBleed=printBleed&&(!l.finish||l.finish==='none');
+    if (!hasCoverage(l) || (processOnly && !isOrdinaryInk(l))) continue;
+    const useBleed=printBleed&&isOrdinaryInk(l);
     c.save();
     if(useBleed){const polygons=printClipPolygons(g,l,s.bleed);if(polygons){c.beginPath();for(const pts of polygons){pts.forEach((p,i)=>i?c.lineTo(p[0]*S,p[1]*S):c.moveTo(p[0]*S,p[1]*S));c.closePath();}c.clip();}}
     drawLayer(c,l,S,undefined,useBleed?null:clipPtsOf(g.panels,l));
@@ -162,7 +163,10 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const policy=specialtyEntryOf(s.tpl)?.outputPolicy;
   if (policy && !policy.pdfModes.includes(mode)) throw new Error('本款当前仅开放 RGB 评审参考，未开放印刷生产稿');
   const professional = mode === 'professional';
-  const missing = s.layers.filter(l => hasCoverage(l) && (!professional || (l.finish || 'none') === 'none') && l.kind === 'image' && !l.img);
+  const paper=professional&&!!options.geometry?.rigidPaperProof;
+  const rigid=reviewOnly(boxCatalogEntryOf(s.tpl));
+  if(rigid&&mode!=='rgb'&&!paper)throw Error('精装盒只允许 RGB 评审或独立面纸校对稿，禁止投产');
+  const missing = s.layers.filter(l => hasCoverage(l) && (!professional || isOrdinaryInk(l)) && l.kind === 'image' && !l.img);
   if (professional && missing.length) throw new Error('专业净稿未导出：存在 ' + missing.length + ' 个尚未加载的四色图片图层。');
   const g = options.geometry || geomOf(s, mat.t);
   const dieErrors = dielineAuditOf(g).issues.filter(i => i.severity === 'error');
@@ -188,7 +192,8 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const path = ty => g.segs.filter(sg => sg.t === ty).map(sg =>
     sg.pts.map((p, i) => PX(p[0]) + ' ' + PY(p[1]) + (i ? ' l' : ' m')).join(' ') + ' S').join('\n');
   // 刀线描边：生产稿 = 专色 Separation 叠印（RIP/Acrobat）；评审稿 = DeviceRGB（任何查看器可见）
-  const dieline = mode !== 'rgb'
+  // 精装盒纸张矩形是待核定毛坯，不得写成 RIP 可识别的模切专色。
+  const dieline = paper ? '' : mode !== 'rgb'
     ? '/OP1 gs\n/CS2 CS 1 SCN 0.9 w\n' + path('crease') + '\n/CS1 CS 1 SCN 0.9 w\n' + path('cut') + '\n'
     : '0.9 w 0.18 0.49 0.27 RG\n' + path('crease') + '\n0.9 w 0.78 0.06 0.18 RG\n' + path('cut') + '\n';
   const trimLine = professional || g.geometryKind==='projection' ? '' :
@@ -197,6 +202,7 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const references = mode==='rgb' && g.referenceLines?.length ? '0.7 w 0.43 0.40 0.34 RG\n'+g.referenceLines.map(pts=>pts.map((p,i)=>PX(p[0])+' '+PY(p[1])+(i?' l':' m')).join(' ')+' S').join('\n')+'\n' : '';
   const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n' + trimLine + legend + dieline + references;
   const sep = (name, cmyk) => '[ /Separation /' + name + ' /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [' + cmyk + '] /N 1 >> ]';
+  const spotResources=rigid?'':' /ColorSpace << /CS1 ' + sep('CutContour', '0 1 1 0') + ' /CS2 ' + sep('Crease', '1 0 1 0') + ' >> /ExtGState << /OP1 << /OP true /op true /OPM 1 >> >>';
   const created = new Date().toISOString();
   const catalog = '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >>'
     + (professional ? ' /Metadata 8 0 R' : '') + ' >>';
@@ -205,20 +211,22 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + ']'
       + ' /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + ']'
-      + ' /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 5 0 R >> /ColorSpace << /CS1 ' + sep('CutContour', '0 1 1 0') + ' /CS2 ' + sep('Crease', '1 0 1 0') + ' >> /ExtGState << /OP1 << /OP true /op true /OPM 1 >> >> >> /Contents 6 0 R >>',
+      + ' /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 5 0 R >>' + spotResources + ' >> /Contents 6 0 R >>',
     imgObj,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     pdfTextStream(content)
   ];
   if (professional) {
+    const title=paper?'OpenBox3D DRAFT_UNVERIFIED - paper proof only':'OpenBox3D Print Draft';
+    const subject=paper?'DeviceCMYK layout proof only - no cutting plate, ICC, PDF/X or production approval':'CMYK process-only artwork with spot dieline; no ICC or PDF/X claim';
     const xmp = '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>\n'
       + '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
       + '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">'
-      + '<dc:format>application/pdf</dc:format><dc:title><rdf:Alt><rdf:li xml:lang="x-default">OpenBox3D Print Draft</rdf:li></rdf:Alt></dc:title>'
+      + '<dc:format>application/pdf</dc:format><dc:title><rdf:Alt><rdf:li xml:lang="x-default">' + title + '</rdf:li></rdf:Alt></dc:title>'
       + '<xmp:CreatorTool>Box3D Exporter</xmp:CreatorTool><xmp:CreateDate>' + created + '</xmp:CreateDate>'
-      + '<pdf:Producer>Box3D Exporter</pdf:Producer><pdf:Keywords>CMYK process-only; spot dieline; color management unspecified</pdf:Keywords>'
+      + '<pdf:Producer>Box3D Exporter</pdf:Producer><pdf:Keywords>' + subject + '</pdf:Keywords>'
       + '</rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="w"?>';
-    objs.push('<< /Title (OpenBox3D Print Draft) /Creator (Box3D Exporter) /Producer (Box3D Exporter) /Subject (CMYK process-only artwork with spot dieline; no ICC or PDF/X claim) /Trapped /False >>');
+    objs.push('<< /Title (' + title + ') /Creator (Box3D Exporter) /Producer (Box3D Exporter) /Subject (' + subject + ') /Trapped /False >>');
     objs.push('<< /Type /Metadata /Subtype /XML /Length ' + pdfByteLength(xmp) + ' >>\nstream\n' + xmp + '\nendstream');
   }
   const suffix = professional ? '_professional' : mode === 'cmyk' ? '_cmyk' : '_review_RGB';

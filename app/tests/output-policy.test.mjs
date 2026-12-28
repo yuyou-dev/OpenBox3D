@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDesign, geometryOf, inspectProject, thicknessOf} from '../src/agent/design.js';
+import {buildDesign, geometryOf, inspectProject, thicknessOf} from '../src/agent/design.js';
 import {projectFieldsOf} from '../src/projects/projects.js';
 import {deliveryReportOf} from '../src/export/deliveryReport.js';
 import {dxfDocument} from '../src/export/dxf.js';
@@ -8,7 +8,7 @@ import {exportPDF, pageBoxes} from '../src/export/pdf.js';
 import {preflightSavedProject} from '../server/print/preflight.mjs';
 
 function sample(tpl, box) {
-  const doc = createDesign({tpl, name:tpl, box}), g=geometryOf(doc);
+  const doc = buildDesign({tpl, name:tpl, box}), g=geometryOf(doc);
   const state=projectFieldsOf(doc), t=thicknessOf(doc);
   const result=inspectProject(doc), report=deliveryReportOf(state,t);
   assert.deepEqual(report.outputPolicy,result.delivery.outputPolicy);

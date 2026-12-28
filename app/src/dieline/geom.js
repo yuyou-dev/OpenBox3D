@@ -15,7 +15,7 @@ export function geomOf(s, t) {
   const { geometry, poseKey } = splitPreview(s.tpl, s.parameterValues);
   const key = JSON.stringify([s.tpl, s.L, s.W, s.H, t, s.bleed, s.glue, geometry, s.ovr || {}, s.typeOvr || {}]);
   // 姿态不参与下料缓存，但其活动范围和开盖顺序仍须逐次校验。
-  if (key !== _key || poseKey) assertFeatureParameters(s);
+  if (key !== _key || poseKey) assertFeatureParameters(s,s.tpl==='rigid-lid-base'?t:undefined);
   if (key === _key) return _val;
   const originalState=s, expansion=expansionEntryOf(s.tpl);
   if(expansion?.baseTpl)s={...s,tpl:expansion.baseTpl,ovr:{},typeOvr:{}};

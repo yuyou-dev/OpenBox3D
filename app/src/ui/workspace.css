@@ -307,7 +307,7 @@ h1,h2,h3,p{
   margin:0 0 18px}
 .chooser-tabs{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:10px;
   margin:0 0 18px}
 .chooser-tabs button{
@@ -457,6 +457,7 @@ h1,h2,h3,p{
   display:flex;
   flex-direction:column;
   gap:3px}
+.workspace-document .review-only{color:var(--danger);font-size:12px}
 .workspace-document strong{
   font-size:11px;
   max-width:190px;

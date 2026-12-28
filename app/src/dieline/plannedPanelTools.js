@@ -18,7 +18,7 @@ export function annotateTree(root){
 }
 // 连片模板：按同一组端点分段；树中铰接共边为压痕，其余接触边裁开。
 export function drawPanels(c,nodes){
- for(const n of nodes){const p=n.flatPts; c.fill(p);c.region(p,meta(n.panelId,n.role));c.label(n.uv[0]+n.uv[2]/2,n.uv[1]+n.uv[3]/2,n.name||n.panelId,2.8);for(const h of n.holes||[])c.hole({...h,panelId:n.panelId,cx:n.uv[0]+h.cx,cy:n.uv[1]+h.cy});for(const h of n.cutouts||[])c.cutout({...h,panelId:n.panelId,pts:h.pts.map(([x,y])=>[x+n.uv[0],y+n.uv[1]])});for(const line of n.flatCreases||[])c.crease(line);}
+ for(const n of nodes){const p=n.flatPts; c.fill(p);c.region(p,{...meta(n.panelId,n.role),up:n.up||'top'});c.label(n.uv[0]+n.uv[2]/2,n.uv[1]+n.uv[3]/2,n.name||n.panelId,2.8);for(const h of n.holes||[])c.hole({...h,panelId:n.panelId,cx:n.uv[0]+h.cx,cy:n.uv[1]+h.cy});for(const h of n.cutouts||[])c.cutout({...h,panelId:n.panelId,pts:h.pts.map(([x,y])=>[x+n.uv[0],y+n.uv[1]])});for(const line of n.flatCreases||[])c.crease(line);}
  for(const l of panelBoundaryLines(nodes.map(node=>({node,pts:node.flatPts}))))c[l.t](l.pts);
  const xs=nodes.flatMap(n=>n.flatPts.map(p=>p[0])),ys=nodes.flatMap(n=>n.flatPts.map(p=>p[1]));c.dimH(Math.min(...xs),Math.max(...xs),Math.max(...ys)+12,`开料跨度 ${c.fmt(Math.max(...xs)-Math.min(...xs))}`);
 }

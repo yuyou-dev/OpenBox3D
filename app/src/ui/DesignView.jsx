@@ -1,3 +1,6 @@
+import {PaperCopyButton,PaperTools} from './RigidPaper.jsx';
+import {paperTargets,paperTargetBox,addToPaper} from '../design/rigidPaper.js';
+import {rigidManufacturingView} from '../dieline/rigidProduction.js';
 import {loadLayerFonts} from '../design/layerFonts.js';
 import {Dialog} from './Dialog.jsx';
 import {imageResolution,dpiLabel} from '../export/imageResolution.js';
@@ -51,7 +54,7 @@ function AddText({add,close}) {
   </Dialog>;
 }
 
-export function DesignView({present,dirty}) {
+export function DesignView({present,dirty,onPaperCopy}) {
   const [addingText,setAddingText] = useState(false);
   const s = useStore();
   useEffect(()=>{
@@ -70,10 +73,17 @@ export function DesignView({present,dirty}) {
   useEffect(() => setFocusRequest(null), [s.sel]);
   const m = store.mat();
   const {run,busy,exportError}=useDeliveryBatch(s,m.t,dirty);
-  const g = geomOf(s, m.t);
-  const overview = useMemo(() => designOverviewOf(s, m.t, g), [g]);
+  const source = geomOf(s, m.t);
+  const [paperKey,setPaperKey]=useState(s.picked?.faceId||'lid-top');
+  const paper=!!source.rigidProduction&&s.designSheetMode!=='parts';
+  const g=useMemo(()=>paper?rigidManufacturingView(source,'paper'):source,[source,paper]);
+  const targets=useMemo(()=>source.rigidProduction?paperTargets(source):[],[source]);
+  const target=paper?(targets.find(a=>a.key===paperKey&&!a.hidden)||targets[0]):null;
+  const assigned=useMemo(()=>source.rigidProduction?s.layers.filter(l=>l.scope!=='sheet'&&targets.some(a=>a.placement.panelId===l.panelId)):s.layers,[s.layers,targets,source]);
+  const shownLayers=paper?assigned:s.layers;
+  const overview = useMemo(() => source.rigidProduction?null:designOverviewOf(s, m.t, g), [g]);
   const layout = s.designSheetMode === 'parts' ? null : overview;
-  const manufacturingGraph=useMemo(()=>manufacturingConnectionsOf(s,m.t,g),[g,s.tpl]);
+  const manufacturingGraph=useMemo(()=>manufacturingConnectionsOf(s,m.t,source),[source,s.tpl]);
   const manufacturingZones=useMemo(()=>manufacturingZonesOf(manufacturingGraph,layout,manufacturingGraph.joints.some(j=>j.id===s.manufacturingJointId)?s.manufacturingJointId:''),[manufacturingGraph,layout,s.manufacturingJointId]);
   const manufacturingWarnings=useArtworkWarnings(s,manufacturingGraph,g);
   const layoutPending = viewContractOf(s.tpl)?.design.status === 'pending-adaptation';
@@ -82,7 +92,7 @@ export function DesignView({present,dirty}) {
   const upd = patch => store.set(st => st.sel !== s.sel ? null : ({
     layers: st.layers.map(l => l.id === s.sel ? { ...l, ...patch, ...('locked' in patch ? {} : {heroPreset:undefined}) } : l)
   }));
-  const sel = s.layers.find(l => l.id === s.sel);
+  const sel = shownLayers.find(l => l.id === s.sel);
   const location = sel && layerLocation(g, sel, overview);
   const resolution = sel?.kind==='image' ? dpiDetailsOf(sel) : null;
   const selWarns = sel ? warnsOf(sel, creaseSegs, g.sbb) : [];
@@ -131,6 +141,7 @@ export function DesignView({present,dirty}) {
     const bound = nl.scope !== 'sheet' && nl.panelId == null && hero ? { ...nl, panelId: hero.panelId } : nl;
     return { ...finishEffects(st, bound.finish || 'none'), layers: st.layers.concat([bound]), seq, sel: bound.id };
   }, { historyFx: true, historyMaterial: true });
+  const addHere = target ? mk=>addL(id=>addToPaper(mk(id,paperTargetBox(target)),target,g)) : addL;
   const moveL = d => store.set(st => {
     const i = st.layers.findIndex(l => l.id === st.sel); if (i < 0) return null;
     const j = i + d; if (j < 0 || j >= st.layers.length) return null;
@@ -142,7 +153,12 @@ export function DesignView({present,dirty}) {
     const shown = layout ? layout.toLayer(sel) : sel;
     const b = visualBoundsOf(shown);
     const panel = containerOfLayer(layout?.g || g, shown);
+    const region=paper&&targets.find(a=>a.key===sel.placement?.faceId);
     let pb = panel ? bboxOfPts(panel.pts) : null;
+    if(region?.frame){
+      const {origin:[x,y],width,height,right,down}=region.frame;
+      pb=bboxOfPts([[x,y],[x+width*right[0]+height*down[0],y+width*right[1]+height*down[1]]]);
+    }
     if (!pb) pb = [g.sbb[0], g.sbb[1], g.sbb[2], g.sbb[3]];
     const m2 = 3;
     let tx = null, ty2 = null;
@@ -160,25 +176,31 @@ export function DesignView({present,dirty}) {
   }, [s.projectId, g]);
 
   return (<>
-    {addingText && <AddText close={()=>setAddingText(false)} add={addL}/>}
+    {addingText && <AddText close={()=>setAddingText(false)} add={addHere}/>}
     <aside className="design-sidebar" aria-label={t('图层与创作','Layers and artwork')}>
       <div className="inspector-tabs segmented"><button aria-pressed={leftTab === 'layers'} onClick={() => setLeftTab('layers')}>{t('图层','Layers')}</button><button aria-pressed={leftTab === 'ai'} onClick={() => setLeftTab('ai')}>{t('生成平面素材','Artwork brief')}</button></div>
-      {leftTab === 'ai' ? <div className="inspector-scroll"><p className="notice">{t('在你的 AI 对话中生成平面素材，再导入当前画面。','Create artwork in your AI chat, then import it here.')}</p><AiPanel g={g} addL={addL} /></div> : <LayerNavigator s={s} g={g} overview={overview} creaseSegs={creaseSegs} onLocate={locate}
+      {leftTab === 'ai' ? <div className="inspector-scroll"><p className="notice">{t('在你的 AI 对话中生成平面素材，再导入当前画面。','Create artwork in your AI chat, then import it here.')}</p><AiPanel g={g} addL={addL} /></div> : <LayerNavigator s={paper?{...s,layers:shownLayers}:s} g={g} overview={overview} creaseSegs={creaseSegs} onLocate={locate}
         onAddText={()=>setAddingText(true)}
-        onAddImage={() => uploadImage(addL, null, imageScope.current)}
-        onAddShape={() => addL((id, hp) => { const w = Math.min(30, hp.safeBox[2] - hp.safeBox[0]), h = Math.min(8, hp.safeBox[3] - hp.safeBox[1]); return { id, kind: 'shape', x: hp.cx - w / 2, y: hp.cy - h / 2, w, h, content: '色块', color: '#9a5b1f', finish: 'none', visible: true }; })} />}
+        onAddImage={() => uploadImage(addHere, null, imageScope.current)}
+        onAddShape={() => addHere((id, hp) => { const w = Math.min(30, hp.safeBox[2] - hp.safeBox[0]), h = Math.min(8, hp.safeBox[3] - hp.safeBox[1]); return { id, kind: 'shape', x: hp.cx - w / 2, y: hp.cy - h / 2, w, h, content: '色块', color: '#9a5b1f', finish: 'none', visible: true }; })} />}
     </aside>
 
     <div className="design-canvas-region" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-      <SheetCanvas focusRequest={focusRequest} view="design" g={g} layout={layout} onImageDrop={(files, point, panel) => dropImages(files, point, panel, imageScope.current)} manufacturingZones={manufacturingZones}/>
+      <SheetCanvas focusRequest={focusRequest} view="design" g={g} layout={layout} visibleLayers={shownLayers} paperFace={target?.key}
+        onImageDrop={(files, point, panel) => dropImages(files, point, panel, imageScope.current,paper?g:null)} manufacturingZones={paper?[]:manufacturingZones}/>
     </div>
 
     <div className="design-properties">
+      {s.tpl==='rigid-lid-base'&&<Block>
+        <ST>{source.rigidProduction?'天地盖 · 整纸校对':'旧稿 · 灰板分件'}</ST>
+        {source.rigidProduction?<PaperTools targets={targets} target={target} onTarget={setPaperKey} paper={paper} otherCount={s.layers.length-assigned.length}/>
+          :<><p className="control-help">当前图案按十块灰板分开裁切。整纸副本可连续排版，盒盖正面位于顶面下方。</p><PaperCopyButton onCopy={onPaperCopy}/></>}
+      </Block>}
       <SheetDisplayPanel s={s} g={g} view="design" layout={layout}><div className="control-stack">
         {layoutPending ? <span role="status" data-testid="design-layout-pending" title={viewContractLimitationsOf(s.tpl).join(' ')} style={{ color: "var(--pink)", border: "1px solid var(--hairline)", background: "var(--pink-soft)", borderRadius: 4, padding: '5px 8px' }}>{t('整体排版待适配 · 当前为原始分件','Combined layout unavailable · Showing separate parts')}</span> : null}
         {overview && [['overview', t('整体展开','Combined')], ['parts', t('原始分件','Separate parts')]].map(([mode, name]) => <button key={mode} data-testid={'design-layout-' + mode} onClick={() => store.set(st => ({ designSheetMode: mode, fitNonce: st.fitNonce + 1 }))} style={{ ...btnSt, padding: '5px 10px', color: (layout ? 'overview' : 'parts') === mode ? '#fff' : "var(--muted)", background: (layout ? 'overview' : 'parts') === mode ? "var(--accent-bg)" : "var(--surface)" }}>{name}</button>)}
         {manufacturingWarnings.length>0&&<span style={{color:"var(--pink)"}} title={manufacturingWarnings.map(w=>w.message).join('\n')}>{t('禁印建议区包络提示','Keep-clear warnings')} {manufacturingWarnings.length}</span>}
-        <span>{layout ? t('按装配关系排布 · 间隙不可印刷 · 非连续面纸生产稿','Assembly view only. Gaps cannot be printed.') : t('原始刀版坐标','Dieline coordinates')}</span>
+        <span>{paper?'上盖与底盒独立裱纸 · 蓝虚线不作压痕':layout ? t('按装配关系排布 · 间隙不可印刷 · 非连续面纸生产稿','Assembly view only. Gaps cannot be printed.') : t('原始刀版坐标','Dieline coordinates')}</span>
       </div></SheetDisplayPanel>
       {!sel && <div style={{ padding: '20px 14px', fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>{t('未选中图层。点击画布中的元素或左侧图层列表进行编辑。','Select an item on the canvas or in Layers to edit it.')}</div>}
       {sel && (<>

@@ -6,7 +6,10 @@ const bboxOfPts = pts => {
 };
 
 export function heroPanelOf(g) {
-  const panel = (g.panels || []).find(p => p.role === 'hero' && p.surface === 'outside');
+  const lid = g.rigidProduction?.faces.find(f=>f.id==='lid-top');
+  const panel = lid && g.panels.some(p=>p.panelId===lid.panelId)
+    ? {...lid,role:'hero',surface:'outside'}
+    : (g.panels || []).find(p => p.role === 'hero' && p.surface === 'outside');
   if (!panel) return null;
   const box = panel.heroBox || bboxOfPts(panel.pts);
   const margin = Math.min(3, (box[2] - box[0]) / 4, (box[3] - box[1]) / 4);

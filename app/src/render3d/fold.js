@@ -3,7 +3,7 @@ import {lidSeatOffset} from '../dieline/trayFit.js';
 // 每面板标注 uvRect（2D 刀版坐标 mm）+ attach（2D 中与母板的相邻边），
 // buildNode 累计 rotZ（0/90/180/270），按规则自动求 flip——主体板零手工方向标定
 import * as THREE from 'three';
-import { discBbox, rigidLayout } from '../dieline/templates.js';
+import { TPLS, discBbox, rigidLayout } from '../dieline/templates.js';
 import { assertFeatureParameters, featureSpecsOf, ropeHolesOf } from '../dieline/featureParameters.js';
 import { expansionEntryOf, expansionPieces, expansionHolesFor, tuckEndCount } from '../dieline/expansionRegistry.js';
 import { specialtyEntryOf, specialtyPieces } from '../dieline/specialtyRegistry.js';
@@ -90,6 +90,23 @@ function boxUV(geo, lx, ly, t, rotZ, flip, uvRect, sbb, innerUV, wrappedEdges = 
   // 精装天地盖厚度边显示面纸包边：取无图稿的纸面区，共用纸张/覆膜通道。
   // 仅成品外观示意，不改变灰板实体或推导生产包边尺寸。
   geo.groups.forEach((g, gi) => { g.materialIndex = wrappedEdges || gi >= 4 ? 0 : 1; });
+}
+
+// 分件精装校对稿的包边示意。从同一板件边缘向内取色，孔壁与内面仍保留材料色。
+// 胶合、搭口、修角宽度没有实测值，绝不改变导出的裁切几何或增加画稿面积。
+function previewBoardEdges(geometry, mesh, bounds, innerUV, outline) {
+  const {position:p,normal:n,uv}=geometry.attributes;
+  const [w,h]=mesh._previewSize,[sx,sy,ex,ey]=bounds;
+  const inset=Math.min(.6,w/4,h/4);
+  for (let i=0;i<p.count;i++) {
+    if (Math.abs(n.getZ(i))>.5) continue;
+    const x=p.getX(i),y=p.getY(i);
+    const outside=outline || Math.min(x,y,w-x,h-y)<1e-4;
+    if(!outside) {uv.setXY(i,...innerUV);continue;}
+    const [u,v]=mesh._previewMap(clamp(x-n.getX(i)*inset,inset,w-inset),clamp(y-n.getY(i)*inset,inset,h-inset));
+    uv.setXY(i,(u-sx)/(ex-sx),1-(v-sy)/(ey-sy));
+  }
+  for(const group of geometry.groups)group.materialIndex=0;
 }
 
 function shapeOf(T, kind, len, out, n) {
@@ -196,6 +213,11 @@ export class Folder {
       retopUV(geo, len, out, rotZ, flip, uvRect, this.sbb, this.innerUV, t);
       if(spec.bodyBendEdges&&this.continuousBodyBends!==false){const previous=geo;geo=cartonBodyCutoutGeometry(T,geo,len,out,spec.bodyBendEdges);previous.dispose();}
     }
+    // 折叠精装盒的连接耳没有单独的图稿区，不能拉伸复制前后墙图案。
+    if (spec.unprinted) {
+      const uv=geo.attributes.uv;
+      for(let i=0;i<uv.count;i++) uv.setXY(i,...this.innerUV);
+    }
     const m = new T.Mesh(geo, [this.faceMat, this.coreMat]);
     if(spec.bodyBendEdges && spec.holes?.length===1){
       const [hole]=spec.holes;
@@ -204,7 +226,8 @@ export class Folder {
     // 仅预览期的局部坐标映射，不放进会随 GLB 导出的 userData。
     if(bendRect)m._bendRect=bendRect;
     m._previewSpec=spec; m._previewSize=[len,out];
-    m._previewMap=(x,y)=>{let [u,v]=normUV(x/len,y/out,rotZ);if(flip.includes('u'))u=1-u;if(flip.includes('v'))v=1-v;return rectPt(uvRect,u,v);};
+    if (!spec.unprinted) m._previewMap=(x,y)=>{let [u,v]=normUV(x/len,y/out,rotZ);if(flip.includes('u'))u=1-u;if(flip.includes('v'))v=1-v;return rectPt(uvRect,u,v);};
+    if (spec.previewBoardEdges) previewBoardEdges(geo,m,this.sbb,this.innerUV,spec.outline);
     attachCaseHardware(this,m,spec);
     m.castShadow = true; m.receiveShadow = true;
     if (spec.rope && spec.holes?.length === 2) {
@@ -440,7 +463,7 @@ export class Folder {
         pv.position.x = pc.off[0] + (target - pc.off[0]) * kS;
         // Keep the tray between the sleeve roof and the folded glue tab.
         pv.position.y = (pc.asm.offsetY ?? t + 0.55) * kS;
-        pv.position.z = (pc.asm.offsetZ ?? -(t + 0.35)) * kS;
+        pv.position.z = (pc.flip ? -pc.tree.ly*kFlip : 0) + (pc.asm.offsetZ ?? -(t + 0.35)) * kS;
         if (open != null && pc.asm.inset != null) {
           const inset = pc.asm.inset;
           const travel = L * open + inset * ss(open / .15) + (t + 8) * ss((open - .9) * 10);
@@ -459,6 +482,13 @@ export function makePieces(tpl,L,W,H,t,glue,parameterValues={},dieline) {
   const source=dieline ?? geomOf({tpl,L,W,H,glue,parameterValues,bleed:0},t);
   if(tpl==='rigid-lid-base')for(const pc of parts){pc.trayCover={height:pc.lift};pc.rigidProduction=source.rigidProduction;pc.lidOpen=parameterValues.lidOpen??0;}
   if(tpl==='rigid-book-magnetic')for(const pc of parts)pc.bookCover=true;
+  if(tpl!=='rigid-lid-base' && tpl!=='custom-moon-fan' && TPLS.find(t=>t.id===tpl)?.productClass==='rigid-set-up-box'){
+    const mark=n=>{
+      if(n.panelId)n.previewBoardEdges=true;
+      n.kids?.forEach(mark);
+    };
+    for(const pc of parts)mark(pc.tree);
+  }
   if(tuckEndCount(tpl)===2)bindTuckSamplingRegions(parts,source);
   if(['lidbase','drawer','open-sleeve'].includes(tpl)) {
     const bind=n=>{
@@ -510,7 +540,6 @@ function makePiecesRaw(tpl,L,W,H,t,glue,parameterValues={}) {
       // 自动底母型的主底翼有两侧留缝；变体使用实际刀线宽，不能把整列 UV 拉伸到窄翼片上。
       if(n.shape==='auto-main'&&n.panelId){const p=panels.find(p=>p.panelId===n.panelId);if(p){n.edgeShift=(n.uv[2]-p.uv[2])/2;n.len=p.uv[2];n.uv=p.uv;}}
       const p=panels.find(p=>p.uv.every((v,i)=>Math.abs(v-n.uv[i])<1e-6));if(p)Object.assign(n,{panelId:p.panelId,role:p.role,surface:p.surface,up:p.up});const holes=expansionHolesFor(s,n.panelId,n.uv);if(holes.length)n.holes=holes;(n.kids||[]).forEach(visit);
-      if(entry.baseTpl==='rigid-drawer'&&n.panelId==='drawer-left')n.uvFrame={rotation:0,flip:''};
     };parts.forEach(p=>visit(p.tree));
   }
   if(tuckEndCount(tpl)){
@@ -606,14 +635,25 @@ function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
   if (tpl.startsWith('rigid-')) {
     const kind = tpl.slice(6), layoutKind = kind === 'book-magnetic' ? 'book-magnetic' : kind === 'shoulder-neck' ? 'shoulder-neck' : kind;
     const layout = rigidLayout(fullState, t, layoutKind), byId = new Map(layout.parts.map(part => [part.panelId || part.key, part]));
-    const meta = id => { const p = byId.get(id); if (!p) throw new Error(`${tpl} 缺少精装板件 ${id}`); const holes = ropeHolesOf(fullState, id); return { uv: [p.x, p.y, p.w, p.h], panelId: id, role: p.role, surface: 'outside', up: p.up, ...(holes.length ? { holes, rope: { diameter: features.ropeDiameter, rise: features.ropeRise } } : {}) }; };
-    const accessory = (sourceId, out, right = false) => { const p = byId.get(sourceId); if (!p) throw new Error(`${tpl} 缺少精装连接区贴图来源 ${sourceId}`); const w = Math.min(p.h, p.w), h = Math.min(out, p.w), x = right ? p.x + p.w - w : p.x; return { uv: [x, p.y, w, h] }; };
+    // 灰板按独立开料框取样。装配后的 +Z 为正面，翻件只改变姿态，不继承连片彩盒的镜像。
+    const meta = (id, rotation = 0) => {
+      const p = byId.get(id), holes = ropeHolesOf(fullState,id);
+      if (!p) throw new Error(`${tpl} 缺少精装板件 ${id}`);
+      // 穿绳后板旧开料孔距自下边量，保持原孔位并使文字与孔共用同一旋转。
+      const uvFrame = { rotation: (rotation + (p.up==='bottom' ? 180 : 0)) % 360, flip:'' };
+      return { uv:[p.x,p.y,p.w,p.h], panelId:id, role:p.role, surface:'outside', up:p.up, uvFrame,
+        ...(holes.length ? { holes, rope:{diameter:features.ropeDiameter,rise:features.ropeRise} } : {}) };
+    };
     const trayTree = (prefix, Lt, Wt, hh, neck = 0) => {
-      const wrappedEdges = tpl === 'rigid-lid-base';
-      const wall = (edge, id, attach, neckId) => ({ edge, out: hh, ...meta(id), wrappedEdges, attach, kids: neckId ? [{ edge: 'far', out: neck, angle: 0, ...meta(neckId), attach }] : [] });
-      return { lx: Lt, ly: Wt, ...meta(prefix === 'lid' ? 'lid-top' : `${prefix}-bottom`), wrappedEdges, kids: [
-        wall('far', `${prefix}-back`, 'b', neck ? 'neck-back' : null), wall('near', `${prefix}-front`, 't', neck ? 'neck-front' : null),
-        wall('xmin', `${prefix}-left`, 'l', neck ? 'neck-left' : null), wall('xmax', `${prefix}-right`, 'r', neck ? 'neck-right' : null)
+      const lid = prefix==='lid', wrappedEdges = tpl==='rigid-lid-base';
+      const wall = (edge, side) => ({
+        edge, out:hh, ...meta(`${prefix}-${side}`,lid?180:0), wrappedEdges,
+        kids:neck ? [{edge:'far',out:neck,angle:0,...meta(`neck-${side}`)}] : []
+      });
+      return { lx:Lt, ly:Wt, ...meta(lid?'lid-top':`${prefix}-bottom`), wrappedEdges, kids:[
+        // 维持老工程后墙、前墙的节点顺序；底盒翻转后 +Z 前墙接到 far 边。
+        wall(lid?'far':'near','back'), wall(lid?'near':'far','front'),
+        wall('xmin','left'), wall('xmax','right')
       ] };
     };
     if (tpl === 'rigid-lid-base' || tpl === 'rigid-rope-handle') {
@@ -626,20 +666,23 @@ function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
     }
     if (tpl === 'rigid-drawer') {
       const fit = glue, Ls = L + 2 * t + fit, Ws = W + 2 * t + fit, Hs = H + t + fit, D = L + 2 * H + 45;
-      const sleeve = { lx: Ls, ly: Ws, ...meta('rigid-sleeve-top'), kids: [{ edge: 'far', out: Hs, ...meta('rigid-sleeve-left'), kids: [{ edge: 'far', out: Ws, ...meta('rigid-sleeve-bottom'), kids: [{ edge: 'far', out: Hs, ...meta('rigid-sleeve-right') }] }] }] };
+      const sleeve = { lx: Ls, ly: Ws, ...meta('rigid-sleeve-top'), kids: [{ edge: 'far', out: Hs, ...meta('rigid-sleeve-left',180), kids: [{ edge: 'far', out: Ws, ...meta('rigid-sleeve-bottom'), kids: [{ edge: 'far', out: Hs, ...meta('rigid-sleeve-right') }] }] }] };
       return [
-        { tree: trayTree('drawer', L, W, H), sign: 1, lift: 0, off: [0, 0], asm: { type: 'drawer', d: D } },
+        { tree: trayTree('drawer', L, W, H), sign: -1, lift: H, flip:1, off: [0, 0],
+          asm: { type: 'drawer', d: D, offsetY:t+fit/2, offsetZ:-t-fit/2 } },
         { tree: sleeve, sign: -1, lift: Hs, off: [D, 0] }
       ];
     }
     if (tpl === 'rigid-book-magnetic') {
-      // 分件灰板各自横向排料，不能继承连片刀版的累计旋转/翻转；前襟再转半周以与前墙文字同向。
-      const bookMeta = id => ({ ...meta(id), uvFrame: { rotation: id === 'book-magnetic-flap' ? 180 : 0, flip: '' } });
-      const tree = { lx: L, ly: W, ...bookMeta('book-bottom'), kids: [
-        { edge: 'near', out: H, ...bookMeta('book-front'), attach: 't' },
-        { edge: 'xmin', out: H, ...bookMeta('book-left'), attach: 'l' },
-        { edge: 'xmax', out: H, ...bookMeta('book-right'), attach: 'r' },
-        { edge: 'far', out: H, ...bookMeta('book-back'), attach: 'b', kids: [{ edge: 'far', out: W, ...bookMeta('book-lid'), attach: 'b', kids: [{ edge: 'far', out: glue, ...bookMeta('book-magnetic-flap'), attach: 'b' }] }] }
+      const tree = { lx:L, ly:W, ...meta('book-bottom'), kids:[
+        { edge:'far', out:H, ...meta('book-front') },
+        { edge:'xmin', out:H, ...meta('book-left') },
+        { edge:'xmax', out:H, ...meta('book-right') },
+        { edge:'near', out:H, ...meta('book-back'), kids:[
+          { edge:'far', out:W, ...meta('book-lid',180), kids:[
+            { edge:'far', out:glue, ...meta('book-magnetic-flap',180), sheetOffset:t }
+          ] }
+        ] }
       ] };
       return [{ tree, sign: -1, lift: H, off: [0, 0], flip: 1 }];
     }
@@ -654,15 +697,16 @@ function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
     }
     if (tpl === 'rigid-collapsible') {
       const flap = Math.max(24, H * 0.38), corner = Math.min(45, Math.max(20, W * 0.25));
+      const ear = {shape:'ear', out:corner, uv:meta('collapsible-front').uv, unprinted:true};
       const tree = { lx: L, ly: W, ...meta('collapsible-bottom'), kids: [
-        { edge: 'near', out: H, phase: 0.48, duration: 0.2, ...meta('collapsible-front'), attach: 't', kids: [
-          { edge: 'xmin', out: corner, shape: 'ear', ...accessory('collapsible-front', corner) }, { edge: 'xmax', out: corner, shape: 'ear', ...accessory('collapsible-front', corner, true) }
+        { edge: 'far', out: H, phase: 0.48, duration: 0.2, ...meta('collapsible-front'), attach: 't', kids: [
+          { edge: 'xmin', ...ear }, { edge: 'xmax', ...ear }
         ] },
         { edge: 'xmin', len: Math.max(10, W - glue), out: H, phase: 0.12, duration: 0.25, ...meta('collapsible-left'), attach: 'l' },
         { edge: 'xmax', len: Math.max(10, W - glue), out: H, phase: 0.12, duration: 0.25, ...meta('collapsible-right'), attach: 'r' },
-        { edge: 'far', out: H, phase: 0.28, duration: 0.22, ...meta('collapsible-back'), attach: 'b', kids: [
-          { edge: 'xmin', out: corner, shape: 'ear', ...accessory('collapsible-back', corner) }, { edge: 'xmax', out: corner, shape: 'ear', ...accessory('collapsible-back', corner, true) },
-          { edge: 'far', out: W, phase: 0.66, duration: 0.18, ...meta('collapsible-lid'), attach: 'b', kids: [{ edge: 'far', out: flap, phase: 0.82, duration: 0.16, ...meta('collapsible-magnetic-flap'), attach: 'b' }] }
+        { edge: 'near', out: H, phase: 0.28, duration: 0.22, ...meta('collapsible-back'), attach: 'b', kids: [
+          { edge: 'xmin', ...ear }, { edge: 'xmax', ...ear },
+          { edge: 'far', out: W, phase: 0.66, duration: 0.18, ...meta('collapsible-lid',180), attach: 'b', kids: [{ edge: 'far', out: flap, phase: 0.82, duration: 0.16, ...meta('collapsible-magnetic-flap',180), sheetOffset:t, attach: 'b' }] }
         ] }
       ] };
       return [{ tree, sign: -1, lift: H, off: [0, 0], flip: 1 }];

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "rigid-lid-base",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "parameters": [
     {
       "id": "L",
@@ -67,10 +67,46 @@
       "id": "rigidProduction",
       "kind": "number",
       "unit": "1",
-      "label": "裱纸与内件（0关 / 1开）",
-      "meaning": "独立裱纸、内贴和三格内托；旧工程默认关闭",
+      "label": "整张外裱纸",
+      "meaning": "上盖与底盒各用一张连续面纸，旧分面工程仅在副本中转换",
       "role": "manufacturing",
       "default": 0,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1
+    },
+    {
+      "id": "lidLiner",
+      "kind": "number",
+      "unit": "1",
+      "label": "上盖内贴",
+      "meaning": "单独增加盖内贴纸，尺寸待打样核实",
+      "role": "manufacturing",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1
+    },
+    {
+      "id": "baseLiner",
+      "kind": "number",
+      "unit": "1",
+      "label": "底盒内贴",
+      "meaning": "单独增加底盒内贴纸，尺寸待打样核实",
+      "role": "manufacturing",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 1,
+      "step": 1
+    },
+    {
+      "id": "rigidInsert",
+      "kind": "number",
+      "unit": "1",
+      "label": "三格内托",
+      "meaning": "增加七块内托板件，粘接与装配待打样核实",
+      "role": "manufacturing",
+      "default": 1,
       "minimum": 0,
       "maximum": 1,
       "step": 1
