@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.29",
-  "sourceRevision": "ca4936281d3accd43a5a83d75d366f1e75d64e19",
-  "profileSha256": "479d3b06b2c58e0509cb818d1a7cac2d4dd2863972c203d2fe59bc0de1899d7a",
-  "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
+  "version": "1.0.0-rc.30",
+  "sourceRevision": "ca1938a1150f20acc9bebe526ff1fbc96ae58855",
+  "profileSha256": "edff204576c7c361f8b7bf94d786ca408373dff2d4e21f8d1d9e9df52888b1c7",
+  "lockSha256": "40e5d6a23fdae30a0726d5329dd87a7249926b55bd0472455f060347c0b96d1d",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
