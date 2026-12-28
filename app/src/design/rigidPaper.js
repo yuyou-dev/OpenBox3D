@@ -2,7 +2,7 @@
 import { geomOf } from '../dieline/geom.js';
 import { hasCoverage, isOrdinaryInk } from './artworkStatus.js';
 import { synchronizeFinishLinks } from '../materials/links.js';
-import { frameOf, localPoint, panelName } from './panelSpace.js';
+import { frameOf, localPoint, panelName, sheetPoint } from './panelSpace.js';
 import { placeLayer, placementFrame, wrapFrame } from './panelPlacement.js';
 import { bboxOf } from './layers.js';
 
@@ -35,6 +35,23 @@ export function addToPaper(layer,target,g) {
     if(scale<1)layer={...layer,size:layer.size*scale};
   }
   return placeLayer({...layer,placement:target.placement},g);
+}
+
+// 对齐命令按用户面对成盒墙面的方向解释，包括旋转 ±90° 的两侧和 180° 的背面。
+export function alignOnPaper(frame,[x,y,w,h],command) {
+  const cx=x+w/2,cy=y+h/2;
+  let [u,v]=localPoint(frame,cx,cy);
+  const [pw,ph]=frame.right[0]?[w,h]:[h,w];
+  const {width,height}=frame;
+  const mx=Math.min(3,Math.max(0,(width-pw)/2)),my=Math.min(3,Math.max(0,(height-ph)/2));
+  if(command==='l')u=mx+pw/2;
+  if(command==='cx')u=width/2;
+  if(command==='r')u=width-mx-pw/2;
+  if(command==='t')v=my+ph/2;
+  if(command==='cy')v=height/2;
+  if(command==='b')v=height-my-ph/2;
+  const [tx,ty]=sheetPoint(frame,u,v);
+  return [tx-cx,ty-cy];
 }
 
 export const paperCopyDefaults = {rigidProduction:1,lidLiner:0,baseLiner:0,rigidInsert:0,lidOpen:0};

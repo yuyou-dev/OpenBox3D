@@ -4,7 +4,7 @@ import { boxesForUse, filterBoxCatalog, heldBoxQuery } from '../catalog/filter.j
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { deliveryOf } from '../export/delivery.js';
 import { panelName } from '../design/panelSpace.js';
-import { panelBridges,placeLayer,placementFrame } from '../design/panelPlacement.js';
+import { movedPaperPlacement, panelBridges,placeLayer,placementFrame } from '../design/panelPlacement.js';
 import { manufacturingConnectionsOf } from '../manufacturing/connections.js';
 import { PROCESS_PLATES, printPlanOf } from '../export/printPlan.js';
 import { PREFLIGHT_LIMITS, preflightOf } from '../export/preflight.js';
@@ -247,7 +247,11 @@ export function editDesign(original, { name, tpl, styleId, supportMm, preserve, 
       delete layer.placement;
     }
     if (patch.scope==='sheet') delete layer.panelId;
-    if (!changes.placement && [...absolute,'w','h','size'].some(k=>k in changes)) delete layer.placement;
+    if (!changes.placement && [...absolute,'w','h','size'].some(k=>k in changes)) {
+      const placement=layer.placement?.faceId && movedPaperPlacement({...layer,...changes},geometryOf(project));
+      if(placement)layer.placement=placement;
+      else delete layer.placement;
+    }
     const reflow = ['placement','content','scaleX','scaleY'].some(k=>k in changes && JSON.stringify(layer[k])!==JSON.stringify(changes[k]));
     Object.assign(layer,changes);
     if (layer.placement && reflow) {

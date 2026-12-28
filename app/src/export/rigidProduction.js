@@ -9,7 +9,7 @@ import {exportSeparations} from './separations.js';
 import {downloadFile} from './download.js';
 
 export function rigidProductionManifest(s,g) {
-  return {schema:'box3d-rigid-production',schemaVersion:1,productionStatus:'DRAFT_UNVERIFIED',unit:'mm',projectId:s.projectId||null,
+  return {schema:'box3d-rigid-production',schemaVersion:1,productionStatus:'DRAFT_UNVERIFIED',productionAllowed:false,unit:'mm',projectId:s.projectId||null,
     ...g.rigidProduction,bleedChecks:rigidBleedNotes(s,g),boardThicknessMm:s.manufacturing?.material?.caliperMm??null,materialEvidence:s.manufacturing?.material?.evidence??null,
     outputs:{print:'每张裱纸/内贴独立 1:1 PDF，300 ppi DeviceCMYK，无 ICC，无刀线。页边不代表已有实际出血，按 bleedChecks 逐件核对',foil:'每张部件独立 1:1 DeviceGray PDF；纯转曲排版另外提供黑色矢量 SVG；同一页面原点和出血',cut:'灰板及已选内托另导 DXF。裱纸矩形毛坯 SVG 仅供校对，定位线不可用于压痕或修角'},
     parts:g.rigidProduction.parts.map(p=>({...p,artwork:rigidPartState(s,p).layers.filter(hasCoverage).map(l=>({id:l.id,finish:l.finish||'none',kind:l.kind})),dimensionStatus:p.kind==='insert'||p.kind==='liner'||p.id==='base-wrap'?'assumed':'nominal-design-verify-source'}))};

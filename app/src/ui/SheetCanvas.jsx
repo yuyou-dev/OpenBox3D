@@ -1,6 +1,9 @@
 import {t as tr, useLanguage} from './language.js';
 import { paperColorOf } from '../materials/substrates.js';
 import { PaperGuides } from './RigidPaper.jsx';
+import { boxCatalogEntryOf } from '../catalog/boxCatalog.js';
+import { paperTargets } from '../design/rigidPaper.js';
+import { sheetPoint } from '../design/panelSpace.js';
 import { layerDomId } from '../design/identity.js';
 import { snapAxis, snapGuideLines, zoomAt } from '../design/canvas.js';
 import {layoutNamespace} from '../layout/model.js';
@@ -51,6 +54,15 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
     return next === shown ? raw : layout ? layout.fromLayer(next) : next;
   }) }));
   const elRef = useRef(null);
+  const legendRef=useRef(null),toolbarRef=useRef(null);
+  const rigid=boxCatalogEntryOf(s.tpl)?.productClass==='rigid-set-up-box';
+  // 高窄的精装盒展开图要给图例和缩放控件留出空间，避免遮住最下方的正面。
+  const visibleRect=()=>{
+    const r=elRef.current.getBoundingClientRect();
+    if(!rigid)return r;
+    const tops=[legendRef,toolbarRef].map(ref=>ref.current.getBoundingClientRect()).filter(b=>b.height).map(b=>b.top-6);
+    return {width:r.width,height:Math.max(0,Math.min(r.bottom,...tops)-r.top)};
+  };
   const drag = useRef(null);          // {type:'pan'|'move'|'resize'|'rot', ...}
   const userMoved = useRef(false);
   const [legendOpen,setLegendOpen] = useState(()=>!matchMedia('(max-width: 1100px), (max-height: 620px)').matches);
@@ -68,8 +80,8 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
   };
   const fit = () => {
     const el = elRef.current; if (!el) return;
-    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-    const bb = g.vbb, pad = Math.min(44, r.width / 4, r.height / 4);
+    const r = visibleRect(); if (!r.width || !r.height) return;
+    const bb = g.vbb, pad = Math.min(rigid ? 25 : 44, r.width / 4, r.height / 4);
     const w = bb[2] - bb[0], h = bb[3] - bb[1];
     const k2 = Math.min((r.width - 2 * pad) / w, (r.height - 2 * pad) / h);
     store.set({ k: k2, tx: (r.width - k2 * w) / 2 - k2 * bb[0], ty: (r.height - k2 * h) / 2 - k2 * bb[1] });
@@ -85,7 +97,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
     const box = panel ? bboxOfPts(panel.pts) : null;
     const bounds = box ? [box[0], box[1], box[2] - box[0], box[3] - box[1]] : layer ? visualBoundsOf(layer) : null;
     if (!bounds) return;
-    const r = elRef.current.getBoundingClientRect(), [x, y, w, h] = bounds;
+    const r = visibleRect(), [x, y, w, h] = bounds;
     const scale = Math.max(.05, Math.min(12, (r.width - 100) / Math.max(10, w), (r.height - 100) / Math.max(10, h)));
     userMoved.current = true;
     store.set({ k: scale, tx: r.width / 2 - (x + w / 2) * scale, ty: r.height / 2 - (y + h / 2) * scale });
@@ -109,7 +121,9 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
   useEffect(() => {
     const el = elRef.current; if (!el) return;
     const ro = new ResizeObserver(() => { if (!userMoved.current) fit(); });
-    ro.observe(el); return () => ro.disconnect();
+    ro.observe(el);
+    if(rigid){ro.observe(legendRef.current);ro.observe(toolbarRef.current);}
+    return () => ro.disconnect();
   }, [g]);
 
   // —— 图层按下（设计视图）：选中 + 开始移动（带吸附） ——
@@ -120,6 +134,11 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
     if (l.locked || l.finishLink) return;
     try { elRef.current.setPointerCapture(e.pointerId); } catch (_) { /* 浏览器不支持时沿用窗口内拖拽 */ }
     const vT = [], hT = [];
+    if(g.productionView==='paper')for(const {frame} of paperTargets(g)){
+      if(!frame)continue;
+      const [x,y]=frame.origin,[X,Y]=sheetPoint(frame,frame.width,frame.height);
+      vT.push(x,(x+X)/2,X);hT.push(y,(y+Y)/2,Y);
+    }
     (g.panels || []).forEach(panel => {
       const pb = bboxOfPts(panel.pts), x0 = pb[0], y0 = pb[1], x1 = pb[2], y1 = pb[3];
       vT.push(x0, (x0 + x1) / 2, x1); hT.push(y0, (y0 + y1) / 2, y1);
@@ -474,10 +493,10 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
         </g>
       </svg>
       {dropPanel && <div data-testid="image-drop-hint" style={{ position: 'absolute', left: '50%', top: 18, transform: 'translateX(-50%)', padding: '7px 12px', borderRadius: 6, background: "var(--ink)", color: "var(--surface)", fontSize: 12, fontWeight: 700, boxShadow: "0 6px 18px rgba(0,0,0,0.22)", pointerEvents: 'none' }}>{tr('释放图片到当前盒面','Drop image on this panel')}</div>}
-      <details className="sheet-legend" open={legendOpen} onToggle={e=>setLegendOpen(e.currentTarget.open)}>
+      <details ref={legendRef} className="sheet-legend" open={legendOpen} onToggle={e=>setLegendOpen(e.currentTarget.open)}>
         <summary>{tr('图例','Key')}</summary>
         <div>
-        {g.productionView==='paper'?<span>红框为矩形毛坯　蓝虚线为裱糊定位　斜线为合盖遮挡　均非量产刀模</span>:g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
+        {g.productionView==='paper'?<span>红框为矩形毛坯　蓝虚线为裱糊定位　斜线为合盖遮挡{paperFace&&'　青虚线为新增落位'}　均非量产刀模</span>:g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />面纸示意边界</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--muted)", display: 'inline-block' }} />灰板定位</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>
@@ -497,7 +516,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
         </>)}
         </div>
       </details>
-      <div className="canvas-toolbar canvas-toolbar-bottom" role="group" aria-label={tr('二维视图','Sheet view')}>
+      <div ref={toolbarRef} className="canvas-toolbar canvas-toolbar-bottom" role="group" aria-label={tr('二维视图','Sheet view')}>
         <button aria-label={tr('缩小','Zoom out')} onClick={() => zoom(1 / 1.25)}>−</button>
         <div style={{ minWidth: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "var(--mono)", fontSize: 12, color: "var(--muted)" }}>{zoomPct}</div>
         <button aria-label={tr('放大','Zoom in')} onClick={() => zoom(1.25)}>+</button>

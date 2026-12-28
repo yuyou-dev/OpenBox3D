@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BOX_CATALOG } from '../src/catalog/boxCatalog.js';
-import { buildDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
+import { buildDesign, editDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
 import { sheetHit } from '../src/render3d/pickArtwork.js';
 import { frameOf, localPoint, panelName } from '../src/design/panelSpace.js';
-import { designOverviewOf, designPanelName, mapPoint } from '../src/design/overview.js';
+import { placeLayer } from '../src/design/panelPlacement.js';
+import { paperCopyDefaults, paperTargets, alignOnPaper } from '../src/design/rigidPaper.js';
+import { batchWarning } from '../src/export/batch.js';
+import { deliveryReportOf } from '../src/export/deliveryReport.js';
+import { dxfDocument } from '../src/export/dxf.js';
+import { makeProject, projectStateOf } from '../src/projects/projects.js';
+import { designOverviewOf, designPanelName, mapPoint, visualBoundsOf } from '../src/design/overview.js';
 import { Folder, makePieces } from '../src/render3d/fold.js';
 import { generateBoxGLB } from '../src/render3d/gltfExport.js';
 
@@ -160,5 +166,73 @@ for(const production of [0,1]) test('天地盖真实包覆与静态 GLB 回读 �
         }
       }
     } finally {dispose();}
+  }
+});
+
+test('整纸十个面按成盒方向对齐，重复对齐不漂移，底盒四侧避开盖裙',()=>{
+  const tpl='rigid-lid-base';
+  const g=geometryOf(buildDesign({name:'整纸',tpl,box:{parameterValues:paperCopyDefaults}}));
+  const targets=paperTargets(g).filter(a=>a.placement.faceId);
+  assert.equal(targets.length,10);
+  for(const {placement,frame,key} of targets){
+    let l=placeLayer({kind:'shape',w:10,h:4,placement:{...placement,angle:0}},g);
+    for(const [action,axis,expected] of [['l',0,8],['r',0,frame.width-8],['cx',0,frame.width/2],['t',1,5],['b',1,frame.height-5],['cy',1,frame.height/2]]){
+      const [dx,dy]=alignOnPaper(frame,visualBoundsOf(l),action);
+      l={...l,x:l.x+dx,y:l.y+dy};
+      const p=localPoint(frame,l.x+5,l.y+2);
+      assert.ok(Math.abs(p[axis]-expected)<1e-6,key+' '+action);
+      assert.ok(alignOnPaper(frame,visualBoundsOf(l),action).every(d=>Math.abs(d)<1e-6));
+    }
+  }
+});
+
+test('整纸上的手调、字号、再对齐、保存重开、改尺寸与关联工艺均保留同一面位',async()=>{
+  globalThis.location={search:''};
+  const {store}=await import('../src/state/store.js');
+  const placement={panelId:'lid-wrap',faceId:'lid-front',area:'full'};
+  const project=buildDesign({name:'正面↑',tpl:'rigid-lid-base',box:{parameterValues:paperCopyDefaults},
+    layers:[{kind:'text',size:5,content:'正面↑',font:'Noto Sans SC',placement}],
+    materials:[{category:'emboss',mode:'overlay',direction:'up',target:{scope:'layers',layerIds:[1]}}]});
+  const g=geometryOf(project),frame=paperTargets(g).find(a=>a.key==='lid-front').frame;
+  store.reset({...await projectStateOf(project),sel:1});
+  const patch=changes=>store.set(s=>({layers:s.layers.map(l=>l.id===1?{...l,...changes}:l)}));
+  for(const size of [5,10]){
+    patch({size});
+    const l=store.get().layers[0];
+    const [dx,dy]=alignOnPaper(frame,visualBoundsOf(l),'l');
+    patch({x:l.x+dx,y:l.y+dy});
+  }
+  patch({x:store.get().layers[0].x+2});
+  const copy=JSON.parse(JSON.stringify(makeProject(store.get(),project.meta)));
+  const [art,fx]=(await projectStateOf(copy)).layers;
+  assert.equal(art.placement.faceId,'lid-front');
+  assert.equal(art.placement.area,'full');
+  assert.equal(art.rot,0);
+  assert.deepEqual(fx.placement,art.placement);
+  assert.ok(Math.abs(visualBoundsOf(art)[0]-frame.origin[0]-5)<1e-6);
+  const agent=editDesign(copy,{updates:[{id:1,patch:{x:art.x+1,rot:17}}]});
+  const resized=editDesign(agent,{box:{L:200}});
+  for(const [doc,x] of [[agent,art.x+1],[resized,art.x+21]]){
+    for(const l of doc.design.layers){
+      assert.equal(l.placement.faceId,'lid-front');assert.equal(l.rot,17);
+      assert.ok(Math.abs(l.x-x)<1e-6);
+      const placed=placeLayer(l,geometryOf(doc));
+      assert.ok(Math.abs(l.x-placed.x)+Math.abs(l.y-placed.y)<1e-6);
+    }
+  }
+  const reassigned=editDesign(copy,{updates:[{id:1,patch:{panelId:'base-wrap'}}]});
+  assert.ok(reassigned.design.layers.every(l=>!l.placement && l.panelId==='base-wrap'));
+});
+
+test('全部精装盒的草案诊断、通知和灰板参考件均与生产放行区分',()=>{
+  for(const {tplId:tpl} of BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box')){
+    const doc=buildDesign({name:tpl,tpl}),s={...doc.box,...doc.design},t=thicknessOf(doc);
+    const report=deliveryReportOf(s,t);
+    assert.equal(report.outputPolicy.productionAllowed,false,tpl);
+    assert.equal(report.outputPolicy.proofOnly,true,tpl);
+    assert.equal(report.print.dieLines,null,tpl);
+    assert.match(batchWarning(report),/禁止投产/,tpl);
+    assert.match(batchWarning({...report,missingImageLayerIds:[1]}),/缺图.*禁止投产/,tpl);
+    if(report.outputPolicy.dxf)assert.match(dxfDocument(s,{t}).dxf,/999\nDRAFT_UNVERIFIED .*NOT FOR PRODUCTION\n/,tpl);
   }
 });

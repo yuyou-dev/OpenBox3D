@@ -15,6 +15,7 @@ export function draftOutputOf(s, g) {
   const projection = g.geometryKind === 'projection';
   const [x,y,X,Y] = g.sbb, margin = pageMarginMm(s,g);
   return {
+    ...(type==='rigid-set-up-box' && {proofOnly:true,productionAllowed:false}),
     projection, dxf: !projection && special?.dxf !== false,
     pdfModes: special?.pdfModes ?? (insert && !folded ? [] : reference ? ['rgb'] : ['rgb','cmyk','professional']),
     pageMm:[X-x+2*margin, Y-y+2*margin], pageMarginMm:margin, printBleedMm:projection ? null : s.bleed,

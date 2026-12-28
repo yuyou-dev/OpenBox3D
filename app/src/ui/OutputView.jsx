@@ -121,7 +121,7 @@ function DeliveryWorkspace({s,dirty}) {
   const eligible=!referenceOnly&&!fitmentOutput&&materialCompatible&&!!s.projectId&&!DEMO_MODE;
   const disabled=!!busy||!materialCompatible;
   const review=['RGB 评审稿',opts=>exportPDF(s,m,'rgb',opts)];
-  const dieDraft=['DXF 刀模',opts=>exportDXF(s,m,opts)];
+  const dieDraft=[rigidOutput?'灰板尺寸参考':'DXF 刀模',opts=>exportDXF(s,m,opts)];
   const separations=['工艺分版 PDF',opts=>exportSeparations(s,m,opts)];
   const customer=allowsRGB&&<section className="delivery-purpose">
     <h3>{tr('客户审阅','Review proof')}</h3>
@@ -133,7 +133,7 @@ function DeliveryWorkspace({s,dirty}) {
     <h3>{referenceOnly||fitmentOutput?tr('结构尺寸','Dimensions'):tr('刀模与分版','Dieline and plates')}</h3>
     <p>{referenceOnly||fitmentOutput?tr('分件与尺寸参考，须按实物核对。','Check part sizes against a physical sample.'):plates.length?tr(`1∶1 刀模，${plates.length} 份独立工艺版。黑色为工艺覆盖。`,`1∶1 dieline · Separate plates · ${plates.length}. Black marks the finish area.`):tr('可导纯结构刀模。添加可见工艺层后可导分版。','Export a dieline. Add visible finishes for plates.')}</p>
     <div className="delivery-row">
-      <button className="button" disabled={disabled} onClick={run('die',dieDraft)}>{rigidOutput?tr('灰板开料 DXF','Board DXF'):fitmentOutput?tr('内件 DXF','Insert DXF'):tr('刀模 DXF','Dieline DXF')}</button>
+      <button className="button" disabled={disabled} onClick={run(rigidOutput?'board':'die',dieDraft)}>{rigidOutput?tr('灰板尺寸参考 DXF','Board reference DXF'):fitmentOutput?tr('内件 DXF','Insert DXF'):tr('刀模 DXF','Dieline DXF')}</button>
       {policy.separations&&<button className="button" disabled={disabled||!plates.length} onClick={run('plates',separations)}>{tr('工艺分版 PDF','Finish plates PDF')}</button>}
     </div>
   </section>;
@@ -143,7 +143,7 @@ function DeliveryWorkspace({s,dirty}) {
       <span role="status">{busy?tr('正在生成 '+BATCH_LABELS[busy]+'…','Preparing files…'):canBatch?tr('每批附交付诊断，可重新打开下载。','Each batch includes diagnostics. Download again from the list below.'):tr('当前仅可单独下载文件。','Download individual files for this draft.')}</span>
     </div>}
     {exportError&&<p role="alert" className="delivery-block">{exportError}</p>}
-    {canBatch&&<DeliveryHistory projectId={s.projectId} revision={dirty?null:revision} latest={latest}/>}
+    {canBatch&&<DeliveryHistory boardOnly={rigidOutput} projectId={s.projectId} revision={dirty?null:revision} latest={latest}/>}
   </>;
   return <div className="delivery-page">
     <div className="delivery">
@@ -176,7 +176,7 @@ function DeliveryWorkspace({s,dirty}) {
         <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），烫金 DeviceGray PDF，转曲覆盖另附矢量 SVG。四色与烫金同原点、同出血。矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。</p>
         <div className="delivery-row">
           <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('rigid',['裱纸与内贴',opts=>exportRigidProduction(s,m,'print',opts)])}>导出裱纸校对稿（未签样，禁止投产）</button>
-          <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>导出对应烫金分版 PDF / 矢量 SVG</button>
+          <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>导出烫金校对稿 PDF / 矢量 SVG（禁止投产）</button>
         </div>
       </section>}
 
@@ -188,7 +188,7 @@ function DeliveryWorkspace({s,dirty}) {
           </label>)}
           <button className="button" disabled={disabled} onClick={run(s.pdfMode==='rgb'?'review':s.pdfMode||'cmyk',['印刷 PDF',opts=>exportPDF(s,m,s.pdfMode,opts)])}>{tr('导出印刷 PDF','Export print PDF')}</button>
         </div>}
-        <p>{specialty ? specialtyLimitOf(s.tpl) + ' 当前不开放印刷生产稿与工艺分版，须按实际材料和设备核型打样。' : g.rigidProduction ? '灰板和已选内托另导 DXF，不含裱纸。裱纸的矩形毛坯与定位线另附 SVG。清单中的工艺假设须向工厂核实，禁止按此稿投产。' : rigidOutput ? '精装盒仅开放灰板芯板 CUT 草案。RGB PDF 仅用于当前灰板外表面设计校对，结构页是裱糊定位示意。面纸、里纸、包边、V 槽、磁件和 BOM 不进入导出。' : fitmentOutput ? '内件仅作独立结构工程保存。十字隔板与瓦楞端撑只开放 DXF 草案，围边卡纸内托另开放 RGB 画面评审。须按外盒内腔、材料方向、设备刀缝及实物装配核定。' : 'DXF R12 使用真 ARC 实体，CUT / CREASE 分层，单位 mm，比例 1∶1，含线型调整。专业净稿只保留普通四色图层和专色刀线，未设计区域为纯白，无页内说明。兼容稿保留工艺预览与可视说明。两种 CMYK 都用 300 DPI 数值转换，无 ICC，未声明 PDF/X。各工艺请另导 300 DPI DeviceGray 无损 PDF，黑色为工艺覆盖区，不含刀线或标注。'}</p>
+        <p>{specialty ? specialtyLimitOf(s.tpl) + ' 当前不开放印刷生产稿与工艺分版，须按实际材料和设备核型打样。' : g.rigidProduction ? '灰板和已选内托的参考 DXF 不含裱纸。裱纸的矩形毛坯与定位线另附 SVG。清单中的工艺假设须向工厂核实，禁止按此稿投产。' : rigidOutput ? '精装盒仅开放灰板芯板 CUT 草案。RGB PDF 仅用于当前灰板外表面设计校对，结构页是裱糊定位示意。面纸、里纸、包边、V 槽、磁件和 BOM 不进入导出。' : fitmentOutput ? '内件仅作独立结构工程保存。十字隔板与瓦楞端撑只开放 DXF 草案，围边卡纸内托另开放 RGB 画面评审。须按外盒内腔、材料方向、设备刀缝及实物装配核定。' : 'DXF R12 使用真 ARC 实体，CUT / CREASE 分层，单位 mm，比例 1∶1，含线型调整。专业净稿只保留普通四色图层和专色刀线，未设计区域为纯白，无页内说明。兼容稿保留工艺预览与可视说明。两种 CMYK 都用 300 DPI 数值转换，无 ICC，未声明 PDF/X。各工艺请另导 300 DPI DeviceGray 无损 PDF，黑色为工艺覆盖区，不含刀线或标注。'}</p>
       </details>
       <details className="delivery-box">
         <summary>{tr('项目参数与导出检查 · ','Project checks · ')}{draftOutput?tr('结构待核型','Fit unverified'):'结构参数'}</summary>

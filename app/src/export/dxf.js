@@ -1,5 +1,6 @@
 // DXF 导出：R12（AC1009），单位 mm，1:1，CUT/CREASE 分层
 // 圆角以真 ARC 实体输出（geom.arcRuns 还原，含手动编辑位移后的重拟合），其余 LINE
+import {boxCatalogEntryOf,reviewOnly} from '../catalog/boxCatalog.js';
 import { geomOf } from '../dieline/geom.js';
 import { rigidManufacturingView } from '../dieline/rigidProduction.js';
 import { segToEntities } from '../dieline/arcs.js';
@@ -42,7 +43,8 @@ export function dxfDocument(s, mat) {
       }
     }
   }
-  const dxf = '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n' + ent + '0\nENDSEC\n0\nEOF\n';
+  const note=reviewOnly(boxCatalogEntryOf(s.tpl))?'999\nDRAFT_UNVERIFIED - board reference only - NOT FOR PRODUCTION\n':'';
+  const dxf = note + '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n0\nLAYER\n2\nCUT\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCREASE\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n' + ent + '0\nENDSEC\n0\nEOF\n';
   return { dxf, lineN, arcN, entities };
 }
 export function exportDXF(s, mat, {output} = {}) {

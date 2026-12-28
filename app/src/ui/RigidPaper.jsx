@@ -80,7 +80,7 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
       const bigEnough=w*k>label.length*11&& (isMain?h*k>40:f.turn*k>12);
       return <g key={f.id} data-paper-face={f.id} transform={`translate(${origin.join(' ')}) rotate(${angle})`}>
         {showLines&&!!hidden&&<rect width={w} height={hidden} fill="url(#lid-overlap)"/>}
-        {showLines&&active===f.id&&<rect y={hidden} width={w} height={h-hidden} fill="none" stroke="var(--pink)" strokeWidth={1.7/k}/>}
+        {showLines&&active===f.id&&<rect y={hidden} width={w} height={h-hidden} fill="none" stroke="#00abc7" strokeDasharray="6 3" strokeWidth={2/k}/>}
         {showLabels&&bigEnough&&<text x={w/2} y={y} textAnchor="middle" dominantBaseline="central" fontSize={11/k} fill="#203e67" stroke="#faf7f0" strokeWidth={3/k} paintOrder="stroke">{label}</text>}
       </g>;
     })}

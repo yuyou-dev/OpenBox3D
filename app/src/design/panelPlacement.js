@@ -1,4 +1,4 @@
-import {bboxOfPts, frameOf, sheetPoint} from './panelSpace.js';
+import {bboxOfPts, frameOf, sheetPoint, localPoint} from './panelSpace.js';
 import {coveredIntervals} from './segmentCoverage.js';
 import {bboxOf} from './layers.js';
 
@@ -75,6 +75,15 @@ export function wrapFrame(g,panelId,faceId,area) {
     frame.height+=face.turn;
   }
   return frame;
+}
+
+// 手调后保留整纸中的面位。以阅读坐标记录中心与角度，裁切仍由整张外裱纸控制。
+export function movedPaperPlacement(layer,g) {
+  const {faceId,area,panelId}=layer.placement;
+  if(!g.rigidProduction||!faceId||layer.panelId!==panelId||layer.scope==='sheet')return undefined;
+  const frame=wrapFrame(g,panelId,faceId,area);
+  const [x,y,w,h]=bboxOf(layer),[cx,cy]=localPoint(frame,x+w/2,y+h/2);
+  return {panelId,faceId,area,angle:(layer.rot||0)-frame.angle,dxMm:cx-frame.width/2,dyMm:cy-frame.height/2};
 }
 
 export function placeLayer(layer,g) {

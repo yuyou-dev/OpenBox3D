@@ -1,3 +1,4 @@
+import { movedPaperPlacement } from '../design/panelPlacement.js';
 import { layersAt } from '../design/artworkHit.js';
 import { synchronizeFinishLinks, FINISH_PLACEMENT_FIELDS } from '../materials/links.js';
 import { seqAfterRemoval } from '../design/identity.js';
@@ -171,14 +172,17 @@ export const store = {
     if (!p) return;
     const structure=structureKeys.some(k=>Object.hasOwn(p,k) && !sameField(p[k],state[k]));
     if (p.layers) {
-      // A manual move takes ownership of the absolute coordinates. A structural
-      // reflow keeps its anchor and follows the new panel on subsequent edits.
+      // 手调普通图层后使用绝对坐标。整纸上的成盒面位还决定阅读方向，保留局部偏移。
+      // 结构变化由参数重排处理，不重复改写锚点。
       let layers=p.layers;
       if(!structure && layers.some(l=>l.placement)) {
         const old=new Map(state.layers.map(l=>[l.id,l]));
         layers=layers.map(l=>{
           const prev=old.get(l.id);
           if(!l.placement || prev?.placement!==l.placement || !FINISH_PLACEMENT_FIELDS.some(k=>prev[k]!==l[k])) return l;
+          if(l.placement.faceId&&l.panelId===l.placement.panelId&&l.scope!=='sheet'){
+            return {...l,placement:movedPaperPlacement(l,geomOf(state,manufacturingMaterialOf(state).t))};
+          }
           const {placement,...absolute}=l;
           return absolute;
         });

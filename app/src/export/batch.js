@@ -2,12 +2,16 @@ import {libraryRequest, browserLibrary} from '../config/storage.js';
 // A batch captures its own project, revision and output callback before asynchronous
 // rendering begins. Switching the active tab cannot redirect a late file.
 export const BATCH_LABELS = {
-  layout:'排版容器', review:'客户审阅', die:'刀模', plates:'工艺分版', complete:'整批草案',
-  cmyk:'兼容 CMYK', professional:'专业净稿', rigid:'裱纸与内贴', foil:'裱纸工艺分版'
+  layout:'排版容器', review:'客户审阅', die:'刀模', board:'灰板尺寸参考', plates:'工艺分版', complete:'整批草案',
+  cmyk:'兼容 CMYK', professional:'专业净稿', rigid:'裱纸与内贴校对', foil:'裱纸工艺校对'
 };
 
 // 文件生成结果和稿件是否完整是两件事。只带出诊断计数，不复制素材名或内部错误。
 export function batchWarning(report) {
+  const issue=reviewIssue(report);
+  return [issue,report.outputPolicy?.proofOnly&&'仅供校对，禁止投产'].filter(Boolean).join(' · ');
+}
+function reviewIssue(report) {
   const missing=report.missingImageLayerIds?.length;
   if (missing) return `缺图 ${missing} 层，请补齐后重新导出`;
   const errors=report.preflight?.errors?.length;

@@ -1,5 +1,5 @@
 import {PaperCopyButton,PaperTools} from './RigidPaper.jsx';
-import {paperTargets,paperTargetBox,addToPaper} from '../design/rigidPaper.js';
+import {paperTargets,paperTargetBox,addToPaper,alignOnPaper} from '../design/rigidPaper.js';
 import {rigidManufacturingView} from '../dieline/rigidProduction.js';
 import {loadLayerFonts} from '../design/layerFonts.js';
 import {Dialog} from './Dialog.jsx';
@@ -74,7 +74,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
   const m = store.mat();
   const {run,busy,exportError}=useDeliveryBatch(s,m.t,dirty);
   const source = geomOf(s, m.t);
-  const [paperKey,setPaperKey]=useState(s.picked?.faceId||'lid-top');
+  const [paperKey,setPaperKey]=useState(()=>s.picked?.faceId||s.layers.find(l=>l.id===s.sel)?.placement?.faceId||'lid-top');
   const paper=!!source.rigidProduction&&s.designSheetMode!=='parts';
   const g=useMemo(()=>paper?rigidManufacturingView(source,'paper'):source,[source,paper]);
   const targets=useMemo(()=>source.rigidProduction?paperTargets(source):[],[source]);
@@ -93,6 +93,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
     layers: st.layers.map(l => l.id === s.sel ? { ...l, ...patch, ...('locked' in patch ? {} : {heroPreset:undefined}) } : l)
   }));
   const sel = shownLayers.find(l => l.id === s.sel);
+  const region=paper&&targets.find(a=>a.key===sel?.placement?.faceId);
   const location = sel && layerLocation(g, sel, overview);
   const resolution = sel?.kind==='image' ? dpiDetailsOf(sel) : null;
   const selWarns = sel ? warnsOf(sel, creaseSegs, g.sbb) : [];
@@ -153,13 +154,13 @@ export function DesignView({present,dirty,onPaperCopy}) {
     const shown = layout ? layout.toLayer(sel) : sel;
     const b = visualBoundsOf(shown);
     const panel = containerOfLayer(layout?.g || g, shown);
-    const region=paper&&targets.find(a=>a.key===sel.placement?.faceId);
-    let pb = panel ? bboxOfPts(panel.pts) : null;
+    if(region?.hidden)return;
     if(region?.frame){
-      const {origin:[x,y],width,height,right,down}=region.frame;
-      pb=bboxOfPts([[x,y],[x+width*right[0]+height*down[0],y+width*right[1]+height*down[1]]]);
+      const [dx,dy]=alignOnPaper(region.frame,b,ty);
+      upd({x:sel.x+dx,y:sel.y+dy});
+      return;
     }
-    if (!pb) pb = [g.sbb[0], g.sbb[1], g.sbb[2], g.sbb[3]];
+    const pb = panel ? bboxOfPts(panel.pts) : g.sbb;
     const m2 = 3;
     let tx = null, ty2 = null;
     if (ty === 'l') tx = pb[0] + m2; else if (ty === 'cx') tx = (pb[0] + pb[2]) / 2 - b[2] / 2; else if (ty === 'r') tx = pb[2] - m2 - b[2];
@@ -209,7 +210,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
           <ST>{t('图层名称','Layer name')}</ST>
           <input disabled={sel.locked} aria-label={t('图层名称','Layer name')} maxLength={32} value={typeof sel.name === 'string' ? sel.name : displayLayerName(sel)} onChange={e => upd({ name: e.target.value })} style={{ ...inputSt, fontFamily: 'inherit' }} />
         </Block>
-        <Block><ST>{t('所属盒面','Panel')}</ST><div className="layer-location">{layerFaceLabel(location.label)}{location.inferred && <small>{t('按位置推定','Inferred from position')}</small>}</div><button className="button full-width" onClick={() => locate({ layerId: sel.id })}><IconFocus2 size={16} />{t('定位到图层','Locate layer')}</button></Block>
+        <Block><ST>{t('所属盒面','Panel')}</ST><div className="layer-location">{layerFaceLabel(location.label)}{region&&<small>{region.label}</small>}{location.inferred && <small>{t('按位置推定','Inferred from position')}</small>}</div><button className="button full-width" onClick={() => locate({ layerId: sel.id })}><IconFocus2 size={16} />{t('定位到图层','Locate layer')}</button></Block>
         {sel.kind === 'layout' && <Block><ST>排版容器</ST><p className="muted">保留源稿与转曲快照，可定位、缩放、叠加工艺和导出。修改正文请回到原排版工具。{sel.layout.snapshot.diagnostics.overflow.length ? '内容有溢出，当前预览已裁切。' : ''}</p>
           <div className="control-actions">
             <button className="button" disabled={!!busy} onClick={run('layout',['排版 SVG',opts=>exportLayoutSVG(sel,opts)])}>矢量 SVG</button>
@@ -236,10 +237,10 @@ export function DesignView({present,dirty,onPaperCopy}) {
           <input aria-label={t('不透明度 百分比','Opacity in percent')} type="range" min="0" max="100" value={Math.round((sel.opacity == null ? 1 : sel.opacity) * 100)} onChange={e => upd({ opacity: e.target.valueAsNumber / 100 })} style={{ width: '100%', accentColor: "var(--pink)", margin: 0 }} />
         </Block>
         <Block>
-          <ST>{t('对齐 · 所在面板','Align to panel')}</ST>
+          <ST>{region?'按成盒方向对齐 · '+region.label:t('对齐 · 所在面板','Align to panel')}</ST>
           <div className="alignment-controls">
             {[['l', IconAlignLeft, t('左对齐','Align left')], ['cx', IconAlignCenter, t('水平居中','Center horizontally')], ['r', IconAlignRight, t('右对齐','Align right')], ['t', IconAlignBoxTopCenter, t('顶对齐','Align top')], ['cy', IconAlignBoxCenterMiddle, t('垂直居中','Center vertically')], ['b', IconAlignBoxBottomCenter, t('底对齐','Align bottom')]].map(x => (
-              <button key={x[0]} onClick={() => alignSel(x[0])} title={x[2]} aria-label={x[2]} disabled={sel.locked || !!sel.finishLink} className="button">{React.createElement(x[1], { size: 16 })}</button>
+              <button key={x[0]} onClick={() => alignSel(x[0])} title={x[2]} aria-label={x[2]} disabled={sel.locked || !!sel.finishLink || region?.hidden} className="button">{React.createElement(x[1], { size: 16 })}</button>
             ))}
           </div>
         </Block>

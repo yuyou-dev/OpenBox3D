@@ -14,20 +14,22 @@ function SavedFile({file, onError}) {
   return <button className="button quiet" onClick={download}>{file.name}</button>;
 }
 
-const batchNames = {review:'Review proof',die:'Dieline',plates:'Finish plates',complete:'Draft batch',
-  cmyk:'CMYK',professional:'Clean CMYK',rigid:'Wrap and liner',foil:'Wrap plates',layout:'Layout'};
-function Batch({batch,revision}) {
+const batchNames = {review:'Review proof',die:'Dieline',board:'Board reference',plates:'Finish plates',complete:'Draft batch',
+  cmyk:'CMYK',professional:'Clean CMYK',rigid:'Wrap and liner proof',foil:'Wrap plate proof',layout:'Layout'};
+function Batch({batch,revision,boardOnly}) {
   const [busy,setBusy]=useState(false), [error,setError]=useState('');
   const download=async()=>{
     setBusy(true);setError('');
     try{await downloadBatch(batch);}catch(e){setError(e.message);}finally{setBusy(false);}
   };
   const saved=batch.revision, current=saved&&saved===revision;
+  // 已归档的旧精装批次用 die，仍按参考件展示，不改写归档。
+  const kind=boardOnly&&batch.kind==='die'?'board':batch.kind;
   const version=saved?(current?t('当前修订 ','Current '):t('历史修订 ','Older '))+saved.slice(0,8):t('未保存草稿','Unsaved draft');
   return <article className="delivery-batch">
     <div className="delivery-row">
       <div>
-        <strong>{t(BATCH_LABELS[batch.kind],batchNames[batch.kind] || batch.kind)} · {version}</strong>
+        <strong>{t(BATCH_LABELS[kind],batchNames[kind] || kind)} · {version}</strong>
         <span className="muted">　{time(batch.createdAt)}</span>
         <div className={batch.failures.length||batch.warning?'delivery-block':''}>{batchSummary(batch, t('zh','en'))}</div>
       </div>
@@ -42,7 +44,7 @@ function Batch({batch,revision}) {
   </article>;
 }
 
-export function DeliveryHistory({projectId,revision,latest}) {
+export function DeliveryHistory({projectId,revision,latest,boardOnly}) {
   const [records,setRecords]=useState([]),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
   useEffect(()=>{
     let active=true;
@@ -73,10 +75,10 @@ export function DeliveryHistory({projectId,revision,latest}) {
       <button className="button quiet" onClick={()=>setRefresh(n=>n+1)}>{t('刷新清单','Refresh')}</button>
     </div>
     {error&&<p role="alert" className="delivery-block">{error}</p>}
-    {last?<Batch key={last.id} batch={last} revision={revision}/>:<p>{t('导出后可在这里逐项或整批下载，草案不用于生产。','Download files or batches here after export. Drafts require production checks.')}</p>}
+    {last?<Batch boardOnly={boardOnly} key={last.id} batch={last} revision={revision}/>:<p>{t('导出后可在这里逐项或整批下载，草案不用于生产。','Download files or batches here after export. Drafts require production checks.')}</p>}
     {!!older.length&&<details>
       <summary>{t('更早的批次 · ','Older batches · ')}{older.length} 批</summary>
-      {older.map(b=><Batch key={b.id} batch={b} revision={revision}/>)}
+      {older.map(b=><Batch boardOnly={boardOnly} key={b.id} batch={b} revision={revision}/>)}
     </details>}
     {!!legacy.length&&<details>
       <summary>{t('其他单独留存的文件 · ','Individual files · ')}{legacy.length} 份</summary>
