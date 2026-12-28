@@ -33,7 +33,7 @@ One **Export** batch gives the printer and die maker:
 - **Finish plates** as separate PDFs for foil, emboss and deboss, on the same sheet as the dieline
 - **Preflight report** with bleed, cut spacing, registration and image resolution warnings
 
-Choose from 109 parametric structures in 20 families, from tuck-end cartons and drawers to mailers, trays, rigid lid-and-base and magnetic book boxes. The image shows real exports from the Umbra example; dimension labels were added for illustration. Exports are drafts. Confirm the structure, board and a physical sample with your printer before production. [Delivery checklist](docs/delivery.md)
+Choose from 92 structures in 16 families, including tuck-end cartons, folding drawers, mailers and trays. All 17 rigid box designs are unavailable for new projects pending structural review and factory samples. Existing files can still be opened for review. The image shows real exports from the Umbra example; dimension labels were added for illustration. Exports are drafts. Confirm the structure, board and a physical sample with your printer before production. [Delivery checklist](docs/delivery.md)
 
 ## Run locally
 

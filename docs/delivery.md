@@ -15,3 +15,14 @@ Choose a project, inspect the structure in mm and save a revision before exporti
 - 用独立阅读器回读 PDF 的页面框、真实尺寸、刀线和压痕。DXF 另查毫米单位、图层、轮廓闭合与重复线段。
 - 逐件对照源图层和独立遮罩，检查透明度、留白、糊口与工艺覆盖。关联工艺版和可见印刷分别检查。
 - 对照展开和成盒的文字朝向、跨面关系、封盖和开孔。屏幕材质、出血提示和参考输出不能代替打样、印厂复核或签样。
+
+## Rigid boxes on hold · 精装盒暂停放行
+
+All 17 rigid structures, including the two custom models, remain unavailable for new designs, template changes and production approval. No structural sign-off or approved physical sample is on file. This restriction does not cover folding paperboard lid-and-base or drawer cartons.
+
+In a legacy standard rigid lid-and-base project, use **转为整纸校对副本** to save a separate proof. The lid and base each have one outer sheet. Liners and a three-compartment insert are optional. Old separate board views show board parts. They do not define printed wrap cuts. Never manufacture from the rectangular proof sheets or use their registration guides as crease lines.
+
+- 保留原工程。历史标准天地盖可另存整纸校对副本。用不对称文字、箭头和跨棱图案核对四侧读向。顶面下方是盖正面，仰视外底时底盒正面在上方。手动补偿过 180° 的旧图层应逐一核对，默认保留旋转。
+- 仅在校对副本选择需要的内贴和内托。盖裙会遮住部分底盒侧墙。独立面纸 PDF 是无 ICC 的 DeviceCMYK 校对稿，图稿不含刀线和压痕。设置出血页框后仍须检查实际底色和透明图，另核工艺版及开料参考。文件标为 `DRAFT_UNVERIFIED`，未提供 PDF/X 或印厂合格证明。
+- 恢复具体版本前，须核定 1∶1 刀模、材料与厚度、纸纹、纸胶补偿、翻边、转角、搭口、间隙、色彩条件、套准及各款专用部件。结构工程师审核后，按实物白样和生产条件彩样签核，记录版本、日期、签署人及适用参数范围。超出范围重新核验。
+- 核对依据包括[平版胶印过程控制](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=AEAFDC245CD08594D310AD51743E4CE8)、[纸质印刷品平压平模切过程控制](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=1E1EE6C9F39BA191E06397BE0A0A7C63)、[包装 PDF 加工步骤](https://www.iso.org/standard/90532.html)与[供应商精装盒排稿实例](https://packmojo.com/help/rigid-box-dieline-design-guide/)。具体工厂的刀模、补偿、工艺验收和签样记录另行确认。
