@@ -121,7 +121,10 @@ function draftLegend(s, mat, g, boxes, mode, missing) {
   const cmyk=mode==='cmyk', projection=g.geometryKind==='projection';
   const rows=[
     [7,'0.13 0.11 0.09',`${id} DRAFT ${reviewSizeOf(s).legend} t=${mat.t} bleed=${b}mm scale 1:1 ${cmyk?'CMYK':'RGB'}`],
-    ...(projection ? [
+    ...(g.rigidProduction?.fit ? [
+      [7,'0.65 0.10 0.12','L1 PROOF ONLY / NOT FOR PRODUCTION'],
+      [6,'0.13 0.11 0.09','RED = OUTLINE / DASHED = TRIM REFERENCE / INTERNAL LINES = POSITION ONLY']
+    ] : projection ? [
       [6,'0.5 0.25 0.1','MOLDED SURFACE PROJECTION - NOT A DIELINE OR TOOLING DRAWING'],
       [6,'0.5 0.25 0.1','DRAFT_UNVERIFIED - GEOMETRY REVIEW ONLY']
     ] : [
@@ -193,7 +196,7 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const path = ty => g.segs.filter(sg => sg.t === ty).map(sg =>
     sg.pts.map((p, i) => PX(p[0]) + ' ' + PY(p[1]) + (i ? ' l' : ' m')).join(' ') + ' S').join('\n');
   // 刀线描边：生产稿 = 专色 Separation 叠印（RIP/Acrobat）；评审稿 = DeviceRGB（任何查看器可见）
-  // 精装盒纸张矩形是待核定毛坯，不得写成 RIP 可识别的模切专色。
+  // 精装盒纸张仅作校对，不得写成 RIP 可识别的模切专色。
   const dieline = paper ? '' : mode !== 'rgb'
     ? '/OP1 gs\n/CS2 CS 1 SCN 0.9 w\n' + path('crease') + '\n/CS1 CS 1 SCN 0.9 w\n' + path('cut') + '\n'
     : '0.9 w 0.18 0.49 0.27 RG\n' + path('crease') + '\n0.9 w 0.78 0.06 0.18 RG\n' + path('cut') + '\n';
@@ -201,7 +204,10 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
     '0.4 w 0.55 0.55 0.55 RG [2 2] 0 d ' + trimRect + ' re S [] 0 d\n';
   const legend = professional ? '' : draftLegend(s,mat,g,boxes,mode,missing.length);
   const references = mode==='rgb' && g.referenceLines?.length ? '0.7 w 0.43 0.40 0.34 RG\n'+g.referenceLines.map(pts=>pts.map((p,i)=>PX(p[0])+' '+PY(p[1])+(i?' l':' m')).join(' ')+' S').join('\n')+'\n' : '';
-  const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n' + trimLine + legend + dieline + references;
+  // The top-left of a shaped wrap is a cut-away, outside artwork and bleed.
+  const stamp = paper && g.shapedWrap
+    ? `q 0 0 0 0.88 k BT /F1 7 Tf 9 ${(Hpt-16).toFixed(2)} Td (L1 PROOF ONLY) Tj 0 -10 Td (DO NOT PRINT) Tj ET Q\n` : '';
+  const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n' + trimLine + legend + dieline + references + stamp;
   const sep = (name, cmyk) => '[ /Separation /' + name + ' /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [' + cmyk + '] /N 1 >> ]';
   const spotResources=rigid?'':' /ColorSpace << /CS1 ' + sep('CutContour', '0 1 1 0') + ' /CS2 ' + sep('Crease', '1 0 1 0') + ' >> /ExtGState << /OP1 << /OP true /op true /OPM 1 >> >>';
   const created = new Date().toISOString();

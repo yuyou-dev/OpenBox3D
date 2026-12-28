@@ -98,7 +98,7 @@ const CURRENT_META = {
     useCases: ['零售', '陈列', '快消'], standard: { authority: 'FEFCO', code: '08 系列参考', mappingStatus: 'unverified' }
   },
   'rigid-lid-base': {
-    name: '灰板裱纸天地盖', aliases: ['精装天地盖'], summary: '底盒与上盖分别由分件灰板拼装并裱覆面纸，当前提供盒胚开料参考与装配预览。',
+    name: '灰板裱纸天地盖', aliases: ['精装天地盖','精装礼盒','RLB','rigid box','rigid lid and base'], summary: 'L1 设计审稿。盖、底各一张连续面纸，分件灰板直拼。未经工厂签样，禁止投产。',
     useCases: ['珠宝', '礼赠', '数码'], standard: null
   },
   'rigid-drawer': {
@@ -202,12 +202,14 @@ export const boxCatalogEntryOf = tplId => tplId ? BOX_CATALOG.find(x => x.tplId 
 
 // TPLS 和 BOX_CATALOG 仍供旧工程解码和几何回归。精装结构尚无经核定的工厂版本，
 // 不能由工程字段、理论规则、印前检查或用户签名自行解锁。
-export const RIGID_HOLD = '精装盒尚未完成结构审核和工厂签样，已暂停新建。历史工程仅供校对，禁止投产。';
+export const RIGID_HOLD = '该精装盒尚未完成结构审核和工厂签样，已暂停新建。历史工程仅供校对，禁止投产。';
 export const reviewOnly = entry => entry?.productClass === 'rigid-set-up-box';
-export const SELECTABLE_CATALOG = BOX_CATALOG.filter(entry => !reviewOnly(entry) && entry.availability === 'available');
+// 新建与生产是两项独立权限。L1 只能设计并导出校对件，所有精装仍受 reviewOnly 约束。
+export const selectionHeld = entry => reviewOnly(entry) && (entry.tplId??entry.id)!=='rigid-lid-base';
+export const SELECTABLE_CATALOG = BOX_CATALOG.filter(entry => !selectionHeld(entry) && entry.availability === 'available');
 export function requireSelectable(tpl) {
   const entry = boxCatalogEntryOf(tpl);
-  if (reviewOnly(entry)) throw Error(RIGID_HOLD);
+  if (selectionHeld(entry)) throw Error(RIGID_HOLD);
   if (entry?.availability !== 'available') throw Error(`未知或未实现盒型：${tpl}`);
   return entry;
 }

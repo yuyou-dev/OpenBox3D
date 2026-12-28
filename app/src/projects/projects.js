@@ -26,7 +26,7 @@ const newId = () => crypto.randomUUID ? crypto.randomUUID() : 'project-' + Date.
 const now = () => new Date().toISOString();
 
 export function makeProject(state, meta = {}) {
-  assertFeatureParameters(state);
+  assertFeatureParameters(state,state.tpl==='rigid-lid-base'?manufacturingMaterialOf(state).t:undefined);
   const manufacturing=normalizeManufacturing(state.manufacturing);
   if(manufacturing)geomOf({...state,manufacturing},manufacturingMaterialOf({...state,manufacturing}).t);
   const time = now();
@@ -74,7 +74,6 @@ const imageOf = src => new Promise(resolve => {
 // 读取与印前校验共用文档缺省值；纯字段转换不加载图片，也不接纳远端修订。
 export function projectFieldsOf(raw) {
   const doc = assertProject(raw);
-  assertFeatureParameters(doc.box);
   const manufacturing=normalizeManufacturing(doc.manufacturing);
   return {
     ...copyFields(projectBoxOf(doc.box), BOX_FIELDS),

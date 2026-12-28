@@ -5,7 +5,7 @@ import { defaultParameterValuesOf } from '../src/dieline/parameterSpecs.js';
 import { designOverviewOf } from '../src/design/overview.js';
 import { layerNavigation, layerLocation, panelIdentity } from '../src/design/layerNavigation.js';
 const state = tpl => ({ tpl, ...defaultParameterValuesOf(tpl), bleed: 3, ovr: {}, typeOvr: {} });
-const s = state('rigid-lid-base'), g = geomOf(s, .5), overview = designOverviewOf(s, .5, g);
+const s = {...state('rigid-lid-base'),parameterValues:{}}, g = geomOf(s, .5), overview = designOverviewOf(s, .5, g);
 const layer = (id, panelId, name='纹样') => ({ id, panelId, name, kind: 'shape', x: 0, y: 0, w: 10, h: 10, visible: true });
 test('已命名的关联文字可按保留的层名和现用文案找到', () => {
   const layers = [

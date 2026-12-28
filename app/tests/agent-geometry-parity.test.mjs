@@ -35,7 +35,8 @@ test('模塑结构的壁厚来自专用参数，工程未附制造档案也不�
 });
 
 test('天地盖分件按各自刀版左上角定位，不推定装配后的阅读方向或跨件连续性', () => {
-  const project = buildDesign({name:'旧稿',tpl:'rigid-lid-base',box:{parameterValues:{rigidProduction:1}}});
+  const project = buildDesign({name:'旧稿',tpl:'rigid-lid-base'});
+  project.box.parameterValues={rigidProduction:1}; // 旧整纸稿隐含两张内贴与七块内托
   const g = compare(project);
   const parts = inspectProject(project).geometry.panels.filter(p => p.productionKind);
   assert.equal(parts.length, 11);
@@ -107,9 +108,9 @@ test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒',
   for (const query of ['精装', '磁吸', '天地盖', '硬盒', '手提袋', 'fefco-0201']) {
     assert.deepEqual(catalog({ query }).templates.map(e => e.tpl), filterBoxCatalog(BOX_CATALOG, { query }).map(e => e.tplId), query);
   }
-  const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category);
-  assert.deepEqual(catalog({ category }).templates, []);
-  assert.ok(!catalog({scope:'featured'}).categories.some(c=>c.id===category));
+  const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category && e.tplId!=='rigid-lid-base');
+  assert.deepEqual(catalog({ category }).templates.map(t=>[t.tpl,t.level,t.productionAllowed]), [['rigid-lid-base','L1',false]]);
+  assert.equal(catalog({scope:'featured'}).categories.find(c=>c.id===category).total,1);
   const available = catalog().templates.map(e=>e.id);
   const archive = catalog({scope:'archive'}).templates.map(e=>e.id);
   assert.deepEqual(available.sort(), SELECTABLE_CATALOG.map(e=>e.tplId).sort());
@@ -136,7 +137,7 @@ test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒',
     const { matches, others } = catalog({ scope: 'featured', needs: { use: entry.name } });
     assert.ok([...matches.flatMap(g => g.variants), ...others?.templates || []].some(v => v.tpl === entry.tplId), entry.name);
   }
-  for (const needs of [{use:'精装礼盒'},{use:'磁吸精装酒盒'},{use:'rigid-drawer'},{printerTemplates:rigid.map(e=>e.tplId)}]) {
+  for (const needs of [{use:'精装抽屉礼盒'},{use:'磁吸精装酒盒'},{use:'rigid-drawer'},{printerTemplates:rigid.map(e=>e.tplId)}]) {
     const result=catalog({needs});
     assert.deepEqual(result.matches,[]);
     assert.match(result.reason,/暂停新建/);

@@ -93,7 +93,7 @@ test('换型、还原或切换分件后，旧线型编辑状态不能锁死禁�
   const legacyRope = {...state,...initialBox('rigid-rope-handle')};
   assert.equal(canEdit(legacyRope,geomOf(legacyRope,2)),false);
   assert.equal(canEdit(state, {...drawer,displayOnly:true}), false);
-  const rigid = {...initialBox('rigid-lid-base'), editMode:true};
+  const rigid = {...initialBox('rigid-lid-base'),parameterValues:{},editMode:true}; // 旧分件稿
   assert.ok(canEdit(rigid, geomOf(rigid, 2)));
   const wrapped = {...rigid, parameterValues:{...rigid.parameterValues,rigidProduction:1}};
   const g = geomOf(wrapped, 2);

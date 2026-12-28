@@ -1,3 +1,4 @@
+import {hasWrapTabs} from '../dieline/rigidWrapDesign.js';
 import {viewportSize} from './photoFrame.js';
 import {Box3,Vector3,MathUtils} from 'three';
 
@@ -52,12 +53,12 @@ export function stopCameraMotion(engine) {
   engine._fitGoal=null;
 }
 
-export function setProductView(engine,view) {
+export function setProductView(engine,view,root=engine.reviewPaper?.root||engine.boxRoot) {
   const shot=view==='fit'?{...viewAngles(engine),ortho:engine.camera.isOrthographicCamera}:typeof view==='string'?productViews[view]:view;
   stopCameraMotion(engine);
   engine.switchCamera(shot.ortho?'orthographic':'perspective');
   const [w,h]=viewportSize(engine);
-  const {target,span}=fitProductCamera(engine.reviewPaper?.root||engine.boxRoot,engine.camera,w/h,shot);
+  const {target,span}=fitProductCamera(root,engine.camera,w/h,shot);
   engine._orthoHeight=span;
   engine.controls.target.copy(target);
   engine.controls.update();
@@ -72,3 +73,11 @@ export const reviewViews = {
   近景:{azimuth:8,elevation:4,fill:1.32},
   展开:{azimuth:0,elevation:89.99,fill:.83,ortho:true}
 };
+
+const rigidReviewViews = {
+  成盒:reviewViews.成盒, 正面:reviewViews.正面,
+  左侧:{...reviewViews.侧面,azimuth:-90}, 右侧:reviewViews.侧面, 背面:reviewViews.背面,
+  顶面:reviewViews.展开, 底面:{...reviewViews.展开,elevation:-89.99},
+  内侧:{...reviewViews.展开,elevation:78}, 近景:reviewViews.近景, 展开:reviewViews.展开
+};
+export const reviewViewsOf = s => hasWrapTabs(s) ? rigidReviewViews : reviewViews;

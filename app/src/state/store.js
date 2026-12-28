@@ -5,7 +5,7 @@ import { seqAfterRemoval } from '../design/identity.js';
 import { materialToStorePatch, DEFAULT_MATERIAL } from '../materials/presets.js';
 // 全局状态：单一 store（setState 式更新 + 订阅），字段与原型一致
 import { useSyncExternalStore } from 'react';
-import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
+import { boxCatalogEntryOf, selectionHeld } from '../catalog/boxCatalog.js';
 import { MATS, TPLS } from '../dieline/templates.js';
 import { geomOf } from '../dieline/geom.js';
 import { defaultParameterValuesOf } from '../dieline/parameterSpecs.js';
@@ -16,8 +16,8 @@ import { manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
 
 const qp = new URLSearchParams(location.search);
 const requestedTpl = qp.get('tpl') || 'rte';
-export const withheldLink = !qp.has('project') && !qp.has('example') && reviewOnly(boxCatalogEntryOf(requestedTpl));
-const initialTplMeta = TPLS.find(item => item.id === requestedTpl && !reviewOnly(item)) || TPLS[0];
+export const withheldLink = !qp.has('project') && !qp.has('example') && selectionHeld(boxCatalogEntryOf(requestedTpl));
+const initialTplMeta = TPLS.find(item => item.id === requestedTpl && !selectionHeld(item)) || TPLS[0];
 const initialTpl = initialTplMeta.id;
 const initialBoxParams = defaultParameterValuesOf(initialTpl);
 const initialMat = MATS.find(item => item.id === initialTplMeta.defaultMatId) || MATS[0];

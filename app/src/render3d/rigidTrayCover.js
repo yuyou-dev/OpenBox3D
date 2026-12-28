@@ -1,5 +1,7 @@
 // 天地盖成品包覆：跨过灰板搭接台阶的连续外表面，保留开口与原板件。
 // 厚度/圆角仅为预览参考；不生成生产面纸裁片或修改灰板开料。
+// 仅为避免外表面与灰板共面闪烁，不能作为面纸或胶层厚度。
+export const RIGID_COVER_OFFSET=.12;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 import { rigidWrapPoint } from '../dieline/rigidProduction.js';
 
@@ -7,7 +9,9 @@ export function buildRigidTrayCovers(folder,pieces){
   const T=folder.T,covers=[];
   for(const pc of pieces){
     if(!pc.trayCover)continue;
-    const {lx:L,ly:W}=pc.tree,H=pc.trayCover.height,t=folder._t,e=.12,r=Math.min(.6,t/2);
+    const {lx:L,ly:W}=pc.tree,H=pc.trayCover.height,t=folder._t,e=RIGID_COVER_OFFSET;
+    // L1 的直角板芯必须完全留在圆角内，三面相交处需要 √3 × (r − e) < r。
+    const r=pc.rigidProduction?.fit ? 2*e : Math.min(.6,t/2);
     const a=-t-e,b=L+t+e,c=-t-e,d=W+t+e,top=t+e,bottom=-H-e,z=top-r;
     const group=new T.Group();group.name='天地盖 · 连续裱纸包覆';group.visible=false;
     const rootMesh=pc.pg.children.find(n=>n.isMesh),walls=folder.nodes.filter(n=>n.piece===pc);
@@ -30,10 +34,16 @@ export function buildRigidTrayCovers(folder,pieces){
     for(const n of walls)n.fg.rotation.x=0;
     pc.pg.updateMatrixWorld(true);
     const panelId=key=>wrap?.id || walls.find(n=>n.spec.edge===key).spec.panelId;
+    // Keep the 0.12 mm display offset out of the printed area. Only the lip
+    // and return may sample beyond the wall height. A hidden tab has no outer UV.
+    const exterior=map=>wrap?.outline?([x,y,h])=>map([
+      clamp(x,-t+e,L+t-e),clamp(y,-t+e,W+t-e),clamp(h,-H,t)
+    ]):map;
     const segments=length=>folder.hasEmb?Math.max(40,Math.min(240,Math.round(length*2.2))):1;
     // 在灰板边缘插入采样节点，避免把边缘延展量均摊到整张贴图。
     const grid=(lo,hi,first,last)=>{
       const count=segments(hi-lo),values=Array.from({length:count+1},(_,i)=>i/count);
+      if(wrap?.outline)for(const n of [first,last])if(n>lo&&n<hi)values.push((n-lo)/(hi-lo));
       if(!wrap)for(const n of [first+inset,last-inset])if(n>lo&&n<hi)values.push((n-lo)/(hi-lo));
       return [...new Set(values)].sort((a,b)=>a-b);
     };
@@ -60,11 +70,11 @@ export function buildRigidTrayCovers(folder,pieces){
         const key=sign<0?negative:positive,edge=sign<0?lo:hi,center=edge-sign*r,map=wallMap[key];
         const point=(along,across,height)=>axis===0?[across,along,height]:[along,across,height];
         const normal=(across,height)=>axis===0?[across,0,height]:[0,across,height];
-        const length=axis===0?W:L, alongGrid=grid(start+r,end-r,0,length);
+        const length=axis===0?W:L, alongGrid=wrap?.outline?grid(start+r,end-r,e,length-e):grid(start+r,end-r,0,length);
         const along=u=>start+r+(end-start-2*r)*u;
         patch('连续侧面',alongGrid,grid(bottom,z,-H,0),(u,v)=>({
           p:point(along(u),edge,bottom+(z-bottom)*v),n:normal(sign,0)
-        }),map,panelId(key));
+        }),exterior(map),panelId(key));
         // 弧面与平面共享端点。整张裱纸沿弧连续过渡，分件时使用相邻墙板的边色。
         const arcMap=(p,u,v)=>{
           if(!wrap)return map(p);
@@ -77,7 +87,12 @@ export function buildRigidTrayCovers(folder,pieces){
         },arcMap,panelId(key));
         // 盒口逐边展开，板厚 t 占用包边，余量沿内壁向下返折。仍保留中间开口。
         const inside=sign<0?e:(axis===0?L:W)-e;
-        const rimMap=(p,u,v)=>map([p[0],p[1],-H-t*v]);
+        const rimMap=(p,u,v)=>{
+          const q=[p[0],p[1],-H-t*v];
+          // 修角后返口比外墙短两个板厚。边角从实际返口的末端延色，不能采到白色废边。
+          if(wrap?.outline)q[1-axis]=clamp(q[1-axis],e,length-e);
+          return map(q);
+        };
         patch('连续包口',alongGrid,1,(u,v)=>({
           p:point(along(u)*(1-v)+(e+(length-2*e)*u)*v,edge+(inside-edge)*v,bottom),n:[0,0,-1]
         }),rimMap,panelId(key));
@@ -90,20 +105,20 @@ export function buildRigidTrayCovers(folder,pieces){
     }
     for(const sx of [-1,1])for(const sy of [-1,1]){
       const x=sx<0?a+r:b-r,y=sy<0?c+r:d-r;
-      // 角部搭口未获刀模核准。示意采用前后墙延色，不从纸芯色或相邻板件取样。
+      // 先贴的角搭口在端墙下不可见。圆角只从相邻正面延色，不能把搭口图文贴在成品外面。
       const key=sy<0?'near':'far',map=wallMap[key],source=panelId(key);
       const corner=(u,height)=>{
         const angle=u*Math.PI/2,n=[sx*Math.cos(angle),sy*Math.sin(angle),0];
         return {p:[x+r*n[0],y+r*n[1],height],n};
       };
-      patch('竖向圆角',12,grid(bottom,z,-H,0),(u,v)=>corner(u,bottom+(z-bottom)*v),map,source);
+      patch('竖向圆角',12,grid(bottom,z,-H,0),(u,v)=>corner(u,bottom+(z-bottom)*v),exterior(map),source);
       patch('三面圆角',12,12,(u,v)=>{
         const theta=u*Math.PI/2,phi=v*Math.PI/2,n=[sx*Math.sin(theta)*Math.cos(phi),sy*Math.sin(theta)*Math.sin(phi),Math.cos(theta)];
         return {p:[x+r*n[0],y+r*n[1],z+r*n[2]],n};
-      },map,source);
+      },exterior(map),source);
       patch('包口圆角',12,1,(u,v)=>({
         p:v?[sx<0?e:L-e,sy<0?e:W-e,bottom]:corner(u,bottom).p,n:[0,0,-1]
-      }),(p,u,v)=>map([p[0],p[1],-H-t*v]),source);
+      }),(p,u,v)=>map([wrap?.outline?clamp(p[0],e,L-e):p[0],p[1],-H-t*v]),source);
     }
     group.userData={accessory:'rigid-tray-cover',previewOffsetMm:e,previewRadiusMm:r,productionCut:false,turnInMm:pc.trayCover.turnInMm,innerReturnMm:pc.trayCover.innerReturnMm,...(wrap?{sourcePanelId:wrap.id}: {})};
     pc.pg.add(group);covers.push(group);

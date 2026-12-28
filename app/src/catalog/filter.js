@@ -1,5 +1,5 @@
 import { ASSORTMENT, assortmentOf } from './assortment.js';
-import { BOX_CATALOG, SELECTABLE_CATALOG, reviewOnly, productClassOf, structuralFamilyOf } from './boxCatalog.js';
+import { BOX_CATALOG, SELECTABLE_CATALOG, selectionHeld, productClassOf, structuralFamilyOf } from './boxCatalog.js';
 
 const TABS = {
   simple: e => !!assortmentOf(e.tplId),
@@ -18,10 +18,10 @@ const textOf = e => {
 export function heldBoxQuery(query) {
   const q=query?.trim().toLowerCase();
   if(!q)return false;
-  if(/精装|磁吸|灰板|硬盒|书型盒|\brigid\b/.test(q))return true;
-  // 有些精装别名也是另一款彩盒全名的开头。
-  if(SELECTABLE_CATALOG.some(e=>q.includes(e.name.toLowerCase())))return false;
-  return BOX_CATALOG.some(e=>reviewOnly(e)&&[e.tplId,e.name,...e.aliases].some(s=>s&&q.includes(s.toLowerCase())));
+  if(SELECTABLE_CATALOG.some(e=>e.name.toLowerCase()===q||e.tplId===q))return false;
+  if(/磁吸|书型盒|magnetic/.test(q))return true;
+  if(/精装|灰板|硬盒|\brigid\b/.test(q) && /抽屉|提手|提绳|穿绳|肩颈|翻盖|折叠|开窗|双门|心形|八边|半圆|drawer|window|handle|shoulder|hinge|book|collapsible/.test(q))return true;
+  return BOX_CATALOG.some(e=>selectionHeld(e)&&[e.tplId,e.name,...e.aliases].some(s=>s&&q.includes(s.toLowerCase())));
 }
 
 // 搜索覆盖全部可选盒型，当前入口的结果排在前面。
@@ -29,7 +29,7 @@ export function filterBoxCatalog(catalog, { tab='all', category='all', family='a
   const q=query.trim().toLocaleLowerCase();
   if(heldBoxQuery(q))return [];
   const inTab=TABS[tab] || (()=>true);
-  const matches=catalog.filter(e=>!reviewOnly(e) && (q || inTab(e))
+  const matches=catalog.filter(e=>!selectionHeld(e) && (q || inTab(e))
     && (category==='all' || e.productClass===category) && (family==='all' || e.familyId===family)
     && (availability==='all' || e.availability===availability) && textOf(e).includes(q));
   const exact=matches.find(e=>e.tplId===q);
@@ -45,9 +45,10 @@ export function filterBoxCatalog(catalog, { tab='all', category='all', family='a
 
 // 需求多为短语，例如“磁吸精装酒盒”。按中文双字和英文单词比对同一份搜索文字，只留重合最多的盒型。
 export function boxesForUse(catalog, use) {
+  if(heldBoxQuery(use))return [];
   const words=use.toLocaleLowerCase().match(/[a-z0-9]+|[\u4e00-\u9fff]+/g) || [];
   const parts=[...new Set(words.flatMap(word=>/[a-z0-9]/.test(word) ? /^box(es)?$/.test(word)?[]:[word] : [...word.slice(1)].map((char,i)=>word[i]+char)))];
-  const scored=catalog.filter(entry=>!reviewOnly(entry)).map(entry=>{
+  const scored=catalog.filter(entry=>!selectionHeld(entry)).map(entry=>{
     const text=textOf(entry);
     return {entry,score:parts.filter(part=>text.includes(part)).length};
   });

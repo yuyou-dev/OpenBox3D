@@ -1,4 +1,6 @@
 // Only an explicit choice creates a new structure. Opening a file never calls this.
+import { rigidPaperIssue } from '../design/rigidPaper.js';
+import { hasWrapTabs } from './rigidWrapDesign.js';
 import { assortmentOf, sleeveFitIssue, sleeveFitOf, styleOf } from '../catalog/assortment.js';
 import { boxCatalogEntryOf, requireSelectable } from '../catalog/boxCatalog.js';
 import { manufacturingMaterialOf } from '../manufacturing/materialProfile.js';
@@ -19,6 +21,8 @@ export function initialBox(tpl, styleId, supportMm) {
 
 export function changeTemplate(state, tpl, styleId, supportMm) {
   requireSelectable(tpl);
+  if(tpl==='rigid-lid-base'&&state.tpl===tpl&&!hasWrapTabs(state))
+    throw Error('旧稿保留原有灰板和裱纸坐标，请另建 L1 天地盖工程');
   const group = assortmentOf(tpl);
   const variant = group && group===assortmentOf(state.tpl) && !styleId;
   const box = initialBox(tpl, styleId, supportMm);
@@ -42,5 +46,9 @@ export function changeTemplate(state, tpl, styleId, supportMm) {
   const next={...state,...box};
   const g = geomOf(next,manufacturingMaterialOf(next).t);
   const layers = reflowLayersToContainers(state.layers,geomOf(state,material.t),g);
+  if(g.rigidProduction?.fit){
+    const error=rigidPaperIssue({layers},g);
+    if(error)throw Error(error);
+  }
   return {box,layers,g};
 }

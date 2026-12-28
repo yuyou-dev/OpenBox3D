@@ -94,6 +94,8 @@ test('每款精装盒的实际灰板 DXF 仅含闭合裁切环，每板、每孔
         graph.delete(key);
       }
     }
-    assert.equal(loops,g.panels.length+g.holes.length,tpl);
+    const boardPanels=g.panels.filter(p=>!['wrap','liner'].includes(p.productionKind));
+    if(tpl==='rigid-lid-base')assert.equal(boardPanels.length,10);
+    assert.equal(loops,boardPanels.length+g.holes.length,tpl);
   }
 });

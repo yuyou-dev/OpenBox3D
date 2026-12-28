@@ -12,8 +12,8 @@ import { buildCupSleeve, applyCupSleeve } from './cupSleeveFold.js';
 import { buildPlannedFitment, applyPlannedFitment } from './plannedFitmentFold.js';
 import { attachCaseHardware } from './plannedCaseHardware.js';
 import { buildMoonFanFinishing, applyMoonFanFinishing } from './moonFanFinishing.js';
-import { buildRigidTrayCovers, applyRigidTrayCovers } from './rigidTrayCover.js';
-import { buildRigidInteriors } from './rigidInteriors.js';
+import { buildRigidTrayCovers, applyRigidTrayCovers, RIGID_COVER_OFFSET } from './rigidTrayCover.js';
+import { buildRigidInteriors, LINER_OFFSET } from './rigidInteriors.js';
 import { buildRigidBookCovers, applyRigidBookCovers } from './rigidBookCover.js';
 import { buildPaperBag, applyPaperBag } from './paperBagFold.js';
 import { bindCartonBodyBends, bindVerifiedTubeBodyBends, cartonBodyGeometry, cartonBodyCutoutGeometry, prepareCartonBodyBends, applyCartonBodyBends } from './cartonBodyBend.js';
@@ -300,7 +300,9 @@ export class Folder {
     if (depth === 0) {
       const rz = spec.uvRot || 0;
       this._shapeN = spec.n || null;
-      const rootMesh = this.panelMesh(spec.shape || 'rect', spec.lx, spec.ly, rz, flipOf(rz, spec.attach), spec.uv, spec);
+      const overhang=spec.boardOverhang??0;
+      const rootMesh = this.panelMesh(spec.shape || 'rect', spec.lx+2*overhang, spec.ly+2*overhang, rz, flipOf(rz, spec.attach), spec.uv, spec);
+      if(overhang)rootMesh.position.set(-overhang,-overhang,0);
       this._shapeN = null;
       rootMesh.userData.panel = { panelId: spec.panelId, role: spec.role, surface: spec.surface, up: spec.up, heroRegion: spec.heroRegion };
       parentGroup.add(rootMesh);
@@ -395,6 +397,8 @@ export class Folder {
       const kd = clamp(kF * D - (D - n.depth), 0, 1);
       const e = n.phase == null ? kd * kd * (3 - 2 * kd) : ss((kF - n.phase) / (n.duration || 0.2));
       n.fg.rotation.x = n.sign * e * n.angle;
+      // 直拼件在板外立起，随后平移抵住端面。没有绕底板内部穿过板芯的折痕。
+      if(n.piece.rigidProduction?.fit)n.fg.position.y=(this._t+3)*(1-ss((kF-.7)/.3));
     }
     applyCartonBodyBends(this.bodyBends);
     applyAutoLid(this.autoLid);
@@ -436,21 +440,33 @@ export class Folder {
       if (pc.asm.type === 'lid') {
         const hh = pc.asm.hh, L2 = pc.asm.lx, W2 = pc.asm.ly;
         const landingH = pc.asm.baseH ?? H;
-        const kH = ss(kA / 0.6), kV = ss((kA - 0.6) / 0.4);
+        const fitted=pc.rigidProduction?.fit;
+        // 分件天地盖等到底盒翻正，才移到其正上方落盖。
+        const kH = fitted?ss((kA-.5)/.28):ss(kA / 0.6), kV = fitted?ss((kA-.78)/.22):ss((kA - 0.6) / 0.4);
         const tx = -(L2 - L) / 2;
         const hover = landingH + hh + 16;
         // sign=-1 折叠后盖口已朝下，直接平移到盒体上方落下（无翻面：z 足迹不再镜像，
         // 盖 z 区间 [z−W2, z]，居中对准盒体 [−W,0] 需 z=(W2−W)/2）
         pv.position.x = pc.off[0] + (tx - pc.off[0]) * kH;
         pv.position.z = ((W2 - W) / 2) * kH;
-        pv.position.y = hover * kH - (hover - (landingH + lidSeatOffset(t))) * kV;
+        const liner=fitted&&pc.rigidProduction.parts.find(p=>p.id==='lid-liner');
+        const linerLift=liner&&liner.inset<fitted.perSideGapMm+2*t+RIGID_COVER_OFFSET?LINER_OFFSET:0;
+        const seat=landingH+(fitted?RIGID_COVER_OFFSET+linerLift:lidSeatOffset(t));
+        pv.position.y = hover * (fitted?ss(kA/.5):kH) - (hover-seat)*kV;
         if (open && !pc.rigidProduction) {
           // 盖裙高过底盒后平移，外侧落至与底板相同的桌面。
           pv.position.y += (hover - pv.position.y) * ss(open * 4);
           pv.position.x += (L + 12 + 2*t - tx) * ss((open - .25) * 2);
           pv.position.y -= (hover - hh + t) * ss((open - .75) * 4);
         }
-        if(pc.rigidProduction&&k>=.999){
+        if(fitted && k===1){
+          // 独立移盖分三段，完全提离、侧移、绕盖中心翻放。压盖和开口共用同一组壳体尺寸。
+          const u=(pc.lidOpen||0)/100,lift=ss(u/.25),slide=ss((u-.25)/.35),flip=ss((u-.6)/.4),angle=Math.PI*flip;
+          pc.pg.rotation.x+=angle;
+          pv.position.x=tx+(L+32+2*t-tx)*slide;
+          pv.position.z=(W2*Math.cos(angle)+hh*Math.sin(angle)-W)/2;
+          pv.position.y=(seat+(hover-seat)*lift)*(1-flip)+Math.sin(angle)*(hh+2*t);
+        }else if(pc.rigidProduction&&!fitted&&k>=.999){
           const open=clamp((pc.lidOpen||0)/100,0,1);
           pc.pg.rotation.x+=Math.PI*open;
           pv.position.x+=(L+70-tx)*open;
@@ -484,6 +500,15 @@ export function makePieces(tpl,L,W,H,t,glue,parameterValues={},dieline) {
     const {allowance,lid,base}=source.rigidReturn;
     pc.trayCover={height:pc.lift,turnInMm:allowance,innerReturnMm:pc.asm?lid:base};
     pc.rigidProduction=source.rigidProduction;
+    if(pc.rigidProduction?.fit){
+      pc.tree.boardOverhang=t;
+      for(const wall of pc.tree.kids){
+        wall.len=wall.uv[2];
+        wall.edgeShift=['near','far'].includes(wall.edge)?-t:0;
+        wall.phase=0;
+        wall.duration=.7;
+      }
+    }
     pc.lidOpen=parameterValues.lidOpen??0;
   }
   if(tpl==='rigid-book-magnetic')for(const pc of parts)pc.bookCover=true;
@@ -532,7 +557,7 @@ function bindTuckSamplingRegions(parts,source) {
   }
 }
 function makePiecesRaw(tpl,L,W,H,t,glue,parameterValues={}) {
-  const s={tpl,L,W,H,glue,parameterValues},entry=expansionEntryOf(tpl);assertFeatureParameters(s);
+  const s={tpl,L,W,H,glue,parameterValues},entry=expansionEntryOf(tpl);assertFeatureParameters(s,tpl==='rigid-lid-base'?t:undefined);
   if(specialtyEntryOf(tpl))return specialtyPieces(s,t);
   if(entry&&!entry.baseTpl)return expansionPieces(s,t);
   // 功能变体先验证自身输入；母型只接收自己声明的参数，孔组仍在下方按变体添加。
@@ -607,7 +632,7 @@ function sleeveTree(s,t,ox=0,drawer=false) {
   ]};
 }
 function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
-  const fullState = { tpl, L, W, H, glue, parameterValues }, features = assertFeatureParameters(fullState);
+  const fullState = { tpl, L, W, H, glue, parameterValues }, features = assertFeatureParameters(fullState,tpl==='rigid-lid-base'?t:undefined);
   const dh = Math.min(W * 0.75, 32), tk = Math.min(16, W * 0.55);
   if (tpl === 'fitment-divider') {
     const slot = Math.min(Math.max(t + glue, t), Math.max(1, Math.min(L, W) * 0.35)), gap = 18;

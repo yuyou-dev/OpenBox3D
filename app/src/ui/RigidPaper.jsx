@@ -50,7 +50,7 @@ export function PaperCopyButton({onCopy}) {
   </>;
 }
 
-export function PaperTools({targets,target,onTarget,paper,otherCount}) {
+export function PaperTools({onProof,targets,target,onTarget,paper,otherCount}) {
   const switchMode=()=>store.set(s=>({designSheetMode:paper?'parts':'overview',sel:null,fitNonce:s.fitNonce+1}));
   return <div className="control-stack">
     {paper&&<label className="control-field">新增图稿落位
@@ -59,6 +59,7 @@ export function PaperTools({targets,target,onTarget,paper,otherCount}) {
       </select>
     </label>}
     <div className="control-help">{paper?'蓝虚线为定位参考，斜线区合盖后被遮挡。图案可跨棱线，按整张纸裁切。':'全件对照含灰板及内件。灰板上的旧图层不会印到面纸上。'}</div>
+    {onProof&&<button className="button full-width" onClick={onProof}>{tr('插入跨边读向校样','Add orientation proof')}</button>}
     {!!otherCount&&<div role="alert" className="error">有 {otherCount} 层未绑定到面纸或内贴，请查看全件对照。</div>}
     <button className="button full-width" onClick={switchMode}>{paper?'查看全件对照':'返回整纸编辑'}</button>
   </div>;
@@ -69,6 +70,10 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
     {showLines&&<><defs><pattern id="lid-overlap" width={8/k} height={8/k} patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
       <rect width={2/k} height={8/k} fill="#db9039" opacity=".48"/>
     </pattern></defs>
+      {g.rigidProduction.parts.filter(p=>p.tabs).map(p=><g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+        {p.tabs.map((points,i)=><polygon key={i} points={points.join(' ')} fill="#0aab9b" opacity=".36"/>)}
+        {p.rims.map((points,i)=><polygon key={i} points={points.join(' ')} fill="#4478ba" opacity=".28"/>)}
+      </g>)}
       <path d={g.referencePath} fill="none" stroke="white" strokeWidth={2.6/k} strokeOpacity=".72"/>
       <path d={g.referencePath} fill="none" stroke="#196db5" strokeDasharray="5 3" strokeWidth={1.3/k} vectorEffect="non-scaling-stroke"/>
     </>}
@@ -81,6 +86,7 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
       const bigEnough=w*k>label.length*11&& (isMain?h*k>40:f.turn*k>12);
       return <g key={f.id} data-paper-face={f.id} transform={`translate(${origin.join(' ')}) rotate(${angle})`}>
         {showLines&&!!hidden&&<rect width={w} height={hidden} fill="url(#lid-overlap)"/>}
+        {showLines&&g.rigidProduction.fit&&w>10&&h-hidden>10&&<rect x={5} y={hidden+5} width={w-10} height={h-hidden-10} fill="none" stroke="#27855f" strokeWidth={.9/k} strokeDasharray={`${2/k} ${3/k}`}/>}
         {showLines&&active===f.id&&<rect y={hidden} width={w} height={h-hidden} fill="none" stroke="#00abc7" strokeDasharray="6 3" strokeWidth={2/k}/>}
         {showLabels&&bigEnough&&<text x={w/2} y={y} textAnchor="middle" dominantBaseline="central" fontSize={11/k} fill="#203e67" stroke="#faf7f0" strokeWidth={3/k} paintOrder="stroke">{label}</text>}
       </g>;
@@ -90,8 +96,15 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
 
 export function RigidReturn({geometry}) {
   const {allowance,board,lid,base,limited}=geometry.rigidReturn;
+  const fit=geometry.rigidProduction?.fit;
   const mm=n=>Number(n.toFixed(2))+' mm';
   return <div style={{fontSize:12,lineHeight:1.6,margin:'9px 0'}} data-testid="rigid-return">
+    {fit&&<>
+      <b>{tr('L1 · 灰板名义尺寸','L1 · Nominal board size')}</b>
+      <div>{tr('底盒外径','Base outside')} {fit.baseOutsideMm.map(n=>+n.toFixed(2)).join(' × ')} mm</div>
+      <div>{tr('盖内净空','Lid inside')} {fit.lidInsideMm.map(n=>+n.toFixed(2)).join(' × ')} mm</div>
+      <div>{tr('单侧间隙','Side gap')} {mm(fit.perSideGapMm)} · {tr('露底','Exposed wall')} {mm(fit.exposedWallMm)}</div>
+    </>}
     <div>{tr('展开包边（含板厚）','Flat allowance incl. board')} <b>{mm(allowance)}</b></div>
     <div>{tr('预计内翻深度','Estimated inner return')}</div>
     <div><b>{tr('上盖','Lid')} {mm(lid)} · {tr('底盒','Base')} {mm(base)}</b></div>

@@ -84,7 +84,7 @@
     },
     {
       "file": "src/dieline/featureParameters.js",
-      "digest": "sha256:e2b7208b727c41d1ac228097398032944466993f33ccd0fb4b27ec1d066f9d03"
+      "digest": "sha256:381681f45c8537e1ba8ec8e1e7b3c758c8c2a97805c6a32a8726f65436c30d76"
     },
     {
       "file": "src/dieline/geom.js",
@@ -140,7 +140,11 @@
     },
     {
       "file": "src/dieline/rigidProduction.js",
-      "digest": "sha256:1a4bab03001c18b1f5fb166c11d017e2c288be3b2f9b8697954338b3d29074ed"
+      "digest": "sha256:1cdb1fecc7b32eed0936faab8b8e0b353e204af87e2e2bc94a095029c9263560"
+    },
+    {
+      "file": "src/dieline/rigidWrapDesign.js",
+      "digest": "sha256:32b7860f6ed8f6e8995690e54ef82212c9e793cff1bedad488608f85b4cda878"
     },
     {
       "file": "src/dieline/roundTubeTemplates.js",
@@ -156,7 +160,7 @@
     },
     {
       "file": "src/dieline/templates.js",
-      "digest": "sha256:5c87f2ff91f0f9b30e46b0fed87750a1a9176074f4591ab7de87a48a79df6787"
+      "digest": "sha256:ecc112b36f005aa58d296637360c7909ce9de84b3b76b1294373fbc1b12c2bb9"
     },
     {
       "file": "src/dieline/trayFit.js",
@@ -180,7 +184,7 @@
     },
     {
       "file": "src/parametric/contracts/rigid-lid-base.json",
-      "digest": "sha256:2c0310cb7ce9ebd759d809268741c50ffc1b1cf7cd68739a677fe36a6a80a26c"
+      "digest": "sha256:f9202a56b397040f4874d495351ffb70874033d6461e8a17c0335c9874e13133"
     },
     {
       "file": "src/parametric/evaluate.js",
@@ -212,7 +216,7 @@
     },
     {
       "file": "src/render3d/fold.js",
-      "digest": "sha256:d457b7d7c7178bdfb317599f90404764ca77e6a304426fca923be192183ecb61"
+      "digest": "sha256:af48d1479ed7af370b90c284f13c50fcfd81ad5d56e00c50704b6e2eef0e94b3"
     },
     {
       "file": "src/render3d/moonFanFinishing.js",
@@ -240,11 +244,11 @@
     },
     {
       "file": "src/render3d/rigidInteriors.js",
-      "digest": "sha256:c01f674b87b167b007226914e4d3740b7b7472bbf25fdee36682a3a33908ec02"
+      "digest": "sha256:20773c50bd70fa6c5f9f828293bd2dc58b80df5993b4bbdbf1acc37317d57733"
     },
     {
       "file": "src/render3d/rigidTrayCover.js",
-      "digest": "sha256:c3b96a41d73fe504de53e0a3e1fc95f652eb5da30ea6da6c1510c2ad592a9c21"
+      "digest": "sha256:1aa5d0a3951fb0202808d665157acaa23a8a99fc8169448f7119c6ceed5bcdf7"
     },
     {
       "file": "src/render3d/ropePath.js",
@@ -275,7 +279,7 @@
       "generator": {
         "id": "box3d:generator:fitment-cup-sleeve",
         "version": "1.0.0",
-        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
+        "digest": "sha256:e075292c0dd1b7b3ff8715c40086efd1a9a7b783b39384856e327ba10602bd33",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -310,6 +314,7 @@
           "src/dieline/plannedTubeTemplates.js",
           "src/dieline/previewParameters.js",
           "src/dieline/rigidProduction.js",
+          "src/dieline/rigidWrapDesign.js",
           "src/dieline/roundTubeTemplates.js",
           "src/dieline/slottedDimensions.js",
           "src/dieline/specialtyRegistry.js",
@@ -354,7 +359,7 @@
       "generator": {
         "id": "box3d:generator:fitment-interlocking-lattice",
         "version": "1.0.0",
-        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
+        "digest": "sha256:e075292c0dd1b7b3ff8715c40086efd1a9a7b783b39384856e327ba10602bd33",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -389,6 +394,7 @@
           "src/dieline/plannedTubeTemplates.js",
           "src/dieline/previewParameters.js",
           "src/dieline/rigidProduction.js",
+          "src/dieline/rigidWrapDesign.js",
           "src/dieline/roundTubeTemplates.js",
           "src/dieline/slottedDimensions.js",
           "src/dieline/specialtyRegistry.js",
@@ -433,7 +439,7 @@
       "generator": {
         "id": "box3d:generator:paper-bag-rope",
         "version": "1.0.0",
-        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
+        "digest": "sha256:e075292c0dd1b7b3ff8715c40086efd1a9a7b783b39384856e327ba10602bd33",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -468,6 +474,7 @@
           "src/dieline/plannedTubeTemplates.js",
           "src/dieline/previewParameters.js",
           "src/dieline/rigidProduction.js",
+          "src/dieline/rigidWrapDesign.js",
           "src/dieline/roundTubeTemplates.js",
           "src/dieline/slottedDimensions.js",
           "src/dieline/specialtyRegistry.js",
@@ -512,7 +519,7 @@
       "generator": {
         "id": "box3d:generator:paper-tube-shaker",
         "version": "1.0.0",
-        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
+        "digest": "sha256:e075292c0dd1b7b3ff8715c40086efd1a9a7b783b39384856e327ba10602bd33",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -547,6 +554,7 @@
           "src/dieline/plannedTubeTemplates.js",
           "src/dieline/previewParameters.js",
           "src/dieline/rigidProduction.js",
+          "src/dieline/rigidWrapDesign.js",
           "src/dieline/roundTubeTemplates.js",
           "src/dieline/slottedDimensions.js",
           "src/dieline/specialtyRegistry.js",
@@ -584,14 +592,14 @@
       "templateId": "rigid-lid-base",
       "contract": {
         "id": "rigid-lid-base",
-        "version": "1.2.0",
-        "digest": "sha256:2c0310cb7ce9ebd759d809268741c50ffc1b1cf7cd68739a677fe36a6a80a26c",
+        "version": "1.3.0",
+        "digest": "sha256:f9202a56b397040f4874d495351ffb70874033d6461e8a17c0335c9874e13133",
         "file": "src/parametric/contracts/rigid-lid-base.json"
       },
       "generator": {
         "id": "box3d:generator:rigid-lid-base",
         "version": "1.0.0",
-        "digest": "sha256:1690b8705a6bc9ab7a3aa37e597ca499e87442e2d34a9c4519617f26d729a1ad",
+        "digest": "sha256:e075292c0dd1b7b3ff8715c40086efd1a9a7b783b39384856e327ba10602bd33",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -626,6 +634,7 @@
           "src/dieline/plannedTubeTemplates.js",
           "src/dieline/previewParameters.js",
           "src/dieline/rigidProduction.js",
+          "src/dieline/rigidWrapDesign.js",
           "src/dieline/roundTubeTemplates.js",
           "src/dieline/slottedDimensions.js",
           "src/dieline/specialtyRegistry.js",

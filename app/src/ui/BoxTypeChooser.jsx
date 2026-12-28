@@ -131,10 +131,10 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
       <div className={`preset-grid${tab==='simple'?' featured-grid':''}`}>
         {entries.slice(page*8,page*8+8).map(e=><button key={e.id} className={`preset-card${entry===e?' selected':''}`} aria-pressed={entry===e} onClick={()=>select(e)}>
           <BoxTypePreview tpl={e.tplId} label={cardName(e)} height={group?112:108} mode="three" preview3dUrl={e.preview3dUrl} compact />
-          <strong>{cardName(e)}</strong>{tab==='simple' && <span>{e.group?t(e.group.uses.join(' · '),featured[e.group.id][1]):t(e.useCases.join(' · '),e.tplId)}</span>}
+          <strong>{cardName(e)}</strong>{isRigid(e)&&<span>{t('L1 设计审稿 · 禁止投产','L1 proof only · Do not print')}</span>}{tab==='simple' && <span>{e.group?t(e.group.uses.join(' · '),featured[e.group.id][1]):t(e.useCases.join(' · '),e.tplId)}</span>}
         </button>)}
       </div>
-      {!entries.length && <p className="notice">{heldBoxQuery(query)?t(RIGID_HOLD,'Rigid boxes are unavailable pending factory approval. Existing projects are for review only.'):t(`没有匹配盒型，请换个叫法${compact?'':'或调整筛选'}。`,compact?'No matches. Try a different search.':'No matches. Try a different search or filter.')}</p>}
+      {!entries.length && <p className="notice">{heldBoxQuery(query)?t(RIGID_HOLD,'This rigid box is unavailable pending review. Existing projects are for review only.'):t(`没有匹配盒型，请换个叫法${compact?'':'或调整筛选'}。`,compact?'No matches. Try a different search.':'No matches. Try a different search or filter.')}</p>}
       {entries.length>8 && <div className="pagination">
         <button className="button" disabled={!page} onClick={()=>setPage(p=>p-1)}>{t('上一页','Previous')}</button><span>{page+1} / {Math.ceil(entries.length/8)} · {entries.length} {t('款','designs')}</span>
         <button className="button" disabled={(page+1)*8>=entries.length} onClick={()=>setPage(p=>p+1)}>{t('下一页','Next')}</button>
@@ -152,14 +152,15 @@ export function BoxTypeChooser({ selectedTpl=primaryTemplate, current, onConfirm
       <div className="segmented" role="group" aria-label={t('盒型预览方式','Box preview')}>{[['three',t('成型','Folded')],['two',t('展开','Flat')]].map(([id,label])=><button key={id} aria-pressed={mode===id} onClick={()=>setMode(id)}>{label}</button>)}</div>
       <BoxTypePreview tpl={tpl} label={title} height={176} mode={mode} parameters={box} change={change} preview3dUrl={previewUrl} />
       <h3>{title}</h3>
+      {isRigid(candidate)&&<p className="fit-issue">{t('L1 仅供设计与审稿。上盖、底盒各一张面纸。未经工厂签样，禁止投产。','L1 proof only. Separate continuous lid and base wraps. No factory approval. Do not print.')}</p>}
       {proportion && <p className="choice-size">{proportion.L} × {proportion.W} × {proportion.H} mm{retain && !style && mode==='three'?t(' · 成型为参考比例',' · Approximate proportions'):''}</p>}
       {issue && <p role="alert" className="fit-issue">{fitMessage(issue)}</p>}
       {change && <StructureImpact change={change} current={current} />}
       {selectionStatus(tpl)==='candidate' && <p className="fit-issue">{t('候选结构 · 装配待核定','Candidate structure · assembly unverified')}</p>}
-      <p>{group?.id==='carton' && !group.variants.find(v=>v.tpl===tpl)?.window ? t('图文请避开插舌、糊口和折边。','Keep artwork clear of tabs, the glue flap and folds.') : group ? t(group.avoid,featured[group.id][2]) : candidate.summary}</p>
-      <details open={!group}><summary>{t('材料与结构依据','Materials and structure · Chinese')}</summary>
+      {!isRigid(candidate)&&<p>{group?.id==='carton' && !group.variants.find(v=>v.tpl===tpl)?.window ? t('图文请避开插舌、糊口和折边。','Keep artwork clear of tabs, the glue flap and folds.') : group ? t(group.avoid,featured[group.id][2]) : candidate.summary}</p>}
+      <details open={!group&&!isRigid(candidate)}><summary>{t('材料与结构依据','Materials and structure · Chinese')}</summary>
         <p>{candidate.materialSystems?.map(id=>MATERIAL_SYSTEMS.find(m=>m.id===id)?.name || id).join('、')} · {candidate.useCases?.join('、')}</p>
-        <p>{candidate.summary}</p><p>{group?.assembly.join(' → ')}</p>{group && <p>不适用 · {group.exclude}</p>}
+        <p>{isRigid(candidate)?t('直拼灰板，前后墙先包，左右墙盖住搭口。内贴和内托按需求选用。','Butt-jointed board. Wrap the long walls first. Liners and inserts are optional.'):candidate.summary}</p><p>{group?.assembly.join(' → ')}</p>{group && <p>不适用 · {group.exclude}</p>}
         <p className="muted">{candidate.sourceScope || '目录结构参考'}</p><p className="muted">{standardLabelOf(candidate)}</p>
         <p className="muted">{candidate.capabilityLabel} · {RULE_REVIEW_LABELS[candidate.validationSummary?.ruleReview] || '理论核型未运行'} · 未实物打样</p>
       </details>

@@ -21,7 +21,7 @@ export function structuralSpecRowsOf(s,t){
     'fefco-0409': [{ k: '五片板宽', v: fmt(s.H) + '·' + fmt(s.W) + '·' + fmt(s.H) + '·' + fmt(s.W) + '·' + fmt(s.H) }, { k: '端翼深度', v: fmt(s.glue) + ' mm' }],
     'fefco-0427': [{ k: '侧墙 / 内滚边', v: fmt(s.H + t) + ' / ' + fmt(s.H + t) }, { k: '锁舌深', v: fmt(s.glue) + ' mm' }],
     'corrugated-retail-display': [{ k: '展示状态', v: '开放式托盘' }, { k: '前挡高度', v: fmt(s.glue) + ' mm' }],
-    'rigid-lid-base': [{ k: '盒盖内口', v: fmt(s.L + 2 * t + 0.8) + ' × ' + fmt(s.W + 2 * t + 0.8) }, { k: '盒盖墙高', v: fmt(s.glue) + ' mm' }],
+    'rigid-lid-base': [{ k: '盒盖内口', v: fmt(s.L + 2 * t + featureValues.lidClearance) + ' × ' + fmt(s.W + 2 * t + featureValues.lidClearance) }, { k: '盒盖墙高', v: fmt(s.glue) + ' mm' }],
     'rigid-drawer': [{ k: '套筒内截面', v: fmt(s.W + 2 * t + s.glue) + ' × ' + fmt(s.H + t + s.glue) }, { k: '配合间隙', v: fmt(s.glue) + ' mm' }],
     'rigid-book-magnetic': [{ k: '翻盖尺寸', v: fmt(s.L) + ' × ' + fmt(s.W) }, { k: '磁吸前襟', v: fmt(s.glue) + ' mm' }],
     'rigid-shoulder-neck': [{ k: '肩颈露出', v: fmt(s.glue) + ' mm' }, { k: '盒盖内口', v: fmt(s.L + 2 * t + 0.8) + ' × ' + fmt(s.W + 2 * t + 0.8) }],

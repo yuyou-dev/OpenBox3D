@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { boxCatalogEntryOf } from '../catalog/boxCatalog.js';
 import { geomOf } from '../dieline/geom.js';
 import { defaultParameterValuesOf } from '../dieline/parameterSpecs.js';
+import { rigidManufacturingView } from '../dieline/rigidProduction.js';
 import { rigidWrapGeomOf } from '../dieline/rigidWrap.js';
 import { roundTubeOverviewGeomOf } from '../dieline/roundTubeOverview.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
@@ -32,7 +33,8 @@ function previewOf(tpl, parameters) {
     const params = { ...defaultParameterValuesOf(tpl), ...parameters };
     const mat = MATS.find(item => item.id === (parameters?.matId || runtime.defaultMatId)) || MATS[0];
     const state = { tpl, ...params, matId:mat.id, bleed: params.bleed ?? mat.bleed, ovr: params.ovr || {}, typeOvr: params.typeOvr || {} };
-    const geom = entry.productClass === 'paper-tube' ? roundTubeOverviewGeomOf(state, mat.t) : entry.productClass === 'rigid-set-up-box' && !specialtyEntryOf(entry.tplId) ? rigidWrapGeomOf(state, mat.t) : geomOf(state, mat.t);
+    const geom = tpl==='rigid-lid-base'&&state.parameterValues?.rigidProduction?rigidManufacturingView(geomOf(state,mat.t),'paper')
+      : entry.productClass === 'paper-tube' ? roundTubeOverviewGeomOf(state, mat.t) : entry.productClass === 'rigid-set-up-box' && !specialtyEntryOf(entry.tplId) ? rigidWrapGeomOf(state, mat.t) : geomOf(state, mat.t);
     const sourceBounds = geom.sbb && geom.sbb.every(Number.isFinite) ? geom.sbb : geom.vbb;
     const width = Math.max(1, sourceBounds[2] - sourceBounds[0]), height = Math.max(1, sourceBounds[3] - sourceBounds[1]);
     const pad = Math.max(5, Math.min(width, height) * 0.08);

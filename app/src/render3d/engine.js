@@ -3,7 +3,7 @@ import {tuckEndCount} from '../dieline/expansionRegistry.js';
 import {loadLayerFonts} from '../design/layerFonts.js';
 import {reliefPanelIds} from './reliefSampling.js';
 import {assortmentOf} from '../catalog/assortment.js';
-import {projectedFrame,viewAngles,reviewViews,setProductView,stopCameraMotion} from './productCamera.js';
+import {projectedFrame,viewAngles,reviewViewsOf,setProductView,stopCameraMotion} from './productCamera.js';
 import {viewportSize} from './photoFrame.js';
 import {previewBaker} from './previewBake.js';
 import { cardMotionPose, frameDamping } from './cardObservation.js';
@@ -710,9 +710,11 @@ export class BoxEngine {
     const T=this.T,root=new T.Group(),[sx,sy,ex,ey]=this.folder.sbb;
     for(const part of this.props.sourceGeometry.rigidProduction.parts){
       if(part.kind==='insert')continue;
-      const {x,y,w,h}=part,geo=new T.PlaneGeometry(w,h),uv=geo.attributes.uv;
+      const {x,y,w,h,outline}=part;
+      const geo=outline?new T.ShapeGeometry(new T.Shape(outline.map(([u,v])=>new T.Vector2(u-w/2,h/2-v)))):new T.PlaneGeometry(w,h);
+      const {uv,position}=geo.attributes;
       for(let i=0;i<uv.count;i++){
-        const px=x+w*uv.getX(i),py=y+h*(1-uv.getY(i));
+        const px=x+w/2+position.getX(i),py=y+h/2-position.getY(i);
         uv.setXY(i,(px-sx)/(ex-sx),1-(py-sy)/(ey-sy));
       }
       const mesh=new T.Mesh(geo,this.faceMat);
@@ -920,7 +922,18 @@ export class BoxEngine {
     boxRoot.position.set(0,0,0);
     this.applyFold();
   }
+  // A temporary review choice never changes the saved assembly or its artwork.
+  isolateTray(part) {
+    let focus;
+    for(const piece of this.pieces||[])if(piece.rigidProduction?.fit){
+      const id=piece.asm?'lid':'base';
+      piece.pg.visible=!part||part===id;
+      if(part===id)focus=piece.pg;
+    }
+    return focus;
+  }
   exitReview() {
+    this.isolateTray();
     const pose=this._editorPose;
     this._editorPose=null;
     stopCameraMotion(this);
@@ -1098,7 +1111,12 @@ export class BoxEngine {
   frame(smooth = false, keepView = false) {
     if(!this.boxRoot)return;
     this._manualCamera = false;
-    if (this.props.reviewShot) return setProductView(this,reviewViews[this.props.reviewShot.view]);
+    if (this.props.reviewShot) {
+      const views=reviewViewsOf(this.props);
+      const {view,part}=this.props.reviewShot;
+      const focus=this.isolateTray(view==='内侧'?part:null);
+      return setProductView(this,focus?{...views.内侧,elevation:64,azimuth:20}:views[view]||views.成盒,focus);
+    }
     this._naturalFrame = null;
     this.requestRender();
     const T = this.T;
@@ -1109,7 +1127,8 @@ export class BoxEngine {
     const boxX = this.boxRoot.position.x - c.x, boxZ = this.boxRoot.position.z - c.z;
     const rr = Math.max(sz.x, sz.z, sz.y * 2, 60);
     const tubeHero = this.props.tpl === 'cyl' || this.props.tpl === 'hex';
-    const pair = !!assortmentOf(this.props.tpl)?.opening;
+    const wrapProof=!!this.props.sourceGeometry?.rigidProduction?.fit;
+    const pair = wrapProof || !!assortmentOf(this.props.tpl)?.opening;
     const topHero = pair || this.props.tpl === 'mailer' || this.props.tpl === 'fefco-0427' || this.props.tpl === 'fefco-0409' || this.props.tpl === 'corrugated-retail-display' || this.props.tpl === 'pillow' || this.props.tpl.startsWith('rigid-');
     const lowTopHero = topHero && sz.y <= Math.max(sz.x, sz.z) * 0.65;
     const FIT = 2; // 取景放宽一倍：盒子约占画面半高（占满全屏太大，2026-08 验收反馈）
@@ -1127,7 +1146,7 @@ export class BoxEngine {
     // 双件盒横移会改变长宽比。保留手动视向，按当前投影重新留白。
     if (pair && this.num('fold',0)===100) {
       const [w,h]=viewportSize(this);
-      const view=keepView?viewAngles(this):{azimuth:-19,elevation:48};
+      const view=keepView?viewAngles(this):wrapProof?{azimuth:28,elevation:36}:{azimuth:-19,elevation:48};
       const {eye,span,distance}=projectedFrame(bb,w/h,this.camera.fov,{...view,fill:.68});
       target.y=c.y;
       camera.copy(target).addScaledVector(eye,distance);

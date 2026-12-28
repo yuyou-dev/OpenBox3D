@@ -113,6 +113,8 @@ export function ThreeView({previewSlot,present}) {
   useEffect(()=>{ if(reviewing)stopFold(); },[reviewing]);
   const display = reviewing ? {...s, check:shot.check, fold:shot.view==='展开'?0:100,
     spin:false,naturalMotion:false,
+    ...(preview.g.rigidProduction?.fit?{parameterValues:{...s.parameterValues,lidOpen:shot.view==='内侧'?100:0}}:{}),
+    ...(shot.gray&&preview.g.rigidProduction?.fit&&['内侧','底面','展开'].includes(shot.view)?{shadowOpacity3d:0}:{}),
     ...(shot.gray?{backgroundMode3d:'color',backgroundColor3d:'#b6b8ba',showEnvironmentBackground:false,stage3d:'none'}:{})}
     : motion?{...s,opening}:s;
   return (<div className={'preview-workspace'+(reviewing?' reviewing':'')}>

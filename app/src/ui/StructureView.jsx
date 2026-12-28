@@ -9,6 +9,7 @@ import { PaperCopyButton, RigidReturn } from './RigidPaper.jsx';
 import { rigidManufacturingView } from '../dieline/rigidProduction.js';
 import { rigidWrapGeomOf } from '../dieline/rigidWrap.js';
 import { roundTubeOverviewGeomOf } from '../dieline/roundTubeOverview.js';
+import { hasWrapTabs, wrapReviewSpec } from '../dieline/rigidWrapDesign.js';
 import { parameterSpecOf } from '../dieline/parameterSpecs.js';
 import { featureSpecsOf, featureValuesOf, cartonDetailEditsActive } from '../dieline/featureParameters.js';
 import { canEditLineTypes } from './lineEditing.js';
@@ -70,6 +71,12 @@ function FeatureEditor({spec, value}) {
       return structureParameterPatch(current, {parameterValues: values}, store.mat().t);
     });
   }
+  if(key==='lidClearance')return <label className="control-field">{label} · mm
+    <select aria-label={label} style={selectSt} value={value} onChange={e=>change(Number(e.target.value))}>
+      <option value={3}>3.0 · {tr('单侧 1.5','1.5 per side')}</option>
+      <option value={1.6}>1.6 · {tr('单侧 0.8','0.8 per side')}</option>
+    </select>
+  </label>;
   if(['lidLiner','baseLiner','rigidInsert'].includes(key))return <label style={{fontSize:13}}>
     <input type="checkbox" checked={!!value} onChange={e=>change(Number(e.target.checked))}/> {label}
   </label>;
@@ -80,7 +87,7 @@ function FeatureEditor({spec, value}) {
       </select>
     </label>;
   }
-  return <NumField label={`${describe(label)} ${unit === 'deg' ? '°' : unit || ''}`} step={step} value={value}
+  return <NumField label={`${describe(label)} ${unit === 'deg' ? '°' : unit==='count'&&['lidOpen','insertLeftPercent','insertTopPercent'].includes(key)?'':unit || ''}`.trim()} step={step} value={value}
     commitSame={key === 'tuckRootCut'} onCommit={change} />;
 }
 
@@ -94,11 +101,12 @@ export function StructureView({onPaperCopy}) {
   const m = store.mat();
   const currentEntry = boxCatalogEntryOf(s.tpl);
   const specialty = specialtyEntryOf(s.tpl), expansionEntry = expansionEntryOf(s.tpl);
-  const parameterSpec = parameterSpecOf(s.tpl);
+  const l1=hasWrapTabs(s);
+  const parameterSpec = l1?wrapReviewSpec(parameterSpecOf(s.tpl)):parameterSpecOf(s.tpl);
   const featureValues = featureValuesOf(s), ropeBox = s.tpl === 'rigid-rope-handle';
   const featureSpecs = featureSpecsOf(s.tpl).filter(({key})=>{
     if(s.tpl!=='rigid-lid-base'||key==='wrapTurnIn')return true;
-    if(!featureValues.rigidProduction||key==='rigidProduction')return false;
+    if(!featureValues.rigidProduction||key==='rigidProduction'||key==='cornerTab'||(key==='lidClearance'&&!l1))return false;
     if(key==='linerInset')return featureValues.lidLiner||featureValues.baseLiner;
     return !key.startsWith('insert')||featureValues.rigidInsert;
   });
@@ -125,9 +133,12 @@ export function StructureView({onPaperCopy}) {
   const compatibleMats = currentEntry ? stocksOf(s.tpl) : MATS;
   const materialCompatible = !currentEntry || currentEntry.materialSystems.includes(m.materialSystemId);
   const materialOptions = materialCompatible ? compatibleMats : [m, ...compatibleMats.filter(x => x.id !== m.id)];
+  const wrapSizes=l1&&g.productionView==='paper'?g.rigidProduction.parts.filter(p=>p.kind==='wrap').map(p=>({
+    k:p.name+' mm',v:fmt(p.w)+' × '+fmt(p.h)
+  })):null;
   const specRows = [
-    { k: assemblyOverview ? '整体示意占位' : g.geometryKind==='projection' ? '投影幅面' : g.displayOnly ? '面纸幅面' : '展开尺寸', v: fmt(sw) + ' × ' + fmt(sh) },
-    ...(assemblyOverview || g.geometryKind==='projection' || (g.displayOnly && boardG.rigidReturn) ? [] : [{ k: g.displayOnly ? '自动参考包边' : '含出血', v: g.displayOnly ? fmt(g.wrapTurnIn) + ' mm' : fmt(sw + 2 * s.bleed) + ' × ' + fmt(sh + 2 * s.bleed) }]),
+    ...(wrapSizes||[{ k: assemblyOverview ? '整体示意占位' : g.geometryKind==='projection' ? '投影幅面' : g.displayOnly ? '面纸幅面' : '展开尺寸', v: fmt(sw) + ' × ' + fmt(sh) }]),
+    ...(l1 || assemblyOverview || g.geometryKind==='projection' || (g.displayOnly && boardG.rigidReturn) ? [] : [{ k: g.displayOnly ? '自动参考包边' : '含出血', v: g.displayOnly ? fmt(g.wrapTurnIn) + ' mm' : fmt(sw + 2 * s.bleed) + ' × ' + fmt(sh + 2 * s.bleed) }]),
     { k: isRigid ? '灰板芯厚 t' : isFitment ? '内件材料厚度 t' : '纸厚 t', v: t + ' mm' }
   ].concat(structuralSpecRowsOf(s,t), expansionEntry ? [
     { k: '结构类型', v: expansionEntry.standardCode ? `FEFCO ${expansionEntry.standardCode}` : '母型功能变体 · 非新增标准编号' },
@@ -138,7 +149,7 @@ export function StructureView({onPaperCopy}) {
   const dieAudit = useMemo(() => dielineAuditOf(boardG), [boardG]);
   const clearanceIssues = dieAudit.issues.filter(i => ['DIE_SELF_INTERSECTION','DIE_MIN_CLEARANCE'].includes(i.code));
   const checks = [
-    ...(isRigid?[{label:'已暂停新建 · 禁止投产',status:'pending',note:'图稿读向、套合与印刷须按当前稿件复核。缺少工厂签样。'}]:[]),
+    ...(isRigid?[{label:l1?'L1 设计审稿 · 禁止投产':'旧稿校对 · 禁止投产',status:'pending',note:'图稿读向、套合与印刷须按当前稿件复核。缺少工厂签样。'}]:[]),
     { label: tr('参数化几何已生成','Dieline generated'), status: 'passed', note: g.productionView?`当前视图 ${g.panels.length} 件 · 全部 ${boardG.panels.length} 件`:tr(`${boardG.cutN} 组切线 · ${boardG.creaseN} 组压痕`,`${boardG.cutN} cuts · ${boardG.creaseN} creases`) },
     { label: tr('模板面板 ID 配对','Template panel IDs'), status: currentEntry?.validationSummary.softwareContract === 'passed' ? 'passed' : 'pending', note: currentEntry?.validationSummary.softwareContract === 'passed' ? tr('登记检查通过，不含图稿方向与装配','Registry only. Artwork and assembly unchecked.') : tr('尚未检查','Unchecked') },
     { label: tr('软件规则初筛','Software rule checks'), status: ['passed', 'passed-with-warnings'].includes(review.status) ? 'passed' : review.status === 'failed' ? 'failed' : 'pending', note: `${describe(RULE_REVIEW_LABELS[review.status])} · ${review.counts.pass}${tr(' 项通过',' passed')}${review.counts.warn ? ` · ${review.counts.warn}${tr(' 项提示',' warnings')}` : ''}${review.counts.fail ? ` · ${review.counts.fail}${tr(' 项不合格',' failed')}` : ''}` },
@@ -155,7 +166,7 @@ export function StructureView({onPaperCopy}) {
     'fitment-cushion': '当前为两件相同瓦楞 U 型端撑的几何结构；不根据外形推定缓冲或跌落性能'
   }[s.tpl];
   const expansionNote = expansionEntry ? `${expansionEntry.summary} ${expansionEntry.baseTpl ? `尺寸与装配沿用母型 ${expansionEntry.baseTpl} 的参数口径，开孔为本地工程变体，不声称获得新的 FEFCO 编号。` : '采用本款压线/开料基准制造尺寸，不等于保证的成品内尺寸；纸厚、压溃和配合补偿仅按当前款式明确公式处理，最终须核型。'} ${isRigid ? rigidLayer === 'wrap' ? '当前连续面纸只作裱糊排布示意，不进入生产导出。' : '当前为独立灰板开料参考，未包含面纸、里纸、包边和附件 BOM。' : ''} ${expansionEntry.manufacturingLimit || '当前参数范围仅是模板工程限制，不是行业统一公差；仍须按材料、刀模设备及实物装配打样核定。'}` : '';
-  const compNote = (boardG.rigidProduction?`上盖、底盒各一张面纸，展开包边含板厚。内贴、内托可选，尺寸推定。矩形为原稿毛坯，蓝色定位线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为灰板分件裱糊示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，展开包边 ${fmt(g.wrapTurnIn)} mm。面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? tr('当前：W+t · L+t · W+t · L+2t，高度 H+t','Panels · W+t · L+t · W+t · L+2t, height H+t') : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? tr('当前：L 为套筒深度，W/H 为截面内尺寸','L is the sleeve depth. W and H are the inner opening dimensions.') : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : tr('当前：盖/套筒按 +1mm/边 放量','Lid or sleeve allowance · 1 mm per side')));
+  const compNote = l1?'分件灰板直拼，前后墙先包，端墙盖住搭口。盖、底各一张面纸，胶厚和包纸厚度待实测。':(boardG.rigidProduction?`上盖、底盒各一张面纸，展开包边含板厚。内贴、内托可选，尺寸推定。矩形为原稿毛坯，蓝色定位线不作压痕或角部修切。`:null) || specialtyLimitOf(s.tpl) || expansionNote || (isRigid ? rigidLayer === 'wrap' ? `当前为灰板分件裱糊示意：灰板间参考留缝 ${fmt(g.hingeGap)} mm，展开包边 ${fmt(g.wrapTurnIn)} mm。面纸生产尺寸仍需工厂核定` : '当前为独立灰板开料与装配参考；t 仅表示灰板芯厚，不包含面纸、里纸、包边、V 槽、磁件和胶水生产层' : fitmentNote || (s.tpl === 'rte' || s.tpl === 'ste' || s.tpl === 'auto-bottom' || s.tpl === 'lock-bottom' ? tr('当前：W+t · L+t · W+t · L+2t，高度 H+t','Panels · W+t · L+t · W+t · L+2t, height H+t') : s.tpl.startsWith('fefco-02') ? '当前：四片箱身按 W+t · L+t · W+t · L+2t 展开；摇盖深度按盒型独立计算' : s.tpl === 'fefco-0409' ? '当前：H-W-H-W-H 五片纵向板包裹截面，轴向两端封口翼深独立可调' : s.tpl === 'fefco-0427' ? '当前：侧墙与内滚边均为 H+t，盖面深 W+t，前盖锁舌深度独立可调' : s.tpl === 'corrugated-retail-display' ? '当前为带四枚粘接耳的开放展示托盘；不含运输罩与撕裂转换' : s.tpl === 'open-sleeve' ? tr('当前：L 为套筒深度，W/H 为截面内尺寸','L is the sleeve depth. W and H are the inner opening dimensions.') : s.tpl === 'pillow' ? '当前：两片 L+t 曲面围合，成型鼓高取 W' : s.tpl === 'mailer' ? '当前：楞厚 t=' + t + '，侧墙 H+t，盖宽 W+3t' : s.tpl === 'cyl' ? '当前：直径 D=L，筒身 24 段卷合，盖为 24 边形' : s.tpl === 'hex' ? '当前：边长 W，六棱筒，盖为正六边形' : tr('当前：盖/套筒按 +1mm/边 放量','Lid or sleeve allowance · 1 mm per side')));
   const editable = canEditLineTypes(s, g), editOn = s.editMode && editable;
   const typeOvrCount = Object.keys(s.typeOvr).length;
   const selSegOk = editOn && s.selSeg != null && g.segs[s.selSeg];
@@ -212,7 +223,7 @@ export function StructureView({onPaperCopy}) {
       </Block>}
       {parameterTab === 'details' && !!featureSpecs.length && <Block>
         <ST>{ropeBox ? '穿绳孔与提绳' : hasTuckRoot ? '插舌与根部裁切' : '盒型专属参数'}</ST>
-        {s.tpl==='rigid-lid-base'&&<p className="control-help">{boardG.rigidProduction?'上盖和底盒各一张面纸。仅按实际构造选用内贴或内托，以下均为打样前推定值。':tr('调整包边只改变定位示意和三维内翻，保留原灰板分件。','Adjusting the allowance changes the guide and 3D return only. Board parts stay unchanged.')}</p>}
+        {s.tpl==='rigid-lid-base'&&<p className="control-help">{l1?tr('L1 审稿。内贴与三格内托为可选推定件，请先核对灰板、裱纸与套合间隙。','L1 proof. Liners and divider tray are optional estimates.'):boardG.rigidProduction?'上盖和底盒各一张面纸。仅按实际构造选用内贴或内托，以下均为打样前推定值。':tr('调整包边只改变定位示意和三维内翻，保留原灰板分件。','Adjusting the allowance changes the guide and 3D return only. Board parts stay unchanged.')}</p>}
         <div style={{ display: 'grid', gap: 9 }}>{featureSpecs.map(p => <div key={p.key} data-feature-key={p.key}>
           <FeatureEditor spec={p} value={featureValues[p.key]} />
           <div style={{ marginTop: 4, color: "var(--muted)", fontSize: 12, lineHeight: 1.5 }}>{p.meaning}</div>
@@ -247,7 +258,7 @@ export function StructureView({onPaperCopy}) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
           {[['wrap', boardG.rigidProduction?'外裱纸校对':'裱糊定位示意'], ['board', boardG.rigidProduction?.insert?'灰板及内托':'灰板开料']].map(([id, label]) => <button key={id} data-testid={`rigid-layer-${id}`} onClick={() => store.set(st => ({ rigidSheetMode: id, selSeg: null, fitNonce: st.fitNonce + 1 }))} style={{ ...btnSt, padding: '7px 4px', borderColor: rigidLayer === id ? "var(--pink)" : "var(--hairline)", background: rigidLayer === id ? "var(--accent-bg)" : "var(--surface)", color: rigidLayer === id ? '#fff' : "var(--muted)", fontWeight: rigidLayer === id ? 700 : 400 }}>{label}</button>)}
         </div>
-        <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{boardG.rigidProduction ? '独立面纸毛坯，未核定修角、搭口与胶位。' : rigidLayer === 'wrap' ? '灰板分件仅示意裱糊位置，不提供连续印刷稿。' : '显示裁切后的独立灰板芯板，是当前 DXF/PDF 草案所依据的结构层。'}</div>
+        <div style={{ marginTop: 7, fontSize: 12, color: "var(--muted)", lineHeight: 1.55 }}>{l1?tr('内尺寸为灰板净空。面纸含 12.7 mm 搭口与 45° 让角，展开包边限 15–20 mm。','Inside board dimensions. 12.7 mm tabs, 45° relief and 15–20 mm flat allowance.'):boardG.rigidProduction ? '独立面纸毛坯，未核定修角、搭口与胶位。' : rigidLayer === 'wrap' ? '灰板分件仅示意裱糊位置，不提供连续印刷稿。' : '显示裁切后的独立灰板芯板，是当前 DXF/PDF 草案所依据的结构层。'}</div>
       </Block>}
       <Block>
         <ST>{tr('工艺参数','Dieline settings')}</ST>

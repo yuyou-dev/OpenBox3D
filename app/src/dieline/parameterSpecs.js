@@ -72,8 +72,8 @@ export const BOX_PARAMETER_SPECS = {
   },
   'rigid-lid-base': {
     title: '精装天地盖成品内尺寸 · mm', convention: 'inside',
-    dimensions: [n('L', '底盒内宽 L', '底盒左右内壁之间的净宽', 'inside-dimension', 60, 600, 1, 160), n('W', '底盒内深 W', '底盒前后内壁之间的净深', 'inside-dimension', 50, 500, 1, 110), n('H', '底盒墙高 H', '底板至底盒墙顶的内部高度', 'inside-dimension', 20, 200, 1, 55)],
-    construction: [n('glue', '盒盖墙高', '精装上盖四片墙板的开料高度', 'manufacturing', 18, 120, 1, 30)]
+    dimensions: [n('L', '底盒内宽 L', '底盒左右内壁之间的净宽', 'inside-dimension', 60, 600, 1, 200), n('W', '底盒内深 W', '底盒前后内壁之间的净深', 'inside-dimension', 50, 500, 1, 150), n('H', '底盒墙高 H', '底板至底盒墙顶的内部高度', 'inside-dimension', 20, 200, 1, 80)],
+    construction: [n('glue', '盒盖墙高', '从盖内顶面到盖口的净高', 'manufacturing', 18, 120, 1, 35)]
   },
   'rigid-drawer': {
     title: '精装抽屉内盒尺寸 · mm', convention: 'inside',

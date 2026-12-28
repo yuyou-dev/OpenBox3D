@@ -1,15 +1,20 @@
+import {HOSTED_MODE} from '../config/runtime.js';
 import {t,faceLabel} from './language.js';
-import {reviewViews} from '../render3d/productCamera.js';
+import {reviewViewsOf} from '../render3d/productCamera.js';
 import React from 'react';
 import {store} from '../state/store.js';
 
-const views = {成盒:'Folded',近景:'Detail',展开:'Flat'};
+const views = {内侧:'Inside',左侧:'Left',右侧:'Right',顶面:'Top',底面:'Bottom',成盒:'Folded',近景:'Detail',展开:'Flat'};
 export const initialReview = {view:'成盒',check:'art',gray:true};
 export function ReviewControls({s,shot,update}) {
   const paper=s.tpl==='rigid-lid-base'&&s.parameterValues?.rigidProduction===1;
   return <div className="review-controls" role="group" aria-label={t('审稿视图','Review views')}>
-    <div className="segmented">{Object.keys(reviewViews).map(view=>
-      <button key={view} aria-pressed={shot.view===view} onClick={()=>update({...shot,view})}>{paper&&view==='展开'?t('面纸展开','Flat sheets'):t(view,views[view] || faceLabel(view))}</button>)}</div>
+    <div className="segmented">{Object.keys(reviewViewsOf(s)).map(view=>
+      <button key={view} aria-pressed={shot.view===view} onClick={()=>update({...shot,view,part:''})}>{paper&&view==='展开'?t('面纸展开','Flat sheets'):t(view,views[view] || faceLabel(view))}</button>)}</div>
+    {!HOSTED_MODE&&shot.view==='内侧'&&<div className="segmented" role="group" aria-label={t('查看内侧','Interior detail')}>
+      {[['',t('两件','Both')],['lid',t('上盖内侧','Inside lid')],['base',t('底盒内侧','Inside base')]].map(([part,label])=>
+        <button key={part} title={part==='lid'?t('上盖已翻放，外墙文字随盖翻转','The lid is upside down. Check outside text when closed.'):undefined} aria-pressed={(shot.part||'')===part} onClick={()=>update({...shot,part})}>{label}</button>)}
+    </div>}
     <select aria-label={t('审稿工艺检查','Inspect finishes')} value={shot.check} onChange={e=>update({...shot,check:e.target.value})}>
       <option value="art">{t('完整彩稿','Artwork')}</option><option value="foil">{t('金银箔覆盖','Foil')}</option>
       <option value="emb">{t('击凸与击凹','Relief')}</option><option value="suv">{t('局部 UV','Spot UV')}</option>

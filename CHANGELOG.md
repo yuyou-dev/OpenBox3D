@@ -1,3 +1,31 @@
+# OpenBox3D v1.0.0-rc.21 · 2026-12-28
+
+## 灰板裱纸天地盖恢复新建，仅供 L1 设计审稿
+
+感谢社区指出精装盒面纸分割、文字倒置和包边预览的问题。[#8](https://github.com/yuyou-dev/OpenBox3D/issues/8) 中的标准天地盖现在可以从「精装礼盒」新建，或搜索 `RLB`。目录共 **93 款，17 个家族**。原有 92 款非精装保留，另 16 款精装继续暂停。**所有精装盒均禁止投产。**
+
+- **先分清灰板与印面。** 结构页查看十块直拼灰板。图稿页在盖、底各一张连续面纸上排版。选择「盒盖 · 正面」即可正读，文字会跟随面位旋转。展开可看修角、搭口、包边和合盖遮挡。
+- **亲手核对成盒效果。** 在空白图稿插入跨边读向校样。用审稿页查看正背左右、顶底、盖内、盒内和两张面纸。可分别添加两张内贴或三格内托。新建默认只启用外裱纸。
+- **保留旧稿。** 分面旧稿和矩形面纸稿沿用原坐标。旧稿中手调过 180° 的文字请逐层复核。使用新角型请新建工程。
+- **核对文件和尺寸。** 按纸件导出校对 PDF 和 SVG，分开查看灰板尺寸参考 DXF。默认 2 mm 灰板、18 mm 展开包边对应 16 mm 内翻。尺寸和轮廓按公开样例复算，纸胶补偿、工艺和实物公差未签核。`DRAFT_UNVERIFIED` 文件不能作为制刀或印刷依据。
+
+[在线使用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh) · [外部基准及复核步骤](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.21/docs/rlb-review.md) · [交付限制](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.21/docs/delivery.md)
+
+## The rigid lid and base returns for design review
+
+Find **RLB** in Rigid boxes. This prerelease offers 93 designs in 17 families, including the existing 92 non-rigid designs. The remaining 16 rigid designs stay unavailable. **No rigid design has production approval.**
+
+- Review ten individual greyboard pieces and design on two continuous outer wraps. Place text by the finished face. The editor handles the rotations and shows corner tabs, returns and lid coverage.
+- Add an orientation proof on an empty design. Check the stripes and arrows across edges, then inspect both interiors together or individually. Each liner and the three-compartment insert is optional.
+- Legacy projects retain their original coordinates. Check any manual half-turns before transferring artwork to a new project.
+- Compare individual paper proofs with a board-only reference DXF and the saved revision. A flat 18 mm allowance on 2 mm board leaves a nominal 16 mm inside return. Supplier examples support the design checks. Physical fit, adhesive, tooling, colour and signed samples still require your printer.
+
+[Try live](https://yuyou-dev.github.io/OpenBox3D/?lang=en) · [Evidence and reproduction](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.21/docs/rlb-review.md) · [Changes since rc.20](https://github.com/yuyou-dev/OpenBox3D/compare/v1.0.0-rc.20...v1.0.0-rc.21)
+
+OpenBox3D core 1.0.0-rc.32 · Application and companion 1.0.0-rc.21
+
+---
+
 # OpenBox3D v1.0.0-rc.20 · 2026-12-28
 
 ## 精装盒继续暂停新建，修正标准天地盖内翻预览

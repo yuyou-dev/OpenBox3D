@@ -40,6 +40,7 @@ function mapLayer(layer, mapping, inverse = false) {
     rot: (layer.rot || 0) + (inverse ? -mapping.angle : mapping.angle) };
 }
 export function designOverviewOf(s, t, sourceG, options = {}) {
+  if(sourceG?.rigidProduction)return null; // 整纸已有印面坐标，不再映射回灰板示意
   const entry = boxCatalogEntryOf(s.tpl);
   let overview, records;
   if (entry?.productClass === 'paper-tube') {

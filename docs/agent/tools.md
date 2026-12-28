@@ -32,7 +32,7 @@ For example, call `box3d_catalog` with each of these objects in turn. Values in 
 {"tpl":"ste","box":{"L":80,"W":40,"H":120}}
 ```
 
-Rigid boxes are unavailable for new projects. A query for `rigid-set-up-box` returns an empty list and the reason. Do not substitute a folding carton when a user specifies a rigid structure. 精装盒暂停新建和换型，保留历史工程校对与另存副本，禁止投产。[Delivery checks](../delivery.md)
+A query for `rigid-set-up-box` returns only `rigid-lid-base` for L1 design review. Request `box:{}` and use the placement returned by `geometry.paperTargets` for each reading direction. Keep artwork on the wraps and selected liners. All rigid structures are blocked from production. 精装仅标准天地盖可新建设计审稿。其余 16 款暂停，保留历史工程校对与另存副本。[Delivery checks](../delivery.md)
 
 ## Make and check a change · 预检与应用
 

@@ -3,6 +3,7 @@ import { EXPANSION_ENTRIES, expansionError } from './expansionRegistry.js';
 import { SPECIALTY_ENTRIES, specialtyError } from './specialtyRegistry.js';
 import { contractParameterSpec, resolveTemplateParameters } from '../parametric/runtime.js';
 import { cartonTuckRootCutOf } from './cartonProfiles.js';
+import { RLB_DESIGN } from './rigidWrapDesign.js';
 import { RIGID_PRODUCTION_SPECS, rigidProductionError } from './rigidProduction.js';
 const mm = (key, label, meaning, minimum, maximum, defaultValue, step = 1) => ({ key, label, meaning, role: 'feature', unit: 'mm', minimum, maximum, default: defaultValue, step });
 const TUCK_ROOT_TEMPLATES = ['rte','ste','auto-bottom','lock-bottom'];
@@ -29,7 +30,7 @@ export const FEATURE_PARAMETER_SPECS = {
 export const featureSpecsOf = tpl => (FEATURE_PARAMETER_SPECS[tpl] || []).map(p=>contractParameterSpec(tpl,p));
 export const defaultFeatureValuesOf = tpl => Object.fromEntries(featureSpecsOf(tpl).map(p => [p.key, p.default]));
 // 仅新建采用自动模式；历史输入缺少模式时沿用已存数值（含旧版 0），不静默改刀模。
-export const initialFeatureValuesOf = tpl => ({...defaultFeatureValuesOf(tpl),...(TUCK_ROOT_TEMPLATES.includes(tpl)?{tuckRootCutMode:'auto',tuckSideInset:1,tuckShoulderRise:.5,tuckCornerRadius:2,tuckRootReturnCut:.5}:{})});
+export const initialFeatureValuesOf = tpl => ({...defaultFeatureValuesOf(tpl),...(tpl==='rigid-lid-base'?RLB_DESIGN:{}),...(TUCK_ROOT_TEMPLATES.includes(tpl)?{tuckRootCutMode:'auto',tuckSideInset:1,tuckShoulderRise:.5,tuckCornerRadius:2,tuckRootReturnCut:.5}:{})});
 // 模板建议：按插舌横向对应的盒宽 L，而非盒高缩放；非制造标准或纸厚补偿。
 export function featureValuesOf(s) {
   const values={ ...defaultFeatureValuesOf(s.tpl), ...(s.parameterValues || {}) };

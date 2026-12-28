@@ -20,7 +20,7 @@ import { roundTubeOverviewGeomOf } from './dieline/roundTubeOverview.js';
 import { TPLS } from './dieline/templates.js';
 import { initialBox } from './dieline/templateChange.js';
 import { primaryTemplate } from './catalog/assortment.js';
-import { boxCatalogEntryOf, reviewOnly, RIGID_HOLD } from './catalog/boxCatalog.js';
+import { boxCatalogEntryOf, selectionHeld, RIGID_HOLD } from './catalog/boxCatalog.js';
 import { specialtyEntryOf } from './dieline/specialtyRegistry.js';
 import { artworkStatusOf } from './design/artworkStatus.js';
 import { warnsOf } from './design/layers.js';
@@ -75,12 +75,12 @@ export function App() {
   useEffect(() => {
     // 旧链接不能把已下线的盒型带进下一份工程。保留合法工程、示例和它们的视图。
     const url=new URL(location.href);
-    if(reviewOnly(boxCatalogEntryOf(url.searchParams.get('tpl')))){
+    if(selectionHeld(boxCatalogEntryOf(url.searchParams.get('tpl')))){
       url.searchParams.delete('tpl');
       if(withheldLink)url.searchParams.delete('view');
       history.replaceState(history.state,'',url);
     }
-    if (withheldLink) notifications.publish({id:'template-hold',scope:null,kind:'project.failed',message:t(RIGID_HOLD,'Rigid boxes are unavailable pending factory approval. Existing files are for review only.')});
+    if (withheldLink) notifications.publish({id:'template-hold',scope:null,kind:'project.failed',message:t(RIGID_HOLD,'This rigid box is unavailable pending review. Existing files are for review only.')});
   },[notifications]);
   const m = store.mat();
   const g = geomOf(s, m.t);
@@ -93,7 +93,7 @@ export function App() {
   const statusG = s.view==='design' && g.rigidProduction && s.designSheetMode!=='parts' ? rigidManufacturingView(g,'paper')
     : s.view === 'structure' && g.rigidProduction ? rigidManufacturingView(g, s.rigidSheetMode === 'board' ? 'board' : 'paper') : s.view === 'structure' && currentProductClass === 'paper-tube' && s.tubeSheetMode !== 'parts' ? roundTubeOverviewGeomOf(s, m.t) : s.view === 'structure' && rigidOutput && !specialtyOutput && s.rigidSheetMode !== 'board' ? rigidWrapGeomOf(s, m.t) : g;
   const sw = statusG.sbb[2] - statusG.sbb[0], sh = statusG.sbb[3] - statusG.sbb[1];
-  const sizes = g.rigidProduction && ['review','three'].includes(s.view)
+  const sizes = g.rigidProduction && (['review','three'].includes(s.view)||g.rigidProduction.fit&&statusG.productionView!=='board')
     ? g.rigidProduction.parts.filter(p=>p.kind==='wrap').map(p=>
         t(p.name,p.id==='lid-wrap'?'Lid wrap':'Base wrap')+' '+fmt(p.w)+' × '+fmt(p.h)+' mm').join(' · ')
     : (rigidOutput ? t('排布范围 ','Layout extent ') : '')+fmt(sw)+' × '+fmt(sh)+' mm';
@@ -201,7 +201,7 @@ export function App() {
 
   const createProject = async (tplId=primaryTemplate, name, {box}={}) => {
     const entry = boxCatalogEntryOf(tplId);
-    if (entry?.availability !== 'available' || reviewOnly(entry) || (box && box.tpl!==tplId)) return;
+    if (entry?.availability !== 'available' || selectionHeld(entry) || (box && box.tpl!==tplId)) return;
     const serial = ++openSerial.current;
     store.reset({ ...(box || initialBox(tplId)), view:'structure', foldFromQuery:false, sel:null, selSeg:null, editMode:false, uiCrop:false });
     if (DEMO_MODE) {
@@ -313,7 +313,7 @@ export function App() {
         <button className="button" onClick={backHome}><IconHome size={16} />{t('项目','Home')}</button>
         <nav className="segmented" aria-label={t('工作区','Workspace')}>{tabs.map(([id, label]) => <button key={id} aria-pressed={s.view === id || (id === 'three' && s.view === 'material')} onClick={() => store.set({ view: id, ...(id === 'three' ? { check: 'art' } : {}) })}>{t(label, tabNames[id] || label)}</button>)}</nav>
         <div className="workspace-document">
-          {rigidOutput && <b className="review-only" title={RIGID_HOLD}>{t('仅供校对 · 禁止投产','Review only · Do not print')}</b>}
+          {rigidOutput && <b className="review-only" title={g.rigidProduction?.fit?t('未经工厂签样','No factory approval'):RIGID_HOLD}>{g.rigidProduction?.fit?t('L1 设计审稿 · 禁止投产','L1 proof only · Do not print'):t('仅供校对 · 禁止投产','Review only · Do not print')}</b>}
           <strong title={project?.name}>{project?.name || t('未保存设计','Unsaved design')}</strong>
           <span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{t(saveState, saveLabels[saveState] || saveState)}</span>
           <span role="status" className="number-pending">{t('回车应用 · Esc 取消','Enter applies · Esc cancels')}</span>
@@ -328,7 +328,7 @@ export function App() {
         {s.view === 'output' && <OutputView key={notificationScope} dirty={dirty} />}
       </Suspense></div>
 
-      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {sizes}</span><span>{rigidOutput ? t('精装盒已下线 · 结构未审核 · 未经工厂签样','Withdrawn · No structural review or factory approval') : <>{workStatus} · {t('制造待核型','Fit unverified')}</>}</span></footer>
+      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {sizes}</span><span>{g.rigidProduction?.fit ? t('L1 · 名义尺寸 · 未经工厂签样','L1 · Nominal sizes · No factory approval') : rigidOutput ? t('旧稿校对 · 未经工厂签样','Legacy proof · No factory approval') : <>{workStatus} · {t('制造待核型','Fit unverified')}</>}</span></footer>
       {edition.Notice && <edition.Notice />}
     </div>
   );

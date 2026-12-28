@@ -1510,9 +1510,9 @@
     "rigid-lid-base": {
       "status": "passed",
       "size": {
-        "L": 160,
-        "W": 110,
-        "H": 55,
+        "L": 200,
+        "W": 150,
+        "H": 80,
         "t": 2
       },
       "counts": {

@@ -94,7 +94,7 @@ export function placeLayer(layer,g) {
   if(faceId&&across.length)throw Error('面纸定位区不能跨不同裁片');
   const frame=faceId?wrapFrame(g,panelId,faceId,area):placementFrame(across.length?stripOf(g,[panelId,...across]):panel);
   if(area==='stock'){
-    if(panel.productionKind!=='wrap'||across.length||faceId)throw Error('整纸出血仅用于独立外裱纸');
+    if(!['wrap','liner'].includes(panel.productionKind)||across.length||faceId)throw Error('整纸出血仅用于独立外裱纸和内贴');
     const b=g.rigidProduction.bleed;
     frame.origin=sheetPoint(frame,-b,-b);
     frame.width+=2*b;

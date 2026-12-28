@@ -40,7 +40,7 @@ export function assertProject(doc, id = doc?.meta?.id) {
   if (doc.box.typeOvr!=null && (!object(doc.box.typeOvr)||Object.entries(doc.box.typeOvr).some(([key,type])=>!/^\d+$/.test(key)||!['cut','crease'].includes(type)))) invalid('box.typeOvr','线型只接受线段号及 cut 或 crease');
   if (doc.box.bleed !== undefined && (!Number.isFinite(doc.box.bleed) || doc.box.bleed < 0)) invalid('box.bleed', '需要非负有限数值');
   if (doc.box.parameterValues !== undefined && !object(doc.box.parameterValues)) invalid('box.parameterValues', '需要对象');
-  try { assertFeatureParameters(doc.box); } catch (e) { invalid('box.parameterValues', e.message); }
+  try { assertFeatureParameters(doc.box,doc.box.tpl==='rigid-lid-base'?manufacturingMaterialOf({...doc.box,manufacturing:doc.manufacturing}).t:undefined); } catch (e) { invalid('box.parameterValues', e.message); }
   if (!object(doc.design) || !Array.isArray(doc.design.layers)) invalid('design.layers', '需要图层数组');
   if(doc.design.seq !== undefined && (!Number.isSafeInteger(doc.design.seq) || doc.design.seq < 0)) invalid('design.seq', '需要非负安全整数');
   for (const source of Object.values(doc.appearance?.materialSources || {})) { try { assertMaterialSource(source); } catch(e) { invalid('appearance.materialSources', e.message); } }

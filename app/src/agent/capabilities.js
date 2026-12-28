@@ -33,9 +33,10 @@ export function capabilities({ domain = 'overview', category } = {}) {
     limits: ['shape 为矩形；没有已实现的任意矢量路径参数', '尺寸变更会调用正式面板重排', '参数推断与素材内容识别由 Agent 完成'] };
   if (domain === 'geometry') return { ...common, read: ['catalog(tpl, box).geometry', 'project(id).geometry'], unit:'mm',coordinates:'sheet',
     choose:'catalog(scope=featured,needs) 或 catalog(query,category) → catalog(tpl,styleId,box)。无参数返回可创建目录。面内由 local.origin / right / down 换算。context 的 selection 返回最近一次三维命中的面、刀版和面内毫米以及从上到下的图层 ID。',
+    rigid:'RLB 只用 geometry.paperTargets 的 placement。正背侧文字带 faceId 并按成盒方向自动旋转，底盒优先 area=visible 外露区。整张底色用 panelId=lid-wrap 或 base-wrap，area=stock，宽高比例各为 1。勿在灰板和内托上排稿。',
     strip:'placement.panelId 起始面，across 按 geometry.bridges 后续面 ID 排列，须连续共线并组成矩形。跨面按刀版方向，保持同一图稿相位，糊缝、孔、独立件须另查。',
     example:{kind:'shape',h:2,placement:{panelId:'front',across:['side-right'],widthRatio:1,v:.7}},
-    limits: ['不同盒型尺寸含义不同，必须读取 catalog(tpl)', '面板边界不等同于无孔矩形', '精装盒暂停新建，旧稿仅供校对，禁止投产。材质不能修补裸边或错误映射'] };
+    limits: ['不同盒型尺寸含义不同，必须读取 catalog(tpl)', '面板边界不等同于无孔矩形', '精装仅 RLB 天地盖开放 L1 设计审稿，旧稿仅供校对，禁止投产。材质不能修补裸边或错误映射'] };
   if (domain === 'inspection') return { ...common, sizes: MATERIAL_INSPECTION_SIZES, views: [...MATERIAL_INSPECTION_VIEWS.map(view=>view.name),'dieline'], focus:'fold 0–100。仅本地、selection.opening 有值且成型时，可传 opening 0–100，0 合拢，100 两件分离。focus.layerId 定位可见图层，或 focus.panelId 与阅读方向 u/v 0–1。spanMm 5–240。跨面须提供具体面。', channels: MATERIAL_INSPECTION_CHANNELS, optionalDetails: MATERIAL_INSPECTION_DETAILS, photography:'scenePresetId 临时选影棚，不写回工程。本地 render=cycles 须指定 focus.panelId 或 layerId，同一 detail 镜头追加 1920×1920 的 detailCycles，查看 diagnostics.cycles、detailAtlas。', read: ['inspect(id): 实际解码素材与有效材质', 'render_material(start/get): 固定角度、顶视、可定位平面近景与工艺/高度图，需绑定干净工作台'],
     limits: ['参数检查不等于视觉通过', 'DPI 没有真实像素数据时标注未知', '实际外观在绑定的 工作台页面检查', '网页材质与 GLB/Blender 的表达不保证等价'] };
   return { ...common, description: '按 domain 查询实际参数；界面与 Agent 共用材质定义。', editsPreserveProjectId: true };

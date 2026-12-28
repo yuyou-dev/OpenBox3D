@@ -16,19 +16,20 @@ Choose a project, inspect the structure in mm and save a revision before exporti
 - 逐件对照源图层和独立遮罩，检查透明度、留白、糊口与工艺覆盖。关联工艺版和可见印刷分别检查。
 - 对照展开和成盒的文字朝向、跨面关系、封盖和开孔。屏幕材质、出血提示和参考输出不能代替打样、印厂复核或签样。
 
-## Rigid boxes on hold · 精装盒暂停放行
+## Rigid box proofs · 精装盒审稿
 
-All 17 rigid structures, including the two custom models, remain unavailable for new designs, template changes and production approval. No structural sign-off or approved physical sample is on file. This restriction does not cover folding paperboard lid-and-base or drawer cartons.
+Only the [standard rigid lid and base](rlb-review.md) is available for new L1 designs. The other 16 rigid structures, including the two custom models, remain unavailable for new projects. All 17 are blocked from press delivery. No structural sign-off or approved physical sample is on file. This restriction does not cover folding paperboard lid-and-base or drawer cartons.
 
 In a legacy standard rigid lid-and-base project, use **转为整纸校对副本** to save a separate proof. The lid and base each have one outer sheet. Liners and a three-compartment insert are optional. Old separate board views show board parts. They do not define printed wrap cuts. Never manufacture from the rectangular proof sheets or use their registration guides as crease lines.
 
-For standard rigid lid-and-base proofs, the flat allowance includes the board edge. The estimated return subtracts board thickness and stops at the inner depth of each part. The preview limit leaves the proof blanks unchanged. Verify all allowances with the factory.
+For standard rigid lid-and-base proofs, the flat allowance includes the board edge. The estimated return subtracts board thickness and stops at the inner depth of each part. Legacy sheets retain their original allowance. New RLB projects reject a return deeper than the inside wall. Verify all allowances with the factory.
 
-- 标准灰板天地盖的展开包边含板厚。旧分面稿和整纸副本都从盒口内侧起算预计内翻。展开量减板厚后以各自内深为限。超出内深时预览提示复核，保留毛坯尺寸。旧分面稿只延展边色，不能据此判断连续图案。纸厚、胶层及折弯另行实测。
+- [灰板裱纸天地盖](rlb-review.md)仅开放 L1 设计审稿。其余 16 款精装继续暂停新建。所有精装禁止投产。新建稿有 45° 让角、12.7 mm 搭口和独立纸件轮廓，定位线不能制刀。
+- 标准灰板天地盖的展开包边含板厚。旧分面稿和整纸副本都从盒口内侧起算预计内翻。展开量减板厚后以各自内深为限。超出内深时旧稿提示复核，保留毛坯尺寸。新建 L1 会拒绝该组合。旧分面稿只延展边色，不能据此判断连续图案。纸厚、胶层及折弯另行实测。
 - 保留原工程。历史标准天地盖可另存整纸校对副本。用不对称文字、箭头和跨棱图案核对四侧读向。顶面下方是盖正面，仰视外底时底盒正面在上方。手动补偿过 180° 的旧图层应逐一核对，默认保留旋转。选择具体成盒面位后，手动移动、改字号和再次对齐仍按该面的阅读方向处理。
-- 仅在校对副本选择需要的内贴和内托。盖裙会遮住部分底盒侧墙。独立面纸 PDF 是无 ICC 的 DeviceCMYK 校对稿，图稿不含刀线和压痕。设置出血页框后仍须检查实际底色和透明图，另核工艺版及开料参考。文件标为 `DRAFT_UNVERIFIED`，未提供 PDF/X 或印厂合格证明。
+- 在 L1 新稿或校对副本选择需要的内贴和内托。盖裙会遮住部分底盒侧墙。独立面纸 PDF 是无 ICC 的 DeviceCMYK 校对稿，图稿不含刀线和压痕。设置出血页框后仍须检查实际底色和透明图，另核工艺版及开料参考。文件标为 `DRAFT_UNVERIFIED`，未提供 PDF/X 或印厂合格证明。
 - 纸件工艺按工程中的配方编号拆版，PDF、转曲烫金 SVG 和清单按编号对应。没有可导出的工艺层时停用工艺导出，纸件内无可见覆盖时报告失败。
 - 半圆双瓣盒只按直径和单半托深标注。评审 PDF、DXF 文件名及陈列区分灰板 `board` 与含裱纸成品 `wrapped`。旧工程未设口径时沿用灰板尺寸，忽略兼容字段 `W`。陈列 `dimensionsMm` 的两项按 `dimensionAxes` 标明顺序。
 - 交付诊断里的 `exportAllowed` 仅代表草案可导出。精装结构的 `outputPolicy` 明确标记 `proofOnly=true` 和 `productionAllowed=false`。灰板尺寸参考 DXF 的文件名和注释同时标明 `DRAFT_UNVERIFIED`，CAD 另存可能丢弃注释。
-- 恢复具体版本前，须核定 1∶1 刀模、材料与厚度、纸纹、纸胶补偿、翻边、转角、搭口、间隙、色彩条件、套准及各款专用部件。结构工程师审核后，按实物白样和生产条件彩样签核，记录版本、日期、签署人及适用参数范围。超出范围重新核验。
+- 申请 L2 生产放行前，须核定 1∶1 刀模、材料与厚度、纸纹、纸胶补偿、翻边、转角、搭口、间隙、色彩条件、套准及各款专用部件。结构工程师审核后，按实物白样和生产条件彩样签核，记录版本、日期、签署人及适用参数范围。超出范围重新核验。
 - 核对依据包括[平版胶印过程控制](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=AEAFDC245CD08594D310AD51743E4CE8)、[纸质印刷品平压平模切过程控制](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=1E1EE6C9F39BA191E06397BE0A0A7C63)、[包装 PDF 加工步骤](https://www.iso.org/standard/90532.html)与[供应商精装盒排稿实例](https://packmojo.com/help/rigid-box-dieline-design-guide/)。具体工厂的刀模、补偿、工艺验收和签样记录另行确认。

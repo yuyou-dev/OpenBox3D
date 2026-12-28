@@ -687,15 +687,15 @@
     },
     "rigid-lid-base": {
       "family": "rigid-set-up-box",
-      "structureStrategy": "assembly-overview",
+      "structureStrategy": "source-dieline",
       "design": {
-        "strategy": "assembly-overview",
+        "strategy": "source-layout",
         "status": "implemented-review-required"
       },
       "formingStrategy": "board-assembly",
       "outputPolicy": "runtime-gated",
       "limitations": [
-        "整体排列是展示映射，不代表单片纸开料；浏览器与制造验证另记录。"
+        "L1 设计审稿。新稿盖底各一张面纸，灰板与面纸独立。旧分件稿仍采用装配示意。未经工厂签样，禁止投产。"
       ]
     },
     "rigid-rope-handle": {

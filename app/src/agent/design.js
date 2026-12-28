@@ -1,8 +1,10 @@
 import { assortmentOf, featuredSummary, sleeveFitOf, recommendStyles, selectionStatus, styleOf } from '../catalog/assortment.js';
-import { BLEED_SPEC, SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, requireSelectable, reviewOnly, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
+import { BLEED_SPEC, SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, requireSelectable, selectionHeld, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
 import { boxesForUse, filterBoxCatalog, heldBoxQuery } from '../catalog/filter.js';
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { deliveryOf } from '../export/delivery.js';
+import { paperTargets, rigidPaperIssue } from '../design/rigidPaper.js';
+import { defaultFeatureValuesOf } from '../dieline/featureParameters.js';
 import { panelName } from '../design/panelSpace.js';
 import { movedPaperPlacement, panelBridges,placeLayer,placementFrame } from '../design/panelPlacement.js';
 import { manufacturingConnectionsOf } from '../manufacturing/connections.js';
@@ -18,6 +20,7 @@ import { materialEditPatch, inspectMaterials } from '../materials/library.js';
 import { materialToStorePatch } from '../materials/presets.js';
 import { TPLS, MATS } from '../dieline/templates.js';
 import { defaultParameterValuesOf, parameterSpecOf } from '../dieline/parameterSpecs.js';
+import { wrapReviewSpec, RLB_DESIGN } from '../dieline/rigidWrapDesign.js';
 import { editableFeatureSpecs } from '../dieline/editableFeatures.js';
 import { geomOf } from '../dieline/geom.js';
 import { structureParameterPatch } from '../dieline/parameterChanges.js';
@@ -28,35 +31,51 @@ import { makeProject, projectPreviewEffects } from '../projects/projects.js';
 import { assertProject, projectBoxOf } from '../projects/validate.js';
 import { sceneForShot, scenePreset, rigToStorePatch } from '../render3d/rig.js';
 
-export function templateInfo(id) {
+const creationSpec = id => id==='rigid-lid-base'?wrapReviewSpec(parameterSpecOf(id)):parameterSpecOf(id);
+const selectionOf = id => id==='rigid-lid-base'
+  ? {status:'design-review',level:'L1',proofOnly:true,productionAllowed:false}
+  : {status:selectionHeld(boxCatalogEntryOf(id))?'review-only':selectionStatus(id)};
+function creationFeatures(id){
+  const specs=editableFeatureSpecs(id);
+  if(id!=='rigid-lid-base')return specs;
+  return specs.filter(p=>!['rigidProduction','cornerTab'].includes(p.key)).map(p=>({
+    ...p,default:RLB_DESIGN[p.key]??p.default,
+    ...(p.key==='lidClearance'&&{minimum:1.6,values:[1.6,3],meaning:'套合总间隙，只接受 1.6 或 3 mm'}),
+    ...(p.key==='wrapTurnIn'&&{minimum:15,maximum:20})
+  }));
+}
+export function templateInfo(id, {legacy=false}={}) {
   const template = TPLS.find(t => t.id === id);
   if (!template) throw Error(`未知或未实现盒型：${id}`);
   const group=assortmentOf(id);
   const samples=group?.sampledMatIds??[template.defaultMatId];
-  const selection = { status:reviewOnly(boxCatalogEntryOf(id)) ? 'review-only' : selectionStatus(id), physical:'unverified', loadRating:'unknown',
+  const selection = { ...(legacy?{status:'review-only',proofOnly:true,productionAllowed:false}:selectionOf(id)), physical:'unverified', loadRating:'unknown',
     ...(group && { ...group, sampledMatIds:samples, sampledThicknessMm:samples.map(id=>MATS.find(m=>m.id===id).t), evidence:'npm run test:assortment', coverage:'离散软件样本，连续厚度范围与实装承载未知' }) };
   const { name, aliases, summary, useCases } = boxCatalogEntryOf(id);
-  return { ...template, name, aliases, summary, useCases, selection, parameters: parameterSpecOf(id), features: editableFeatureSpecs(id),
-    materials: stocksOf(id).map(({id,name,t})=>({id,name,t})), bleed: BLEED_SPEC,
-    defaults: { ...defaultParameterValuesOf(id), ...styleOf(id)?.box } };
+  const defaults={ ...defaultParameterValuesOf(id), ...styleOf(id)?.box };
+  if(legacy)defaults.parameterValues=defaultFeatureValuesOf(id);
+  return { ...template, name, aliases, summary:legacy?'旧版天地盖仅作校对，保留原有分面或矩形毛坯，禁止投产。':summary,
+    useCases, selection, parameters:legacy?parameterSpecOf(id):creationSpec(id),
+    features:legacy?editableFeatureSpecs(id).filter(f=>!['lidClearance','cornerTab'].includes(f.key)):creationFeatures(id),
+    materials: stocksOf(id).map(({id,name,t})=>({id,name,t})), bleed: BLEED_SPEC, defaults };
 }
 
 // 搜索与选款结果。size 依次为最小、新建默认和最大值，均可继续修改。
 function boxSummary({tplId:tpl,name,productClass,aliases,useCases,summary}) {
   const box=initialBox(tpl);
-  return { tpl, name, productClass, status:selectionStatus(tpl), aliases, useCases, summary, materials:stocksOf(tpl).map(mat=>mat.id),
-    size:Object.fromEntries(parameterSpecOf(tpl).dimensions.map(p=>[p.key,[p.minimum,box[p.key],p.maximum]])) };
+  return { tpl, name, productClass, ...selectionOf(tpl), aliases, useCases, summary, materials:stocksOf(tpl).map(mat=>mat.id),
+    size:Object.fromEntries(creationSpec(tpl).dimensions.map(p=>[p.key,[p.minimum,box[p.key],p.maximum]])) };
 }
 
 // 精选款核过装填条件，其余盒型只按用途、印厂清单和内尺寸上限列出。
 function recommendBoxes(needs) {
   const found=recommendStyles(needs), {use,productMm,printerTemplates}=needs;
   if (heldBoxQuery(use)
-      || (printerTemplates?.length && printerTemplates.every(id=>reviewOnly(boxCatalogEntryOf(id)))))
+      || (printerTemplates?.length && printerTemplates.every(id=>selectionHeld(boxCatalogEntryOf(id)))))
     return { matches:[], reason:RIGID_HOLD };
   const listed=new Set(found.matches.flatMap(group=>group.variants.map(v=>v.tpl)));
   const others=(use ? boxesForUse(BOX_CATALOG,use) : []).filter(({tplId})=>{
-    const {convention,dimensions}=parameterSpecOf(tplId);
+    const {convention,dimensions}=creationSpec(tplId);
     return !listed.has(tplId) && (!printerTemplates || printerTemplates.includes(tplId))
       && !(productMm && convention==='inside' && dimensions.some(p=>productMm[['L','W','H'].indexOf(p.key)]>=p.maximum));
   });
@@ -72,13 +91,13 @@ export function catalog({scope,query,category,needs,tpl,box,styleId,supportMm}={
     if (query?.trim() || category) {
       const templates=filterBoxCatalog(BOX_CATALOG,{query,category}).map(boxSummary);
       return { total:templates.length, templates, unit:'mm', physical:'unverified', loadRating:'unknown',
-        ...((heldBoxQuery(query)||category==='rigid-set-up-box')&&{reason:RIGID_HOLD}) };
+        ...(heldBoxQuery(query)&&{reason:RIGID_HOLD}) };
     }
     if (needs && Object.keys(needs).length) return recommendBoxes(needs);
-    if (scope==='archive') return { templates:BOX_CATALOG.filter(e=>!assortmentOf(e.tplId)).map(({tplId:id,name,productClass})=>({id,name,productClass,status:selectionStatus(id)})) };
+    if (scope==='archive') return { templates:BOX_CATALOG.filter(e=>!assortmentOf(e.tplId)).map(({tplId:id,name,productClass})=>({id,name,productClass,...selectionOf(id)})) };
     if (scope==='featured') return { entries:featuredSummary(), unit:'mm', physical:'unverified', loadRating:'unknown',
       categories:PRODUCT_CLASSES.map(({id,name})=>({id,name,total:BOX_CATALOG.filter(e=>e.productClass===id).length})).filter(c=>c.total) };
-    return { templates: TPLS.filter(t=>!reviewOnly(t)).map(t=>({...t,name:boxCatalogEntryOf(t.id).name})), materials: MATS };
+    return { templates: TPLS.filter(t=>!selectionHeld(t)).map(t=>({...t,...(t.id==='rigid-lid-base'&&selectionOf(t.id)),name:boxCatalogEntryOf(t.id).name})), materials: MATS };
   }
   requireSelectable(tpl);
   const info=templateInfo(tpl);
@@ -103,7 +122,9 @@ export function panelGeometry(g,project) {
   const connections=project && manufacturingConnectionsOf(stateOf(project),thicknessOf(project),g);
   return {
     unit:'mm',bounds:g.sbb,safeMarginMm:PREFLIGHT_LIMITS.safeMarginMm,bleedMm:project && projectBoxOf(project.box).bleed,
-    printableProcesses:PROCESS_PLATES.map(p=>p.key),processScope:'仅表示支持分版，工艺避开糊口、压线和孔边，印厂适性待核',
+    printableProcesses:PROCESS_PLATES.map(p=>p.key),
+    processScope:g.rigidProduction?'仅供纸件校对，禁止投产。文字使用 paperTargets 中的 placement，勿在灰板上放置图稿。':'仅表示支持分版，工艺避开糊口、压线和孔边，印厂适性待核',
+    ...(g.rigidProduction&&{paperTargets:paperTargets(g),nominalFit:g.rigidProduction.fit}),
     bridges:panelBridges(g),
     ...(g.trayFit && {assemblyWarnings:g.trayFit.warnings}),
     ...(g.trayFit?.lidFit && {lidFit:g.trayFit.lidFit}),
@@ -122,7 +143,7 @@ export function inspectProject(project) {
   return { project, delivery:deliveryOf(state,g),
     imageDiagnostics:state.layers.flatMap(l => l.kind === 'layout' ? layoutImageDiagnostics(l) : l.kind === 'image' ? [{ id: l.id, ...dpiDetailsOf(l) }] : []),
     print:printPlanOf(state), preflight:preflightOf(state,g,thickness(state)), materials:inspectMaterials(state),
-    parameters:templateInfo(project.box.tpl), geometry:panelGeometry(g,project) };
+    parameters:templateInfo(project.box.tpl,{legacy:project.box.tpl==='rigid-lid-base'&&!g.rigidProduction?.fit}), geometry:panelGeometry(g,project) };
 }
 
 export function createDesign(input) {
@@ -143,8 +164,16 @@ export function buildDesign({ name, tpl, styleId, supportMm, box = {}, layers = 
   applyPreviewEffects(project, previewEffects);
   project.scene=sceneForShot(project.scene,{scenePresetId,lighting,background});
   project.design.layers = synchronizeFinishLinks(project.design.layers, project.appearance?.material);
-  geometryOf(project);
+  validateArtwork(project);
   return project;
+}
+
+function validateArtwork(project) {
+  const g=geometryOf(project);
+  if(g.rigidProduction?.fit){
+    const error=rigidPaperIssue(project.design,g);
+    if(error)throw Error(error);
+  }
 }
 
 function applyBox(project, patch) {
@@ -276,7 +305,7 @@ export function editDesign(original, { name, tpl, styleId, supportMm, preserve, 
   project.scene=sceneForShot(project.scene,{scenePresetId,lighting,background});
   project.design.layers = synchronizeFinishLinks(project.design.layers, project.appearance?.material);
   verifyPreserved(original,project,preserve);
-  geometryOf(project);
+  validateArtwork(project);
   if (!overwrite || project.meta.name !== original.meta.name ||
       ['box','design','appearance','scene'].some(k => JSON.stringify(project[k]) !== JSON.stringify(original[k]))) {
     project.meta.updatedAt = new Date().toISOString();

@@ -25,7 +25,9 @@ const sheet=(g,uv)=>{
   return [x+uv.x*(X-x),y+(1-uv.y)*(Y-y)];
 };
 function fixture(tpl,box={}) {
-  const doc=buildDesign({name:tpl,tpl,box});
+  const legacy=tpl==='rigid-lid-base'&&!box.parameterValues?.rigidProduction;
+  const doc=buildDesign({name:tpl,tpl,box:legacy?{...box,parameterValues:{}}:box});
+  if(legacy)doc.box.parameterValues={}; // 已存分件稿，无整纸字段
   const saved=JSON.stringify(doc),copy=JSON.parse(saved);
   const s=copy.box,g=geometryOf(copy),t=thicknessOf(copy);
   const pieces=makePieces(tpl,s.L,s.W,s.H,t,s.glue,s.parameterValues,g);
@@ -191,7 +193,7 @@ test('整纸上的手调、字号、再对齐、保存重开、改尺寸与关�
   globalThis.location={search:''};
   const {store}=await import('../src/state/store.js');
   const placement={panelId:'lid-wrap',faceId:'lid-front',area:'full'};
-  const project=buildDesign({name:'正面↑',tpl:'rigid-lid-base',box:{parameterValues:paperCopyDefaults},
+  const project=buildDesign({name:'正面↑',tpl:'rigid-lid-base',box:{L:160,parameterValues:paperCopyDefaults},
     layers:[{kind:'text',size:5,content:'正面↑',font:'Noto Sans SC',placement}],
     materials:[{category:'emboss',mode:'overlay',direction:'up',target:{scope:'layers',layerIds:[1]}}]});
   const g=geometryOf(project),frame=paperTargets(g).find(a=>a.key==='lid-front').frame;
@@ -270,6 +272,7 @@ test('审稿展开按纸件取景，包覆区和内贴正读可点选，退出�
           const ndc=p.project(engine.camera);
           assert.ok(Math.max(Math.abs(ndc.x),Math.abs(ndc.y))<1);
           const hit=sheetHit(engine,ndc,g);
+          if(part.outline&&u!==.66){assert.equal(hit,null,'修角后空白须穿透');continue;}
           assert.equal(hit.panelId,part.id);
           assert.ok(Math.hypot(hit.sheetMm[0]-part.x-part.w*u,hit.sheetMm[1]-part.y-part.h*v)<.002);
         }

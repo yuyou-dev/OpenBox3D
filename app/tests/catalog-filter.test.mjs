@@ -9,13 +9,13 @@ test('搜索、制造体系、家族和状态联合筛选',()=>{
  assert.ok(filterBoxCatalog(BOX_CATALOG,{availability:'planned'}).every(e=>!e.tplId));
 });
 
-test('精装盒仅保留历史工程几何，入口、精确 ID、别名和客户定制搜索均不泄露',()=>{
- const held=BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box');
- assert.equal(held.length,17);
- assert.deepEqual(filterBoxCatalog(BOX_CATALOG,{tab:'rigid'}),[]);
+test('仅 RLB 开放设计审稿，其他精装盒不在入口、精确 ID、别名和客户定制搜索中出现',()=>{
+ const held=BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box'&&e.tplId!=='rigid-lid-base');
+ assert.equal(held.length,16);
+ assert.deepEqual(filterBoxCatalog(BOX_CATALOG,{tab:'rigid'}).map(e=>e.tplId),['rigid-lid-base']);
  for (const tab of ['simple','rigid','all','custom']) {
    for (const query of ['精装','精装盒','硬盒','礼盒','磁吸','书型盒','翻盖盒',...held.flatMap(e=>[e.tplId,e.name])]) {
-     assert.ok(filterBoxCatalog(BOX_CATALOG,{tab,query}).every(e=>e.productClass!=='rigid-set-up-box'),query);
+     assert.ok(filterBoxCatalog(BOX_CATALOG,{tab,query}).every(e=>e.productClass!=='rigid-set-up-box'||e.tplId==='rigid-lid-base'),query);
    }
  }
 });
@@ -23,6 +23,6 @@ test('搜索时当前入口的结果在前，同一盒型不重复',()=>{
  const results=filterBoxCatalog(BOX_CATALOG,{tab:'simple',query:'天地盖'});
  assert.equal(results[0].group.id,'cover');assert.ok(results.slice(1).every(e=>!e.group));
  assert.equal(new Set(results.map(e=>e.tplId)).size,results.length);
- assert.ok(results.every(e=>e.productClass!=='rigid-set-up-box'));
+ assert.ok(results.every(e=>e.productClass!=='rigid-set-up-box'||e.tplId==='rigid-lid-base'));
  assert.ok(filterBoxCatalog(BOX_CATALOG,{tab:'simple'}).every(e=>e.group));
 });

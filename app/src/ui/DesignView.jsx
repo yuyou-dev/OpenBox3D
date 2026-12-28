@@ -1,3 +1,4 @@
+import {addRigidProof} from '../design/rigidProof.js';
 import {PaperCopyButton,PaperTools} from './RigidPaper.jsx';
 import {paperTargets,paperTargetBox,addToPaper,alignOnPaper} from '../design/rigidPaper.js';
 import {rigidManufacturingView} from '../dieline/rigidProduction.js';
@@ -194,7 +195,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
     <div className="design-properties">
       {s.tpl==='rigid-lid-base'&&<Block>
         <ST>{source.rigidProduction?'天地盖 · 整纸校对':'旧稿 · 灰板分件'}</ST>
-        {source.rigidProduction?<PaperTools targets={targets} target={target} onTarget={setPaperKey} paper={paper} otherCount={s.layers.length-assigned.length}/>
+        {source.rigidProduction?<PaperTools onProof={paper&&source.rigidProduction.fit&&!s.layers.length?()=>store.set(st=>addRigidProof(st,source)):null} targets={targets} target={target} onTarget={setPaperKey} paper={paper} otherCount={s.layers.length-assigned.length}/>
           :<><p className="control-help">当前图案按十块灰板分开裁切。整纸副本可连续排版，盒盖正面位于顶面下方。</p><PaperCopyButton onCopy={onPaperCopy}/></>}
       </Block>}
       <SheetDisplayPanel s={s} g={g} view="design" layout={layout}><div className="control-stack">
