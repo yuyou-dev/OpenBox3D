@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.25",
-  "sourceRevision": "637d407ba85e1494d9b0e8103d7d97e673f89731",
+  "version": "1.0.0-rc.26",
+  "sourceRevision": "98cc92fd5a3abb59b17eaf91cfcf6f49c26c8bee",
   "profileSha256": "af02f8af5b297c50d7e8605d4fa09fe3c4c013115c6fc8fe139ba7f4378a4113",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "de5c4ff22aca84671cf0e20526e1d1cc2c4ec1987af87cfecb2b2fd57114f5cd",
+  "treeSha256": "50a66b69df6bfbba63294314e98e7d541a150c04e8d9b26f50fcacbb061d898d",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2688,9 +2688,9 @@
     {
       "path": "app/src/App.jsx",
       "source": "src/App.jsx",
-      "sourceSha256": "59ec09496e9d177c0def41da826a61023e8692f68fc2cbc57264b4e7d267c68d",
-      "sha256": "59ec09496e9d177c0def41da826a61023e8692f68fc2cbc57264b4e7d267c68d",
-      "bytes": 21333,
+      "sourceSha256": "324805c057e84b3567c74a26d1ed270eb2639636ff9bdd873c9da640afd1d9cd",
+      "sha256": "324805c057e84b3567c74a26d1ed270eb2639636ff9bdd873c9da640afd1d9cd",
+      "bytes": 21704,
       "method": "copy",
       "license": "MIT"
     },
@@ -4956,9 +4956,9 @@
     {
       "path": "app/src/ui/ProjectHome.jsx",
       "source": "src/ui/ProjectHome.jsx",
-      "sourceSha256": "a541dda8ccca7be5ed2587b1a134efd4bcb816e280ecbd232ed3e40579f18a1c",
-      "sha256": "a541dda8ccca7be5ed2587b1a134efd4bcb816e280ecbd232ed3e40579f18a1c",
-      "bytes": 9171,
+      "sourceSha256": "8fde6ec26434d593bdc1d9b769ad46ec7313380d5eadc9d27d59e5c74b2d2c89",
+      "sha256": "8fde6ec26434d593bdc1d9b769ad46ec7313380d5eadc9d27d59e5c74b2d2c89",
+      "bytes": 9424,
       "method": "copy",
       "license": "MIT"
     },
@@ -5145,9 +5145,9 @@
     {
       "path": "app/src/ui/workspace.css",
       "source": "src/ui/workspace.css",
-      "sourceSha256": "5fe08304dc9c841cc26f8e215fdbf91c723350c876e13a0ef6d882ee41017cc1",
-      "sha256": "5fe08304dc9c841cc26f8e215fdbf91c723350c876e13a0ef6d882ee41017cc1",
-      "bytes": 44594,
+      "sourceSha256": "1d86d240c294a47e073924b02a992337d3dfac604a1e7c59955a7ed22903951e",
+      "sha256": "1d86d240c294a47e073924b02a992337d3dfac604a1e7c59955a7ed22903951e",
+      "bytes": 44837,
       "method": "copy",
       "license": "MIT"
     },

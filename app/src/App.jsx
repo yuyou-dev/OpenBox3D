@@ -73,6 +73,13 @@ export function App() {
   },[s.editError,notificationScope,notifications]);
   const reportProjectError = error => notifications.publish({ id: 'project-operation', scope: notificationScope, kind: 'project.failed', message: error.message, actions: [{ label: '知道了', run: () => notifications.resolve('project-operation', notificationScope) }] });
   useEffect(() => {
+    // 旧链接不能把已下线的盒型带进下一份工程。保留合法工程、示例和它们的视图。
+    const url=new URL(location.href);
+    if(reviewOnly(boxCatalogEntryOf(url.searchParams.get('tpl')))){
+      url.searchParams.delete('tpl');
+      if(withheldLink)url.searchParams.delete('view');
+      history.replaceState(history.state,'',url);
+    }
     if (withheldLink) notifications.publish({id:'template-hold',scope:null,kind:'project.failed',message:t(RIGID_HOLD,'Rigid boxes are unavailable pending factory approval. Existing files are for review only.')});
   },[notifications]);
   const m = store.mat();

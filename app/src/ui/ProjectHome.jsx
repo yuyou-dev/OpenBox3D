@@ -5,14 +5,15 @@ import { product } from '../config/product.js';
 import React, { useEffect, useState } from 'react';
 import { IconPlus, IconSearch, IconArrowRight, IconTrash, IconUpload } from '@tabler/icons-react';
 import { listProjects, deleteProject, listTrash, restoreProject } from '../projects/projects.js';
-import { boxCatalogEntryOf } from '../catalog/boxCatalog.js';
+import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
 import { BoxTypePreview } from './BoxTypePreview.jsx';
 import { BoxTypeChooserDialog } from './BoxTypeChooser.jsx';
 import { edition, HomeLinks, HomeTools } from './EditionTools.jsx';
 import { Dialog } from './Dialog.jsx';
 import { t, templateLabel } from './language.js';
 
-const versionLabel = p => `${p.meta.name} · ${t('修订','rev.')} ${p.revision.slice(0,8)}`;
+const proofLabel=p=>reviewOnly(boxCatalogEntryOf(p.box?.tpl))?t('仅供校对 · 禁止投产','Review only · Do not print'):'';
+const versionLabel = p => [p.meta.name,t('修订','rev.')+' '+p.revision.slice(0,8),proofLabel(p)].filter(Boolean).join(' · ');
 const updatedAt = p => new Date(p.meta.updatedAt).toLocaleString(t('zh-CN','en-US'));
 export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, codexStatus, appliedPlanId }) {
   const [projects, setProjects] = useState([]), [query, setQuery] = useState('');
@@ -56,7 +57,7 @@ export function ProjectHome({ onCreate, onOpen, onImport, onExample, onRecover, 
         <div><img className="home-brand-logo" src={product.logo} alt={product.name} /><h1>{product.name}</h1><p>{t('从一句话到可编辑的包装盒','Turn a short brief into an editable box.')}</p></div>
         <FirstBrief Introduction={edition.BriefIntro}><button className="button" onClick={()=>setCreating(true)}>{t('手动选盒型','Choose a box')}</button><button className="button" onClick={onImport}>{t('导入工程','Import project')}</button></FirstBrief>
         {edition.Examples && <edition.Examples onExample={onExample}/>}
-      </div> : !error && !filtered.length ? <div className="home-empty"><h3>{t('没有找到匹配的项目','No matching projects')}</h3><button className="button" onClick={() => setQuery('')}>{t('清除搜索','Clear search')}</button></div> : <div className="home-project-grid">{filtered.slice(0, limit).map(p => <article key={p.meta.id} className="project-card"><button className="project-card-open" aria-label={`${t('打开项目','Open project')} ${versionLabel(p)}`} onClick={() => onOpen(p.meta.id)}><div className="project-card-drawing"><ProjectThumbnail project={p} fallback={<BoxTypePreview tpl={p.box.tpl} parameters={p.box} mode="two" preview3dUrl={boxCatalogEntryOf(p.box.tpl)?.preview3dUrl} />} /></div><div className="project-card-caption"><strong>{p.meta.name}</strong><IconArrowRight size={17} /><span>{templateLabel(boxCatalogEntryOf(p.box.tpl)?.name)} · {p.revision?.slice(0,8)} · {new Date(p.meta.updatedAt).toLocaleDateString(t('zh-CN','en-US'))}</span></div></button><button className="project-card-delete icon-button" aria-label={`${t('删除项目','Move to trash')} ${versionLabel(p)}`} onClick={() => setDeleting(p)}><IconTrash size={16} /></button></article>)}</div>}
+      </div> : !error && !filtered.length ? <div className="home-empty"><h3>{t('没有找到匹配的项目','No matching projects')}</h3><button className="button" onClick={() => setQuery('')}>{t('清除搜索','Clear search')}</button></div> : <div className="home-project-grid">{filtered.slice(0, limit).map(p => <article key={p.meta.id} className="project-card"><button className="project-card-open" aria-label={`${t('打开项目','Open project')} ${versionLabel(p)}`} onClick={() => onOpen(p.meta.id)}><div className="project-card-drawing">{proofLabel(p)&&<span className="project-card-proof">{proofLabel(p)}</span>}<ProjectThumbnail project={p} fallback={<BoxTypePreview tpl={p.box.tpl} parameters={p.box} mode="two" preview3dUrl={boxCatalogEntryOf(p.box.tpl)?.preview3dUrl} />} /></div><div className="project-card-caption"><strong>{p.meta.name}</strong><IconArrowRight size={17} /><span>{templateLabel(boxCatalogEntryOf(p.box.tpl)?.name)} · {p.revision?.slice(0,8)} · {new Date(p.meta.updatedAt).toLocaleDateString(t('zh-CN','en-US'))}</span></div></button><button className="project-card-delete icon-button" aria-label={`${t('删除项目','Move to trash')} ${versionLabel(p)}`} onClick={() => setDeleting(p)}><IconTrash size={16} /></button></article>)}</div>}
       {limit < filtered.length && <button className="button load-more" onClick={() => setLimit(n => n + 12)}>{t('加载更多项目','Show more projects')}</button>}<p className="home-storage-note">{product.storage}</p>
     </section>
     {creating && <BoxTypeChooserDialog onClose={() => !busy && setCreating(false)} onConfirm={async (...args) => { setBusy(true); try { await onCreate(...args); } finally { setBusy(false); } }} creating busy={busy} />}
