@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {composeDisplay,resolveDisplay,displayResult} from '../server/agent/showroom.mjs';
 import {createAgentClient} from '../server/agent-client.mjs';
 import {preparePlan} from '../server/agent-plans.mjs';
-import {createDesign,editDesign} from '../src/agent/design.js';
+import {buildDesign,createDesign,editDesign} from '../src/agent/design.js';
 import {fitProductCamera,productViews,setProductView} from '../src/render3d/productCamera.js';
 import {rigToStorePatch,storeToRig} from '../src/render3d/rig.js';
 import {loadLayerFonts} from '../src/design/layerFonts.js';
@@ -173,4 +173,31 @@ test('开合是单项观察角度，同一份草稿可并列两态，拒绝超�
     await assert.rejects(composeDisplay(agent,{items,fold:95}),/成型/);
     for(const opening of [-1,101,'90'])await assert.rejects(composeDisplay(agent,{items:[{planId,digest,opening}]}));
   }
+});
+
+test('精装陈列明确仅供校对，扇匣尺寸仅列直径和单半托深，并区分板芯及外裱成品',async t=>{
+  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'shelf-size-'));
+  t.after(()=>fs.rm(directory,{recursive:true,force:true}));
+  await fs.mkdir(path.join(directory,'projects'));
+  const docs=[buildDesign({tpl:'custom-moon-fan',name:'原稿'}),buildDesign({tpl:'custom-moon-fan',name:'成品口径'}),createDesign({tpl:'ste',name:'普通彩盒'})];
+  delete docs[0].box.parameterValues.moonFanDimensionMode;
+  const refs=await Promise.all(docs.map(async doc=>{
+    const raw=JSON.stringify(doc),id=doc.meta.id;
+    await fs.writeFile(path.join(directory,'projects',id+'.json'),raw);
+    return {id,revision:createHash('sha256').update(raw).digest('hex')};
+  }));
+  const {items}=await composeDisplay({directory,origin:'http://127.0.0.1'},{items:refs});
+  for(const item of items.slice(0,2)){
+    assert.deepEqual(item.dimensionsMm,[320,44]);
+    assert.deepEqual(item.dimensionAxes,['diameter','halfDepth']);
+    assert.equal(item.proofOnly,true);
+    assert.equal(item.productionAllowed,false);
+    assert.match(item.label,/直径 320 mm · 单半托深 44 mm/);
+  }
+  assert.deepEqual(items.slice(0,2).map(item=>item.dimensionBasis),['board','wrapped']);
+  assert.match(items[0].label,/灰板/);
+  assert.match(items[1].label,/含裱纸/);
+  const {L,W,H}=docs[2].box;
+  assert.deepEqual(items[2].dimensionsMm,[L,W,H]);
+  assert.equal(items[2].proofOnly,undefined);
 });

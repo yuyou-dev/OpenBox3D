@@ -31,3 +31,18 @@ export function deliveryOf(s, g) {
   return { review:true, outputPolicy, pressEligible:false, reasons, sheetMm:outputPolicy.pageMm,
     requires:['交付为草案。请核对刀版、纸厚、色彩和工艺，并另行打样。'] };
 }
+
+// 扇匣只定义直径 L 和单半托深 H。工程兼容位 W 不参与开料，也不能出现在尺寸标注中。
+export function reviewSizeOf({tpl,L,W,H,parameterValues}) {
+  if (tpl==='custom-moon-fan') {
+    const board=parameterValues?.moonFanDimensionMode===0;
+    return {
+      dimensionsMm:[L,H], dimensionAxes:['diameter','halfDepth'], dimensionBasis:board?'board':'wrapped',
+      label:`${board?'灰板':'含裱纸'} · 直径 ${L} mm · 单半托深 ${H} mm`,
+      filename:`${board?'board':'wrapped'}-D${L}-halfDepth${H}`,
+      legend:`${board?'BOARD':'WRAPPED'} DIA=${L}mm HALF-DEPTH=${H}mm`
+    };
+  }
+  const dimensionsMm=[L,W,H], filename=dimensionsMm.join('x');
+  return {dimensionsMm,filename,label:dimensionsMm.join('×')+' mm',legend:filename+'mm'};
+}

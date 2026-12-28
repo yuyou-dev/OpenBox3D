@@ -1,9 +1,9 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.28",
-  "sourceRevision": "69320b644b6ebf82ad11d9cb37177f6714fbd11d",
-  "profileSha256": "af02f8af5b297c50d7e8605d4fa09fe3c4c013115c6fc8fe139ba7f4378a4113",
+  "version": "1.0.0-rc.29",
+  "sourceRevision": "ca4936281d3accd43a5a83d75d366f1e75d64e19",
+  "profileSha256": "479d3b06b2c58e0509cb818d1a7cac2d4dd2863972c203d2fe59bc0de1899d7a",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "b0dbd79567fcdfa55805fea6f0fbd955b5a00e72154b01547b63dc4c16ccae6c",
+  "treeSha256": "84a3c6891567c3852f782597ac11d06abbdff1bbb0f3db6114a64a0df12eb0fa",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2481,9 +2481,9 @@
     {
       "path": "app/server/agent/showroom.mjs",
       "source": "server/agent/showroom.mjs",
-      "sourceSha256": "72eeaa8ea0742289b86157d83806d2ccfe48b5946ea0b2682a454a88d5b76dc7",
-      "sha256": "06185d5070c52e3f0dd1e73c1902599fba39cf57a66bf6704734d0e8316e7bde",
-      "bytes": 5709,
+      "sourceSha256": "c07e28ee8aecf565c80d544ef84e062a325ed1b9ae26b68445e747b26eaedffb",
+      "sha256": "9dab000858b273e31295ab54bdfe7939356156cbedefbdaf560321e641cc8375",
+      "bytes": 6184,
       "method": "edition",
       "license": "MIT"
     },
@@ -3570,9 +3570,9 @@
     {
       "path": "app/src/export/delivery.js",
       "source": "src/export/delivery.js",
-      "sourceSha256": "cff3e194208cfc94dc1b63833a4d2c465ace379cd7da7a87264fbb3798bee6ec",
-      "sha256": "24b377c467fd32f6679c59b7f178e571abc57c3e338cfcbced888f498b1a2c89",
-      "bytes": 1864,
+      "sourceSha256": "384250c9c9272c7d8bc54bc2a00557acf8d0b7b2dcbc5ca61023671f6b465dcd",
+      "sha256": "6d0ea50d80acf991e148a8bde31ee114a3a2a74a133055dccfb39b0abbfd96d8",
+      "bytes": 2646,
       "method": "edition",
       "license": "MIT"
     },
@@ -3597,9 +3597,9 @@
     {
       "path": "app/src/export/dxf.js",
       "source": "src/export/dxf.js",
-      "sourceSha256": "90f091574a362fdc95f38005499dd4c0e7582144618239e799a5e6f1bb2f1e82",
-      "sha256": "90f091574a362fdc95f38005499dd4c0e7582144618239e799a5e6f1bb2f1e82",
-      "bytes": 3756,
+      "sourceSha256": "ee5cc930a8828533c39be7d5bb7aaa2c51ce131462e85867758f69663988631a",
+      "sha256": "ee5cc930a8828533c39be7d5bb7aaa2c51ce131462e85867758f69663988631a",
+      "bytes": 3799,
       "method": "copy",
       "license": "MIT"
     },
@@ -3615,9 +3615,9 @@
     {
       "path": "app/src/export/pdf.js",
       "source": "src/export/pdf.js",
-      "sourceSha256": "ddc705e0d29d683c2e4f80c4694bc8aab9bba91f3949ae6d1e51d97e988ed51a",
-      "sha256": "f37b03520c471e7a5615eea34062d79db810c39eb67a692f487bb602efd79384",
-      "bytes": 14777,
+      "sourceSha256": "d6a1c3ccf9ef10cb4a432ce64b6c8253f683f4a1969d13f9132ed0cdd658cc86",
+      "sha256": "7ae804dcd08b417e15c55571ede7401d71eb4f0d2297b071fef9658b58d45cc6",
+      "bytes": 14791,
       "method": "edition",
       "license": "MIT"
     },
@@ -5019,9 +5019,9 @@
     {
       "path": "app/src/ui/Showroom.jsx",
       "source": "src/ui/Showroom.jsx",
-      "sourceSha256": "410a357ed2fab178500f3555e46762cef996284d7a2d9adc2d3737f3e4fec46e",
-      "sha256": "4b267f428f39901680804e82c784761f01ff33282c1f409fd81392eeb8f236e0",
-      "bytes": 6413,
+      "sourceSha256": "ba3efe467a1571c4604d436336da51724f66bda73ab8f2984ed2f84fe7e055e6",
+      "sha256": "9459ff4300e0193120708343582c589e88c3883e7eb970e1a7abcff3509a19a1",
+      "bytes": 6465,
       "method": "edition",
       "license": "MIT"
     },
@@ -5208,9 +5208,9 @@
     {
       "path": "app/tests/agent-showroom.test.mjs",
       "source": "tests/agent-showroom.test.mjs",
-      "sourceSha256": "5f62030d47a81d90cf0d9e46989229ce5e5bf792329cb8aec0f8e6880fcb965e",
-      "sha256": "6884054297820203be263a01f58b813fc21f06d7810b80bf28d5e2aa07edbf47",
-      "bytes": 10454,
+      "sourceSha256": "0385534d18a8836e2d63a187f142f2e3b5e9da6b47d6667db071c83fa72bb9de",
+      "sha256": "b3fd43f76c2fa3861b65314a9d54abbb334134d1df510d6b45159cee831947d8",
+      "bytes": 11970,
       "method": "edition",
       "license": "MIT"
     },

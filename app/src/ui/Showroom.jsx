@@ -109,8 +109,8 @@ export default function Showroom({id}) {
     </section>
     <footer>
       <div className="display-items">{display?.projects.map((p,i)=>{
-        const ref=display.recipe.items[i];
-        const name=<><b>{p.meta.name}{ref.opening!=null&&` · ${assortmentOf(p.box.tpl).opening.label} ${ref.opening}%`}</b><span>{p.box.L}×{p.box.W}×{p.box.H} mm · {ref.planId?'未应用草稿':ref.revision.slice(0,8)}</span></>;
+        const ref=display.recipe.items[i],size=display.sizes[i];
+        const name=<><b>{p.meta.name}{ref.opening!=null&&` · ${assortmentOf(p.box.tpl).opening.label} ${ref.opening}%`}</b><span>{size.proofOnly&&'仅供校对 · 禁止投产 · '}{size.label} · {ref.planId?'未应用草稿':ref.revision.slice(0,8)}</span></>;
         return ref.planId ? <div key={i}>{name}</div> : <a href={`/?project=${ref.id}&view=three`} key={i}>{name}</a>;
       })}</div>
       <div className="display-shutter">

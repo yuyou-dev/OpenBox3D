@@ -9,7 +9,7 @@ import {layoutExportState} from '../layout/hydrate.js';
 import { dielineAuditOf } from '../manufacturing/dielineAudit.js';
 import { geomOf } from '../dieline/geom.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
-import { pageMarginMm } from './delivery.js';
+import { pageMarginMm, reviewSizeOf } from './delivery.js';
 import { drawLayer } from '../design/layers.js';
 import { layerPolygon } from '../design/layerFootprint.js';
 import { bboxOfPts, clipPtsOf } from '../design/containers.js';
@@ -120,7 +120,7 @@ function draftLegend(s, mat, g, boxes, mode, missing) {
   const id=code&&/^[ -~]+$/.test(code)?code:s.tpl;
   const cmyk=mode==='cmyk', projection=g.geometryKind==='projection';
   const rows=[
-    [7,'0.13 0.11 0.09',`${id} DRAFT ${s.L}x${s.W}x${s.H}mm t=${mat.t} bleed=${b}mm scale 1:1 ${cmyk?'CMYK':'RGB'}`],
+    [7,'0.13 0.11 0.09',`${id} DRAFT ${reviewSizeOf(s).legend} t=${mat.t} bleed=${b}mm scale 1:1 ${cmyk?'CMYK':'RGB'}`],
     ...(projection ? [
       [6,'0.5 0.25 0.1','MOLDED SURFACE PROJECTION - NOT A DIELINE OR TOOLING DRAWING'],
       [6,'0.5 0.25 0.1','DRAFT_UNVERIFIED - GEOMETRY REVIEW ONLY']
@@ -231,6 +231,6 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
     objs.push('<< /Type /Metadata /Subtype /XML /Length ' + pdfByteLength(xmp) + ' >>\nstream\n' + xmp + '\nendstream');
   }
   const suffix = professional ? '_professional' : mode === 'cmyk' ? '_cmyk' : '_review_RGB';
-  const filename = options.filename || s.tpl + '_' + s.L + 'x' + s.W + 'x' + s.H + suffix + (mode==='rgb'?'_DRAFT_UNVERIFIED.pdf':'_DRAFT_UNVERIFIED_print.pdf');
+  const filename = options.filename || s.tpl + '_' + reviewSizeOf(s).filename + suffix + (mode==='rgb'?'_DRAFT_UNVERIFIED.pdf':'_DRAFT_UNVERIFIED_print.pdf');
   return writePdf(objs, missing.length ? `缺图${missing.length}层_${filename}` : filename, {output:options.output, infoRef:professional ? 7 : null});
 }

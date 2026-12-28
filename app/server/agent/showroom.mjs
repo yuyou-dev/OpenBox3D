@@ -1,3 +1,6 @@
+import {reviewSizeOf} from '../../src/export/delivery.js';
+import {boxCatalogEntryOf,reviewOnly} from '../../src/catalog/boxCatalog.js';
+import {projectBoxOf} from '../../src/projects/validate.js';
 import {checkOpening} from '../../src/catalog/assortment.js';
 // Local read-only display of immutable plans and exact project revisions.
 // Store references only. Changing a project requires composing a new view.
@@ -45,7 +48,12 @@ export async function resolveDisplay(directory,input) {
     checkOpening(p.box.tpl,recipe.items[i].opening,recipe.fold);
     p.meta.thumbnail='';
   }
-  return {recipe,projects,scene:sceneForShot(projects[0].scene,recipe)};
+  const sizes=projects.map(({box})=>{
+    const {dimensionsMm,dimensionAxes,dimensionBasis,label}=reviewSizeOf(projectBoxOf(box));
+    return {dimensionsMm,dimensionAxes,dimensionBasis,label,
+      ...(reviewOnly(boxCatalogEntryOf(box.tpl))&&{proofOnly:true,productionAllowed:false})};
+  });
+  return {recipe,projects,sizes,scene:sceneForShot(projects[0].scene,recipe)};
 }
 export async function saveDisplay(directory,recipe) {
   const displayId=randomUUID(),dir=displayDir(directory,displayId);
@@ -54,10 +62,10 @@ export async function saveDisplay(directory,recipe) {
   return displayId;
 }
 export async function composeDisplay(agent,input) {
-  const {recipe,projects}=await resolveDisplay(agent.directory,input);
+  const {recipe,projects,sizes}=await resolveDisplay(agent.directory,input);
   const displayId=await saveDisplay(agent.directory,recipe);
   const items=projects.map((p,i)=>({...recipe.items[i],name:p.meta.name,tpl:p.box.tpl,draft:!!recipe.items[i].planId,
-    dimensionsMm:[p.box.L,p.box.W,p.box.H],layers:p.design.layers.length,
+    ...sizes[i],layers:p.design.layers.length,
     ...(i && {comparedToFirst:designDiff(projects[0],p)})}));
   return {ok:true,displayId,items,openUrl:`${agent.origin}/?display=${displayId}`};
 }

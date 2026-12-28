@@ -8,6 +8,7 @@ import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
 import { productionLayerOf } from '../manufacturing/structureAudit.js';
 import { coveredIntervals, dielineAuditOf } from '../manufacturing/dielineAudit.js';
 import { downloadFile } from './download.js';
+import { reviewSizeOf } from './delivery.js';
 
 export function dxfDocument(s, mat) {
   if(specialtyEntryOf(s.tpl)?.outputPolicy.dxf===false)throw new Error('本款为模塑形面参考，不存在可直接展开的刀版；不开放 DXF 刀模导出');
@@ -49,6 +50,6 @@ export function dxfDocument(s, mat) {
 }
 export function exportDXF(s, mat, {output} = {}) {
   const {dxf,lineN,arcN}=dxfDocument(s,mat);
-  const saved = (output || downloadFile)(new Blob([dxf], { type: 'application/dxf' }), s.tpl + '_' + s.L + 'x' + s.W + 'x' + s.H + '_DRAFT_UNVERIFIED.dxf');
+  const saved = (output || downloadFile)(new Blob([dxf], { type: 'application/dxf' }), s.tpl + '_' + reviewSizeOf(s).filename + '_DRAFT_UNVERIFIED.dxf');
   return output ? Promise.resolve(saved).then(() => ({ lineN, arcN })) : { lineN, arcN };
 }
