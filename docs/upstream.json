@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.27",
-  "sourceRevision": "eb493801ed390ddd3e8ddc7841cc6ee4d497871a",
+  "version": "1.0.0-rc.28",
+  "sourceRevision": "69320b644b6ebf82ad11d9cb37177f6714fbd11d",
   "profileSha256": "af02f8af5b297c50d7e8605d4fa09fe3c4c013115c6fc8fe139ba7f4378a4113",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "a54d5b2697e2211891f69e67e8ced01efcc1fe5130313d1195c83a242cff72c3",
+  "treeSha256": "b0dbd79567fcdfa55805fea6f0fbd955b5a00e72154b01547b63dc4c16ccae6c",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -2688,9 +2688,9 @@
     {
       "path": "app/src/App.jsx",
       "source": "src/App.jsx",
-      "sourceSha256": "324805c057e84b3567c74a26d1ed270eb2639636ff9bdd873c9da640afd1d9cd",
-      "sha256": "324805c057e84b3567c74a26d1ed270eb2639636ff9bdd873c9da640afd1d9cd",
-      "bytes": 21704,
+      "sourceSha256": "4ee7ae0265290c5f8a5d5e69e8a2c386bf035bc1b81059f30f5c52b23ff5f3ac",
+      "sha256": "4ee7ae0265290c5f8a5d5e69e8a2c386bf035bc1b81059f30f5c52b23ff5f3ac",
+      "bytes": 22025,
       "method": "copy",
       "license": "MIT"
     },
@@ -4290,9 +4290,9 @@
     {
       "path": "app/src/render3d/engine.js",
       "source": "src/render3d/engine.js",
-      "sourceSha256": "e4676730745d3c4c0a66525208b7292bc240a5526535d510758f36dfd7879e98",
-      "sha256": "34975960ce05616b076b9d8234f6a0267a35e68f922e5906cfbfb5e761d31bcb",
-      "bytes": 65546,
+      "sourceSha256": "473007af45da4b5024b815ebe5b6530c371db142c2781bf13655b59392b95f04",
+      "sha256": "89e3346ede554d9bb41b5ec37f2bce76f354b4c0f80c26accac6d9c1f609c658",
+      "bytes": 67123,
       "method": "edition",
       "license": "MIT"
     },
@@ -4506,9 +4506,9 @@
     {
       "path": "app/src/render3d/pickArtwork.js",
       "source": "src/render3d/pickArtwork.js",
-      "sourceSha256": "1e71dd933f82138af79dd34d7dc7f78be0845ec71bd816e223356355780d6a28",
-      "sha256": "1e71dd933f82138af79dd34d7dc7f78be0845ec71bd816e223356355780d6a28",
-      "bytes": 2017,
+      "sourceSha256": "4c63cedc44f84dd2eea4c783f08d90f2086bd23346d075ab612d53e9c452ae97",
+      "sha256": "4c63cedc44f84dd2eea4c783f08d90f2086bd23346d075ab612d53e9c452ae97",
+      "bytes": 2067,
       "method": "copy",
       "license": "MIT"
     },
@@ -4587,9 +4587,9 @@
     {
       "path": "app/src/render3d/productCamera.js",
       "source": "src/render3d/productCamera.js",
-      "sourceSha256": "27253c7795ea20d723e3e7d3cf5121fbdca43e5c9e882091da750b507968b6d8",
-      "sha256": "27253c7795ea20d723e3e7d3cf5121fbdca43e5c9e882091da750b507968b6d8",
-      "bytes": 3288,
+      "sourceSha256": "20794a0879dca0c672593fa30337e47d86aa4ae419747505992d57e1060d824a",
+      "sha256": "20794a0879dca0c672593fa30337e47d86aa4ae419747505992d57e1060d824a",
+      "bytes": 3314,
       "method": "copy",
       "license": "MIT"
     },
@@ -4974,9 +4974,9 @@
     {
       "path": "app/src/ui/ReviewControls.jsx",
       "source": "src/ui/ReviewControls.jsx",
-      "sourceSha256": "d93ff5c3f6677fde53cf893f988ae7acb1eae5cd444f40b5fa93856c9ee4f91b",
-      "sha256": "d93ff5c3f6677fde53cf893f988ae7acb1eae5cd444f40b5fa93856c9ee4f91b",
-      "bytes": 1568,
+      "sourceSha256": "23f507d860e8ce59be8a54dee9e1ca7f1fac6ec8a1a693016ad47335c119d440",
+      "sha256": "23f507d860e8ce59be8a54dee9e1ca7f1fac6ec8a1a693016ad47335c119d440",
+      "bytes": 1703,
       "method": "copy",
       "license": "MIT"
     },
@@ -5658,9 +5658,9 @@
     {
       "path": "app/tests/rigid-artwork.test.mjs",
       "source": "tests/rigid-artwork.test.mjs",
-      "sourceSha256": "f3dc1edeb85f5e888abdc620fafa91a1ff32b2a2649556e1ecec68234f4b87fc",
-      "sha256": "f3dc1edeb85f5e888abdc620fafa91a1ff32b2a2649556e1ecec68234f4b87fc",
-      "bytes": 13296,
+      "sourceSha256": "3e2be95a72451b4155cbfcfb536519bf86a0615c33c0995a8b73f6590267c312",
+      "sha256": "3e2be95a72451b4155cbfcfb536519bf86a0615c33c0995a8b73f6590267c312",
+      "bytes": 16134,
       "method": "copy",
       "license": "MIT"
     },

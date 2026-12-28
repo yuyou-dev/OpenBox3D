@@ -7,7 +7,8 @@ import {frameOf,localPoint} from '../design/panelSpace.js';
 // A close-up may be displaying a reprojected part texture. Interpolate the
 // original sheet UVs with exactly the same triangle and barycentric weights.
 export function sheetHit(engine,ndc,g) {
-  const {boxRoot,camera,partTextures,folder}=engine;
+  const {camera,partTextures,folder}=engine;
+  const boxRoot=engine.reviewPaper?.root||engine.boxRoot;
   if(!boxRoot || !folder) return null;
   const meshes=[];
   boxRoot.traverseVisible(o=>{if(o.isMesh)meshes.push(o);});

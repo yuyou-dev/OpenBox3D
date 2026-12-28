@@ -6,9 +6,10 @@ import {store} from '../state/store.js';
 const views = {成盒:'Folded',近景:'Detail',展开:'Flat'};
 export const initialReview = {view:'成盒',check:'art',gray:true};
 export function ReviewControls({s,shot,update}) {
+  const paper=s.tpl==='rigid-lid-base'&&s.parameterValues?.rigidProduction===1;
   return <div className="review-controls" role="group" aria-label={t('审稿视图','Review views')}>
     <div className="segmented">{Object.keys(reviewViews).map(view=>
-      <button key={view} aria-pressed={shot.view===view} onClick={()=>update({...shot,view})}>{t(view,views[view] || faceLabel(view))}</button>)}</div>
+      <button key={view} aria-pressed={shot.view===view} onClick={()=>update({...shot,view})}>{paper&&view==='展开'?t('面纸展开','Flat sheets'):t(view,views[view] || faceLabel(view))}</button>)}</div>
     <select aria-label={t('审稿工艺检查','Inspect finishes')} value={shot.check} onChange={e=>update({...shot,check:e.target.value})}>
       <option value="art">{t('完整彩稿','Artwork')}</option><option value="foil">{t('金银箔覆盖','Foil')}</option>
       <option value="emb">{t('击凸与击凹','Relief')}</option><option value="suv">{t('局部 UV','Spot UV')}</option>

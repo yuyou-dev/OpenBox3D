@@ -93,6 +93,10 @@ export function App() {
   const statusG = s.view==='design' && g.rigidProduction && s.designSheetMode!=='parts' ? rigidManufacturingView(g,'paper')
     : s.view === 'structure' && g.rigidProduction ? rigidManufacturingView(g, s.rigidSheetMode === 'board' ? 'board' : 'paper') : s.view === 'structure' && currentProductClass === 'paper-tube' && s.tubeSheetMode !== 'parts' ? roundTubeOverviewGeomOf(s, m.t) : s.view === 'structure' && rigidOutput && !specialtyOutput && s.rigidSheetMode !== 'board' ? rigidWrapGeomOf(s, m.t) : g;
   const sw = statusG.sbb[2] - statusG.sbb[0], sh = statusG.sbb[3] - statusG.sbb[1];
+  const sizes = g.rigidProduction && ['review','three'].includes(s.view)
+    ? g.rigidProduction.parts.filter(p=>p.kind==='wrap').map(p=>
+        t(p.name,p.id==='lid-wrap'?'Lid wrap':'Base wrap')+' '+fmt(p.w)+' × '+fmt(p.h)+' mm').join(' · ')
+    : (rigidOutput ? t('排布范围 ','Layout extent ') : '')+fmt(sw)+' × '+fmt(sh)+' mm';
   const creaseSegs = creaseSegsOf(g);
   const artwork=artworkStatusOf(s.layers);
   const warnN = s.layers.filter(l=>l.visible!==false && l.opacity!==0).reduce((a, l) => a + warnsOf(l, creaseSegs, g.sbb).length, 0);
@@ -324,7 +328,7 @@ export function App() {
         {s.view === 'output' && <OutputView key={notificationScope} dirty={dirty} />}
       </Suspense></div>
 
-      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {fmt(sw)} × {fmt(sh)} mm</span><span>{rigidOutput ? t('精装盒已下线 · 结构未审核 · 未经工厂签样','Withdrawn · No structural review or factory approval') : <>{workStatus} · {t('制造待核型','Fit unverified')}</>}</span></footer>
+      <footer className="workspace-status"><span>{templateLabel(tplName)} · {stockLabel(m.name)} · {sizes}</span><span>{rigidOutput ? t('精装盒已下线 · 结构未审核 · 未经工厂签样','Withdrawn · No structural review or factory approval') : <>{workStatus} · {t('制造待核型','Fit unverified')}</>}</span></footer>
       {edition.Notice && <edition.Notice />}
     </div>
   );

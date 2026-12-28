@@ -57,7 +57,7 @@ export function setProductView(engine,view) {
   stopCameraMotion(engine);
   engine.switchCamera(shot.ortho?'orthographic':'perspective');
   const [w,h]=viewportSize(engine);
-  const {target,span}=fitProductCamera(engine.boxRoot,engine.camera,w/h,shot);
+  const {target,span}=fitProductCamera(engine.reviewPaper?.root||engine.boxRoot,engine.camera,w/h,shot);
   engine._orthoHeight=span;
   engine.controls.target.copy(target);
   engine.controls.update();

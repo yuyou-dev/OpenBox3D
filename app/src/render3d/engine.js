@@ -42,6 +42,7 @@ const FILM_CONTROL_KEYS = ['filmClearcoat', 'filmClearcoatRoughness', 'uvClearco
 const MATERIAL_CONTROL_KEYS = ['surfaceRoughness', 'filmRoughnessFactor', 'filmSheen', 'foilMetalness', 'iridescence', 'holoStrength', 'holoSpan', 'embNormalStrength', 'embDisplacementStrength'];
 const cameraTypeOf = v => v === 'orthographic' ? 'orthographic' : 'perspective';
 const fiberTuckCarton = p => p.materialParameters?.paperOptics3d==='fiber'&&tuckEndCount(p.tpl)===2;
+const showReviewPaper = p => p.reviewShot?.view==='展开' && !!p.sourceGeometry?.rigidProduction;
 
 export class BoxEngine {
   constructor(container, props = {}, host = null) {
@@ -111,6 +112,7 @@ export class BoxEngine {
         }
       }, inkOnly ? 36 : 150);
     }
+    if (showReviewPaper(p)!==showReviewPaper(prev)) this.attachPartTextures();
     const poseChanged=p.poseKey!==prev.poseKey || p.appearanceKey!==prev.appearanceKey;
     if (poseChanged && !geometryChanged) {
       if (p.tpl==='rigid-lid-base') {
@@ -695,14 +697,47 @@ export class BoxEngine {
     }
   }
 
+  // 装配 0% 是未裱纸的灰板。审稿展开单独显示实际纸件，复用原图集、工艺通道和点选坐标。
+  clearReviewPaper(){
+    if(!this.reviewPaper)return;
+    const {root,assembly}=this.reviewPaper;
+    root.removeFromParent();
+    for(const mesh of root.children)mesh.geometry.dispose();
+    assembly.visible=true;
+    this.reviewPaper=null;
+  }
+  showReviewSheets(){
+    const T=this.T,root=new T.Group(),[sx,sy,ex,ey]=this.folder.sbb;
+    for(const part of this.props.sourceGeometry.rigidProduction.parts){
+      if(part.kind==='insert')continue;
+      const {x,y,w,h}=part,geo=new T.PlaneGeometry(w,h),uv=geo.attributes.uv;
+      for(let i=0;i<uv.count;i++){
+        const px=x+w*uv.getX(i),py=y+h*(1-uv.getY(i));
+        uv.setXY(i,(px-sx)/(ex-sx),1-(py-sy)/(ey-sy));
+      }
+      const mesh=new T.Mesh(geo,this.faceMat);
+      mesh.rotation.x=-Math.PI/2;
+      mesh.position.set(x+w/2,.5,y+h/2);
+      mesh.userData.sourcePanelId=part.id;
+      root.add(mesh);
+    }
+    const center=new T.Box3().setFromObject(root).getCenter(new T.Vector3());
+    root.position.set(-center.x,0,-center.z);
+    this.motionRoot.add(root);
+    this.boxRoot.visible=false;
+    this.reviewPaper={root,assembly:this.boxRoot};
+  }
   attachPartTextures(){
     const mode=this._partTextureMode,input=this._lastBakeInput;
     this.partTextures?.dispose();this.partTextures=null;
-    if(!mode||!input||!this.boxRoot||!this.folder)return;
+    this.clearReviewPaper();
+    if(!this.boxRoot||!this.folder)return;
+    if(showReviewPaper(this.props))this.showReviewSheets();
+    if(!mode||!input)return;
     // 服务器预览不下发构件，由 DTO 携带同源 samplingPanels。
     const extra=this.pieces.flatMap(pc=>pc.samplingPanels||[]);
     const samplingPanels=mode.fiberCarton?[...input.panels,...extra]:input.panels;
-    this.partTextures=new PartTextures({previewBake:this._previewBake,root:this.boxRoot,input,samplingPanels,globalBounds:this.folder.sbb,globalInner:this.folder.innerUV,faceMaterial:this.faceMat,maxEdge:this.renderer.capabilities.maxTextureSize,minimumPixelsPerMm:mode.minimumPixelsPerMm,
+    this.partTextures=new PartTextures({previewBake:this._previewBake,root:this.reviewPaper?.root||this.boxRoot,input,samplingPanels,globalBounds:this.folder.sbb,globalInner:this.folder.innerUV,faceMaterial:this.faceMat,maxEdge:this.renderer.capabilities.maxTextureSize,minimumPixelsPerMm:mode.minimumPixelsPerMm,
       onChange:()=>{if(!this._disposed){this.applyFlags();this.renderer.domElement.dataset.previewTextures=JSON.stringify(this.partTextures?.stats());}},onError:e=>this.props.onPreviewError?.(e)});
     this.schedulePartTextures();
   }
@@ -1200,6 +1235,7 @@ export class BoxEngine {
     clearTimeout(this._bt); clearTimeout(this._poseTimer); clearTimeout(this._dt);
     if(this._detailFrame)cancelAnimationFrame(this._detailFrame);
     this.partTextures?.dispose();this.partTextures=null;
+    this.clearReviewPaper();
     if(!this.host) {
       this.setStage('none');
       if (this.studio) { this.studio.dispose(); this.studio = null; }

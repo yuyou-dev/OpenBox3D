@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BOX_CATALOG } from '../src/catalog/boxCatalog.js';
 import { buildDesign, editDesign, geometryOf, thicknessOf } from '../src/agent/design.js';
 import { sheetHit } from '../src/render3d/pickArtwork.js';
+import { BoxEngine } from '../src/render3d/engine.js';
 import { frameOf, localPoint, panelName } from '../src/design/panelSpace.js';
 import { placeLayer } from '../src/design/panelPlacement.js';
 import { paperCopyDefaults, paperTargets, alignOnPaper } from '../src/design/rigidPaper.js';
@@ -33,7 +34,7 @@ function fixture(tpl,box={}) {
   const root=folder.build(pieces,t,faceMat,coreMat);
   function pose(k){folder.applyFold(pieces,k);root.updateMatrixWorld(true);}
   pose(100);
-  return {root,s,t,g,pose,folder,faceMat,coreMat,dispose(){
+  return {root,s,t,g,pose,pieces,folder,faceMat,coreMat,dispose(){
     root.traverse(o=>o.geometry?.dispose());faceMat.dispose();coreMat.dispose();
     assert.equal(JSON.stringify(copy),saved,'预览不得改写工程');
   }};
@@ -234,5 +235,61 @@ test('全部精装盒的草案诊断、通知和灰板参考件均与生产放�
     assert.match(batchWarning(report),/禁止投产/,tpl);
     assert.match(batchWarning({...report,missingImageLayerIds:[1]}),/缺图.*禁止投产/,tpl);
     if(report.outputPolicy.dxf)assert.match(dxfDocument(s,{t}).dxf,/999\nDRAFT_UNVERIFIED .*NOT FOR PRODUCTION\n/,tpl);
+  }
+});
+
+test('审稿展开按纸件取景，包覆区和内贴正读可点选，退出后仍显示原灰板装配',()=>{
+  for(const withLiners of [0,1]){
+    const {root,s,t,g,folder,pieces,faceMat,dispose}=fixture('rigid-lid-base',{parameterValues:{
+      rigidProduction:1, lidLiner:withLiners, baseLiner:withLiners, rigidInsert:1
+    }});
+    const props={tpl:s.tpl,sourceGeometry:g,fold:0,layers:[],check:'art'};
+    const engine=Object.assign(Object.create(BoxEngine.prototype),{
+      T,ready:true,props,boxRoot:root,folder,pieces,faceMat,_dims:{...s,t},motionRoot:new T.Group(),
+      el:{clientWidth:980,clientHeight:510},camera:new T.PerspectiveCamera(35),
+      controls:{target:new T.Vector3(),update(){}},renderer:{setSize(){},capabilities:{maxTextureSize:4096}},
+      _partTextureMode:{},_lastBakeInput:{panels:g.panels,bleed:3,layers:[]},
+      schedulePartTextures(){},requestRender(){}
+    });
+    engine.motionRoot.add(root);
+    engine.camera.position.set(100,500,100);
+    const flat={...props,reviewShot:{view:'展开'}};
+    try{
+      engine.update(flat);
+      const paper=engine.reviewPaper.root,parts=g.rigidProduction.parts.filter(p=>p.kind!=='insert');
+      assert.equal(root.visible,false);
+      assert.equal(paper.children.length,2+withLiners*2);
+      assert.deepEqual([...engine.partTextures.entries.keys()],parts.map(p=>p.id));
+      let disposed=0;
+      for(const mesh of paper.children){
+        mesh.geometry.addEventListener('dispose',()=>disposed++);
+        const part=parts.find(p=>p.id===mesh.userData.sourcePanelId);
+        assert.equal(mesh.material,faceMat);
+        for(const [u,v] of [[.03,.07],[.66,.41],[.95,.95]]){
+          const p=mesh.localToWorld(new T.Vector3((u-.5)*part.w,(.5-v)*part.h,0));
+          const ndc=p.project(engine.camera);
+          assert.ok(Math.max(Math.abs(ndc.x),Math.abs(ndc.y))<1);
+          const hit=sheetHit(engine,ndc,g);
+          assert.equal(hit.panelId,part.id);
+          assert.ok(Math.hypot(hit.sheetMm[0]-part.x-part.w*u,hit.sheetMm[1]-part.y-part.h*v)<.002);
+        }
+      }
+      engine.update({...flat,check:'foil'});
+      assert.equal(engine.reviewPaper.root,paper);
+      engine.update({...props,reviewShot:{view:'成盒'},fold:100});
+      assert.equal(root.visible,true);
+      assert.equal(engine.reviewPaper,null);
+      assert.equal(disposed,parts.length);
+      assert.equal(engine.motionRoot.children.length,1);
+      engine.update(flat);
+      engine.update(props); // 从展开切回同为 0% 的装配进度
+      assert.equal(root.visible,true);
+      assert.equal(engine.partTextures.root,root);
+      assert.equal(engine.motionRoot.children.length,1);
+    }finally{
+      engine.partTextures?.dispose();
+      engine.clearReviewPaper();
+      dispose();
+    }
   }
 });
