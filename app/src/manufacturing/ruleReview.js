@@ -61,7 +61,8 @@ export function ruleReviewOf(s, g, t) {
   const check = (id, title, source, ok, measured, expected, failAs = 'fail') => add(id, title, source, ok ? 'pass' : failAs, measured, expected);
   if (g.displayOnly) return summarize(s, [{ id: 'G-display', title: '投影参考，无展开刀版', source: SOURCE.die, status: 'na' }], t);
   const die = dielineAuditOf(g).issues;
-  check('G-01', '外轮廓闭合', SOURCE.die, !die.some(i => i.code === 'DIE_OPEN_CONTOUR'), die.find(i => i.code === 'DIE_OPEN_CONTOUR')?.message || '闭合', '外露边全部有裁切线');
+  const open = die.find(i => i.code === 'DIE_OPEN_CONTOUR');
+  check('G-01', '外轮廓和内孔闭合', SOURCE.die, !open, open?.message || '闭合', '外露边全部有裁切线，内孔刀线闭合');
   check('G-02', '无零长度线段', SOURCE.die, !die.some(i => i.code === 'DIE_ZERO_LENGTH'), '', '无');
   const overlaps = die.filter(i => /DUPLICATE|OVER_CREASE/.test(i.code));
   check('G-03', '无重叠刀线', SOURCE.die, !overlaps.length, overlaps.map(i => i.message).join('；') || '无', '无（输出时会合并，但模板应修正）', 'warn');

@@ -25,6 +25,13 @@ export function dielineAuditOf(g, { minimumCutDistanceMm = 1 } = {}) {
     if (missing > 0.1) { openLength += missing; openAt ||= e.a.map(v => Math.round(v * 10) / 10); }
   }
   if (openLength > 0) add('error', 'DIE_OPEN_CONTOUR', `外轮廓约 ${openLength.toFixed(1)} mm 没有裁切线，刀版未闭合（起点约 ${openAt.join(', ')} mm）`, { lengthMm: +openLength.toFixed(2) });
+  // 声明的内孔须有一条完整、闭合的裁切路径。插缝等开放刀线不属于内孔。
+  for (const hole of g.holes || []) {
+    const pts = g.segs.find(s => s.holeId === hole.id && s.t === 'cut')?.pts;
+    if (!pts || pts.length < 4 || Math.hypot(pts[0][0]-pts.at(-1)[0], pts[0][1]-pts.at(-1)[1]) > 1e-7) {
+      add('error', 'DIE_OPEN_CONTOUR', `开孔 ${hole.id} 缺少闭合裁切线`, {holeId:hole.id, panelId:hole.panelId});
+    }
+  }
   const dup = { cut: 0, crease: 0, mixed: 0 }, lines = linesOf(g.segs);
   for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) {
     const p = lines[i], q = lines[j];

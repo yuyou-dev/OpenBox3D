@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.26",
-  "sourceRevision": "98cc92fd5a3abb59b17eaf91cfcf6f49c26c8bee",
+  "version": "1.0.0-rc.27",
+  "sourceRevision": "eb493801ed390ddd3e8ddc7841cc6ee4d497871a",
   "profileSha256": "af02f8af5b297c50d7e8605d4fa09fe3c4c013115c6fc8fe139ba7f4378a4113",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,13 +55,13 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "50a66b69df6bfbba63294314e98e7d541a150c04e8d9b26f50fcacbb061d898d",
+  "treeSha256": "a54d5b2697e2211891f69e67e8ced01efcc1fe5130313d1195c83a242cff72c3",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
       "source": "catalog/parametric-runtime-lock.json",
-      "sourceSha256": "5dd554f838f4c8f09babc4ebc0bb9f49b94d40ba266f417f6e8ecc24dd28a5a4",
-      "sha256": "b0b92e8406bbbce9349ce65c002b273c16d966c3eb0cbb4867d112f3ec72ae51",
+      "sourceSha256": "4c2a1553e4d53fa5594f0ad25eefc05c664d56cdab13090dc3de95dfc445fcce",
+      "sha256": "b20e0af42cfed095bd73344068100ca566fbb64ea530ea2b174d059efa207698",
       "bytes": 27690,
       "method": "closure",
       "license": "MIT"
@@ -3318,9 +3318,9 @@
     {
       "path": "app/src/dieline/geom.js",
       "source": "src/dieline/geom.js",
-      "sourceSha256": "0455ee167fca5d447f2c3ce8cef6b5207b6b6a9f2292a9081214332a0558cbd2",
-      "sha256": "0455ee167fca5d447f2c3ce8cef6b5207b6b6a9f2292a9081214332a0558cbd2",
-      "bytes": 11207,
+      "sourceSha256": "469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1",
+      "sha256": "469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1",
+      "bytes": 11423,
       "method": "copy",
       "license": "MIT"
     },
@@ -3795,9 +3795,9 @@
     {
       "path": "app/src/manufacturing/dielineAudit.js",
       "source": "src/manufacturing/dielineAudit.js",
-      "sourceSha256": "de2ff404350cdbcbbb3377acbf74b1ff8d39e7474beb95a840f26088bbea9b8b",
-      "sha256": "de2ff404350cdbcbbb3377acbf74b1ff8d39e7474beb95a840f26088bbea9b8b",
-      "bytes": 4223,
+      "sourceSha256": "237fd2be229c24d89c505981870c2f83bef7561a15f117e12a173d49ded9b837",
+      "sha256": "237fd2be229c24d89c505981870c2f83bef7561a15f117e12a173d49ded9b837",
+      "bytes": 4682,
       "method": "copy",
       "license": "MIT"
     },
@@ -3840,9 +3840,9 @@
     {
       "path": "app/src/manufacturing/ruleReview.js",
       "source": "src/manufacturing/ruleReview.js",
-      "sourceSha256": "4eab6af8e0af78f2cfe511db213ab52cdbd76474752cc120e892673378d1bbcf",
-      "sha256": "4eab6af8e0af78f2cfe511db213ab52cdbd76474752cc120e892673378d1bbcf",
-      "bytes": 17830,
+      "sourceSha256": "79eb1e72314f7da5f3493a9125ebedfffc911ccb6c9816619415369549a87c6e",
+      "sha256": "79eb1e72314f7da5f3493a9125ebedfffc911ccb6c9816619415369549a87c6e",
+      "bytes": 17841,
       "method": "copy",
       "license": "MIT"
     },
@@ -5352,9 +5352,9 @@
     {
       "path": "app/tests/dxf-continuity.test.mjs",
       "source": "tests/dxf-continuity.test.mjs",
-      "sourceSha256": "fad6ab4c1760f6785b7d8685225efb8a0cefb2526a8986489bdf8c256f2d8360",
-      "sha256": "fad6ab4c1760f6785b7d8685225efb8a0cefb2526a8986489bdf8c256f2d8360",
-      "bytes": 1392,
+      "sourceSha256": "2409a155aac1eee252059310fe66ed478d5cd3bf03fc5aa06171e971f93477a0",
+      "sha256": "2409a155aac1eee252059310fe66ed478d5cd3bf03fc5aa06171e971f93477a0",
+      "bytes": 4311,
       "method": "copy",
       "license": "MIT"
     },

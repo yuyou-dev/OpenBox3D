@@ -88,7 +88,7 @@
     },
     {
       "file": "src/dieline/geom.js",
-      "digest": "sha256:0455ee167fca5d447f2c3ce8cef6b5207b6b6a9f2292a9081214332a0558cbd2"
+      "digest": "sha256:469af47dff83e808504142306f45f7b003e596bcedb4f6a3d5e1c36f281d43c1"
     },
     {
       "file": "src/dieline/heartRigidTemplates.js",
@@ -275,7 +275,7 @@
       "generator": {
         "id": "box3d:generator:fitment-cup-sleeve",
         "version": "1.0.0",
-        "digest": "sha256:b3a9d45750831b766edd7c3a4582776377078873601031e72a758a0b8e277467",
+        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -354,7 +354,7 @@
       "generator": {
         "id": "box3d:generator:fitment-interlocking-lattice",
         "version": "1.0.0",
-        "digest": "sha256:b3a9d45750831b766edd7c3a4582776377078873601031e72a758a0b8e277467",
+        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -433,7 +433,7 @@
       "generator": {
         "id": "box3d:generator:paper-bag-rope",
         "version": "1.0.0",
-        "digest": "sha256:b3a9d45750831b766edd7c3a4582776377078873601031e72a758a0b8e277467",
+        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -512,7 +512,7 @@
       "generator": {
         "id": "box3d:generator:paper-tube-shaker",
         "version": "1.0.0",
-        "digest": "sha256:b3a9d45750831b766edd7c3a4582776377078873601031e72a758a0b8e277467",
+        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",
@@ -591,7 +591,7 @@
       "generator": {
         "id": "box3d:generator:rigid-lid-base",
         "version": "1.0.0",
-        "digest": "sha256:b3a9d45750831b766edd7c3a4582776377078873601031e72a758a0b8e277467",
+        "digest": "sha256:2f425c3506805fe70d2dfcda18492a058c5feeb6e7862b25308415d8823d525f",
         "files": [
           "src/design/panelSpace.js",
           "src/dieline/cartonFamilyTemplates.js",

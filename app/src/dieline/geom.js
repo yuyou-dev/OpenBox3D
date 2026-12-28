@@ -57,7 +57,14 @@ export function geomOf(s, t) {
   const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
   const fmt = v => Math.round(v * 10) / 10;
   const hole = h => {
-    if(h.pts){o.holes.push({...h,pts:h.pts});cut(h.pts);o.segs[o.segs.length-1].holeId=h.id;return;}
+    if(h.pts){
+      // 填充多边形会隐式闭合，刀线则逐边输出，必须包含末点返回起点的一刀。
+      const {pts}=h, [x,y]=pts[0], [u,v]=pts.at(-1);
+      o.holes.push({...h});
+      cut(x===u&&y===v ? pts : [...pts,pts[0]]);
+      o.segs[o.segs.length-1].holeId=h.id;
+      return;
+    }
     const { cx: x, cy: y, r } = h;
     const a = arc([x+r,y], [x,y+r], [x-r,y], true, 32), b = arc([x-r,y], [x,y-r], [x+r,y], true, 32);
     b[0] = a[a.length - 1];
