@@ -198,3 +198,38 @@ test('校对分件实际输出无模切专色、无生产声明，实色覆盖�
   }
   assert.equal(files.length,5);
 });
+
+test('裱纸工艺按整份配方编号拆版，跨纸件同号，空版与无有效覆盖不能报成功',async ctx=>{
+  const {Image}=await import('@napi-rs/canvas');
+  const previous=globalThis.document,previousImage=globalThis.Image;
+  globalThis.document={createElement:()=>createCanvas(1,1)};
+  globalThis.Image=class extends Image{set src(url){fetch(url).then(r=>r.arrayBuffer()).then(bytes=>{super.src=Buffer.from(bytes)}).catch(error=>this.onerror(error))}};
+  ctx.after(()=>{globalThis.document=previous;globalThis.Image=previousImage});
+  const g=geomOf(shallow,t),[lid,base]=g.rigidProduction.parts;
+  const source=blankSource();
+  const foil=(id,p,recipe,x)=>({
+    id,panelId:p.id,kind:'layout',finish:'foil',maskMode:'alpha',x:p.x+x,y:p.y+30,w:12,h:10,
+    finishMaterial:{source:{provider:'test',id:recipe}},
+    layout:{source,snapshot:{schemaVersion:1,sourceKey:sourceKey(source),viewBox:[0,0,90,120],diagnostics:{overflow:[]},
+      elements:[{tag:'path',attrs:{d:'M'+id+' 1H60V80H1Z',fill:'#aa7722'},children:[]}]}}
+  });
+  const state={...shallow,layers:[foil(1,lid,'A',20),foil(2,lid,'B',60),foil(3,base,'B',40)]};
+  const files=new Map(),output=async(blob,name)=>files.set(name,Buffer.from(await blob.arrayBuffer()).toString('latin1'));
+  await assert.rejects(exportRigidProduction(shallow,{t},'foil',{output}),/没有可导出/);
+  await assert.rejects(exportRigidProduction({...shallow,layers:[{...state.layers[0],finish:'unknown'}]},{t},'print',{output}),/无法识别/);
+  await assert.rejects(exportRigidProduction({...shallow,layers:[foil(4,lid,'A',-30)]},{t},'foil',{output}),/没有可见覆盖/);
+  assert.equal(files.size,0);
+  assert.equal(outlinedFoilSVG(rigidPartState(state,lid),lid),null);
+  await exportRigidProduction(state,{t},'foil',{output});
+  assert.equal(files.size,7);
+  const manifest=rigidProductionManifest(state,g);
+  assert.deepEqual(manifest.parts.map(p=>p.plates.map(q=>q.key)),[['foil_1','foil_2'],['foil_2']]);
+  for(const part of manifest.parts)for(const {key,layerIds} of part.plates){
+    const file=suffix=>[...files].find(([f])=>f.startsWith(part.id+'_')&&f.endsWith('_'+key+suffix))?.[1];
+    const pdf=file('_plate.pdf'),svg=file('-vector.svg');
+    assert.match(pdf,/DeviceGray/);assert.match(pdf,/DRAFT_UNVERIFIED/);
+    assert.doesNotMatch(pdf,/CutContour|Crease|DeviceCMYK/);
+    assert.ok(pdf.includes('/TrimBox ['+pageBoxes(state,rigidPartGeometry(g,part)).trim+']'));
+    assert.deepEqual([...svg.matchAll(/d="M(\d) 1H60/g)].map(m=>Number(m[1])),layerIds);
+  }
+});

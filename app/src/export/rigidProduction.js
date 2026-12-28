@@ -1,3 +1,4 @@
+import { printPlanOf } from './printPlan.js';
 import { hasCoverage } from '../design/artworkStatus.js';
 import { rigidPartState, rigidPaperIssue, rigidBleedNotes } from '../design/rigidPaper.js';
 import {geomOf} from '../dieline/geom.js';
@@ -8,15 +9,32 @@ import {exportPDF} from './pdf.js';
 import {exportSeparations} from './separations.js';
 import {downloadFile} from './download.js';
 
+// 以工程级配方区分每个工艺版，同一编号贯穿整份清单、各纸件 PDF 和转曲 SVG。
+function paperPlates(plates,state){
+  const ids=new Set(state.layers.map(l=>l.id));
+  return plates.map(({key,process,layerIds})=>({key,process,layerIds:layerIds.filter(id=>ids.has(id))})).filter(p=>p.layerIds.length);
+}
 export function rigidProductionManifest(s,g) {
+  const {plates}=printPlanOf(s);
   return {schema:'box3d-rigid-production',schemaVersion:1,productionStatus:'DRAFT_UNVERIFIED',productionAllowed:false,unit:'mm',projectId:s.projectId||null,
     ...g.rigidProduction,bleedChecks:rigidBleedNotes(s,g),boardThicknessMm:s.manufacturing?.material?.caliperMm??null,materialEvidence:s.manufacturing?.material?.evidence??null,
-    outputs:{print:'每张裱纸/内贴独立 1:1 PDF，300 ppi DeviceCMYK，无 ICC，无刀线。页边不代表已有实际出血，按 bleedChecks 逐件核对',foil:'每张部件独立 1:1 DeviceGray PDF；纯转曲排版另外提供黑色矢量 SVG；同一页面原点和出血',cut:'灰板及已选内托另导 DXF。裱纸矩形毛坯 SVG 仅供校对，定位线不可用于压痕或修角'},
-    parts:g.rigidProduction.parts.map(p=>({...p,artwork:rigidPartState(s,p).layers.filter(hasCoverage).map(l=>({id:l.id,finish:l.finish||'none',kind:l.kind})),dimensionStatus:p.kind==='insert'||p.kind==='liner'||p.id==='base-wrap'?'assumed':'nominal-design-verify-source'}))};
+    outputs:{print:'每张裱纸/内贴独立 1:1 PDF，300 ppi DeviceCMYK，无 ICC，无刀线。页边不代表已有实际出血，按 bleedChecks 逐件核对',foil:'每个纸件按工艺配方编号输出 1:1 DeviceGray 校对 PDF，纯转曲烫金另附黑色矢量 SVG，与四色同一页面原点和出血',cut:'灰板及已选内托另导 DXF。裱纸矩形毛坯 SVG 仅供校对，定位线不可用于压痕或修角'},
+    parts:g.rigidProduction.parts.map(p=>{
+      const state=rigidPartState(s,p);
+      return {...p,artwork:state.layers.filter(hasCoverage).map(l=>({id:l.id,finish:l.finish||'none',kind:l.kind})),
+        plates:paperPlates(plates,state),
+        dimensionStatus:p.kind==='insert'||p.kind==='liner'||p.id==='base-wrap'?'assumed':'nominal-design-verify-source'};
+    })};
 }
 // 只对已转曲且无位图/滤镜/渐变的 alpha 覆盖输出纯黑矢量；其它工艺仍用明确标为栅格的 PDF。
-export function outlinedFoilSVG(s,part) {
-  const layers=s.layers.filter(l=>hasCoverage(l)&&l.finish==='foil');if(!layers.length)return null;
+export function outlinedFoilSVG(s,part,plate) {
+  if(!plate){
+    const foils=printPlanOf(s).plates.filter(p=>p.process==='foil');
+    if(foils.length!==1)return null;
+    plate=foils[0];
+  }
+  const layers=s.layers.filter(l=>hasCoverage(l)&&l.finish==='foil'&&plate.layerIds.includes(l.id));
+  if(!layers.length)return null;
   const b=s.bleed,w=part.w+2*b,h=part.h+2*b,out=[];
   for(const l of layers){
     if(l.kind!=='layout'||(l.opacity??1)!==1||(l.maskMode&&l.maskMode!=='alpha'))return null;
@@ -40,16 +58,24 @@ export function rigidBlankSVG(part) {
 export async function exportRigidProduction(s,mat,mode='print',{output=downloadFile}={}) {
   const g=geomOf(s,mat.t);if(!g.rigidProduction)throw Error('请先使用整纸校对副本');
   const error=rigidPaperIssue(s,g);if(error)throw Error(error);
+  const {plates,errors}=printPlanOf(s);
+  const invalid=errors.find(e=>['UNKNOWN_FINISH','LINKED_INK'].includes(e.code));
+  if(invalid)throw Error(invalid.message);
+  if(mode!=='print'&&!plates.length)throw Error('裱纸和内贴没有可导出的工艺层');
+  const plateKeys=new Map(plates.map(p=>[p.recipeKey,p.key]));
   for(const part of g.rigidProduction.parts.filter(p=>p.kind!=='insert')){
     const state=rigidPartState(s,part),geometry=rigidPartGeometry(g,part),base=`${part.id}_${part.w.toFixed(2)}x${part.h.toFixed(2)}_DRAFT_UNVERIFIED`;
     if(mode==='print'){
       await exportPDF(state,mat,'professional',{geometry,output,filename:`${base}_CMYK.pdf`});
       await output(new Blob([rigidBlankSVG(part)],{type:'image/svg+xml'}),`${base}_blank-reference.svg`);
     }else{
-      if(!state.layers.some(l=>hasCoverage(l)&&l.finish&&l.finish!=='none'))continue;
-      await exportSeparations(state,mat,{geometry,output,filenamePrefix:base});
-      const svg=outlinedFoilSVG(state,part);
-      if(svg)await output(new Blob([svg],{type:'image/svg+xml'}),`${base}_foil-vector.svg`);
+      const local=paperPlates(plates,state);
+      if(!local.length)continue;
+      await exportSeparations(state,mat,{geometry,output,filenamePrefix:base,plateKeys});
+      for(const plate of local.filter(p=>p.process==='foil')){
+        const svg=outlinedFoilSVG(state,part,plate);
+        if(svg)await output(new Blob([svg],{type:'image/svg+xml'}),`${base}_${plate.key}-vector.svg`);
+      }
     }
   }
   await output(new Blob([JSON.stringify(rigidProductionManifest(s,g),null,2)],{type:'application/json'}),'rigid-production-DRAFT_UNVERIFIED.json');

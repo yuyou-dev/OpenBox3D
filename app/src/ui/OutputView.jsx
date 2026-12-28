@@ -173,10 +173,10 @@ function DeliveryWorkspace({s,dirty}) {
         {rigidPaperIssue(s,g)&&<p className="error" role="alert">{rigidPaperIssue(s,g)}</p>}
         {rigidBleedNotes(s,g).some(p=>p.status==='check-artwork')&&<p role="note">请核对实际出血。页面留边不会自动补齐图案，满版背景须延伸至出血边界。</p>}
         {g.rigidProduction.parts.map(p=><div key={p.id}>{p.name} · {fmt(p.w)} × {fmt(p.h)} mm{p.thickness?` · 厚 ${p.thickness} mm`:''}</div>)}
-        <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），烫金 DeviceGray PDF，转曲覆盖另附矢量 SVG。四色与烫金同原点、同出血。矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。</p>
+        <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），各工艺按配方分开输出 DeviceGray PDF，纯转曲烫金另附矢量 SVG。四色与工艺版同原点、同出血。矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。</p>
         <div className="delivery-row">
           <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('rigid',['裱纸与内贴',opts=>exportRigidProduction(s,m,'print',opts)])}>导出裱纸校对稿（未签样，禁止投产）</button>
-          <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>导出烫金校对稿 PDF / 矢量 SVG（禁止投产）</button>
+          <button className="button" disabled={disabled||!plates.length||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>{plates.length?'导出工艺校对稿（禁止投产）':'暂无可导出的工艺版'}</button>
         </div>
       </section>}
 

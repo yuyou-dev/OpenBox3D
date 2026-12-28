@@ -91,7 +91,8 @@ async function renderArt(s, g, boxes, S, mode) {
   await loadLayerFonts(s.layers);
   const cv = document.createElement('canvas');
   cv.width = Math.round(boxes.Wmm * S); cv.height = Math.round(boxes.Hmm * S);
-  const c = cv.getContext('2d');
+  // 与独立工艺版使用相同的读回画布，减少重复栅格化时文字边缘的色阶抖动。
+  const c = cv.getContext('2d',g.rigidPaperProof?{willReadFrequently:true}:undefined);
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
   const X = v => (v - boxes.ox) * S, Y = v => (v - boxes.oy) * S;
   if (!processOnly) {

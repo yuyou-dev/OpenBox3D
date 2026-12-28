@@ -1,8 +1,8 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.24",
-  "sourceRevision": "aa70654a31378c371b7db9faf0c2e0276683b4d4",
+  "version": "1.0.0-rc.25",
+  "sourceRevision": "637d407ba85e1494d9b0e8103d7d97e673f89731",
   "profileSha256": "af02f8af5b297c50d7e8605d4fa09fe3c4c013115c6fc8fe139ba7f4378a4113",
   "lockSha256": "76a818a136c539507639ba4f2e7eef02f141bd8416bf2a1f2c158d1d7dfed794",
   "editionFiles": [
@@ -55,7 +55,7 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "582e626117896ceaeefae8fa5eb9f7c435c87a96d53098fd0271a1df53db18e9",
+  "treeSha256": "de5c4ff22aca84671cf0e20526e1d1cc2c4ec1987af87cfecb2b2fd57114f5cd",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
@@ -3615,9 +3615,9 @@
     {
       "path": "app/src/export/pdf.js",
       "source": "src/export/pdf.js",
-      "sourceSha256": "ecbc0d7e87c5df810eada0c814c7fd38f8424963d6578ea4351d359aa829ebc3",
-      "sha256": "7c099dd85b2c527a6354fcc3d6769a088feccbff32d705e7b1541c25629a186e",
-      "bytes": 14615,
+      "sourceSha256": "ddc705e0d29d683c2e4f80c4694bc8aab9bba91f3949ae6d1e51d97e988ed51a",
+      "sha256": "f37b03520c471e7a5615eea34062d79db810c39eb67a692f487bb602efd79384",
+      "bytes": 14777,
       "method": "edition",
       "license": "MIT"
     },
@@ -3642,9 +3642,9 @@
     {
       "path": "app/src/export/rigidProduction.js",
       "source": "src/export/rigidProduction.js",
-      "sourceSha256": "0b528bcfd7005da4eb635af758bfda968b90b2ab6708decaa75ebe3701dc604e",
-      "sha256": "0b528bcfd7005da4eb635af758bfda968b90b2ab6708decaa75ebe3701dc604e",
-      "bytes": 4765,
+      "sourceSha256": "ebfac26f1c6d1ba11b122615427666b273cd0448016123cc10041ef963a3b184",
+      "sha256": "ebfac26f1c6d1ba11b122615427666b273cd0448016123cc10041ef963a3b184",
+      "bytes": 5899,
       "method": "copy",
       "license": "MIT"
     },
@@ -3660,9 +3660,9 @@
     {
       "path": "app/src/export/separations.js",
       "source": "src/export/separations.js",
-      "sourceSha256": "6626828ecb7dd0731a0855d9205b7abb243471ef4208e53bb1ec4a8598ef759a",
-      "sha256": "6626828ecb7dd0731a0855d9205b7abb243471ef4208e53bb1ec4a8598ef759a",
-      "bytes": 4123,
+      "sourceSha256": "e25a8e2bd634a336772e7ccf7ff6ab23bfbdbe0be49a8fc8e29f06998ff5d2e8",
+      "sha256": "e25a8e2bd634a336772e7ccf7ff6ab23bfbdbe0be49a8fc8e29f06998ff5d2e8",
+      "bytes": 4701,
       "method": "copy",
       "license": "MIT"
     },
@@ -4920,9 +4920,9 @@
     {
       "path": "app/src/ui/OutputView.jsx",
       "source": "src/ui/OutputView.jsx",
-      "sourceSha256": "d207e43959c91878841be894b3256e5a7a625619602d9a3f5860fd8f6e369d57",
-      "sha256": "72b1a522b49a02e1274259ab521095cd3d6bc67dba6651c73509cbb34212399e",
-      "bytes": 17849,
+      "sourceSha256": "7f886f25de2189fe3c6067a93ff31845d140c3b20cab848985e3db70c779ff60",
+      "sha256": "c946adbaecfe6e567b84fdd48066523bab087e5567e28be17b4bc6956a8fcc02",
+      "bytes": 17926,
       "method": "edition",
       "license": "MIT"
     },
@@ -5676,9 +5676,9 @@
     {
       "path": "app/tests/rigid-production.test.mjs",
       "source": "tests/rigid-production.test.mjs",
-      "sourceSha256": "8b1267eebedbc26818e8f9449b1bd0a01dbdcb4f09320d0ba992e135c87d2065",
-      "sha256": "8b1267eebedbc26818e8f9449b1bd0a01dbdcb4f09320d0ba992e135c87d2065",
-      "bytes": 14707,
+      "sourceSha256": "f3df78727d6a86fe7335655ff0dd4cad5234854e89100b530c2d3e2eadaeefdd",
+      "sha256": "f3df78727d6a86fe7335655ff0dd4cad5234854e89100b530c2d3e2eadaeefdd",
+      "bytes": 17243,
       "method": "copy",
       "license": "MIT"
     },

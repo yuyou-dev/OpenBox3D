@@ -24,6 +24,7 @@ In a legacy standard rigid lid-and-base project, use **转为整纸校对副本*
 
 - 保留原工程。历史标准天地盖可另存整纸校对副本。用不对称文字、箭头和跨棱图案核对四侧读向。顶面下方是盖正面，仰视外底时底盒正面在上方。手动补偿过 180° 的旧图层应逐一核对，默认保留旋转。选择具体成盒面位后，手动移动、改字号和再次对齐仍按该面的阅读方向处理。
 - 仅在校对副本选择需要的内贴和内托。盖裙会遮住部分底盒侧墙。独立面纸 PDF 是无 ICC 的 DeviceCMYK 校对稿，图稿不含刀线和压痕。设置出血页框后仍须检查实际底色和透明图，另核工艺版及开料参考。文件标为 `DRAFT_UNVERIFIED`，未提供 PDF/X 或印厂合格证明。
+- 纸件工艺按工程中的配方编号拆版，PDF、转曲烫金 SVG 和清单按编号对应。没有可导出的工艺层时停用工艺导出，纸件内无可见覆盖时报告失败。
 - 交付诊断里的 `exportAllowed` 仅代表草案可导出。精装结构的 `outputPolicy` 明确标记 `proofOnly=true` 和 `productionAllowed=false`。灰板尺寸参考 DXF 的文件名和注释同时标明 `DRAFT_UNVERIFIED`，CAD 另存可能丢弃注释。
 - 恢复具体版本前，须核定 1∶1 刀模、材料与厚度、纸纹、纸胶补偿、翻边、转角、搭口、间隙、色彩条件、套准及各款专用部件。结构工程师审核后，按实物白样和生产条件彩样签核，记录版本、日期、签署人及适用参数范围。超出范围重新核验。
 - 核对依据包括[平版胶印过程控制](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=AEAFDC245CD08594D310AD51743E4CE8)、[纸质印刷品平压平模切过程控制](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=1E1EE6C9F39BA191E06397BE0A0A7C63)、[包装 PDF 加工步骤](https://www.iso.org/standard/90532.html)与[供应商精装盒排稿实例](https://packmojo.com/help/rigid-box-dieline-design-guide/)。具体工厂的刀模、补偿、工艺验收和签样记录另行确认。

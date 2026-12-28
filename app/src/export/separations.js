@@ -27,7 +27,10 @@ export async function exportSeparations(s, mat, options = {}) {
   for (const proc of PROCS) {
     const relief = proc.process.startsWith('emboss-');
     const ls = s.layers.filter(l => hasCoverage(l) && (relief ? l.finish === 'emboss' : proc.layerIds.includes(l.id)));
-    const filename = base + '_' + proc.key + '_plate.pdf';
+    // 多张裱纸各自的工艺子集可能只有一种箔料，仍沿用整份清单的编号。
+    const key=options.plateKeys?options.plateKeys.get(proc.recipeKey):proc.key;
+    if(!key)throw Error('纸件工艺配方与工程清单不一致，请重新核对');
+    const filename = base + '_' + key + '_plate.pdf';
     const absent = ls.filter(l => missing.some(m=>m.id===l.id));
     if (absent.length) {
       options.onFailure(filename, Error(`未加载工艺图片 #${absent.map(l=>l.id).join('、#')}`));
@@ -44,6 +47,7 @@ export async function exportSeparations(s, mat, options = {}) {
     c.restore();
     const rgba = c.getImageData(0, 0, cv.width, cv.height).data, gray = new Uint8Array(cv.width * cv.height);
     for (let i = 0, j = 0; i < rgba.length; i += 4, j++) gray[j] = Math.round(rgba[i] * 0.299 + rgba[i + 1] * 0.587 + rgba[i + 2] * 0.114);
+    if(g.rigidPaperProof&&!gray.some(v=>v<255))throw Error('工艺版 '+key+' 在本纸件内没有可见覆盖，请检查图层位置与遮罩');
     const packed = await zlib(gray);
     const imgObj = { bin: packed, pre: '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ' + packed.length + ' >>\nstream\n', post: '\nendstream' };
     const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n';
@@ -52,8 +56,9 @@ export async function exportSeparations(s, mat, options = {}) {
       '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
       '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
       imgObj,
-      pdfTextStream(content)
-    ], filename, {output:options.output});
+      pdfTextStream(content),
+      ...(g.rigidPaperProof?['<< /Title (DRAFT_UNVERIFIED - finish proof only) /Subject (DeviceGray - NOT FOR PRODUCTION) >>']:[])
+    ], filename, {output:options.output,infoRef:g.rigidPaperProof?6:null});
   }
   if (!PROCS.length) throw Error('没有可分版的工艺图层，请先在图稿页添加工艺。');
 }
