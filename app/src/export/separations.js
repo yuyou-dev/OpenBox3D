@@ -8,7 +8,7 @@ import { boxCatalogEntryOf, reviewOnly } from '../catalog/boxCatalog.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
 import { drawLayer } from '../design/layers.js';
 import { clipPtsOf } from '../design/containers.js';
-import { writePdf, pageBoxes, zlib, pdfTextStream, assertRasterBudget } from './pdf.js';
+import { writePdf, pageBoxes, zlib, pdfTextStream, paperProofStamp, assertRasterBudget } from './pdf.js';
 
 export async function exportSeparations(s, mat, options = {}) {
   if (specialtyEntryOf(s.tpl)?.outputPolicy.separations === false) throw new Error('本款尚未建立生产工艺层，不开放工艺分版');
@@ -50,11 +50,13 @@ export async function exportSeparations(s, mat, options = {}) {
     if(g.rigidPaperProof&&!gray.some(v=>v<255))throw Error('工艺版 '+key+' 在本纸件内没有可见覆盖，请检查图层位置与遮罩');
     const packed = await zlib(gray);
     const imgObj = { bin: packed, pre: '<< /Type /XObject /Subtype /Image /Width ' + cv.width + ' /Height ' + cv.height + ' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ' + packed.length + ' >>\nstream\n', post: '\nendstream' };
-    const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n';
+    const font=g.proofHeader?' /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >>':'';
+    const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n' + (g.proofHeader?paperProofStamp(Hpt,true):'');
+    const mediaHeight=(Hpt+(g.proofHeader?6*72/25.4:0)).toFixed(2);
     await writePdf([
       '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>',
       '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + mediaHeight + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + mediaHeight + '] /Resources << /XObject << /Im0 4 0 R >>' + font + ' >> /Contents 5 0 R >>',
       imgObj,
       pdfTextStream(content),
       ...(g.rigidPaperProof?['<< /Title (DRAFT_UNVERIFIED - finish proof only) /Subject (DeviceGray - NOT FOR PRODUCTION) >>']:[])

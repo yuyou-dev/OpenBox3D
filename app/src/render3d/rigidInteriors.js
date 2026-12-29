@@ -8,10 +8,14 @@ export function buildRigidInteriors(folder,pieces) {
     const prefix=pc.asm?'lid':'base',parts=new Map(production.parts.map(p=>[p.id,p])),group=new T.Group();group.name=`${prefix} · 内贴与内托（推定尺寸）`;
     const liner=parts.get(`${prefix}-liner`);
     if(liner){
-      const geo=new T.PlaneGeometry(liner.w,liner.h);
+      const drawer=production.fit?.kind==='sleeve';
+      const geo=drawer?new T.PlaneGeometry(liner.h,liner.w):new T.PlaneGeometry(liner.w,liner.h);
       geo.rotateX(Math.PI);geo.translate(pc.tree.lx/2,pc.tree.ly/2,-LINER_OFFSET);
       const pos=geo.attributes.position,tex=geo.attributes.uv;
-      for(let j=0;j<pos.count;j++)tex.setXY(j,...uv(liner,(pos.getX(j)-liner.inset)/liner.w,(pos.getY(j)-liner.inset)/liner.h));
+      for(let j=0;j<pos.count;j++){
+        const x=pos.getX(j)-liner.inset,y=pos.getY(j)-liner.inset;
+        tex.setXY(j,...uv(liner,drawer?1-y/liner.w:x/liner.w,drawer?x/liner.h:y/liner.h));
+      }
       const mesh=new T.Mesh(geo,folder.faceMat);mesh.name=liner.name;mesh.receiveShadow=true;mesh.castShadow=true;mesh.userData={sourcePanelId:liner.id,accessory:'rigid-liner',previewOffsetMm:LINER_OFFSET};group.add(mesh);
     }
     if(prefix==='base'&&production.insert){

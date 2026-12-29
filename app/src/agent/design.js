@@ -1,6 +1,7 @@
 import { assortmentOf, featuredSummary, sleeveFitOf, recommendStyles, selectionStatus, styleOf } from '../catalog/assortment.js';
-import { BLEED_SPEC, SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, requireSelectable, selectionHeld, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
-import { boxesForUse, filterBoxCatalog, heldBoxQuery } from '../catalog/filter.js';
+import { CASES, CASE_DESIGN, caseOf } from '../dieline/rigidCase.js';
+import { isDesignProof, reviewOnly, BLEED_SPEC, SELECTABLE_CATALOG as BOX_CATALOG, RIGID_HOLD, requireSelectable, selectionHeld, PRODUCT_CLASSES, boxCatalogEntryOf, stocksOf } from '../catalog/boxCatalog.js';
+import { boxesForUse, filterBoxCatalog, heldBoxQuery, heldQueryReason } from '../catalog/filter.js';
 import { changeTemplate, initialBox } from '../dieline/templateChange.js';
 import { deliveryOf } from '../export/delivery.js';
 import { paperTargets, rigidPaperIssue } from '../design/rigidPaper.js';
@@ -31,12 +32,14 @@ import { makeProject, projectPreviewEffects } from '../projects/projects.js';
 import { assertProject, projectBoxOf } from '../projects/validate.js';
 import { sceneForShot, scenePreset, rigToStorePatch } from '../render3d/rig.js';
 
-const creationSpec = id => id==='rigid-lid-base'?wrapReviewSpec(parameterSpecOf(id)):parameterSpecOf(id);
-const selectionOf = id => id==='rigid-lid-base'
+const creationSpec = id => isDesignProof(id)?wrapReviewSpec(parameterSpecOf(id),id):parameterSpecOf(id);
+const selectionOf = id => isDesignProof(id)
   ? {status:'design-review',level:'L1',proofOnly:true,productionAllowed:false}
-  : {status:selectionHeld(boxCatalogEntryOf(id))?'review-only':selectionStatus(id)};
+  : selectionHeld(boxCatalogEntryOf(id))?{status:'review-only',proofOnly:true,productionAllowed:false}:{status:selectionStatus(id)};
 function creationFeatures(id){
   const specs=editableFeatureSpecs(id);
+  if(CASES[id])return specs.filter(p=>!['rigidProduction','cornerTab','wrapTurnIn'].includes(p.key))
+    .map(p=>({...p,default:CASE_DESIGN[p.key]??p.default}));
   if(id!=='rigid-lid-base')return specs;
   return specs.filter(p=>!['rigidProduction','cornerTab'].includes(p.key)).map(p=>({
     ...p,default:RLB_DESIGN[p.key]??p.default,
@@ -54,10 +57,11 @@ export function templateInfo(id, {legacy=false}={}) {
   const { name, aliases, summary, useCases } = boxCatalogEntryOf(id);
   const defaults={ ...defaultParameterValuesOf(id), ...styleOf(id)?.box };
   if(legacy)defaults.parameterValues=defaultFeatureValuesOf(id);
-  return { ...template, name, aliases, summary:legacy?'旧版天地盖仅作校对，保留原有分面或矩形毛坯，禁止投产。':summary,
+  else if(CASES[id])delete defaults.glue;
+  return { ...template, name, aliases, summary:legacy?'旧版精装盒仅作校对，保留原有分面或矩形毛坯，禁止投产。':summary,
     useCases, selection, parameters:legacy?parameterSpecOf(id):creationSpec(id),
-    features:legacy?editableFeatureSpecs(id).filter(f=>!['lidClearance','cornerTab'].includes(f.key)):creationFeatures(id),
-    materials: stocksOf(id).map(({id,name,t})=>({id,name,t})), bleed: BLEED_SPEC, defaults };
+    features:legacy&&CASES[id]?[]:legacy?editableFeatureSpecs(id).filter(f=>!['lidClearance','cornerTab'].includes(f.key)):creationFeatures(id),
+    materials: stocksOf(id,legacy).map(({id,name,t})=>({id,name,t})), bleed: BLEED_SPEC, defaults };
 }
 
 // 搜索与选款结果。size 依次为最小、新建默认和最大值，均可继续修改。
@@ -91,13 +95,13 @@ export function catalog({scope,query,category,needs,tpl,box,styleId,supportMm}={
     if (query?.trim() || category) {
       const templates=filterBoxCatalog(BOX_CATALOG,{query,category}).map(boxSummary);
       return { total:templates.length, templates, unit:'mm', physical:'unverified', loadRating:'unknown',
-        ...(heldBoxQuery(query)&&{reason:RIGID_HOLD}) };
+        ...(heldBoxQuery(query)&&{reason:heldQueryReason(query)}) };
     }
     if (needs && Object.keys(needs).length) return recommendBoxes(needs);
     if (scope==='archive') return { templates:BOX_CATALOG.filter(e=>!assortmentOf(e.tplId)).map(({tplId:id,name,productClass})=>({id,name,productClass,...selectionOf(id)})) };
     if (scope==='featured') return { entries:featuredSummary(), unit:'mm', physical:'unverified', loadRating:'unknown',
       categories:PRODUCT_CLASSES.map(({id,name})=>({id,name,total:BOX_CATALOG.filter(e=>e.productClass===id).length})).filter(c=>c.total) };
-    return { templates: TPLS.filter(t=>!selectionHeld(t)).map(t=>({...t,...(t.id==='rigid-lid-base'&&selectionOf(t.id)),name:boxCatalogEntryOf(t.id).name})), materials: MATS };
+    return { templates: TPLS.filter(t=>!selectionHeld(t)).map(t=>({...t,...(isDesignProof(t.id)&&selectionOf(t.id)),name:boxCatalogEntryOf(t.id).name})), materials: MATS };
   }
   requireSelectable(tpl);
   const info=templateInfo(tpl);
@@ -119,12 +123,14 @@ export function geometryOf(project) {
   return geomOf(state, thickness(state));
 }
 export function panelGeometry(g,project) {
+  const rigid=reviewOnly(boxCatalogEntryOf(project?.box.tpl));
+  const processes=PROCESS_PLATES.map(p=>p.key);
   const connections=project && manufacturingConnectionsOf(stateOf(project),thicknessOf(project),g);
   return {
     unit:'mm',bounds:g.sbb,safeMarginMm:PREFLIGHT_LIMITS.safeMarginMm,bleedMm:project && projectBoxOf(project.box).bleed,
-    printableProcesses:PROCESS_PLATES.map(p=>p.key),
-    processScope:g.rigidProduction?'仅供纸件校对，禁止投产。文字使用 paperTargets 中的 placement，勿在灰板上放置图稿。':'仅表示支持分版，工艺避开糊口、压线和孔边，印厂适性待核',
-    ...(g.rigidProduction&&{paperTargets:paperTargets(g),nominalFit:g.rigidProduction.fit}),
+    printableProcesses:rigid?[]:processes,
+    processScope:g.rigidProduction?'仅供纸件校对，禁止投产。文字使用 paperTargets 中的 placement，勿在灰板上放置图稿。':rigid?'旧稿可标记工艺，未开放印刷稿和工艺分版。禁止投产。':'仅表示支持分版，工艺避开糊口、压线和孔边，印厂适性待核',
+    ...(g.rigidProduction&&{paperTargets:paperTargets(g),nominalFit:g.rigidProduction.fit,proofProcesses:processes}),
     bridges:panelBridges(g),
     ...(g.trayFit && {assemblyWarnings:g.trayFit.warnings}),
     ...(g.trayFit?.lidFit && {lidFit:g.trayFit.lidFit}),
@@ -143,7 +149,7 @@ export function inspectProject(project) {
   return { project, delivery:deliveryOf(state,g),
     imageDiagnostics:state.layers.flatMap(l => l.kind === 'layout' ? layoutImageDiagnostics(l) : l.kind === 'image' ? [{ id: l.id, ...dpiDetailsOf(l) }] : []),
     print:printPlanOf(state), preflight:preflightOf(state,g,thickness(state)), materials:inspectMaterials(state),
-    parameters:templateInfo(project.box.tpl,{legacy:project.box.tpl==='rigid-lid-base'&&!g.rigidProduction?.fit}), geometry:panelGeometry(g,project) };
+    parameters:templateInfo(project.box.tpl,{legacy:isDesignProof(project.box.tpl)&&!g.rigidProduction?.fit}), geometry:panelGeometry(g,project) };
 }
 
 export function createDesign(input) {
@@ -177,13 +183,13 @@ function validateArtwork(project) {
 }
 
 function applyBox(project, patch) {
-  const spec = parameterSpecOf(project.box.tpl);
+  const spec = caseOf(project.box)?creationSpec(project.box.tpl):parameterSpecOf(project.box.tpl);
   const allowed = new Set([...spec.dimensions, ...spec.construction].map(p => p.key).concat(['matId', 'bleed', 'parameterValues']));
-  for (const key of Object.keys(patch)) if (!allowed.has(key)) throw Error(`不可通过尺寸修改写入 ${key}`);
+  for (const key of Object.keys(patch)) if (!allowed.has(key)&&!(key==='glue'&&caseOf(project.box)&&patch.glue===project.box.glue)) throw Error(`不可通过尺寸修改写入 ${key}`);
   if (!Object.keys(patch).length) return;
   const {tpl,matId,bleed} = project.box;
-  if (Object.hasOwn(patch,'matId') && patch.matId!==matId && !stocksOf(tpl).some(mat=>mat.id===patch.matId))
-    throw Error(`box.matId: ${boxCatalogEntryOf(tpl).name}不支持基材 ${patch.matId}，可选 ${stocksOf(tpl).map(mat=>mat.id).join('、')}`);
+  if (Object.hasOwn(patch,'matId') && patch.matId!==matId && !stocksOf(tpl,!caseOf(project.box)).some(mat=>mat.id===patch.matId))
+    throw Error(`box.matId: ${boxCatalogEntryOf(tpl).name}不支持基材 ${patch.matId}，可选 ${stocksOf(tpl,!caseOf(project.box)).map(mat=>mat.id).join('、')}`);
   if (Object.hasOwn(patch,'bleed') && patch.bleed!==bleed && !(patch.bleed>=BLEED_SPEC.minimum && patch.bleed<=BLEED_SPEC.maximum))
     throw Error(`box.bleed: 须在 ${BLEED_SPEC.minimum}–${BLEED_SPEC.maximum} mm`);
   let featurePatch;

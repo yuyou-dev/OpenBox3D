@@ -1,3 +1,4 @@
+import {caseOf} from '../dieline/rigidCase.js';
 import {trayFitOf} from './trayFit.js';
 // 几何求值：刀版几何是全系统唯一权威数据。
 // 结构/设计/图集/导出由本函数派生；3D 实体仍由共享模板布局的 makePieces 派生，不能据此宣称折痕拓扑完全统一。
@@ -15,7 +16,7 @@ export function geomOf(s, t) {
   const { geometry, poseKey } = splitPreview(s.tpl, s.parameterValues);
   const key = JSON.stringify([s.tpl, s.L, s.W, s.H, t, s.bleed, s.glue, geometry, s.ovr || {}, s.typeOvr || {}]);
   // 姿态不参与下料缓存，但其活动范围和开盖顺序仍须逐次校验。
-  if (key !== _key || poseKey) assertFeatureParameters(s,s.tpl==='rigid-lid-base'?t:undefined);
+  if (key !== _key || poseKey) assertFeatureParameters(s,(s.tpl==='rigid-lid-base'||caseOf(s))?t:undefined);
   if (key === _key) return _val;
   const originalState=s, expansion=expansionEntryOf(s.tpl);
   if(expansion?.baseTpl)s={...s,tpl:expansion.baseTpl,ovr:{},typeOvr:{}};
@@ -109,6 +110,10 @@ export function geomOf(s, t) {
     genSleeve(ctx, s, t, w1 + 28);
   }
 
+  if(caseOf(originalState)){
+    const allowance=originalState.parameterValues.wrapTurnIn;
+    o.rigidReturn={allowance,board:t,base:allowance-t};
+  }
   if(originalState.tpl==='rigid-lid-base')o.rigidReturn=rigidReturnOf(s,t);
   appendRigidProduction(ctx,o,s,t);
   if(specialtyEntryOf(s.tpl)?.outputPolicy.dxf===false){o.displayOnly=true;o.geometryKind='projection';}

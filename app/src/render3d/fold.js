@@ -1,3 +1,5 @@
+import {caseOf} from '../dieline/rigidCase.js';
+import {buildRigidCase,applyRigidCase} from './rigidCase.js';
 import {lidSeatOffset} from '../dieline/trayFit.js';
 // 折叠树：面板几何（矩形板=BoxGeometry 高细分，异形板=ExtrudeGeometry）+ 展开图图集 UV 重映射
 // 每面板标注 uvRect（2D 刀版坐标 mm）+ attach（2D 中与母板的相邻边），
@@ -345,6 +347,7 @@ export class Folder {
     this.windowLight = null;
     const root = new T.Group();
     for (const pc of pieces) {
+      if(pc.kind==='case-shell'){buildRigidCase(this,root,pc);continue;}
       if (pc.kind === 'pillow') { this.buildPillow(root, pc); continue; }
       if (pc.kind === 'round-tube') { buildRoundTube(this, root, pc); continue; }
       if (pc.kind === 'conical-sleeve') { buildCupSleeve(this, root, pc); continue; }
@@ -408,6 +411,7 @@ export class Folder {
       this.sharedCreases.foldProgress=kF;
     }
     for (const pc of (pieces || [])) {
+      if(pc.kind==='case-shell'){applyRigidCase(pc,pieces[0],k,kFlip);continue;}
       if (pc.kind === 'pillow') { this.applyPillow(pc, ke); continue; }
       if (pc.kind === 'round-tube') { applyRoundTube(this, pc, k); continue; }
       if (pc.kind === 'conical-sleeve') { applyCupSleeve(this, pc, k); continue; }
@@ -496,8 +500,14 @@ export class Folder {
 export function makePieces(tpl,L,W,H,t,glue,parameterValues={},dieline) {
   const parts=makePiecesRaw(tpl,L,W,H,t,glue,parameterValues);
   const source=dieline ?? geomOf({tpl,L,W,H,glue,parameterValues,bleed:0},t);
-  if(tpl==='rigid-lid-base')for(const pc of parts){
-    const {allowance,lid,base}=source.rigidReturn;
+  const shell=source.rigidProduction?.fit?.kind;
+  if(tpl==='rigid-lid-base'||shell)for(const pc of parts){
+    if(pc.kind==='case-shell'){
+      pc.caseProduction=source.rigidProduction;
+      pc.lidOpen=parameterValues.lidOpen??0;
+      continue;
+    }
+    const {allowance,lid,base}=source.rigidReturn??{allowance:source.rigidProduction.turnIn,base:source.rigidProduction.turnIn-t};
     pc.trayCover={height:pc.lift,turnInMm:allowance,innerReturnMm:pc.asm?lid:base};
     pc.rigidProduction=source.rigidProduction;
     if(pc.rigidProduction?.fit){
@@ -511,8 +521,8 @@ export function makePieces(tpl,L,W,H,t,glue,parameterValues={},dieline) {
     }
     pc.lidOpen=parameterValues.lidOpen??0;
   }
-  if(tpl==='rigid-book-magnetic')for(const pc of parts)pc.bookCover=true;
-  if(tpl!=='rigid-lid-base' && tpl!=='custom-moon-fan' && TPLS.find(t=>t.id===tpl)?.productClass==='rigid-set-up-box'){
+  if(!shell&&tpl==='rigid-book-magnetic')for(const pc of parts)pc.bookCover=true;
+  if(!shell&&tpl!=='rigid-lid-base' && tpl!=='custom-moon-fan' && TPLS.find(t=>t.id===tpl)?.productClass==='rigid-set-up-box'){
     const mark=n=>{
       if(n.panelId)n.previewBoardEdges=true;
       n.kids?.forEach(mark);
@@ -557,7 +567,7 @@ function bindTuckSamplingRegions(parts,source) {
   }
 }
 function makePiecesRaw(tpl,L,W,H,t,glue,parameterValues={}) {
-  const s={tpl,L,W,H,glue,parameterValues},entry=expansionEntryOf(tpl);assertFeatureParameters(s,tpl==='rigid-lid-base'?t:undefined);
+  const s={tpl,L,W,H,glue,parameterValues},entry=expansionEntryOf(tpl);assertFeatureParameters(s,tpl==='rigid-lid-base'||caseOf(s)?t:undefined);
   if(specialtyEntryOf(tpl))return specialtyPieces(s,t);
   if(entry&&!entry.baseTpl)return expansionPieces(s,t);
   // 功能变体先验证自身输入；母型只接收自己声明的参数，孔组仍在下方按变体添加。
@@ -632,7 +642,7 @@ function sleeveTree(s,t,ox=0,drawer=false) {
   ]};
 }
 function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
-  const fullState = { tpl, L, W, H, glue, parameterValues }, features = assertFeatureParameters(fullState,tpl==='rigid-lid-base'?t:undefined);
+  const fullState = { tpl, L, W, H, glue, parameterValues }, features = assertFeatureParameters(fullState,tpl==='rigid-lid-base'||caseOf(fullState)?t:undefined);
   const dh = Math.min(W * 0.75, 32), tk = Math.min(16, W * 0.55);
   if (tpl === 'fitment-divider') {
     const slot = Math.min(Math.max(t + glue, t), Math.max(1, Math.min(L, W) * 0.35)), gap = 18;
@@ -675,7 +685,7 @@ function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
         ...(holes.length ? { holes, rope:{diameter:features.ropeDiameter,rise:features.ropeRise} } : {}) };
     };
     const trayTree = (prefix, Lt, Wt, hh, neck = 0) => {
-      const lid = prefix==='lid', wrappedEdges = tpl==='rigid-lid-base';
+      const lid = prefix==='lid', wrappedEdges = tpl==='rigid-lid-base'||!!caseOf(fullState);
       const wall = (edge, side) => ({
         edge, out:hh, ...meta(`${prefix}-${side}`,lid?180:0), wrappedEdges,
         kids:neck ? [{edge:'far',out:neck,angle:0,...meta(`neck-${side}`)}] : []
@@ -686,6 +696,14 @@ function basePieces(tpl, L, W, H, t, glue, parameterValues = {}) {
         wall('xmin','left'), wall('xmax','right')
       ] };
     };
+    if(caseOf(fullState)){
+      const tray=trayTree(kind==='drawer'?'drawer':'book',L,W,H);
+      const [first,...rest]=layout.parts.slice(5).map(p=>({lx:p.w,ly:p.h,...meta(p.panelId)}));
+      return [
+        {tree:tray,sign:-1,lift:H,off:[0,0],flip:1},
+        {kind:'case-shell',tree:{...first,kids:rest},asm:{type:'case-shell'}}
+      ];
+    }
     if (tpl === 'rigid-lid-base' || tpl === 'rigid-rope-handle') {
       const resolved=tpl==='rigid-lid-base'?resolveTemplateParameters(fullState,t).values:null;
       const lidH = resolved?.lidHeight??glue, L2 = resolved?.lidInnerWidth??L + 2 * t + 0.8, W2 = resolved?.lidInnerDepth??W + 2 * t + 0.8, D = L + 2 * H + 45;

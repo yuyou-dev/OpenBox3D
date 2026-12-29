@@ -71,6 +71,8 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
       <rect width={2/k} height={8/k} fill="#db9039" opacity=".48"/>
     </pattern></defs>
       {g.rigidProduction.parts.filter(p=>p.tabs).map(p=><g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+        {p.hinges?.map(y=><rect key={y} x={p.turn} y={p.turn+y} width={p.w-2*p.turn} height={g.rigidProduction.fit.hingeGapMm} fill="#196db5" opacity=".25"/>)}
+        {p.registration?.map(([cx,cy,r])=><circle key={cx} cx={cx} cy={cy} r={r} fill="none" stroke="#b43ead" strokeWidth={1.6/k} strokeDasharray="3 2"/>)}
         {p.tabs.map((points,i)=><polygon key={i} points={points.join(' ')} fill="#0aab9b" opacity=".36"/>)}
         {p.rims.map((points,i)=><polygon key={i} points={points.join(' ')} fill="#4478ba" opacity=".28"/>)}
       </g>)}
@@ -79,7 +81,7 @@ export function PaperGuides({g,k,showLabels,showLines,active}) {
     </>}
     {g.rigidProduction.faces.map(f=>{
       const frame=frameOf(f),{origin,width:w,height:h,angle}=frame,hidden=f.coveredFromTopMm;
-      const isMain=f.id==='lid-top'||f.id==='base-bottom',label=panelName(f.id)+' ↑';
+      const isMain=f.id==='lid-top'||f.id==='base-bottom'||!!f.name,label=(f.name||panelName(f.id))+' ↑';
       // 侧墙标识放在翻边，避免压住合盖后的正读文字。
       const outside=f.panelId==='lid-wrap'?h+f.turn/2:-f.turn/2;
       const y=isMain?10/k:outside;
@@ -102,12 +104,21 @@ export function RigidReturn({geometry}) {
     {fit&&<>
       <b>{tr('L1 · 灰板名义尺寸','L1 · Nominal board size')}</b>
       <div>{tr('底盒外径','Base outside')} {fit.baseOutsideMm.map(n=>+n.toFixed(2)).join(' × ')} mm</div>
+      {fit.kind==='sleeve'?<>
+        <div>{tr('套筒净空（宽 × 高 × 长）','Sleeve inside (W × H × L)')} {fit.sleeveInsideMm.map(n=>+n.toFixed(2)).join(' × ')} mm</div>
+        <div>{tr('截面单侧间隙','Side gap')} {mm(fit.perSideGapMm)} · {tr('两端齐口','Flush ends')}</div>
+      </>:fit.kind==='book'?<>
+        <div>{tr('壳板长 × 宽','Cover board L × W')} {+fit.caseWidthMm.toFixed(5)} × {+fit.caseDepthMm.toFixed(5)} mm</div>
+        <div>{tr('书脊','Spine')} {mm(fit.spineMm)} · {tr('前襟','Flap')} {mm(fit.flapMm)}</div>
+        <div>{tr('三道铰缝','Hinge gaps')} {mm(fit.hingeGapMm)}</div>
+        <div>{tr('紫色虚圈为磁位示意，不开孔','Purple marks show magnet positions only, no cuts')} · Ø {mm(fit.magnets[0].diameterMm)}</div>
+      </>:<>
       <div>{tr('盖内净空','Lid inside')} {fit.lidInsideMm.map(n=>+n.toFixed(2)).join(' × ')} mm</div>
-      <div>{tr('单侧间隙','Side gap')} {mm(fit.perSideGapMm)} · {tr('露底','Exposed wall')} {mm(fit.exposedWallMm)}</div>
+      <div>{tr('单侧间隙','Side gap')} {mm(fit.perSideGapMm)} · {tr('露底','Exposed wall')} {mm(fit.exposedWallMm)}</div></>}
     </>}
     <div>{tr('展开包边（含板厚）','Flat allowance incl. board')} <b>{mm(allowance)}</b></div>
     <div>{tr('预计内翻深度','Estimated inner return')}</div>
-    <div><b>{tr('上盖','Lid')} {mm(lid)} · {tr('底盒','Base')} {mm(base)}</b></div>
+    <div><b>{fit?.kind?mm(base):<>{tr('上盖','Lid')} {mm(lid)} · {tr('底盒','Base')} {mm(base)}</>}</b></div>
     <div className="muted">{tr(`已扣板厚 ${mm(board)}，未计纸厚、胶层与折弯。仅供校对。`,`Subtracts ${mm(board)} of board. Paper, glue and bends excluded. Proof only.`)}</div>
     {limited&&<div role="note" style={{color:'var(--pink)'}}>{tr('余量超出内深，预览止于内壁末端。请核对收边。','Excess wrap stops at the end of the inner wall in preview. Check the return.')}</div>}
     {!geometry.rigidProduction&&<div className="muted">{tr('旧分面稿仅延展边色，跨边图案须在整纸副本中检查。','Legacy panels extend edge colours only. Check artwork across folds in a wrap copy.')}</div>}

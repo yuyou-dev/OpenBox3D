@@ -1,3 +1,4 @@
+import {caseOf} from '../dieline/rigidCase.js';
 import {storageScope, browserLibrary, libraryRequest} from '../config/storage.js';
 import {hydrateLayoutLayer} from '../layout/hydrate.js';
 import { nextLayerId } from '../design/identity.js';
@@ -26,7 +27,7 @@ const newId = () => crypto.randomUUID ? crypto.randomUUID() : 'project-' + Date.
 const now = () => new Date().toISOString();
 
 export function makeProject(state, meta = {}) {
-  assertFeatureParameters(state,state.tpl==='rigid-lid-base'?manufacturingMaterialOf(state).t:undefined);
+  assertFeatureParameters(state,(state.tpl==='rigid-lid-base'||caseOf(state))?manufacturingMaterialOf(state).t:undefined);
   const manufacturing=normalizeManufacturing(state.manufacturing);
   if(manufacturing)geomOf({...state,manufacturing},manufacturingMaterialOf({...state,manufacturing}).t);
   const time = now();

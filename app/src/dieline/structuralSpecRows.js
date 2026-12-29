@@ -1,8 +1,14 @@
+import {caseOf,caseFit} from './rigidCase.js';
 import {featureValuesOf} from './featureParameters.js';
 import {slottedCaseDimensions} from './slottedDimensions.js';
 
 export function structuralSpecRowsOf(s,t){
   const fmt=v=>Math.round(v*10)/10;
+  if(caseOf(s)){
+    const f=caseFit(s,t);
+    return f.kind==='book'?[{k:'书壳顶板 / 底板',v:f.caseWidthMm.toFixed(3)+' × '+f.caseDepthMm.toFixed(4)+' mm'},{k:'书壳里纸收进',v:f.linerInsetMm+' mm'}]
+      :[{k:'套筒外截面',v:f.sleeveOutsideMm.slice(0,2).map(fmt).join(' × ')+' mm'}];
+  }
   const featureValues=featureValuesOf(s);
   const tkNow = Math.min(16, s.W * 0.55);
   const specTpl = {

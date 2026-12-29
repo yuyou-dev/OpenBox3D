@@ -5,7 +5,7 @@ const partNames={sleeve:'外套',base:'底盒',lid:'盒盖',drawer:'内托'};
 export function panelName(id) {
   if(!id) return '整版';
   if(faceNames[id]) return faceNames[id];
-  const papers={'lid-wrap':'上盖裱纸','base-wrap':'底盒裱纸','lid-liner':'上盖内贴','base-liner':'底盒内贴'};
+  const papers={'case-wrap':'书壳裱纸','case-liner':'书壳里纸','sleeve-wrap':'套筒裱纸','lid-wrap':'上盖裱纸','base-wrap':'底盒裱纸','lid-liner':'上盖内贴','base-liner':'底盒内贴'};
   if(papers[id])return papers[id];
   if(id.startsWith('rigid-sleeve-')){
     const side=id.slice('rigid-sleeve-'.length);

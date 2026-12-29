@@ -9,13 +9,14 @@ test('搜索、制造体系、家族和状态联合筛选',()=>{
  assert.ok(filterBoxCatalog(BOX_CATALOG,{availability:'planned'}).every(e=>!e.tplId));
 });
 
-test('仅 RLB 开放设计审稿，其他精装盒不在入口、精确 ID、别名和客户定制搜索中出现',()=>{
- const held=BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box'&&e.tplId!=='rigid-lid-base');
- assert.equal(held.length,16);
- assert.deepEqual(filterBoxCatalog(BOX_CATALOG,{tab:'rigid'}).map(e=>e.tplId),['rigid-lid-base']);
+test('仅 RLB、RDR、RBM 开放设计审稿，其他精装盒不在入口、精确 ID、别名和客户定制搜索中出现',()=>{
+ const allowed=['rigid-lid-base','rigid-drawer','rigid-book-magnetic'];
+ const held=BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box'&&!allowed.includes(e.tplId));
+ assert.equal(held.length,14);
+ assert.deepEqual(filterBoxCatalog(BOX_CATALOG,{tab:'rigid'}).map(e=>e.tplId),allowed);
  for (const tab of ['simple','rigid','all','custom']) {
    for (const query of ['精装','精装盒','硬盒','礼盒','磁吸','书型盒','翻盖盒',...held.flatMap(e=>[e.tplId,e.name])]) {
-     assert.ok(filterBoxCatalog(BOX_CATALOG,{tab,query}).every(e=>e.productClass!=='rigid-set-up-box'||e.tplId==='rigid-lid-base'),query);
+     assert.ok(filterBoxCatalog(BOX_CATALOG,{tab,query}).every(e=>e.productClass!=='rigid-set-up-box'||allowed.includes(e.tplId)),query);
    }
  }
 });

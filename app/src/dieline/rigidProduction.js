@@ -1,8 +1,9 @@
-// 天地盖的裱纸、内贴与三格内托。数字为名义尺寸，纸/胶厚不折算成已验证公差。
+// 精装盒的裱纸、内贴与三格内托。数字为名义尺寸，纸/胶厚不折算成已验证公差。
+import {CASES,caseOf,caseFit,caseError,addCasePaper,caseFaces,trayFace} from './rigidCase.js';
 import {resolveTemplateParameters} from '../parametric/runtime.js';
 import {hasWrapTabs,wrapShape,wrapDesignError,polygonLength} from './rigidWrapDesign.js';
 import {lidSeatOffset} from './trayFit.js';
-export const rigidProductionEnabled = s => s.tpl === 'rigid-lid-base' && s.parameterValues?.rigidProduction === 1;
+export const rigidProductionEnabled = s => (s.tpl === 'rigid-lid-base' || !!caseOf(s)) && s.parameterValues?.rigidProduction === 1;
 const spec = (key,label,meaning,minimum,maximum,value,step=.1,unit='mm') => ({key,label,meaning,minimum,maximum,default:value,step,unit,role:'feature'});
 export const RIGID_PRODUCTION_SPECS = [
   spec('rigidProduction','整张外裱纸','上盖与底盒各用一张连续面纸，旧分面工程仅在副本中转换',0,1,0,1,'count'),
@@ -32,14 +33,23 @@ export function rigidReturnOf(s,t) {
 export function rigidProductionOf(s,t) {
   if(!rigidProductionEnabled(s))return null;
   const v={...Object.fromEntries(RIGID_PRODUCTION_SPECS.map(p=>[p.key,p.default])),...s.parameterValues};
-  const {L,W,H,lidInnerWidth:L2,lidInnerDepth:W2,clearance}=resolveTemplateParameters(s,t).values;
+  const profile=caseOf(s);
+  if(profile)v.lidLiner=0;
+  const {L,W,H,lidInnerWidth:L2,lidInnerDepth:W2,clearance}=profile?s:resolveTemplateParameters(s,t).values;
   const shaped=hasWrapTabs(s),parts=[];
   const add=(id,name,w,h,kind,extra={})=>{const p={id,name,w,h,kind,...extra};parts.push(p);return p;};
-  for(const [prefix,l,w,h] of [['lid',L2,W2,s.glue],['base',L,W,H]]) {
+  const shell=profile&&caseFit(s,t);
+  if(shell)addCasePaper(add,shell,v);
+  const trays=[['base',L,W,H]];
+  if(!shell)trays.unshift(['lid',L2,W2,s.glue]);
+  for(const [prefix,l,w,h] of trays) {
     const faceW=l+2*t,faceH=w+2*t,side=h+t,margin=side+v.wrapTurnIn;
-    const paper=add(`${prefix}-wrap`,`${prefix==='lid'?'上盖':'底盒'}裱纸`,faceW+2*margin,faceH+2*margin,'wrap',{faceW,faceH,side,turn:v.wrapTurnIn,margin,thicknessSource:'unknown'});
+    const name=shell?(profile.kind==='sleeve'?'内抽':'底托'):prefix==='lid'?'上盖':'底盒';
+    const paper=add(`${prefix}-wrap`,`${name}裱纸`,faceW+2*margin,faceH+2*margin,'wrap',{faceW,faceH,side,turn:v.wrapTurnIn,margin,thicknessSource:'unknown'});
     if(shaped)Object.assign(paper,wrapShape(paper,t,v.cornerTab));
-    if(v[`${prefix}Liner`])add(`${prefix}-liner`,`${prefix==='lid'?'上盖':'底盒'}内贴（尺寸推定）`,l-2*v.linerInset,w-2*v.linerInset,'liner',{inset:v.linerInset,dimensionSource:'assumed'});
+    if(shell?.kind==='book')paper.registration=shell.magnets.map(m=>[margin+m.trayXmm,margin-m.fromFreeEdgeMm,m.diameterMm/2]);
+    const [lw,lh]=profile?.kind==='sleeve'?[w,l]:[l,w];
+    if(v[`${prefix}Liner`])add(`${prefix}-liner`,`${name}内贴（尺寸推定）`,lw-2*v.linerInset,lh-2*v.linerInset,'liner',{inset:v.linerInset,dimensionSource:'assumed'});
   }
   let insert=null;
   if(v.rigidInsert){
@@ -52,17 +62,22 @@ export function rigidProductionOf(s,t) {
     add('insert-divider','内托纵隔板（推定）',id-2*q,wallH,'insert',{thickness:q});
     add('insert-cross','内托右横隔板（推定）',right,wallH,'insert',{thickness:q});
   }
-  const fit={totalGapMm:clearance,perSideGapMm:clearance/2,baseOutsideMm:[L+2*t,W+2*t,H+t],lidInsideMm:[L2,W2,s.glue],
+  const fit=shell??{totalGapMm:clearance,perSideGapMm:clearance/2,baseOutsideMm:[L+2*t,W+2*t,H+t],lidInsideMm:[L2,W2,s.glue],
     exposedWallMm:Math.max(0,H+t-s.glue),boardMm:t,stackMeasured:false};
-  return {schemaVersion:1,...(shaped?{designProfile:'RLB-L1',proofOnly:true,productionAllowed:false,fit}:{}),turnIn:v.wrapTurnIn,linerInset:v.lidLiner||v.baseLiner?v.linerInset:null,insert,parts,assumptions:[
+  return {schemaVersion:1,...(shaped?{designProfile:(profile?.code??'RLB')+'-L1',proofOnly:true,productionAllowed:false,fit}:{}),turnIn:v.wrapTurnIn,linerInset:v.lidLiner||v.baseLiner?v.linerInset:null,insert,parts,assumptions:[
+    shell?.kind==='book'?'书壳三处铰缝 4 mm，前襟与底托磁位仅供对位。胶位、磁力、极性、埋深及开合待打样':
+    shell?.kind==='sleeve'?'套筒长度齐口，宽高各放 1.6 mm 总间隙，包纸后的滑动阻力待打样':
     `底盒尺寸、套合总间隙 ${clearance} mm 待实测`,
     ...(v.lidLiner||v.baseLiner?['内贴尺寸待实测']:[]),
     ...(insert?['三格内托材料、尺寸、接合待实测']:[]),
+    shell?'内盒五片直拼。先包通长墙，端墙纸覆盖搭口。套筒或书壳的板件与包边另计，胶位及修角待试装。':
     shaped?'分件直拼，前后墙先包，短边覆盖角搭口。轮廓与 45° 让角供审稿，未核准刀模和胶位':'裱纸为原稿矩形毛坯；角部修切及搭口做法尚无原始刀模，不把定位参考线作为刀线','纸张克重不推算纸厚；胶层、伸缩补偿、纹向及烫金机公差待工厂核定']};
 }
 export function rigidProductionError(s,t) {
-  if(s.tpl==='rigid-lid-base'){
-    const issue=wrapDesignError(s,t);
+  if(s.tpl!=='rigid-lid-base'&&!CASES[s.tpl]&&(s.parameterValues?.cornerTab||s.parameterValues?.rigidProduction))
+    return '该款暂无通过审查的独立面纸，请勿套用其他款的整纸参数';
+  if(s.tpl==='rigid-lid-base'||CASES[s.tpl]){
+    const issue=CASES[s.tpl]?caseError(s,t):wrapDesignError(s,t);
     if(issue)return issue;
     for(const spec of RIGID_PRODUCTION_SPECS.filter(p=>p.maximum===1)){
       if(![0,1].includes(s.parameterValues?.[spec.key]??spec.default))return spec.label+'只接受 0（关）或 1（开）';
@@ -99,7 +114,12 @@ export function appendRigidProduction(ctx,o,s,t) {
   }
   // 同一张纸上的定位区，永不登记为独立裁片或压痕。坐标与 rigidWrapPoint 同源。
   p.bleed=s.bleed??0;
-  p.faces=p.parts.filter(part=>part.kind==='wrap').flatMap(part=>wrapFaces(part,t,s.glue));
+  p.faces=p.parts.flatMap(part=>{
+    if(part.zones)return caseFaces(part);
+    if(part.kind!=='wrap')return [];
+    const faces=wrapFaces(part,t,s.glue);
+    return p.fit?.kind?faces.map(f=>trayFace(f,p.fit.kind)):faces;
+  });
   if(p.fit)p.boards=o.panels.filter(b=>!b.productionKind).map(b=>({
     id:b.panelId,w:b.pts[2][0]-b.pts[0][0],h:b.pts[2][1]-b.pts[0][1],thickness:t
   }));
@@ -123,7 +143,7 @@ function wrapFaces(part,t,lidHeight) {
 // 独立生产页仍来自 geomOf 的同一个部件。全局坐标不变，避免重新缩放/移动画稿。
 export function rigidPartGeometry(g,part) {
   const panel=g.panels.find(p=>p.panelId===part.id),pts=panel.pts,path='M'+pts.map(p=>p.join(' ')).join('L')+'Z';
-  return {...g,rigidProduction:undefined,rigidPaperProof:['wrap','liner'].includes(part.kind),shapedWrap:!!part.outline,referenceLines:[],panels:[panel],fills:[pts],holes:[],segs:[{t:'cut',pts:[...pts,pts[0]]}],sbb:[part.x,part.y,part.x+part.w,part.y+part.h],vbb:[part.x,part.y,part.x+part.w,part.y+part.h],cutPath:path,fillPath:path,holePath:'',creasePath:'',referencePath:'',safePath:'',labels:[],dims:[],safes:[],arcRuns:[],cutN:1,creaseN:0,cutLen:polygonLength(pts),creaseLen:0};
+  return {...g,rigidProduction:undefined,rigidPaperProof:['wrap','liner'].includes(part.kind),shapedWrap:!!part.outline,proofHeader:!!g.rigidProduction.fit?.kind,referenceLines:[],panels:[panel],fills:[pts],holes:[],segs:[{t:'cut',pts:[...pts,pts[0]]}],sbb:[part.x,part.y,part.x+part.w,part.y+part.h],vbb:[part.x,part.y,part.x+part.w,part.y+part.h],cutPath:path,fillPath:path,holePath:'',creasePath:'',referencePath:'',safePath:'',labels:[],dims:[],safes:[],arcRuns:[],cutN:1,creaseN:0,cutLen:polygonLength(pts),creaseLen:0};
 }
 // 折成盒时，纸张的正面朝向。base 与 lid 共用局部坐标，翻盒由装配树负责。
 export function rigidWrapPoint(part,t,point,edge='top') {
@@ -140,7 +160,7 @@ export function rigidManufacturingView(g,kind) {
   if(!g.rigidProduction)return g;
   const paperIds=new Set(g.rigidProduction.parts.filter(p=>p.kind!=='insert').map(p=>p.id)),panels=g.panels.filter(p=>paperIds.has(p.panelId)===(kind==='paper'));
   const pts=panels.flatMap(p=>p.pts),sbb=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))];
-  const labels=panels.map(p=>{
+  const labels=panels.filter(p=>!g.rigidProduction.parts.some(part=>part.id===p.panelId&&part.zones)).map(p=>{
     const part=g.rigidProduction.parts.find(q=>q.id===p.panelId);
     const [x,y]=p.pts[0],[X,Y]=p.pts[2];
     return {x:part?part.x+part.w/2:(x+X)/2,y:part?part.y+part.h/2:(y+Y)/2,name:p.label||p.panelId,fs:3};

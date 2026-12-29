@@ -71,6 +71,12 @@ export function ThreeView({previewSlot,present}) {
   const finSummary = '工艺图层：烫金×' + (finCount('foil') + finCount('silver')) + ' · UV×' + finCount('uv') + ' · 亮面×' + finCount('gloss') + ' · 镭射×' + finCount('holo') + ' · 凸×' + embCount('up') + ' · 凹×' + embCount('down') + '（来自设计页）';
   // 烘焙输入：整版包围盒 + 全部图层（图集覆盖所有面板，图层放在哪 3D 就显示在哪）
   const preview = boxPreviewContextOf(s, m);
+  const shell=preview.g.rigidProduction?.fit?.kind;
+  const pickedName=s.picked && (s.picked.faceId
+    ? preview.g.rigidProduction?.faces.find(f=>f.id===s.picked.faceId)?.name
+    : preview.g.rigidProduction?.parts.find(p=>p.id===s.picked.panelId)?.name);
+  const poseLabel=shell==='sleeve'?'抽出展示':shell==='book'?'开盖展示':'移盖展示';
+  const poses=shell==='sleeve'?[[0,'合拢'],[50,'半抽'],[100,'抽出']]:shell==='book'?[[0,'合盖'],[50,'半开'],[100,'展开书壳']]:[[0,'合盖'],[100,'移开上盖']];
   const fitWarning=preview.g.trayFit?.warnings[0];
   const lidFit=preview.g.trayFit?.lidFit;
   const coverKey = JSON.stringify({
@@ -114,6 +120,9 @@ export function ThreeView({previewSlot,present}) {
   const display = reviewing ? {...s, check:shot.check, fold:shot.view==='展开'?0:100,
     spin:false,naturalMotion:false,
     ...(preview.g.rigidProduction?.fit?{parameterValues:{...s.parameterValues,lidOpen:shot.view==='内侧'?100:0}}:{}),
+    ...(shot.gray&&preview.g.rigidProduction?.fit&&shot.view==='底面'?{
+      lightsSpec3d:JSON.stringify([{id:'proof-bottom',name:'底面校对',type:'directional',color:'#ffffff',on:true,position:[0,-400,0],target:[0,0,0],intensity:2.45,shadow:false}])
+    }:{}),
     ...(shot.gray&&preview.g.rigidProduction?.fit&&['内侧','底面','展开'].includes(shot.view)?{shadowOpacity3d:0}:{}),
     ...(shot.gray?{backgroundMode3d:'color',backgroundColor3d:'#b6b8ba',showEnvironmentBackground:false,stage3d:'none'}:{})}
     : motion?{...s,opening}:s;
@@ -121,7 +130,7 @@ export function ThreeView({previewSlot,present}) {
     {reviewing ? <ReviewControls s={s} shot={shot} update={setShot}/> : <MaterialInspector />}
     <main className="preview-canvas" aria-label={tr('盒子三维预览','3D box preview')} onPointerDownCapture={startPick} onPointerUpCapture={finishPick} onPointerCancel={()=>{press.current=null;}}><BoxPreview onPresented={(layers,phase)=>present?.(layers,s.view,phase)} previewSlot={HOSTED_MODE?null:previewSlot} interactive reviewShot={reviewing?shot:null} s={display} m={m} context={preview} fitFold={foldPlaying} engineRef={engRef} onFoldSurfaceReady={setFoldSurface} />
       {s.picked ? <div className="canvas-caption pick-caption">
-        <span>{faceLabel(panelName(s.picked.faceId||s.picked.panelId))} {s.picked.localMm?.map(n=>n.toFixed(1)).join(' × ')} mm</span>
+        <span>{faceLabel(pickedName||panelName(s.picked.faceId||s.picked.panelId))} {s.picked.localMm?.map(n=>n.toFixed(1)).join(' × ')} mm</span>
         <select aria-label={tr('点选的面或图层','Picked face or layer')} value={s.picked.layerIds.indexOf(s.sel)}
           onChange={e=>store.set({sel:s.picked.layerIds[Number(e.target.value)]??null})}>
           <option value={-1}>{tr('仅选择此面','Face only')}</option>
@@ -148,12 +157,12 @@ export function ThreeView({previewSlot,present}) {
             :<p className="muted">{tr('仅用于成型后观察，不改刀版和印刷稿。','Preview only. Dieline and print files stay unchanged.')}</p>}
         </div>}
         {preview.g.rigidReturn&&<RigidReturn geometry={preview.g}/>}
-        {s.tpl==='rigid-lid-base'&&s.parameterValues?.rigidProduction===1&&<div style={{marginBottom:12,fontSize:12}}>
+        {preview.g.rigidProduction&&<div style={{marginBottom:12,fontSize:12}}>
           {s.fold<68&&<p className="control-help">正在展示灰板装配。四壁立起后显示整张外裱纸。</p>}
-          <label htmlFor="rigid-lid-open">移盖展示 · {s.parameterValues.lidOpen||0}%</label>
-          <input id="rigid-lid-open" aria-label="移盖展示" type="range" min="0" max="100" value={s.parameterValues.lidOpen||0} onChange={e=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:Number(e.target.value)}}));}} style={{width:'100%',accentColor:'var(--pink)'}}/>
-          <div style={{display:'flex',gap:6}}>{[[0,'合盖'],[100,'移开上盖']].map(([value,label])=><button key={value} className="button" onClick={()=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:value}}));}}>{label}</button>)}</div>
-          <p className="muted">可拆上盖翻放；内贴、内托尺寸推定。</p>
+          <label htmlFor="rigid-lid-open">{poseLabel} · {s.parameterValues.lidOpen||0}%</label>
+          <input id="rigid-lid-open" aria-label={poseLabel} type="range" min="0" max="100" value={s.parameterValues.lidOpen||0} onChange={e=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:Number(e.target.value)}}));}} style={{width:'100%',accentColor:'var(--pink)'}}/>
+          <div style={{display:'flex',gap:6}}>{poses.map(([value,label])=><button key={value} className="button" onClick={()=>{stopFold();store.set(st=>({fold:100,parameterValues:{...st.parameterValues,lidOpen:value}}));}}>{label}</button>)}</div>
+          <p className="muted">{shell==='book'?'前襟先打开，再沿书脊翻盖。磁位仅示意。':shell==='sleeve'?'沿长轴抽拉。纸胶厚度与阻力须打样。':'可拆上盖翻放。内贴、内托尺寸推定。'}</p>
         </div>}
         <div style={{ display: 'flex', gap: 7 }}>
           <button onClick={foldPlaying ? stopFold : playFold} style={{ ...btnSt, flex: 1, padding: '7px 0', border: 'none', fontWeight: 700, background: "var(--accent-bg)", color: '#fff' }}>{foldPlaying ? tr('暂停','Pause ') : tr('播放','Play ')}{isTube ? tr('成型','form') : isAssembly ? tr('装配','assembly') : tr('折叠','fold')}</button>

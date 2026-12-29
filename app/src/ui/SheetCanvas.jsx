@@ -450,7 +450,7 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
             {g.panels.filter(panel => panel.panelId === activePanelId).map(panel => <polygon key={panel.panelId} data-active-panel={panel.panelId} points={panel.pts.map(p => p.join(',')).join(' ')} fill="none" stroke="var(--pink)" strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
             {g.productionView==='paper'&&<PaperGuides g={g} k={k} showLabels={s.designShowLabels!==false} showLines={lineMode!=='none'&&s.showManufacturing!==false} active={paperFace}/>}
             {s.designShowLabels !== false && g.panels.map(panel => {
-              if(g.productionView==='paper'&&panel.productionKind==='wrap')return null;
+              if(g.productionView==='paper'&&(panel.productionKind==='wrap'||panel.panelId==='case-liner'))return null;
               const b = bboxOfPts(panel.pts);
               const fullName = panelIdentity(sourceG, panel, layout).label;
               const name = fullName;
@@ -496,11 +496,11 @@ export function SheetCanvas({ view, g: sourceG, layout, children, onImageDrop, e
       <details ref={legendRef} className="sheet-legend" open={legendOpen} onToggle={e=>setLegendOpen(e.currentTarget.open)}>
         <summary>{tr('图例','Key')}</summary>
         <div>
-        {g.productionView==='paper'?<span>{g.rigidProduction?.fit?'红线为面纸轮廓　青色为角搭口　绿线为 5 mm 避让建议':'红框为矩形毛坯'}　蓝虚线为裱糊定位　斜线为合盖遮挡{paperFace&&'　青虚线为新增落位'}　均非量产刀模</span>:g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
+        {g.productionView==='paper'?<span>{g.rigidProduction?.fit?'红线为面纸轮廓　青色为角搭口　绿线为 5 mm 避让建议'+(g.rigidProduction.fit.kind==='book'?'　紫色虚圈仅标磁位，不开孔':''):'红框为矩形毛坯'}　蓝虚线为裱糊定位　斜线为合盖遮挡{paperFace&&'　青虚线为新增落位'}　均非量产刀模</span>:g.geometryKind === 'panel-exchange-draft' ? <span>实验中性面 · 红：待切接缝 / 绿：折叠边 · 无粘舌及厚度补偿 · 非生产稿</span> : view === 'structure' && g.geometryKind === 'assembly-overview' ? <span>棕色：部件轮廓　蓝色虚线：装配关联 · 非切线/压痕 · 非一片式刀版</span> : view === 'structure' && g.geometryKind === 'projection' ? <span>形面投影参考线 · 非切线/压痕 · 非生产模具图</span> : view === 'structure' && g.rigidLayer === 'wrap' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />面纸示意边界</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--muted)", display: 'inline-block' }} />灰板定位</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop: "2px dashed var(--pink)", display: 'inline-block' }} />{tr('安全区','Safe area')}</span>
-          <span style={{ color: "var(--pink)" }}>{s.tpl==='rigid-lid-base'?tr('展开包边（含板厚）','Flat allowance incl. board'):'自动参考包边'} {g.wrapTurnIn} mm</span>
+          <span style={{ color: "var(--pink)" }}>{(s.tpl==='rigid-lid-base'||g.rigidProduction?.fit)?tr('展开包边（含板厚）','Flat allowance incl. board'):'自动参考包边'} {g.wrapTurnIn} mm</span>
         </>) : view === 'structure' ? (<>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 2, background: '#C8102E', display: 'inline-block' }} />{tr(tr('裁切线','Cut'),'Cut')}</span>
           <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}><span style={{ width: 14, height: 0, borderTop:'2px dashed #2E7D46', display: 'inline-block' }} />{tr('压痕线（不切断）','Crease (fold only)')}</span>

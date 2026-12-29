@@ -14,7 +14,7 @@ export function paperTargets(g) {
     return [...faces.filter(f=>f.panelId===part.id).map(f=>{
       const hidden=f.coveredFromTopMm>=frameOf(f).height-1e-7;
       const area=f.coveredFromTopMm?'visible':'full';
-      return {key:f.id,label:panelName(f.id)+(hidden?' · 合盖全遮挡':f.coveredFromTopMm?' · 外露区':''),
+      return {key:f.id,label:(f.name||panelName(f.id))+(f.hiddenWhenClosed?' · 开启可见':hidden?' · 合盖全遮挡':f.coveredFromTopMm?' · 外露区':''),
         placement:{panelId:part.id,faceId:f.id,area},hidden,frame:hidden?null:wrapFrame(g,part.id,f.id,area)};
     }),whole];
   });

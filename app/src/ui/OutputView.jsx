@@ -57,7 +57,7 @@ function DeliveryWorkspace({s,dirty}) {
   const m = store.mat();
   const {run,busy,latest,exportError,revision,canBatch}=useDeliveryBatch(s,m.t,dirty);
   const g = geomOf(s, m.t);
-  const fmt = v => Math.round(v * 10) / 10;
+  const fmt = v => g.rigidProduction?.fit?.kind ? Number(v.toFixed(5)) : Math.round(v * 10) / 10;
   const sw = g.sbb[2] - g.sbb[0], sh = g.sbb[3] - g.sbb[1];
   const tplName = (TPLS.find(x => x.id === s.tpl) || TPLS[0]).name;
   const catalogEntry = boxCatalogEntryOf(s.tpl);
@@ -65,6 +65,7 @@ function DeliveryWorkspace({s,dirty}) {
   const specialty = specialtyEntryOf(s.tpl);
   const policy = draftOutputOf(s,g);
   const dxfAllowed = policy.dxf;
+  const reviewNote = policy.rigidReviewNote;
   const rigidOutput = catalogEntry?.productClass === 'rigid-set-up-box';
   const referenceOnly = rigidOutput || !!specialty;
   const fitmentOutput = catalogEntry?.productClass === 'fitment-accessory';
@@ -83,7 +84,8 @@ function DeliveryWorkspace({s,dirty}) {
     ...(g.holes.length ? [{ label: `当前几何共 ${g.holes.length} 处贯穿孔/槽；按真实圆弧或多边形轮廓输出，孔边料桥和装配承重须实样核定`, dot: "var(--muted)" }] : []),
     ...(expansionEntry ? [{ label: `${expansionEntry.summary} ${expansionEntry.baseTpl ? '功能变体沿用母型尺寸与输出边界，不是新增官方编号。' : '制造基准不是保证的成品内尺寸；纸厚、压线与装配配合须核型。'}`, dot: "var(--muted)" }] : []),
     ...(draftOutput ? [{ label: '当前盒型尚未完成专家核型与实物打样；所有文件将标记 DRAFT_UNVERIFIED，不得直接作为量产放行依据', dot: "var(--danger)" }] : []),
-    ...(rigidOutput ? [{ label: g.rigidProduction ? `天地盖整纸校对，包边 ${g.rigidProduction.turnIn} mm。内贴、内托以部件清单为准。裱纸修角和搭口待核。` : '精装盒当前仅输出分件灰板开料与外表面设计参考；不含面纸、里纸、包边、V 槽、磁件、胶水和 BOM 生产文件', dot: "var(--danger)" }] : []),
+    ...(reviewNote ? [{label:reviewNote,dot:"var(--danger)"}] : []),
+    ...(rigidOutput ? [{ label: g.rigidProduction ? `精装盒整纸校对，包边 ${g.rigidProduction.turnIn} mm。内贴、内托以部件清单为准。裱纸修角和搭口待核。` : '精装盒当前仅输出分件灰板开料与外表面设计参考；不含面纸、里纸、包边、V 槽、磁件、胶水和 BOM 生产文件', dot: "var(--danger)" }] : []),
     ...(fitmentOutput ? [{ label: '当前是独立内件结构工程，不含与外盒的装配定位、配合间隙、碰撞检查或组合 BOM', dot: "var(--danger)" }] : []),
     ...(!materialCompatible ? [{ label: '当前材料与盒型体系不兼容，已阻止导出；请回结构页选择兼容材料', dot: "var(--danger)" }] : []),
     ...(referenceOnly
@@ -152,7 +154,7 @@ function DeliveryWorkspace({s,dirty}) {
         :<>
           <header className="delivery-overview">
             <h2>{tplName} · {dirty?'未保存草稿':revision?.slice(0,8)||'草稿'}</h2>
-            <p>{artwork.label} · {specialty?specialtyLimitOf(s.tpl):!materialCompatible?'材料体系不兼容，请到结构页更换。':'当前仅支持草案核对，请先确认材料和结构。'}</p>
+            <p>{artwork.label} · {reviewNote|| (specialty?specialtyLimitOf(s.tpl):!materialCompatible?'材料体系不兼容，请到结构页更换。':'当前仅支持草案核对，请先确认材料和结构。')}</p>
           </header>
           <DraftIssues s={s} g={g} t={m.t}/>
           <section className="delivery-purposes">{customer}{tools}</section>
@@ -169,11 +171,11 @@ function DeliveryWorkspace({s,dirty}) {
       </section>
 
       {g.rigidProduction&&<section className="delivery-box">
-        <h3>天地盖 · 校对部件清单</h3>
+        <h3>{g.rigidProduction.fit?.kind?'精装盒':'天地盖'} · 校对部件清单</h3>
         {rigidPaperIssue(s,g)&&<p className="error" role="alert">{rigidPaperIssue(s,g)}</p>}
         {rigidBleedNotes(s,g).some(p=>p.status==='check-artwork')&&<p role="note">请核对实际出血。页面留边不会自动补齐图案，满版背景须延伸至出血边界。</p>}
         {g.rigidProduction.parts.map(p=><div key={p.id}>{p.name} · {fmt(p.w)} × {fmt(p.h)} mm{p.thickness?` · 厚 ${p.thickness} mm`:''}</div>)}
-        <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），各工艺按配方分开输出 DeviceGray PDF，纯转曲烫金另附矢量 SVG。四色与工艺版同原点、同出血。{g.rigidProduction.fit?'L1 修角和搭口仅供审稿，蓝线只作定位，禁止制刀或印刷。':'矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。'}</p>
+        <p>每张裱纸及选用的内贴单独导出 1∶1 CMYK PDF（300 ppi、无 ICC、无刀线），各工艺按配方分开输出 DeviceGray PDF，纯转曲烫金另附矢量 SVG。四色与工艺版同原点、同出血。{g.rigidProduction.fit?.kind&&'PDF 出血框上方另有 6 mm 审稿提示区，量取纸件尺寸请使用 TrimBox。'}{g.rigidProduction.fit?'L1 修角和搭口仅供审稿，蓝线只作定位，禁止制刀或印刷。':'矩形裱纸毛坯的角部修切尚待核定，蓝色定位线不作压痕刀线。'}</p>
         <div className="delivery-row">
           <button className="button" disabled={disabled||!!rigidPaperIssue(s,g)} onClick={run('rigid',['裱纸与内贴',opts=>exportRigidProduction(s,m,'print',opts)])}>导出裱纸校对稿（未签样，禁止投产）</button>
           <button className="button" disabled={disabled||!plates.length||!!rigidPaperIssue(s,g)} onClick={run('foil',['裱纸工艺分版',opts=>exportRigidProduction(s,m,'foil',opts)])}>{plates.length?'导出工艺校对稿（禁止投产）':'暂无可导出的工艺版'}</button>

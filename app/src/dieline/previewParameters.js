@@ -1,6 +1,8 @@
 // 只拆出明确不影响下料的控件。其他键（包括扩展字段）全部参与刀版和图集缓存。
 export function splitPreview(tpl, values = {}) {
   switch (tpl) {
+    case 'rigid-drawer':
+    case 'rigid-book-magnetic':
     case 'rigid-lid-base': {
       const { lidOpen = 0, ...geometry } = values;
       return { geometry, poseKey: String(lidOpen), appearanceKey: '' };

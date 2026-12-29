@@ -1,3 +1,31 @@
+# OpenBox3D v1.0.0-rc.22 · 2026-12-29
+
+## 精装抽屉与书型磁吸恢复新建，仅供 L1 设计审稿
+
+从「精装礼盒」选择**精装抽屉礼盒**或**书型磁吸礼盒**，也可搜 `RDR` 或 `RBM`。点选成盒上的位置再加字，软件会把阅读方向换算到展开纸上。连同上一版标准天地盖 `RLB`，共 3 款精装可审稿。其余 14 款继续暂停。**17 款精装均未获工厂签样，禁止投产。** 原有 92 款非精装保留，目录共 95 款、17 个家族。
+
+- **抽屉。** 套筒用一张连续面纸，内抽另用一张。可检查前后包口、搭接、半抽和抽出状态。选择内抽正面后，图稿在平面自动转 90°，成盒正读。
+- **书型。** 前襟、翻盖、书脊和底板共用一张外纸，里纸与底托另排。前襟自动转 180°。磁位圆仅供定位，不能当作刀路。
+- **复核。** 在空白图稿插入跨边读向校样，查看六面、开合与整纸展开。按同一保存修订核对每张裱纸的 PDF、SVG、局部 UV 校对稿与灰板参考 DXF。八份厂家样例用于比对轮廓与定位，纸胶补偿、抽拉阻力、磁吸强度、色彩条件和实物公差仍须印厂核实。
+- **旧稿。** 原工程保留原有坐标，不自动转版。使用新结构请另建项目，逐层检查此前手动旋转过的文字。其余各款可在旧工程的结构页查看具体缺项。标有 `DRAFT_UNVERIFIED` 的文件不得制刀、制版或印刷。
+
+[在线使用](https://yuyou-dev.github.io/OpenBox3D/?lang=zh) · [量测数据与逐款审查表](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.22/docs/rigid-case-review.md) · [交付限制](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.22/docs/delivery.md)
+
+## Rigid drawer and magnetic book box return for design proofs
+
+Search for **RDR** or **RBM** in Rigid boxes. Place lettering on a finished face and check the result on its continuous wrap. These two designs join the existing RLB proof. The other 14 rigid designs stay unavailable. **No rigid design has production approval.** All 92 non-rigid designs remain available, bringing the catalogue to 95 designs in 17 families.
+
+- **Drawer.** The sleeve and tray have separate wraps. Check both open ends, the overlap and the partly open tray. Text placed on the drawer front turns 90° on the sheet.
+- **Magnetic book box.** One outer sheet spans the flap, lid, spine and base. The inner lining and tray have separate sheets. Flap lettering turns 180° automatically. Magnetic positions are guides only.
+- **Proofs.** Add the orientation proof on empty sheets. Review all six sides, open and closed views and flat sheets. Compare the paper PDFs, SVGs, linked UV proof and board reference DXF from one saved revision. Eight supplier examples support the outline and registration checks. Test the wrapped fit, magnetic closure and print conditions with your supplier.
+- **Older projects.** Keep the original coordinates. Start a new design to use the new wraps and check any manual rotations before transferring artwork. Each held design explains its remaining checks in Structure. Files marked `DRAFT_UNVERIFIED` are for review only.
+
+[Try live](https://yuyou-dev.github.io/OpenBox3D/?lang=en) · [Evidence and reproduction](https://github.com/yuyou-dev/OpenBox3D/blob/v1.0.0-rc.22/docs/rigid-case-review.md) · [Changes since rc.21](https://github.com/yuyou-dev/OpenBox3D/compare/v1.0.0-rc.21...v1.0.0-rc.22)
+
+OpenBox3D core 1.0.0-rc.33 · Application and companion 1.0.0-rc.22
+
+---
+
 # OpenBox3D v1.0.0-rc.21 · 2026-12-28
 
 ## 灰板裱纸天地盖恢复新建，仅供 L1 设计审稿

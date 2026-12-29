@@ -1,4 +1,6 @@
+import {rigidHolds} from './rigidReview.js';
 // 专业盒型目录：可浏览目录与可执行几何注册分离，planned 项绝不进入 TPLS。
+import { CASES } from '../dieline/rigidCase.js';
 import { MATS, TPLS } from '../dieline/templates.js';
 import { EXPANSION_ENTRIES } from '../dieline/expansionRegistry.js';
 import { SPECIALTY_ENTRIES } from '../dieline/specialtyRegistry.js';
@@ -102,11 +104,11 @@ const CURRENT_META = {
     useCases: ['珠宝', '礼赠', '数码'], standard: null
   },
   'rigid-drawer': {
-    name: '精装抽屉礼盒', aliases: ['火柴盒式礼盒'], summary: '分件灰板抽屉内盒与四面精装外套组成，可调套筒配合间隙。',
+    name: '精装抽屉礼盒', aliases: ['火柴盒式礼盒','精装抽屉盒','RDR','rigid drawer'], summary: 'L1 审稿。内抽与齐口套筒独立裱纸。2 mm 灰板，宽高总间隙各 1.6 mm。禁止投产。',
     useCases: ['珠宝', '美妆', '礼赠'], standard: null
   },
   'rigid-book-magnetic': {
-    name: '书型磁吸礼盒', aliases: ['翻盖磁吸盒'], summary: '盒腔、书脊翻盖和磁吸前襟组合的精装盒装配结构。',
+    name: '书型磁吸礼盒', aliases: ['翻盖磁吸盒','书型磁吸盒','书型盒','RBM','rigid magnetic','rigid book','magnetic box'], summary: 'L1 审稿。四片书壳共用一张裱纸，另有书壳里纸和底托裱纸。磁位仅示意，禁止投产。',
     useCases: ['酒类', '珠宝', '高端礼赠'], standard: null
   },
   'rigid-shoulder-neck': {
@@ -205,17 +207,19 @@ export const boxCatalogEntryOf = tplId => tplId ? BOX_CATALOG.find(x => x.tplId 
 export const RIGID_HOLD = '该精装盒尚未完成结构审核和工厂签样，已暂停新建。历史工程仅供校对，禁止投产。';
 export const reviewOnly = entry => entry?.productClass === 'rigid-set-up-box';
 // 新建与生产是两项独立权限。L1 只能设计并导出校对件，所有精装仍受 reviewOnly 约束。
-export const selectionHeld = entry => reviewOnly(entry) && (entry.tplId??entry.id)!=='rigid-lid-base';
+export const isDesignProof = id => ['rigid-lid-base','rigid-drawer','rigid-book-magnetic'].includes(id);
+export const selectionHeld = entry => reviewOnly(entry) && !isDesignProof(entry.tplId??entry.id);
 export const SELECTABLE_CATALOG = BOX_CATALOG.filter(entry => !selectionHeld(entry) && entry.availability === 'available');
+export const holdReason = tpl => RIGID_HOLD+(rigidHolds[tpl]||'');
 export function requireSelectable(tpl) {
   const entry = boxCatalogEntryOf(tpl);
-  if (selectionHeld(entry)) throw Error(RIGID_HOLD);
+  if (selectionHeld(entry)) throw Error(holdReason(tpl));
   if (entry?.availability !== 'available') throw Error(`未知或未实现盒型：${tpl}`);
   return entry;
 }
 
 // 界面和 Agent 共用的可选范围。旧工程中的既有值照常读取。
-export const stocksOf = tpl => MATS.filter(mat => boxCatalogEntryOf(tpl).materialSystems.includes(mat.materialSystemId));
+export const stocksOf = (tpl,legacy=false) => MATS.filter(mat => (legacy||!CASES[tpl]||mat.t===2) && boxCatalogEntryOf(tpl).materialSystems.includes(mat.materialSystemId));
 export const BLEED_SPEC = { key: 'bleed', label: '出血', unit: 'mm', minimum: 0, maximum: 10 };
 
 export const productClassOf = id => PRODUCT_CLASSES.find(x => x.id === id) || null;

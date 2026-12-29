@@ -1526,13 +1526,13 @@
     "rigid-drawer": {
       "status": "passed",
       "size": {
-        "L": 180,
-        "W": 100,
-        "H": 45,
+        "L": 152.4,
+        "W": 101.6,
+        "H": 50.8,
         "t": 2
       },
       "counts": {
-        "pass": 6,
+        "pass": 7,
         "warn": 0,
         "fail": 0,
         "na": 0
@@ -1540,15 +1540,15 @@
       "findings": []
     },
     "rigid-book-magnetic": {
-      "status": "partial",
+      "status": "passed",
       "size": {
-        "L": 180,
-        "W": 120,
-        "H": 50,
+        "L": 152.4,
+        "W": 101.6,
+        "H": 50.8,
         "t": 2
       },
       "counts": {
-        "pass": 4,
+        "pass": 7,
         "warn": 0,
         "fail": 0,
         "na": 0

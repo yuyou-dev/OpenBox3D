@@ -1,15 +1,17 @@
 // L1 只定义可复核的名义装配和印面。工厂还需补偿包纸、胶厚和刀模。
 // 公开尺寸及采用范围见 docs 的 RLB 校对基准。旧文件缺少 cornerTab，仍走原来的分件或矩形毛坯。
+import {CASES,caseOf,caseSpec} from './rigidCase.js';
 export const RLB_DESIGN = Object.freeze({
   rigidProduction:1, lidLiner:0, baseLiner:0, rigidInsert:0, lidOpen:0,
   lidClearance:3, wrapTurnIn:18, cornerTab:12.7
 });
 export const RLB_LIMITS = {L:305,W:254,H:102};
-export function wrapReviewSpec(spec) {
+export function wrapReviewSpec(spec,tpl) {
+  if(CASES[tpl])return caseSpec(spec,tpl);
   return {...spec,dimensions:spec.dimensions.map(p=>({...p,maximum:RLB_LIMITS[p.key],step:.1})),
     construction:spec.construction.map(p=>({...p,step:.1}))};
 }
-export const hasWrapTabs = s => s.tpl==='rigid-lid-base' && s.parameterValues?.cornerTab>0;
+export const hasWrapTabs = s => !!caseOf(s) || (s.tpl==='rigid-lid-base' && s.parameterValues?.cornerTab>0);
 
 export function wrapDesignError(s,t) {
   const v=s.parameterValues||{};

@@ -128,16 +128,18 @@ export function applyFaceMaterial(faceMat, appearance, tex, flags) {
 }
 
 // 纸芯侧面：卡纸米白 / 瓦楞棕
-export function applyCoreMaterial(coreMat, paperId, materialSources, windowLight) {
+export function applyCoreMaterial(coreMat, paperId, materialSources, windowLight, wrapped=false) {
   coreMat.color.set(resolvePaper(paperId, materialSources).core);
   coreMat.roughness = 0.92;
   // Under MSAA, the centre of a pixel can lie outside an edge-on paper
   // wall. Extrapolating log depth there lets the dust flap show through
   // the lid. Both shader stages must use the covered portion of the pixel.
   windowLight=bindWindowLight(coreMat,windowLight);
-  coreMat.customProgramCacheKey = () => windowLight ? 'paper-core:window-light-v2' : 'paper-core';
+  coreMat.customProgramCacheKey = () => (windowLight ? 'paper-core:window-light-v2' : 'paper-core')+(wrapped?':wrapped':'');
   coreMat.onBeforeCompile = shader => {
     if (windowLight) installWindowLight(shader,windowLight);
+    // 紧贴灰板的独立包纸必须与板面使用同一采样点，否则 MSAA 在三角形内部边界露出芯层。
+    if (wrapped) return;
     for (const stage of ['vertex', 'fragment']) {
       const key = 'logdepthbuf_pars_' + stage;
       const chunk = THREE.ShaderChunk[key].replace('varying float vFragDepth', 'centroid varying float vFragDepth');

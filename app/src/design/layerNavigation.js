@@ -8,6 +8,12 @@ const faces = { wrap:'整张外裱纸', liner:'内贴', top: '顶面', bottom: '
 export function panelIdentity(g, panel, overview) {
   if (!panel) return { part: '', face: '未绑定', label: '未绑定' };
   const id = panel.panelId, prefix = id.split('-')[0];
+  const kind=g.rigidProduction?.fit?.kind;
+  if (kind && panel.productionKind && ['sleeve','case','base'].includes(prefix)) {
+    const part={sleeve:'套筒',case:'书壳',base:kind==='book'?'底托':'内抽'}[prefix];
+    const face=panel.productionKind==='wrap'?'整张外裱纸':prefix==='case'?'整张里纸':'内贴';
+    return {part,face,label:`${part} · ${face}`};
+  }
   const part = panel.componentId ? panel.label.split(' · ')[0] : parts[prefix] || overview?.maps.get(id)?.group || '盒身';
   const local = parts[prefix] ? id.slice(prefix.length + 1) : id;
   const face = faces[local] || (panel.componentId ? panel.label.split(' · ').slice(1).join(' · ') : designPanelName(g, panel));

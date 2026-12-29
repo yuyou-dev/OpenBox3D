@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {OBB} from 'three/addons/math/OBB.js';
+import {intersections,inside} from './helpers/rigid-solids.mjs';
 import {catalog,createDesign,editDesign,inspectProject} from '../src/agent/design.js';
 import {makeProject,projectFieldsOf} from '../src/projects/projects.js';
 import {rigidBlankSVG,rigidProductionManifest} from '../src/export/rigidProduction.js';
@@ -87,37 +87,6 @@ test('TruePack Global · four inside sizes in inches · full telescope, 2 mm boa
     assert.equal(g.rigidProduction.fit.exposedWallMm,0);
   }
 });
-
-function solids(objects,eps=.001){
- const boxes=[];
- for(const [id,m] of objects){
-   if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
-   const b=new OBB().fromBox3(m.geometry.boundingBox);
-   if(b.halfSize.toArray().some(x=>x<eps))continue;
-   b.halfSize.addScalar(-eps);
-   b.center.applyMatrix4(m.matrixWorld);
-   b.rotation.setFromMatrix4(m.matrixWorld);
-   boxes.push([id,b]);
- }
- return boxes;
-}
-function intersections(objects){
- const boxes=solids(objects),pairs=[];
- for(let j=1;j<boxes.length;j++)for(let i=0;i<j;i++){
-  const [a,q]=boxes[i],[b,r]=boxes[j];
-  if(q.intersectsOBB(r,1e-9))pairs.push(a+'|'+b);
- }
- return pairs;
-}
-function inside(poly,[u,v]){
- let yes=false;
- for(let i=0;i<poly.length;i++){
- const [a,b]=poly[i],[c,d]=poly[(i+1)%poly.length],p=Math.max(0,Math.min(1,((u-a)*(c-a)+(v-b)*(d-b))/((c-a)**2+(d-b)**2)));
- if(Math.hypot(u-a-(c-a)*p,v-b-(d-b)*p)<.001)return true;
- if((b>v)!=(d>v)&&u<(c-a)*(v-b)/(d-b)+a)yes=!yes;
- }
- return yes;
-}
 
 test('10 boards, 7 insert pieces, 4,005 assembly and lift/slide/flip poses without solid overlap',()=>{
   for(const [L,W,H,glue,t,gap] of [[200,150,80,35,2,3],[60,50,20,18,1.5,1.6],
@@ -228,9 +197,13 @@ test('Agent targets wrap regions, never the board, and respects cover and orient
 });
 
 test('L1 access and stock, fit and size boundaries',()=>{
-  for(const query of ['RLB','rigid box','精装礼盒','灰板','精装天地盖'])
+  for(const query of ['RLB','精装天地盖'])
     assert.deepEqual(catalog({query}).templates.map(t=>t.tpl),[tpl]);
-  for(const query of ['精装抽屉','心形精装天地盖','rigid drawer','书型盒','肩颈天地盖','磁吸精装酒盒'])
+  for(const query of ['精装礼盒','灰板','rigid box'])
+    assert.deepEqual(catalog({query}).templates.map(t=>t.tpl),[tpl,'rigid-drawer','rigid-book-magnetic']);
+  for(const query of ['精装抽屉','rigid drawer','RDR'])assert.deepEqual(catalog({query}).templates.map(t=>t.tpl),['rigid-drawer']);
+  for(const query of ['书型盒','磁吸','RBM'])assert.deepEqual(catalog({query}).templates.map(t=>t.tpl),['rigid-book-magnetic']);
+  for(const query of ['精装抽屉带孔','心形精装天地盖','rigid drawer ribbon','开窗书型盒','肩颈天地盖','折叠磁吸精装酒盒'])
     assert.equal(catalog({query}).total,0);
   for(const box of [{L:305.1},{W:254.1},{H:102.1},{glue:82.1},{matId:'sbs350'},
     ...[{wrapTurnIn:14.9},{wrapTurnIn:20.1},{rigidProduction:0},{cornerTab:0,lidClearance:.8},

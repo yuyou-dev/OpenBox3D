@@ -25,7 +25,7 @@ const sheet=(g,uv)=>{
   return [x+uv.x*(X-x),y+(1-uv.y)*(Y-y)];
 };
 function fixture(tpl,box={}) {
-  const legacy=tpl==='rigid-lid-base'&&!box.parameterValues?.rigidProduction;
+  const legacy=['rigid-lid-base','rigid-drawer','rigid-book-magnetic'].includes(tpl)&&!box.parameterValues?.rigidProduction;
   const doc=buildDesign({name:tpl,tpl,box:legacy?{...box,parameterValues:{}}:box});
   if(legacy)doc.box.parameterValues={}; // 已存分件稿，无整纸字段
   const saved=JSON.stringify(doc),copy=JSON.parse(saved);
@@ -64,7 +64,7 @@ function axes(m,g,panel) {
   return basis;
 }
 const held=BOX_CATALOG.filter(e=>e.productClass==='rigid-set-up-box');
-for (const {tplId:tpl} of held) test(tpl+' · 外侧正读、毫米比例与折叠回放',()=>{
+for (const {tplId:tpl} of held) test(tpl+' · 分件旧稿外侧正读、毫米比例与折叠回放',()=>{
   const {root,s,t,g,pose,dispose}=fixture(tpl);
   try {
     const meshes=new Map();

@@ -32,7 +32,7 @@ For example, call `box3d_catalog` with each of these objects in turn. Values in 
 {"tpl":"ste","box":{"L":80,"W":40,"H":120}}
 ```
 
-A query for `rigid-set-up-box` returns only `rigid-lid-base` for L1 design review. Request `box:{}` and use the placement returned by `geometry.paperTargets` for each reading direction. Keep artwork on the wraps and selected liners. All rigid structures are blocked from production. 精装仅标准天地盖可新建设计审稿。其余 16 款暂停，保留历史工程校对与另存副本。[Delivery checks](../delivery.md)
+The `rigid-set-up-box` family offers `rigid-lid-base`, `rigid-drawer` and `rigid-book-magnetic` for L1 design review. Request `box:{}` and use the placement returned by `geometry.paperTargets` for each reading direction. Keep artwork on the wraps and selected liners. All rigid structures are blocked from production. 精装仅标准天地盖、[精装抽屉和书型磁吸](../rigid-case-review.md)可新建审稿。其余 14 款暂停，保留历史工程校对与另存副本。[Delivery checks](../delivery.md)
 
 ## Make and check a change · 预检与应用
 

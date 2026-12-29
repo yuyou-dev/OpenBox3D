@@ -1,5 +1,6 @@
+import { TPLS } from '../dieline/templates.js';
 import { ASSORTMENT, assortmentOf } from './assortment.js';
-import { BOX_CATALOG, SELECTABLE_CATALOG, selectionHeld, productClassOf, structuralFamilyOf } from './boxCatalog.js';
+import { BOX_CATALOG, SELECTABLE_CATALOG, selectionHeld, holdReason, productClassOf, structuralFamilyOf } from './boxCatalog.js';
 
 const TABS = {
   simple: e => !!assortmentOf(e.tplId),
@@ -9,19 +10,28 @@ const TABS = {
 
 const textOf = e => {
   const group=assortmentOf(e.tplId), type=productClassOf(e.productClass);
-  return [e.name,e.tplId,...e.aliases,e.standard?.code,...e.useCases,type?.name,...type?.aliases||[],
+  const rigid=e.productClass==='rigid-set-up-box'?'精装礼盒 rigid box':'';
+  return [rigid,e.name,e.tplId,...e.aliases,e.standard?.code,...e.useCases,type?.name,...type?.aliases||[],
     ...structuralFamilyOf(e.familyId)?.aliases||[],group?.name,group?.variants.find(v=>v.tpl===e.tplId)?.name,
     ...group?.uses||[],...group?.styles.map(p=>p.name)||[]].join(' ').toLocaleLowerCase();
 };
 
 // 同一族里也有普通卡纸天地盖。仅拦截明确指定精装工艺或已下线结构的查询。
+const heldCodes=new Map(TPLS.map(t=>[t.id,t.code?.toLowerCase()]));
+function heldEntry(q){
+  return BOX_CATALOG.find(e=>selectionHeld(e)&&(heldCodes.get(e.tplId)===q||
+    [e.tplId,e.name,...e.aliases].some(s=>s&&q.includes(s.toLowerCase()))));
+}
+export const heldQueryReason = query => holdReason(heldEntry(query.trim().toLowerCase())?.tplId);
 export function heldBoxQuery(query) {
   const q=query?.trim().toLowerCase();
   if(!q)return false;
   if(SELECTABLE_CATALOG.some(e=>e.name.toLowerCase()===q||e.tplId===q))return false;
-  if(/磁吸|书型盒|magnetic/.test(q))return true;
+  if(heldEntry(q))return true;
+  if(/磁吸|书型|magnetic|书盒|抽屉|drawer|rigid book/.test(q))
+    return /开窗|圆窗|折叠|双门|双向|肩颈|手提|绳|孔|穿带|拉带|拉环|window|collapsible|handle|ribbon|pull[ -]?hole|opposed/.test(q);
   if(/精装|灰板|硬盒|\brigid\b/.test(q) && /抽屉|提手|提绳|穿绳|肩颈|翻盖|折叠|开窗|双门|心形|八边|半圆|drawer|window|handle|shoulder|hinge|book|collapsible/.test(q))return true;
-  return BOX_CATALOG.some(e=>selectionHeld(e)&&[e.tplId,e.name,...e.aliases].some(s=>s&&q.includes(s.toLowerCase())));
+  return false;
 }
 
 // 搜索覆盖全部可选盒型，当前入口的结果排在前面。

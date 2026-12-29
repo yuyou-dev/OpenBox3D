@@ -165,7 +165,24 @@ export function ruleReviewOf(s, g, t) {
     }
     if (P['bag-front-turn']) add('B-03', '袋口翻边', SOURCE.bag, P['bag-front-turn'].h >= 30 && P['bag-front-turn'].h <= 60 ? 'pass' : 'warn', `${r1(P['bag-front-turn'].h)} mm`, '30–60 mm');
   }
-  if (DRAWERS.includes(s.tpl)) {
+  const fit=g.rigidProduction?.fit;
+  if(fit?.kind==='sleeve'){
+    // 套筒板宽轴、抽拉轴不能通过取长短边推断。两端齐口，顶板跨两侧墙。
+    const source='TruePack Global · Drawer + Sleeve 样例，未扣纸胶厚度';
+    const top=P['rigid-sleeve-top'],side=P['rigid-sleeve-left'],floor=P['drawer-bottom'];
+    for(const [axis,delta] of [['宽',top.w-2*t-floor.h],['高',side.w-(s.H+t)]])
+      add('D-'+axis,'外套与抽屉'+axis+'向余隙',source,Math.abs(delta-1.6)<.001?'pass':'fail',r1(delta/2)+' mm/边','0.8 mm/边');
+    const offset=Math.max(Math.abs(top.h-floor.w),Math.abs(side.h-floor.w));
+    add('D-L','套筒两端齐口',source,offset<.001?'pass':'fail',r1(offset)+' mm','0 mm');
+  }else if(fit?.kind==='book'){
+    const source='TruePack Global · Magnetic Flap 样例，未核验五金和胶层';
+    const wrap=g.rigidProduction.parts.find(p=>p.id==='case-wrap');
+    for(const [id,label,actual,target] of [
+      ['S','独立书脊',P['book-spine'].h,s.H+2*t],
+      ['F','磁吸前襟',P['book-magnetic-flap'].h,s.H+t],
+      ['H','书壳三处铰缝合计',wrap.h-2*wrap.turn-P['book-spine'].h-P['book-magnetic-flap'].h-2*P['book-lid'].h,6*t]
+    ])add('M-'+id,label,source,Math.abs(actual-target)<.001?'pass':'fail',r1(actual)+' mm',r1(target)+' mm');
+  }else if (DRAWERS.includes(s.tpl)) {
     const top = P['sleeve-top'] || P['rigid-sleeve-top'], side = P['sleeve-side-left'] || P['rigid-sleeve-left'], drawerFloor = P['drawer-bottom'];
     if (top && side && drawerFloor) {
       const length = Math.max(top.w, top.h), across = Math.min(top.w, top.h), height = Math.abs(side.w - length) > Math.abs(side.h - length) ? side.w : side.h, dw = Math.min(drawerFloor.w, drawerFloor.h);

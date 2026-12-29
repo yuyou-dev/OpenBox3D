@@ -1,3 +1,4 @@
+import {rigidReviewNote} from './catalog/rigidReview.js';
 import {createPreviewSlot} from './render3d/previewSlot.js';
 import {ThemeSwitch, PanelSwitch} from './ui/WorkspaceTools.jsx';
 import {t, stockLabel, templateLabel, useLanguage} from './ui/language.js';
@@ -84,7 +85,7 @@ export function App() {
   },[notifications]);
   const m = store.mat();
   const g = geomOf(s, m.t);
-  const fmt = v => Math.round(v * 10) / 10;
+  const fmt = v => g.rigidProduction?.fit?.kind ? Number(v.toFixed(5)) : Math.round(v * 10) / 10;
   const tplName = (TPLS.find(x => x.id === s.tpl) || TPLS[0]).name;
   const currentProductClass = boxCatalogEntryOf(s.tpl)?.productClass;
   const rigidOutput = currentProductClass === 'rigid-set-up-box';
@@ -95,7 +96,7 @@ export function App() {
   const sw = statusG.sbb[2] - statusG.sbb[0], sh = statusG.sbb[3] - statusG.sbb[1];
   const sizes = g.rigidProduction && (['review','three'].includes(s.view)||g.rigidProduction.fit&&statusG.productionView!=='board')
     ? g.rigidProduction.parts.filter(p=>p.kind==='wrap').map(p=>
-        t(p.name,p.id==='lid-wrap'?'Lid wrap':'Base wrap')+' '+fmt(p.w)+' × '+fmt(p.h)+' mm').join(' · ')
+        t(p.name,({'lid-wrap':'Lid wrap','sleeve-wrap':'Sleeve wrap','case-wrap':'Book cover wrap'})[p.id]||'Base wrap')+' '+fmt(p.w)+' × '+fmt(p.h)+' mm').join(' · ')
     : (rigidOutput ? t('排布范围 ','Layout extent ') : '')+fmt(sw)+' × '+fmt(sh)+' mm';
   const creaseSegs = creaseSegsOf(g);
   const artwork=artworkStatusOf(s.layers);
@@ -313,7 +314,7 @@ export function App() {
         <button className="button" onClick={backHome}><IconHome size={16} />{t('项目','Home')}</button>
         <nav className="segmented" aria-label={t('工作区','Workspace')}>{tabs.map(([id, label]) => <button key={id} aria-pressed={s.view === id || (id === 'three' && s.view === 'material')} onClick={() => store.set({ view: id, ...(id === 'three' ? { check: 'art' } : {}) })}>{t(label, tabNames[id] || label)}</button>)}</nav>
         <div className="workspace-document">
-          {rigidOutput && <b className="review-only" title={g.rigidProduction?.fit?t('未经工厂签样','No factory approval'):RIGID_HOLD}>{g.rigidProduction?.fit?t('L1 设计审稿 · 禁止投产','L1 proof only · Do not print'):t('仅供校对 · 禁止投产','Review only · Do not print')}</b>}
+          {rigidOutput && <b className="review-only" title={g.rigidProduction?.fit?t('未经工厂签样','No factory approval'):rigidReviewNote(s.tpl,g.rigidProduction)}>{g.rigidProduction?.fit?t('L1 设计审稿 · 禁止投产','L1 proof only · Do not print'):t('仅供校对 · 禁止投产','Review only · Do not print')}</b>}
           <strong title={project?.name}>{project?.name || t('未保存设计','Unsaved design')}</strong>
           <span role="status" className={SAVE_STATUS_TONES[saveState] || 'muted'}>{t(saveState, saveLabels[saveState] || saveState)}</span>
           <span role="status" className="number-pending">{t('回车应用 · Esc 取消','Enter applies · Esc cancels')}</span>

@@ -1,10 +1,10 @@
 {
   "schema": "openbox3d-core",
   "contract": 2,
-  "version": "1.0.0-rc.32",
-  "sourceRevision": "2c67262c38900a4aded17d830180c4ddc085e91f",
-  "profileSha256": "77373b14ba896f3d856d525aba1fc649599897f70e4e5817e28b47ea4ceb87a7",
-  "lockSha256": "c065aad9815532f89812c617887782f61ce750172aa69307a692708a911c4830",
+  "version": "1.0.0-rc.33",
+  "sourceRevision": "6c657c725393843e426f9aaf9289b881250351ec",
+  "profileSha256": "b4d8d22f5ab136c4023309694a19452d0b74413c31a4acd63e98f36eb921ae5d",
+  "lockSha256": "fb4709e12cd62b3179c9e671578bb14e11da0840f112a39bd961b5e36cefa81c",
   "editionFiles": [
     "app/public/THIRD-PARTY-NOTICES.txt",
     "app/public/brand/mark.svg",
@@ -55,32 +55,32 @@
     "app/tests/public-artwork.test.mjs",
     "plugins/openbox3d/runtime.mjs"
   ],
-  "treeSha256": "6ab05a7c85bed1b5116ee18242c4b4e570e17f43929863d6fda45ce84be27f48",
+  "treeSha256": "564485a6a4bc1cd2a453e7d5aef6f75de4f723d89905b53f9a8ebdd943228fe0",
   "files": [
     {
       "path": "app/catalog/parametric-runtime-lock.json",
       "source": "catalog/parametric-runtime-lock.json",
-      "sourceSha256": "478b23cf88fa4df3fad78c806ad761fd66bc7acf40947638b3ee72b2c7393f08",
-      "sha256": "836589bc2297a41bd780a0e7507a73a60f1acfc7e0e593ba6509eb09fcabf457",
-      "bytes": 28061,
+      "sourceSha256": "6844c6f1015715a6daf02881c56cf26f4be3b65ff153abbd6ad31394de1dce11",
+      "sha256": "e38d70e7402a5c242f51f94f1bbc4160d369a19f600982c6e09231079048bd57",
+      "bytes": 28737,
       "method": "closure",
       "license": "MIT"
     },
     {
       "path": "app/catalog/rule-review.json",
       "source": "catalog/rule-review.json",
-      "sourceSha256": "72f082d646356734fba46db67e2172dcbd6d395132c8e2821dbc5f792842b51b",
-      "sha256": "b4d2cfcb31f2194e460aad376b5b1f1e13d79df524e1a401f7f3be729d7ce23f",
-      "bytes": 30608,
+      "sourceSha256": "37a59aafbbb4b9c40c85d9e7497aabfdde1d8db0ee2e8041d9cbde49f9b1b6b7",
+      "sha256": "a13c1542d798c4c70627c72087fe1ad016461b9192b1843b5cb46fbcb64a8217",
+      "bytes": 30619,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/catalog/view-contracts.json",
       "source": "catalog/view-contracts.json",
-      "sourceSha256": "846713ae58ebb2298fc4ff17260ae78603938ee37b2586246d3336a93d1a5a90",
-      "sha256": "8b0e14ad41c63628ae339883357aded0829efb41ee6200660883a63d2097ab49",
-      "bytes": 57341,
+      "sourceSha256": "93ea3f79aedbda9a96414f4345c9cbca2c0b963946e4ab6007a0504027df891a",
+      "sha256": "702501dbef4bd1d711ab044875d270fdac0f14788a962f4c58990716b6a366b9",
+      "bytes": 57487,
       "method": "edition",
       "license": "MIT"
     },
@@ -1995,9 +1995,9 @@
     {
       "path": "app/public/previews/box-types/rigid-book-magnetic.png",
       "source": "public/previews/box-types/rigid-book-magnetic.png",
-      "sourceSha256": "bd3d96f1e8954a7c2ee37d0d1f90dae97a39fc8018ac59e258e645833b93546d",
-      "sha256": "bd3d96f1e8954a7c2ee37d0d1f90dae97a39fc8018ac59e258e645833b93546d",
-      "bytes": 12312,
+      "sourceSha256": "1f53bb8681d27fc82a6c5477cde3a97aae3bace5e5a8739c77c7626b88dc0ae3",
+      "sha256": "1f53bb8681d27fc82a6c5477cde3a97aae3bace5e5a8739c77c7626b88dc0ae3",
+      "bytes": 34468,
       "method": "copy",
       "license": "MIT"
     },
@@ -2058,9 +2058,9 @@
     {
       "path": "app/public/previews/box-types/rigid-drawer.png",
       "source": "public/previews/box-types/rigid-drawer.png",
-      "sourceSha256": "4c66a3c38695eb8df0241e291527218d4256f7b24274605a0b170c45c2870571",
-      "sha256": "4c66a3c38695eb8df0241e291527218d4256f7b24274605a0b170c45c2870571",
-      "bytes": 12196,
+      "sourceSha256": "7fe2b7d0bddfba4c5cc84c526ac2313fc644d3863954e165df1ce443dff58cb9",
+      "sha256": "7fe2b7d0bddfba4c5cc84c526ac2313fc644d3863954e165df1ce443dff58cb9",
+      "bytes": 28723,
       "method": "copy",
       "license": "MIT"
     },
@@ -2407,11 +2407,29 @@
       "license": "MIT"
     },
     {
+      "path": "app/scripts/check-rigid-case-proof.py",
+      "source": "scripts/check-rigid-case-proof.py",
+      "sourceSha256": "263653d56b1ad6cc8a4f7dc00ac0f364bdc160d00a556e0b44ff1156a94fb6b1",
+      "sha256": "263653d56b1ad6cc8a4f7dc00ac0f364bdc160d00a556e0b44ff1156a94fb6b1",
+      "bytes": 11730,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
+      "path": "app/scripts/check-rigid-cases.py",
+      "source": "scripts/check-rigid-cases.py",
+      "sourceSha256": "4e488bd08bb81047e97289f436578bd56a389ba958979fb017c54886bffe9867",
+      "sha256": "4e488bd08bb81047e97289f436578bd56a389ba958979fb017c54886bffe9867",
+      "bytes": 8519,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
       "path": "app/scripts/check-rlb-proof.py",
       "source": "scripts/check-rlb-proof.py",
-      "sourceSha256": "42cd4be7b6f9474d37e9dc953bd2907cc1f68f9eb4ca6693a03164f285098d0d",
-      "sha256": "42cd4be7b6f9474d37e9dc953bd2907cc1f68f9eb4ca6693a03164f285098d0d",
-      "bytes": 11199,
+      "sourceSha256": "e73af30108a8a381d81fb9b842b51db7334c0eeef5a1c526d53756f7e6751182",
+      "sha256": "e73af30108a8a381d81fb9b842b51db7334c0eeef5a1c526d53756f7e6751182",
+      "bytes": 11797,
       "method": "copy",
       "license": "MIT"
     },
@@ -2463,9 +2481,9 @@
     {
       "path": "app/server/agent-mcp.mjs",
       "source": "server/agent-mcp.mjs",
-      "sourceSha256": "6f2af9e457887f97428b36063f3c391f7c6c7850020328d4d5c1f192967eeb8b",
-      "sha256": "6b78358f875ecb714a77f9d8ced89f21276df38eaf8360fa46d8ceff1aaad421",
-      "bytes": 19259,
+      "sourceSha256": "426d5d64ef753ec9626bca69c185ff4d0ad9893da88945e25c0f9c4e03e5b220",
+      "sha256": "2dcd5120797ccdf3f03d2a40cf7723a02ccd0ce849cbc51cc897d4f600c97b87",
+      "bytes": 19345,
       "method": "edition",
       "license": "MIT"
     },
@@ -2706,9 +2724,9 @@
     {
       "path": "app/src/App.jsx",
       "source": "src/App.jsx",
-      "sourceSha256": "c6a51c6d49bdd7e7eed6c2040274b8d4694d2a9a334ccf2a34a733288295800b",
-      "sha256": "c6a51c6d49bdd7e7eed6c2040274b8d4694d2a9a334ccf2a34a733288295800b",
-      "bytes": 22321,
+      "sourceSha256": "782404d4787e666a6c412f9d362e22f5a7caf7751ff12d93146cd69f7320f46b",
+      "sha256": "782404d4787e666a6c412f9d362e22f5a7caf7751ff12d93146cd69f7320f46b",
+      "bytes": 22525,
       "method": "copy",
       "license": "MIT"
     },
@@ -2724,18 +2742,18 @@
     {
       "path": "app/src/agent/capabilities.js",
       "source": "src/agent/capabilities.js",
-      "sourceSha256": "e2ef0a67fac870412c50b84f285dc4412c1821e0cb3cca3f61d6e5afe2b87a68",
-      "sha256": "1a36e2885a239b095b392f3f6355b3b78b073d4b3ef46bf91d94eea4c8cd52ea",
-      "bytes": 9016,
+      "sourceSha256": "7bce99a6477a6c872c0c3b086f3180992c0818735fe4fafce60432aada44e156",
+      "sha256": "135950f72f2389ef7bf95161bb0eaa13b57efb47235da0f8110b82d422912638",
+      "bytes": 9109,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/agent/design.js",
       "source": "src/agent/design.js",
-      "sourceSha256": "17aaa114d9088126709f19923badb9a1f714b8b7e7cc4d6ba82d838834761982",
-      "sha256": "17aaa114d9088126709f19923badb9a1f714b8b7e7cc4d6ba82d838834761982",
-      "bytes": 23618,
+      "sourceSha256": "d446abd14c6b4bcd96257434214702ec1b66fed2079ec646abebe547b1143925",
+      "sha256": "d446abd14c6b4bcd96257434214702ec1b66fed2079ec646abebe547b1143925",
+      "bytes": 24382,
       "method": "copy",
       "license": "MIT"
     },
@@ -2832,18 +2850,18 @@
     {
       "path": "app/src/catalog/boxCatalog.js",
       "source": "src/catalog/boxCatalog.js",
-      "sourceSha256": "aacdb4156f992e3fe9ef0e169df1f1e17c15fe1a7afb317ae03ed0163e3d2937",
-      "sha256": "76ab9585eee7dc6c566f1ed5e22d9c37361c71e445919aaa77c7df076ac2d56b",
-      "bytes": 17409,
+      "sourceSha256": "c5a730b5e8886a4128361b51a8f1dd12b00fa9a5263fb784d8eebdb6e64c7fee",
+      "sha256": "b08377730f2432c4df15b11e4d63f9f87bdb1e68a307995d9f7d7318977b569f",
+      "bytes": 17915,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/catalog/filter.js",
       "source": "src/catalog/filter.js",
-      "sourceSha256": "6a679dfa6e919e8088ea89e66f70e34b8d11309d491b19a3ba59a8c936ebd1fb",
-      "sha256": "6a679dfa6e919e8088ea89e66f70e34b8d11309d491b19a3ba59a8c936ebd1fb",
-      "bytes": 3283,
+      "sourceSha256": "5b48b40ec48ceaf0e50ab3ac5808741a74f2153581244e9ea7a84ad5b4005165",
+      "sha256": "5b48b40ec48ceaf0e50ab3ac5808741a74f2153581244e9ea7a84ad5b4005165",
+      "bytes": 3873,
       "method": "copy",
       "license": "MIT"
     },
@@ -2854,6 +2872,15 @@
       "sha256": "bce30acfb47d6cfa3d9c8dcb8f926fc587d12a8eba60a78ffef51e3b53a45c7d",
       "bytes": 16999,
       "method": "edition",
+      "license": "MIT"
+    },
+    {
+      "path": "app/src/catalog/rigidReview.js",
+      "source": "src/catalog/rigidReview.js",
+      "sourceSha256": "7a63aec1609bb9672fd41481473aba906d49a950668d6356f4fc2e49663cb510",
+      "sha256": "7a63aec1609bb9672fd41481473aba906d49a950668d6356f4fc2e49663cb510",
+      "bytes": 2372,
+      "method": "copy",
       "license": "MIT"
     },
     {
@@ -2985,9 +3012,9 @@
     {
       "path": "app/src/design/containers.js",
       "source": "src/design/containers.js",
-      "sourceSha256": "d0b541e6381039f67fd7eefc36ce2726f5c67eab7dc8df602d52422feda26d0c",
-      "sha256": "d0b541e6381039f67fd7eefc36ce2726f5c67eab7dc8df602d52422feda26d0c",
-      "bytes": 3930,
+      "sourceSha256": "e1739eeb4a3aa3ece34ad8d39317335ca1aebf69df421be7716509237de23df5",
+      "sha256": "e1739eeb4a3aa3ece34ad8d39317335ca1aebf69df421be7716509237de23df5",
+      "bytes": 3966,
       "method": "copy",
       "license": "MIT"
     },
@@ -3039,9 +3066,9 @@
     {
       "path": "app/src/design/layerNavigation.js",
       "source": "src/design/layerNavigation.js",
-      "sourceSha256": "dbc481537646622c97f42e3282dc7c920f4b04c443e6466c1309c2e4e7d9b4d3",
-      "sha256": "dbc481537646622c97f42e3282dc7c920f4b04c443e6466c1309c2e4e7d9b4d3",
-      "bytes": 3191,
+      "sourceSha256": "f439ba9594fae34f1f5f753a33b0ece75a4beb06bcc4f2feb746bb91124e4e1d",
+      "sha256": "f439ba9594fae34f1f5f753a33b0ece75a4beb06bcc4f2feb746bb91124e4e1d",
+      "bytes": 3569,
       "method": "copy",
       "license": "MIT"
     },
@@ -3093,9 +3120,9 @@
     {
       "path": "app/src/design/panelSpace.js",
       "source": "src/design/panelSpace.js",
-      "sourceSha256": "3862afba7433b61d694ba7676b43c9ff41f2f52b8e03081b469d8add9d50d888",
-      "sha256": "3862afba7433b61d694ba7676b43c9ff41f2f52b8e03081b469d8add9d50d888",
-      "bytes": 1910,
+      "sourceSha256": "6782b083156bb09902645a5f4428ea38b6df50d2e05c770bf3b191493c6e563c",
+      "sha256": "6782b083156bb09902645a5f4428ea38b6df50d2e05c770bf3b191493c6e563c",
+      "bytes": 1994,
       "method": "copy",
       "license": "MIT"
     },
@@ -3120,18 +3147,18 @@
     {
       "path": "app/src/design/rigidPaper.js",
       "source": "src/design/rigidPaper.js",
-      "sourceSha256": "41e1429922aa2ca44ce19dd783608fdd2448a68adbefa061f7ffb5d640d64cb8",
-      "sha256": "41e1429922aa2ca44ce19dd783608fdd2448a68adbefa061f7ffb5d640d64cb8",
-      "bytes": 7156,
+      "sourceSha256": "457a4ac12d2ec5ee4c602b8cd00b009b628a80cf2eb39fae101225269646e68d",
+      "sha256": "457a4ac12d2ec5ee4c602b8cd00b009b628a80cf2eb39fae101225269646e68d",
+      "bytes": 7204,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/design/rigidProof.js",
       "source": "src/design/rigidProof.js",
-      "sourceSha256": "9b34fda09e53481704192096e85a74a82a85e55906f0043c2833e0a14d7700ed",
-      "sha256": "9b34fda09e53481704192096e85a74a82a85e55906f0043c2833e0a14d7700ed",
-      "bytes": 2444,
+      "sourceSha256": "83627e933229656fdd74e7e3139ba9e6098043ef8b0962cc3c68e2e08cdcbb99",
+      "sha256": "83627e933229656fdd74e7e3139ba9e6098043ef8b0962cc3c68e2e08cdcbb99",
+      "bytes": 3105,
       "method": "copy",
       "license": "MIT"
     },
@@ -3336,18 +3363,18 @@
     {
       "path": "app/src/dieline/featureParameters.js",
       "source": "src/dieline/featureParameters.js",
-      "sourceSha256": "381681f45c8537e1ba8ec8e1e7b3c758c8c2a97805c6a32a8726f65436c30d76",
-      "sha256": "381681f45c8537e1ba8ec8e1e7b3c758c8c2a97805c6a32a8726f65436c30d76",
-      "bytes": 7975,
+      "sourceSha256": "5f2d0a36dfb1603a88e4943e518dfca582352f7f96ff3ddb8f837cc99acee94d",
+      "sha256": "5f2d0a36dfb1603a88e4943e518dfca582352f7f96ff3ddb8f837cc99acee94d",
+      "bytes": 8859,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/geom.js",
       "source": "src/dieline/geom.js",
-      "sourceSha256": "afd2f3926816d96e253becc7d1d9f48a32982b8c66253651b3debd43c14db4ad",
-      "sha256": "afd2f3926816d96e253becc7d1d9f48a32982b8c66253651b3debd43c14db4ad",
-      "bytes": 11514,
+      "sourceSha256": "5ac6c2e11a3e66eb340d6a8237e6c5df16f616499366a841538dfe83eaf88701",
+      "sha256": "5ac6c2e11a3e66eb340d6a8237e6c5df16f616499366a841538dfe83eaf88701",
+      "bytes": 11726,
       "method": "copy",
       "license": "MIT"
     },
@@ -3399,18 +3426,18 @@
     {
       "path": "app/src/dieline/parameterChanges.js",
       "source": "src/dieline/parameterChanges.js",
-      "sourceSha256": "fff67dae40b10130ef4b0c9a72e4e73e7cce3fdd6c1296e8680296213a2b440b",
-      "sha256": "fff67dae40b10130ef4b0c9a72e4e73e7cce3fdd6c1296e8680296213a2b440b",
-      "bytes": 2337,
+      "sourceSha256": "08412cc50b74d0795f9d6054b3a423e5be48174fcf45296ab8f598a5b367a829",
+      "sha256": "08412cc50b74d0795f9d6054b3a423e5be48174fcf45296ab8f598a5b367a829",
+      "bytes": 2334,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/parameterSpecs.js",
       "source": "src/dieline/parameterSpecs.js",
-      "sourceSha256": "a44c462e6ffb3dd3e09fe54652f6ff2f4143ef2d4f179978f8ae18bacf62bc10",
-      "sha256": "a44c462e6ffb3dd3e09fe54652f6ff2f4143ef2d4f179978f8ae18bacf62bc10",
-      "bytes": 16226,
+      "sourceSha256": "8aada6a055af7204236f196cb3d4398344c152bbd81610c2176695c0435ddc97",
+      "sha256": "8aada6a055af7204236f196cb3d4398344c152bbd81610c2176695c0435ddc97",
+      "bytes": 16250,
       "method": "copy",
       "license": "MIT"
     },
@@ -3480,18 +3507,27 @@
     {
       "path": "app/src/dieline/previewParameters.js",
       "source": "src/dieline/previewParameters.js",
-      "sourceSha256": "b4551b781545389331da0bb5ce637fa8d5d7fa69d0e6115c2198f5eb0fd037ba",
-      "sha256": "b4551b781545389331da0bb5ce637fa8d5d7fa69d0e6115c2198f5eb0fd037ba",
-      "bytes": 845,
+      "sourceSha256": "e88329882404ddd2c9175b047afb8a6330ba0dfb26ac4d989c72bdec864b3b54",
+      "sha256": "e88329882404ddd2c9175b047afb8a6330ba0dfb26ac4d989c72bdec864b3b54",
+      "bytes": 902,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
+      "path": "app/src/dieline/rigidCase.js",
+      "source": "src/dieline/rigidCase.js",
+      "sourceSha256": "38f267c3c209c2b402baeb1c26a6af618e227073ec44903f96e3d03f54a0a40b",
+      "sha256": "38f267c3c209c2b402baeb1c26a6af618e227073ec44903f96e3d03f54a0a40b",
+      "bytes": 6346,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/rigidProduction.js",
       "source": "src/dieline/rigidProduction.js",
-      "sourceSha256": "1cdb1fecc7b32eed0936faab8b8e0b353e204af87e2e2bc94a095029c9263560",
-      "sha256": "1cdb1fecc7b32eed0936faab8b8e0b353e204af87e2e2bc94a095029c9263560",
-      "bytes": 11524,
+      "sourceSha256": "62688661b88693c0adfdcedcf42084b5403792fb08949344b9c9952e6a5fe3e2",
+      "sha256": "62688661b88693c0adfdcedcf42084b5403792fb08949344b9c9952e6a5fe3e2",
+      "bytes": 12992,
       "method": "copy",
       "license": "MIT"
     },
@@ -3507,9 +3543,9 @@
     {
       "path": "app/src/dieline/rigidWrapDesign.js",
       "source": "src/dieline/rigidWrapDesign.js",
-      "sourceSha256": "32b7860f6ed8f6e8995690e54ef82212c9e793cff1bedad488608f85b4cda878",
-      "sha256": "32b7860f6ed8f6e8995690e54ef82212c9e793cff1bedad488608f85b4cda878",
-      "bytes": 3137,
+      "sourceSha256": "bc462ad1a4f07f45783abec1353bd485c85d70064f89d4fefa83c2f853053208",
+      "sha256": "bc462ad1a4f07f45783abec1353bd485c85d70064f89d4fefa83c2f853053208",
+      "bytes": 3255,
       "method": "copy",
       "license": "MIT"
     },
@@ -3552,27 +3588,27 @@
     {
       "path": "app/src/dieline/structuralSpecRows.js",
       "source": "src/dieline/structuralSpecRows.js",
-      "sourceSha256": "86c316aebfff89709bb53bbe6831ee61933cbb402ffb07a4304ffb82f11b7d78",
-      "sha256": "86c316aebfff89709bb53bbe6831ee61933cbb402ffb07a4304ffb82f11b7d78",
-      "bytes": 4997,
+      "sourceSha256": "ded854a3344ca0541ab4c9f05a4183df64e92ee41428598598d683e7bfdca45d",
+      "sha256": "ded854a3344ca0541ab4c9f05a4183df64e92ee41428598598d683e7bfdca45d",
+      "bytes": 5352,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/templateChange.js",
       "source": "src/dieline/templateChange.js",
-      "sourceSha256": "3394586883786ba29665208548e1f4a81019da7dcc831a001b81d2164e054f83",
-      "sha256": "3394586883786ba29665208548e1f4a81019da7dcc831a001b81d2164e054f83",
-      "bytes": 2677,
+      "sourceSha256": "1bf8d16269bf08ada46901a28084393965b8b14ff3e3db4dfa6aa912774bbf27",
+      "sha256": "1bf8d16269bf08ada46901a28084393965b8b14ff3e3db4dfa6aa912774bbf27",
+      "bytes": 2757,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/dieline/templates.js",
       "source": "src/dieline/templates.js",
-      "sourceSha256": "ecc112b36f005aa58d296637360c7909ce9de84b3b76b1294373fbc1b12c2bb9",
-      "sha256": "ecc112b36f005aa58d296637360c7909ce9de84b3b76b1294373fbc1b12c2bb9",
-      "bytes": 48171,
+      "sourceSha256": "dbdf71986e816817b9de3ade78f5644e1c1aa3b39e9e36e3461e3c48af175c35",
+      "sha256": "dbdf71986e816817b9de3ade78f5644e1c1aa3b39e9e36e3461e3c48af175c35",
+      "bytes": 48496,
       "method": "copy",
       "license": "MIT"
     },
@@ -3606,9 +3642,9 @@
     {
       "path": "app/src/export/delivery.js",
       "source": "src/export/delivery.js",
-      "sourceSha256": "384250c9c9272c7d8bc54bc2a00557acf8d0b7b2dcbc5ca61023671f6b465dcd",
-      "sha256": "6d0ea50d80acf991e148a8bde31ee114a3a2a74a133055dccfb39b0abbfd96d8",
-      "bytes": 2646,
+      "sourceSha256": "c218a25513e1f7670bccb02a7b4a084693ae6b1c404d338814618b552df93ad3",
+      "sha256": "ac9e1a80d0e5f5f27d54853001e70becd26a56f428391280a3449f07fd41fd82",
+      "bytes": 2879,
       "method": "edition",
       "license": "MIT"
     },
@@ -3633,9 +3669,9 @@
     {
       "path": "app/src/export/dxf.js",
       "source": "src/export/dxf.js",
-      "sourceSha256": "ee5cc930a8828533c39be7d5bb7aaa2c51ce131462e85867758f69663988631a",
-      "sha256": "ee5cc930a8828533c39be7d5bb7aaa2c51ce131462e85867758f69663988631a",
-      "bytes": 3799,
+      "sourceSha256": "d8b57fcdaeba67237f6e502fe9a2992733c3cdcc8343c3fcebeff6d7064643ad",
+      "sha256": "d8b57fcdaeba67237f6e502fe9a2992733c3cdcc8343c3fcebeff6d7064643ad",
+      "bytes": 4044,
       "method": "copy",
       "license": "MIT"
     },
@@ -3651,9 +3687,9 @@
     {
       "path": "app/src/export/pdf.js",
       "source": "src/export/pdf.js",
-      "sourceSha256": "fa068899bf1bc9fdc360548d76bfbf236d55bfd016ab77c0b7024cab4ae582c7",
-      "sha256": "5b18fad9075c11412dd07387839cf8c28476ceb84d72f2bace5096f5b7ca746a",
-      "bytes": 15226,
+      "sourceSha256": "4063b7578f9473d9c0be2b604e94f81ef60a7797e48258d63a9b6945e360c68e",
+      "sha256": "a227b8195bf0f2cfeca07e7017435395ff637ad832af413b5168bf12736b86f0",
+      "bytes": 15643,
       "method": "edition",
       "license": "MIT"
     },
@@ -3678,9 +3714,9 @@
     {
       "path": "app/src/export/rigidProduction.js",
       "source": "src/export/rigidProduction.js",
-      "sourceSha256": "98fb8e44a5caf8f89a4264dc7964f172cf772a439ed69bc84d2518bf4ad147cf",
-      "sha256": "98fb8e44a5caf8f89a4264dc7964f172cf772a439ed69bc84d2518bf4ad147cf",
-      "bytes": 6961,
+      "sourceSha256": "ce2b92a0f018f6d94766a86cdbb03f8a7297cddb7e9b7d77f7206ede8637edee",
+      "sha256": "ce2b92a0f018f6d94766a86cdbb03f8a7297cddb7e9b7d77f7206ede8637edee",
+      "bytes": 7562,
       "method": "copy",
       "license": "MIT"
     },
@@ -3696,9 +3732,9 @@
     {
       "path": "app/src/export/separations.js",
       "source": "src/export/separations.js",
-      "sourceSha256": "e25a8e2bd634a336772e7ccf7ff6ab23bfbdbe0be49a8fc8e29f06998ff5d2e8",
-      "sha256": "e25a8e2bd634a336772e7ccf7ff6ab23bfbdbe0be49a8fc8e29f06998ff5d2e8",
-      "bytes": 4701,
+      "sourceSha256": "262573d26025181c6eae5aa6dbb5011bb5c36e9d90471f453b60aadb84e39ef7",
+      "sha256": "262573d26025181c6eae5aa6dbb5011bb5c36e9d90471f453b60aadb84e39ef7",
+      "bytes": 4946,
       "method": "copy",
       "license": "MIT"
     },
@@ -3876,9 +3912,9 @@
     {
       "path": "app/src/manufacturing/ruleReview.js",
       "source": "src/manufacturing/ruleReview.js",
-      "sourceSha256": "79eb1e72314f7da5f3493a9125ebedfffc911ccb6c9816619415369549a87c6e",
-      "sha256": "79eb1e72314f7da5f3493a9125ebedfffc911ccb6c9816619415369549a87c6e",
-      "bytes": 17841,
+      "sourceSha256": "029caa69d16aa9828e44deff1970f335e0bbfbf2a7edbd7bcf30704236fbfe16",
+      "sha256": "029caa69d16aa9828e44deff1970f335e0bbfbf2a7edbd7bcf30704236fbfe16",
+      "bytes": 19158,
       "method": "copy",
       "license": "MIT"
     },
@@ -4200,9 +4236,9 @@
     {
       "path": "app/src/projects/projects.js",
       "source": "src/projects/projects.js",
-      "sourceSha256": "28043f4ee5c316b3e2b224a1f88f4d5db8a9adb8298e686d0058b19f3315a68f",
-      "sha256": "772c47761affe3ee1cdf134b4277d15c278710d593271d4942072ee504fcaa15",
-      "bytes": 12481,
+      "sourceSha256": "648b6962560a1c83e0f3fa853241fab58e418644aaf62abc9ff6a7196e9baec8",
+      "sha256": "7ce2946711f3e253cca204a422eabdba4cb1944c93bdc3cd2bffa12bf5ca29aa",
+      "bytes": 12546,
       "method": "edition",
       "license": "MIT"
     },
@@ -4227,9 +4263,9 @@
     {
       "path": "app/src/projects/validate.js",
       "source": "src/projects/validate.js",
-      "sourceSha256": "eb503859009a93b445cb0cf734d2e43afb68c074d322e991bdf9fe6b704b07d0",
-      "sha256": "023ed5da2bd528c8162785cc3b90c7b647b067d323c4e54a8f875db07122a147",
-      "bytes": 8531,
+      "sourceSha256": "0414743cb255543dfb2fc11978b83863f003a1c5cfd0c770b82b35db9f9a7187",
+      "sha256": "f555b9491e5b9a73e96843057fd13d834a373bd7a92b1932c7d9b441f0b3dcd0",
+      "bytes": 8598,
       "method": "edition",
       "license": "MIT"
     },
@@ -4326,9 +4362,9 @@
     {
       "path": "app/src/render3d/engine.js",
       "source": "src/render3d/engine.js",
-      "sourceSha256": "ef3fcc5e1d1163ca1f571be6646557cb9bc3348c7456945949e5fd8afe0e0366",
-      "sha256": "786552dba5668ad8d4582eb34ff2fe59ee8970ef886bfa47a47f17809724487e",
-      "bytes": 67954,
+      "sourceSha256": "ce54495b0f37e3d8655bb6677c39b0ca1e279cbc313d1e660ace56650ddf284b",
+      "sha256": "a920d7c66fa6265f8c92678467a08cb6709577439d0acf4d60bd8c802305550b",
+      "bytes": 68239,
       "method": "edition",
       "license": "MIT"
     },
@@ -4353,9 +4389,9 @@
     {
       "path": "app/src/render3d/fold.js",
       "source": "src/render3d/fold.js",
-      "sourceSha256": "af48d1479ed7af370b90c284f13c50fcfd81ad5d56e00c50704b6e2eef0e94b3",
-      "sha256": "af48d1479ed7af370b90c284f13c50fcfd81ad5d56e00c50704b6e2eef0e94b3",
-      "bytes": 65835,
+      "sourceSha256": "33f52e5f3195f8ba9d81cc89f64e3926acb7c65faad561c8de1faeab785ee453",
+      "sha256": "33f52e5f3195f8ba9d81cc89f64e3926acb7c65faad561c8de1faeab785ee453",
+      "bytes": 66799,
       "method": "copy",
       "license": "MIT"
     },
@@ -4425,9 +4461,9 @@
     {
       "path": "app/src/render3d/materials.js",
       "source": "src/render3d/materials.js",
-      "sourceSha256": "870ace8b294a66234baffe448d34787996f902c0178591f706a236c331ec606a",
-      "sha256": "870ace8b294a66234baffe448d34787996f902c0178591f706a236c331ec606a",
-      "bytes": 10558,
+      "sourceSha256": "ba4d42155168a5ed9459c1932c624a8f08d716a098474bd242c573e995804b68",
+      "sha256": "ba4d42155168a5ed9459c1932c624a8f08d716a098474bd242c573e995804b68",
+      "bytes": 10749,
       "method": "copy",
       "license": "MIT"
     },
@@ -4666,11 +4702,20 @@
       "license": "MIT"
     },
     {
+      "path": "app/src/render3d/rigidCase.js",
+      "source": "src/render3d/rigidCase.js",
+      "sourceSha256": "a57009463efa3a793028fdfe71ac83daf7379cca243d96829c9b345e4810a22a",
+      "sha256": "a57009463efa3a793028fdfe71ac83daf7379cca243d96829c9b345e4810a22a",
+      "bytes": 9241,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
       "path": "app/src/render3d/rigidInteriors.js",
       "source": "src/render3d/rigidInteriors.js",
-      "sourceSha256": "20773c50bd70fa6c5f9f828293bd2dc58b80df5993b4bbdbf1acc37317d57733",
-      "sha256": "20773c50bd70fa6c5f9f828293bd2dc58b80df5993b4bbdbf1acc37317d57733",
-      "bytes": 3241,
+      "sourceSha256": "d43c5b6975ab552fd63e759aba1e7142a48a7fe32fb511a530568f4131ff5d0a",
+      "sha256": "d43c5b6975ab552fd63e759aba1e7142a48a7fe32fb511a530568f4131ff5d0a",
+      "bytes": 3410,
       "method": "copy",
       "license": "MIT"
     },
@@ -4794,9 +4839,9 @@
     {
       "path": "app/src/state/store.js",
       "source": "src/state/store.js",
-      "sourceSha256": "25adf4e6cc335a050c1624c3b579b5c29e283eb81bd5a2e758ac3fecadc60c9a",
-      "sha256": "0bec6d2173aedbecf1a9301465ff751f3930ecda76592b36ea263c859ad3f835",
-      "bytes": 15166,
+      "sourceSha256": "5ef7ff5c6baac780d6f98634d8867cb82a504a915592c41f99375a5382c8dc14",
+      "sha256": "fe1acabfc3ecf40d0539e7beae393242dacd4f5e5acce7e607e1c14fdc5a07e1",
+      "bytes": 15380,
       "method": "edition",
       "license": "MIT"
     },
@@ -4839,18 +4884,18 @@
     {
       "path": "app/src/ui/BoxTypeChooser.jsx",
       "source": "src/ui/BoxTypeChooser.jsx",
-      "sourceSha256": "962a1e353e4bf8df43baa1000ad2e65dbace20cbd3815f011cd914c5ba8bfba1",
-      "sha256": "55c22ca1fac925b843a3582de1faf1c7a1a459b22f66022c2882168e42d19de6",
-      "bytes": 16483,
+      "sourceSha256": "2b3b78042a9ff312a4f10e041d64322b34e1e32359bbaec556a461829888763c",
+      "sha256": "c2ecfe2e957b9ea38060233fefefcb4c089c83b64e28a9f073c6ed4a7b0ee6d1",
+      "bytes": 16540,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/ui/BoxTypePreview.jsx",
       "source": "src/ui/BoxTypePreview.jsx",
-      "sourceSha256": "548c16e045725a63ab5908cb548df85a4fd6b5b8a1e90a61c31f8a8e6c70923f",
-      "sha256": "548c16e045725a63ab5908cb548df85a4fd6b5b8a1e90a61c31f8a8e6c70923f",
-      "bytes": 8975,
+      "sourceSha256": "7bf1463c348818952e3e71daec21188696a0829c2760ec8ff88e70714a13010e",
+      "sha256": "7bf1463c348818952e3e71daec21188696a0829c2760ec8ff88e70714a13010e",
+      "bytes": 8992,
       "method": "copy",
       "license": "MIT"
     },
@@ -4875,9 +4920,9 @@
     {
       "path": "app/src/ui/DesignView.jsx",
       "source": "src/ui/DesignView.jsx",
-      "sourceSha256": "e0b59a3fa5ebf2d07a421f9ae115b77093b167ccb381329410b547cf7e74376b",
-      "sha256": "24e65686fe6b26af6055e8d51ab103cd2a2d53e4a0582b30ea8862568d6e191e",
-      "bytes": 30763,
+      "sourceSha256": "ce46d4dee00d222e29984e216b0c34806c8411ffc2caf6e071b459a36bffca8d",
+      "sha256": "fc991064a3aef90f0d8efbc9947c7e14aea0cf422978764a50686d69def4202f",
+      "bytes": 31117,
       "method": "edition",
       "license": "MIT"
     },
@@ -4956,9 +5001,9 @@
     {
       "path": "app/src/ui/OutputView.jsx",
       "source": "src/ui/OutputView.jsx",
-      "sourceSha256": "076b6bf03112e7c93ca5de21114b7d98be653a08e49b35465b635fe85ebf8179",
-      "sha256": "7895638de093d2bd64cb6f76bf26e94627a43025e56d362d27271dc9a6b4391e",
-      "bytes": 18027,
+      "sourceSha256": "fa13b76f225281a096a805dd3048def2cc56bf55bb95d2b24acc26f8b934581f",
+      "sha256": "be8920a927e7de435106c9383da9b5f73cf800f76ccab2ee19f57a2a8e3946c1",
+      "bytes": 18374,
       "method": "edition",
       "license": "MIT"
     },
@@ -5010,18 +5055,18 @@
     {
       "path": "app/src/ui/ReviewControls.jsx",
       "source": "src/ui/ReviewControls.jsx",
-      "sourceSha256": "5b27b4b12adc9f263e1fe31406eeeff28e6c03339aaa6493fe850f7951227121",
-      "sha256": "5b27b4b12adc9f263e1fe31406eeeff28e6c03339aaa6493fe850f7951227121",
-      "bytes": 2377,
+      "sourceSha256": "3a12ec905249813be636ea88983ed0f5a0b2bc0e54f80fa2d2222c5571afc646",
+      "sha256": "3a12ec905249813be636ea88983ed0f5a0b2bc0e54f80fa2d2222c5571afc646",
+      "bytes": 2617,
       "method": "copy",
       "license": "MIT"
     },
     {
       "path": "app/src/ui/RigidPaper.jsx",
       "source": "src/ui/RigidPaper.jsx",
-      "sourceSha256": "b37fc1ff0c01d51df65056b99721a656596ce6f2ba5a903effce4275f4847904",
-      "sha256": "e99d32cfde2870cafa7fe5268d78e465f570413262abe3bb9f7cf6ea5484c06d",
-      "bytes": 7824,
+      "sourceSha256": "e87248755981bf7c7ac9724a59da32410771a8405904426090671380cf35a6ed",
+      "sha256": "b358d56021be367166082d4663e27a244eeea9a304be8f9aac3adf7a00b75e9f",
+      "bytes": 8996,
       "method": "edition",
       "license": "MIT"
     },
@@ -5037,9 +5082,9 @@
     {
       "path": "app/src/ui/SheetCanvas.jsx",
       "source": "src/ui/SheetCanvas.jsx",
-      "sourceSha256": "80d22bbcae34e1cd7dfae84a9a41ff7e45d90a2cd6b252868b5de086f15a6758",
-      "sha256": "515383fdfd93474688aaa223fb6b3ded524177c24e163c3d32e32d83d314d276",
-      "bytes": 40021,
+      "sourceSha256": "32f42aa3692aa133dcdc817d98abbed119ddb78dd0157cdb716785814c1754a7",
+      "sha256": "ef9ae741a154343aca8ea9f6449f21e991fe4730f7bb116fedc4cc2b4e97e092",
+      "bytes": 40162,
       "method": "edition",
       "license": "MIT"
     },
@@ -5064,18 +5109,18 @@
     {
       "path": "app/src/ui/StructureView.jsx",
       "source": "src/ui/StructureView.jsx",
-      "sourceSha256": "f529266c34d4386e076d288c1e91b3e647bf49234c71994aff5d0a70acc0fbae",
-      "sha256": "4adca493d53bef92b2da5755d143376058f197df55802c71b5792efafcf212d3",
-      "bytes": 37529,
+      "sourceSha256": "91b073597245c7162e0f424fa0824ea7fac9227120fdce85c9b02a6d4d44c2e7",
+      "sha256": "1857370b7463239cd46df84e9fa9cc5cf2c3f3007edd2aeab64562f35b663fd0",
+      "bytes": 38366,
       "method": "edition",
       "license": "MIT"
     },
     {
       "path": "app/src/ui/ThreeView.jsx",
       "source": "src/ui/ThreeView.jsx",
-      "sourceSha256": "5b3efb075a10270891e33b87ada0cfbb537bb3ccb8452564b5433796d43ae02f",
-      "sha256": "832cf812510cfe368b72edee5c39f6445a07fe8c9accffc7619068f8ea533a12",
-      "bytes": 23615,
+      "sourceSha256": "8c08a3a2b492b8b0c8713aa36e37e34e1d08969bb81dbaa5a88a9d7c1fef7d69",
+      "sha256": "6ab422a2b5ebb7d46625a4e75cba39749f8d3ffa5a4d271e2384cc57e75ca24a",
+      "bytes": 24502,
       "method": "edition",
       "license": "MIT"
     },
@@ -5199,9 +5244,9 @@
     {
       "path": "app/tests/agent-geometry-parity.test.mjs",
       "source": "tests/agent-geometry-parity.test.mjs",
-      "sourceSha256": "e091209d88f986b9394ae5c8b5cfb159371262120390d49c2508d584a663688b",
-      "sha256": "e091209d88f986b9394ae5c8b5cfb159371262120390d49c2508d584a663688b",
-      "bytes": 8952,
+      "sourceSha256": "033b536e4faf101d06ac7c0bbd43917fa1a2fcb53e0640b3f75f1d4af81a9883",
+      "sha256": "033b536e4faf101d06ac7c0bbd43917fa1a2fcb53e0640b3f75f1d4af81a9883",
+      "bytes": 9905,
       "method": "copy",
       "license": "MIT"
     },
@@ -5352,9 +5397,9 @@
     {
       "path": "app/tests/catalog-filter.test.mjs",
       "source": "tests/catalog-filter.test.mjs",
-      "sourceSha256": "b11aaaa416f2cd358d39ec26606b9d60319b4d1400792b6b7dd60b16c7cea4ac",
-      "sha256": "b11aaaa416f2cd358d39ec26606b9d60319b4d1400792b6b7dd60b16c7cea4ac",
-      "bytes": 1876,
+      "sourceSha256": "08919b18dda0fdb3b72e5688cf1dd8b20443b4d64c8b38c14d694a6535912405",
+      "sha256": "08919b18dda0fdb3b72e5688cf1dd8b20443b4d64c8b38c14d694a6535912405",
+      "bytes": 1948,
       "method": "copy",
       "license": "MIT"
     },
@@ -5427,6 +5472,15 @@
       "sourceSha256": "df1dfb6a19fab6e26419afcb60497e2ae7d59e287a62b20d2f10142fce46a649",
       "sha256": "df1dfb6a19fab6e26419afcb60497e2ae7d59e287a62b20d2f10142fce46a649",
       "bytes": 3077,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
+      "path": "app/tests/helpers/rigid-solids.mjs",
+      "source": "tests/helpers/rigid-solids.mjs",
+      "sourceSha256": "200b1bb89039671e928bf13614646accc7ec24aa30a69f498cfe0cef58a9066a",
+      "sha256": "200b1bb89039671e928bf13614646accc7ec24aa30a69f498cfe0cef58a9066a",
+      "bytes": 1037,
       "method": "copy",
       "license": "MIT"
     },
@@ -5694,9 +5748,9 @@
     {
       "path": "app/tests/rigid-artwork.test.mjs",
       "source": "tests/rigid-artwork.test.mjs",
-      "sourceSha256": "f32e121a3672d76134f3ad682c1c2b50daa2d5176854c612b87c620652bdf721",
-      "sha256": "f32e121a3672d76134f3ad682c1c2b50daa2d5176854c612b87c620652bdf721",
-      "bytes": 16431,
+      "sourceSha256": "671f2d349ba5cee5407257531184b5ccc8a6c1ae475df9ef4977b1af2dd6c398",
+      "sha256": "671f2d349ba5cee5407257531184b5ccc8a6c1ae475df9ef4977b1af2dd6c398",
+      "bytes": 16490,
       "method": "copy",
       "license": "MIT"
     },
@@ -5706,6 +5760,15 @@
       "sourceSha256": "a3c29e5e0de4628e16ecc68423e6f23a6b98214ba11b6646142eeac2fde39f03",
       "sha256": "a3c29e5e0de4628e16ecc68423e6f23a6b98214ba11b6646142eeac2fde39f03",
       "bytes": 3276,
+      "method": "copy",
+      "license": "MIT"
+    },
+    {
+      "path": "app/tests/rigid-cases.test.mjs",
+      "source": "tests/rigid-cases.test.mjs",
+      "sourceSha256": "4a20b840cbba29bde635391cf3d9a337ae04fcd1ce568e0fe715fa8f9ab9fcc7",
+      "sha256": "4a20b840cbba29bde635391cf3d9a337ae04fcd1ce568e0fe715fa8f9ab9fcc7",
+      "bytes": 9289,
       "method": "copy",
       "license": "MIT"
     },
@@ -5721,9 +5784,9 @@
     {
       "path": "app/tests/rigid-review-level.test.mjs",
       "source": "tests/rigid-review-level.test.mjs",
-      "sourceSha256": "d9451ff6cc15dac31d35e82e19046073ac169e4a07420b1a1fff9ae9a0383b90",
-      "sha256": "d9451ff6cc15dac31d35e82e19046073ac169e4a07420b1a1fff9ae9a0383b90",
-      "bytes": 12993,
+      "sourceSha256": "6b94a2d311e3af32465f660f717443afe4306e2a2fa9c74a6541cbea3e35eb9d",
+      "sha256": "6b94a2d311e3af32465f660f717443afe4306e2a2fa9c74a6541cbea3e35eb9d",
+      "bytes": 12461,
       "method": "copy",
       "license": "MIT"
     },

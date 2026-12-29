@@ -3,12 +3,21 @@ import { EXPANSION_ENTRIES, expansionError } from './expansionRegistry.js';
 import { SPECIALTY_ENTRIES, specialtyError } from './specialtyRegistry.js';
 import { contractParameterSpec, resolveTemplateParameters } from '../parametric/runtime.js';
 import { cartonTuckRootCutOf } from './cartonProfiles.js';
+import {CASES,CASE_DESIGN} from './rigidCase.js';
 import { RLB_DESIGN } from './rigidWrapDesign.js';
 import { RIGID_PRODUCTION_SPECS, rigidProductionError } from './rigidProduction.js';
 const mm = (key, label, meaning, minimum, maximum, defaultValue, step = 1) => ({ key, label, meaning, role: 'feature', unit: 'mm', minimum, maximum, default: defaultValue, step });
 const TUCK_ROOT_TEMPLATES = ['rte','ste','auto-bottom','lock-bottom'];
 export const FEATURE_PARAMETER_SPECS = {
   'rigid-lid-base': RIGID_PRODUCTION_SPECS,
+  ...Object.fromEntries(Object.entries(CASES).map(([tpl,c])=>[tpl,
+    RIGID_PRODUCTION_SPECS.filter(p=>!['lidLiner','lidClearance'].includes(p.key)).map(p=>({
+      ...p,...(['baseLiner','rigidInsert'].includes(p.key)&&{default:0}),
+      ...(p.key==='lidOpen'&&{label:c.kind==='book'?'开盖展示（%）':'抽出展示（%）',meaning:'仅改变装配展示姿态，尺寸保持不变'}),
+      ...(p.key==='baseLiner'&&{label:c.kind==='book'?'底托内贴':'内抽内贴',meaning:'可选内贴纸，尺寸待打样核实'}),
+      ...(p.key==='linerInset'&&{meaning:c.kind==='book'?'底托内贴相对底板四边收进，不影响书壳里纸':'内抽内贴相对底板四边收进'}),
+      ...(p.key==='rigidProduction'&&{meaning:'内盒与外壳分别使用连续裱纸，新建时启用'})
+    }))])),
   ...Object.fromEntries(SPECIALTY_ENTRIES.map(e=>[e.id,e.featureSpecs])),
   ...Object.fromEntries(EXPANSION_ENTRIES.map(e=>[e.id,e.featureSpecs||[]])),
   ...Object.fromEntries(TUCK_ROOT_TEMPLATES.map(id=>[id,[
@@ -30,7 +39,7 @@ export const FEATURE_PARAMETER_SPECS = {
 export const featureSpecsOf = tpl => (FEATURE_PARAMETER_SPECS[tpl] || []).map(p=>contractParameterSpec(tpl,p));
 export const defaultFeatureValuesOf = tpl => Object.fromEntries(featureSpecsOf(tpl).map(p => [p.key, p.default]));
 // 仅新建采用自动模式；历史输入缺少模式时沿用已存数值（含旧版 0），不静默改刀模。
-export const initialFeatureValuesOf = tpl => ({...defaultFeatureValuesOf(tpl),...(tpl==='rigid-lid-base'?RLB_DESIGN:{}),...(TUCK_ROOT_TEMPLATES.includes(tpl)?{tuckRootCutMode:'auto',tuckSideInset:1,tuckShoulderRise:.5,tuckCornerRadius:2,tuckRootReturnCut:.5}:{})});
+export const initialFeatureValuesOf = tpl => ({...defaultFeatureValuesOf(tpl),...(tpl==='rigid-lid-base'?RLB_DESIGN:CASES[tpl]?CASE_DESIGN:{}),...(TUCK_ROOT_TEMPLATES.includes(tpl)?{tuckRootCutMode:'auto',tuckSideInset:1,tuckShoulderRise:.5,tuckCornerRadius:2,tuckRootReturnCut:.5}:{})});
 // 模板建议：按插舌横向对应的盒宽 L，而非盒高缩放；非制造标准或纸厚补偿。
 export function featureValuesOf(s) {
   const values={ ...defaultFeatureValuesOf(s.tpl), ...(s.parameterValues || {}) };

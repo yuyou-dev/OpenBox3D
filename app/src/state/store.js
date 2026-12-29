@@ -216,7 +216,9 @@ export const store = {
       histFuture = [];
     }
     const outsidePick = state.picked && p.sel != null && !state.picked.layerIds.includes(p.sel);
-    state = { ...state, ...(structure || p.layers || p.view || outsidePick ? {picked:null}:{}), ...p };
+    // 立体点选包含纸件内的面位。转到图稿时沿用它，满版背景图层本身没有面位。
+    const enterPaper = p.view==='design' && state.parameterValues?.rigidProduction===1;
+    state = { ...state, ...(structure || p.layers || p.view&&!enterPaper || outsidePick ? {picked:null}:{}), ...p };
     listeners.forEach(l => l());
   },
   undo:()=>restore(histPast,histFuture),

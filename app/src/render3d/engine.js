@@ -115,7 +115,7 @@ export class BoxEngine {
     if (showReviewPaper(p)!==showReviewPaper(prev)) this.attachPartTextures();
     const poseChanged=p.poseKey!==prev.poseKey || p.appearanceKey!==prev.appearanceKey;
     if (poseChanged && !geometryChanged) {
-      if (p.tpl==='rigid-lid-base') {
+      if (p.tpl==='rigid-lid-base'||p.sourceGeometry?.rigidProduction?.fit) {
         for (const pc of this.pieces||[]) pc.lidOpen=p.parameterValues?.lidOpen??0;
         this.applyFold();
         this.frame();
@@ -867,7 +867,7 @@ export class BoxEngine {
       foilMetalness: this.num('foilMetalness', 1), iridescence: this.num('iridescence', 0), holoStrength: this.props.holoStrength, holoSpan: this.num('holoSpan', 0.5), embNormalStrength: this.num('embNormalStrength', 1), embDisplacementStrength: this.num('embDisplacementStrength', 1)
     };
     const windowLight=(!this.props.check||this.props.check==='art') && this.folder?.windowLight;
-    if(this.coreMat)applyCoreMaterial(this.coreMat,appearance.paperId,appearance.materialSources,windowLight);
+    if(this.coreMat)applyCoreMaterial(this.coreMat,appearance.paperId,appearance.materialSources,windowLight,!!this.props.sourceGeometry?.rigidProduction?.fit?.kind);
     const resources=[{material:this.faceMat,tex:this._tex,baked:this.baked},...(this.partTextures?.resources()||[]),...additional];
     const contactShadow=this._windowRims?.length&&this.studio?.contactUniforms||null;
     const areaLights=this.studio?.areaLightCount?.()||0, requestedShadows=this.studio?.requestedShadowSamples?.()??this.studio?.shadowSampleCount??1;
@@ -925,7 +925,7 @@ export class BoxEngine {
   // A temporary review choice never changes the saved assembly or its artwork.
   isolateTray(part) {
     let focus;
-    for(const piece of this.pieces||[])if(piece.rigidProduction?.fit){
+    for(const piece of this.pieces||[])if(piece.rigidProduction?.fit||piece.caseProduction){
       const id=piece.asm?'lid':'base';
       piece.pg.visible=!part||part===id;
       if(part===id)focus=piece.pg;
@@ -966,7 +966,7 @@ export class BoxEngine {
     this.folder.applyFold(this.pieces, this.num('fold', 0), this.props.opening);
     const finish=this.pieces?.[0]?.moonFanFinishing;
     if(finish&&this._displayRotationX==null&&this.boxRoot)this.boxRoot.position.y=finish.enabled&&this.num('fold',0)>=99.9?finish.coverMm:0;
-    if((this.stageGround || this.props.tpl==='rigid-lid-base') && this._displayRotationX==null && this.boxRoot)groundVisibleObject(this.T,this.boxRoot);
+    if((this.stageGround || this.props.tpl==='rigid-lid-base'||this.props.sourceGeometry?.rigidProduction?.fit) && this._displayRotationX==null && this.boxRoot)groundVisibleObject(this.T,this.boxRoot);
     if (this._displayRotationX != null && this.boxRoot) {
       this.boxRoot.rotation.set(this._displayRotationX, 0, 0); this.boxRoot.position.y = 0;
       this.boxRoot.updateWorldMatrix(true, true);
@@ -1115,7 +1115,8 @@ export class BoxEngine {
       const views=reviewViewsOf(this.props);
       const {view,part}=this.props.reviewShot;
       const focus=this.isolateTray(view==='内侧'?part:null);
-      return setProductView(this,focus?{...views.内侧,elevation:64,azimuth:20}:views[view]||views.成盒,focus);
+      const sleeve=part==='lid'&&this.props.sourceGeometry?.rigidProduction?.fit?.kind==='sleeve';
+      return setProductView(this,focus?{...views.内侧,elevation:sleeve?9:64,azimuth:sleeve?12:20}:views[view]||views.成盒,focus);
     }
     this._naturalFrame = null;
     this.requestRender();

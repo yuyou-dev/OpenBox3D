@@ -1,3 +1,4 @@
+import {rigidReviewNote} from '../catalog/rigidReview.js';
 import { boxCatalogEntryOf } from '../catalog/boxCatalog.js';
 import { specialtyEntryOf } from '../dieline/specialtyRegistry.js';
 import { expansionEntryOf } from '../dieline/expansionRegistry.js';
@@ -12,13 +13,15 @@ export function draftOutputOf(s, g) {
   const insert = type === 'fitment-accessory';
   const folded = (expansionEntryOf(s.tpl)?.baseTpl || s.tpl) === 'fitment-folded-insert';
   const reference = type === 'rigid-set-up-box' || insert || !!special;
+  const note = rigidReviewNote(s.tpl,g.rigidProduction);
   const projection = g.geometryKind === 'projection';
   const [x,y,X,Y] = g.sbb, margin = pageMarginMm(s,g);
   return {
-    ...(type==='rigid-set-up-box' && {proofOnly:true,productionAllowed:false}),
+    ...(type==='rigid-set-up-box' && {proofOnly:true,productionAllowed:false,
+      ...(note?{rigidReviewNote:note}:{designProfile:g.rigidProduction.designProfile})}),
     projection, dxf: !projection && special?.dxf !== false,
     pdfModes: special?.pdfModes ?? (insert && !folded ? [] : reference ? ['rgb'] : ['rgb','cmyk','professional']),
-    pageMm:[X-x+2*margin, Y-y+2*margin], pageMarginMm:margin, printBleedMm:projection ? null : s.bleed,
+    pageMm:[X-x+2*margin, Y-y+2*margin], pageMarginMm:margin, printBleedMm:projection || type==='rigid-set-up-box' ? null : s.bleed,
     separations: !reference, rigidParts: !!g.rigidProduction, productionStatus:'unverified'
   };
 }

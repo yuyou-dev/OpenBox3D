@@ -7,7 +7,7 @@ Turn [Umbra](https://yuyou-dev.github.io/OpenBox3D/?example=umbra&view=three&lan
 
 **Make it yours.** [Download Umbra](examples/umbra.boxproj?raw=1). In Artwork change UMBRA to SOLAR. Watch the raised lettering follow, then try Undo. The Live site is rebuilt from main after every check passes. [Preview this checkout](#preview-live).
 
-**[What changed in v1.0.0-rc.21](CHANGELOG.md)** · [Rigid lid and base](docs/rlb-review.md) now supports design proofs on two continuous wraps. No rigid box is approved for production.
+**[What changed in v1.0.0-rc.22](CHANGELOG.md)** · [Rigid drawer and magnetic book box](docs/rigid-case-review.md) now support continuous paper proofs. No rigid box is approved for production.
 
 ## Install with your agent
 
@@ -35,7 +35,7 @@ One **Export** batch gives the printer and die maker:
 - **Finish plates** as separate PDFs for foil, emboss and deboss, on the same sheet as the dieline
 - **Preflight report** with bleed, cut spacing, registration and image resolution warnings
 
-Choose from 93 structures in 17 families, including tuck-end cartons, folding drawers, mailers and trays. Search for RLB to design a rigid lid and base for review only. The other 16 rigid designs remain unavailable. Existing files can still be opened for review. The image shows real exports from the Umbra example; dimension labels were added for illustration. Exports are drafts. Confirm the structure, board and a physical sample with your printer before production. [Delivery checklist](docs/delivery.md)
+Choose from 95 structures in 17 families, including tuck-end cartons, folding drawers, mailers and trays. For rigid proofs, search for [RLB](docs/rlb-review.md) (lid and base), [RDR or RBM](docs/rigid-case-review.md) (drawer or magnetic book box). The other 14 rigid designs remain unavailable. Existing files can still be opened for review. The image shows real exports from the Umbra example with dimension labels added for illustration. Exports are drafts. Confirm the structure, board and a physical sample with your printer before production. [Delivery checklist](docs/delivery.md)
 
 ## Run locally
 

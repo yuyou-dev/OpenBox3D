@@ -18,6 +18,10 @@ import { TPLS } from '../dieline/templates.js';
 import { downloadFile } from './download.js';
 
 const enc = new TextEncoder();
+export function paperProofStamp(Hpt,gray=false) {
+  const ink=gray?'0.12 g':'0 0 0 0.88 k';
+  return 'q '+ink+' BT /F1 8 Tf 9 '+(Hpt+5).toFixed(2)+' Td (L1 PROOF ONLY - DO NOT PRINT) Tj ET Q\n';
+}
 export const pdfByteLength = text => enc.encode(text).length;
 export const pdfTextStream = text => '<< /Length ' + pdfByteLength(text) + ' >>\nstream\n' + text + '\nendstream';
 
@@ -204,8 +208,11 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
     '0.4 w 0.55 0.55 0.55 RG [2 2] 0 d ' + trimRect + ' re S [] 0 d\n';
   const legend = professional ? '' : draftLegend(s,mat,g,boxes,mode,missing.length);
   const references = mode==='rgb' && g.referenceLines?.length ? '0.7 w 0.43 0.40 0.34 RG\n'+g.referenceLines.map(pts=>pts.map((p,i)=>PX(p[0])+' '+PY(p[1])+(i?' l':' m')).join(' ')+' S').join('\n')+'\n' : '';
-  // The top-left of a shaped wrap is a cut-away, outside artwork and bleed.
-  const stamp = paper && g.shapedWrap
+  // 套筒裱纸左上角也有印刷内容。新套筒/书壳校对页的提示放在出血框外，
+  // 保持图像矩阵、TrimBox、BleedBox 和同原点工艺版全部不动。
+  const header=paper&&g.proofHeader;
+  const mediaHeight=(Hpt+(header?6*k:0)).toFixed(2);
+  const stamp = header?paperProofStamp(Hpt):paper && g.shapedWrap
     ? `q 0 0 0 0.88 k BT /F1 7 Tf 9 ${(Hpt-16).toFixed(2)} Td (L1 PROOF ONLY) Tj 0 -10 Td (DO NOT PRINT) Tj ET Q\n` : '';
   const content = 'q ' + Wpt.toFixed(2) + ' 0 0 ' + Hpt.toFixed(2) + ' 0 0 cm /Im0 Do Q\n' + trimLine + legend + dieline + references + stamp;
   const sep = (name, cmyk) => '[ /Separation /' + name + ' /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [' + cmyk + '] /N 1 >> ]';
@@ -216,8 +223,8 @@ export async function exportPDF(s, mat, mode = 'cmyk', options = {}) {
   const objs = [
     catalog,
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + ']'
-      + ' /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + ']'
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + Wpt.toFixed(2) + ' ' + mediaHeight + '] /TrimBox [' + trim + '] /BleedBox [0 0 ' + Wpt.toFixed(2) + ' ' + Hpt.toFixed(2) + ']'
+      + ' /CropBox [0 0 ' + Wpt.toFixed(2) + ' ' + mediaHeight + ']'
       + ' /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 5 0 R >>' + spotResources + ' >> /Contents 6 0 R >>',
     imgObj,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',

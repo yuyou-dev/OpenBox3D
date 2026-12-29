@@ -9,7 +9,7 @@ import { manufacturingMaterialOf } from '../src/manufacturing/materialProfile.js
 import { projectFieldsOf } from '../src/projects/projects.js';
 import { BLEED_SPEC, BOX_CATALOG, SELECTABLE_CATALOG, reviewOnly, stocksOf } from '../src/catalog/boxCatalog.js';
 import { filterBoxCatalog } from '../src/catalog/filter.js';
-import { MATS } from '../src/dieline/templates.js';
+import { MATS, TPLS } from '../src/dieline/templates.js';
 import { featureSpecsOf, featureValuesOf } from '../src/dieline/featureParameters.js';
 import { dimensionPatch, structureParameterPatch, substratePatch } from '../src/dieline/parameterChanges.js';
 import { changeTemplate, initialBox } from '../src/dieline/templateChange.js';
@@ -108,9 +108,10 @@ test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒',
   for (const query of ['精装', '磁吸', '天地盖', '硬盒', '手提袋', 'fefco-0201']) {
     assert.deepEqual(catalog({ query }).templates.map(e => e.tpl), filterBoxCatalog(BOX_CATALOG, { query }).map(e => e.tplId), query);
   }
-  const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category && e.tplId!=='rigid-lid-base');
-  assert.deepEqual(catalog({ category }).templates.map(t=>[t.tpl,t.level,t.productionAllowed]), [['rigid-lid-base','L1',false]]);
-  assert.equal(catalog({scope:'featured'}).categories.find(c=>c.id===category).total,1);
+  const allowed=['rigid-lid-base','rigid-drawer','rigid-book-magnetic'];
+  const category = 'rigid-set-up-box', rigid = BOX_CATALOG.filter(e => e.productClass === category && !allowed.includes(e.tplId));
+  assert.deepEqual(catalog({ category }).templates.map(t=>[t.tpl,t.level,t.productionAllowed]), allowed.map(t=>[t,'L1',false]));
+  assert.equal(catalog({scope:'featured'}).categories.find(c=>c.id===category).total,allowed.length);
   const available = catalog().templates.map(e=>e.id);
   const archive = catalog({scope:'archive'}).templates.map(e=>e.id);
   assert.deepEqual(available.sort(), SELECTABLE_CATALOG.map(e=>e.tplId).sort());
@@ -131,13 +132,26 @@ test('Agent 与界面搜索同一目录，点名精装盒不再退回卡纸盒',
     const doc = editDesign(buildDesign({tpl,name:tpl}),{name:'历史校对副本',overwrite:false});
     const inspection = inspectProject(doc);
     assert.equal(inspection.parameters.selection.status,'review-only');
+    assert.equal(inspection.parameters.selection.productionAllowed,false);
+    const {rigidReviewNote,printBleedMm}=inspection.delivery.outputPolicy;
+    assert.ok(rigidReviewNote, tpl);
+    assert.deepEqual(inspection.geometry.printableProcesses,[],tpl);
+    assert.match(inspection.geometry.processScope,/禁止投产/);
+    assert.ok(catalog({query:tpl}).reason.includes(rigidReviewNote),tpl);
+    const {code}=TPLS.find(t=>t.id===tpl);
+    assert.ok(catalog({query:code}).reason.includes(rigidReviewNote),code);
+    assert.equal(printBleedMm,null);
     assert.equal(inspection.delivery.pressEligible,false);
   }
   for (const entry of SELECTABLE_CATALOG) {
     const { matches, others } = catalog({ scope: 'featured', needs: { use: entry.name } });
     assert.ok([...matches.flatMap(g => g.variants), ...others?.templates || []].some(v => v.tpl === entry.tplId), entry.name);
   }
-  for (const needs of [{use:'精装抽屉礼盒'},{use:'磁吸精装酒盒'},{use:'rigid-drawer'},{printerTemplates:rigid.map(e=>e.tplId)}]) {
+  for(const [use,id] of [['精装抽屉礼盒','rigid-drawer'],['磁吸精装酒盒','rigid-book-magnetic'],['rigid-drawer','rigid-drawer']]){
+    const result=catalog({needs:{use}});
+    assert.ok(result.others.templates.some(t=>t.tpl===id&&t.level==='L1'&&!t.productionAllowed),use);
+  }
+  for (const needs of [{use:'精装抽屉礼盒带孔'},{use:'折叠磁吸精装酒盒'},{use:'rigid-drawer-ribbon'},{printerTemplates:rigid.map(e=>e.tplId)}]) {
     const result=catalog({needs});
     assert.deepEqual(result.matches,[]);
     assert.match(result.reason,/暂停新建/);

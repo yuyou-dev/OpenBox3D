@@ -41,7 +41,8 @@ def files_from(inputs):
                 yield path.name, path.read_bytes()
 
 
-def check_board(data):
+def check_board(data, expected=None):
+    expected = BOARD+INSERT if expected is None else expected
     # ASCII DXF. Check the actual cut graph and units, ignoring entity order.
     from io import StringIO
     assert b'DRAFT_UNVERIFIED' in data
@@ -49,7 +50,7 @@ def check_board(data):
     assert drawing.units==4
     graph=defaultdict(set)
     entities=list(drawing.modelspace())
-    assert len(entities)==68
+    assert len(entities)==4*len(expected)
     for e in entities:
         assert (e.dxftype(),e.dxf.layer)==('LINE','CUT')
         a,b=tuple(e.dxf.start),tuple(e.dxf.end)
@@ -68,8 +69,8 @@ def check_board(data):
                 stack.extend(graph.pop(pt))
         assert len(seen)==4
         x,y,_=zip(*seen)
-        rectangles.append((round(max(x)-min(x),2),round(max(y)-min(y),2)))
-    assert Counter(rectangles)==Counter(BOARD+INSERT), rectangles
+        rectangles.append((round(max(x)-min(x),5),round(max(y)-min(y),5)))
+    assert Counter(rectangles)==Counter((round(w,5),round(h,5)) for w,h in expected), rectangles
     return sorted(rectangles)
 
 
@@ -93,10 +94,10 @@ def check_paper_svg(data, part):
     return pts
 
 
-def read_arrows(key, ink):
+def read_arrows(key, ink, regions=None):
     # Centres and clockwise rotations are fixed from the published size,
     # the target reading convention and this test card. Work in physical mm.
-    regions = {
+    regions = regions or {
         'lid-wrap': [('top',173.16,135.5,0,19),('front',164.72,234.5,0,10),
                      ('back',156.28,36.5,180,10),('left',36.5,138.72,90,10),
                      ('right',284.5,132.28,-90,10)],
@@ -112,9 +113,9 @@ def read_arrows(key, ink):
         # Scan from the right in reading coordinates. The rightmost mark is
         # an upward arrow, with a wide head and a single narrow vertical stem.
         columns = []
-        for i in range(size*30, 0, -1):
+        for i in range(round(size*30), 0, -1):
             column = set()
-            for j in range(-size*10,size*10):
+            for j in range(-round(size*10),round(size*10)):
                 k = ink(x+(i*ax-j*ay)/10, y+(j*ax+i*ay)/10)[3]
                 if (k>100 if key.endswith('liner') else k<65):
                     column.add(j)
@@ -136,21 +137,24 @@ def read_arrows(key, ink):
     return result
 
 
-def check_pdf(data,key,outline):
+def check_pdf(data,key,outline,*,paper=PAPER,regions=None,header_mm=0,check_bands=None):
     doc=PdfReader(BytesIO(data))
     assert len(doc.pages)==1 and 'DRAFT_UNVERIFIED' in doc.metadata.title
     page=doc.pages[0]
     assert not page.rotation and page.user_unit==1
     assert '/OutputIntents' not in doc.trailer['/Root']
     assert '/ColorSpace' not in page['/Resources']
-    media=list(map(float,page.mediabox))
-    assert list(map(float,page.bleedbox))==media and media[:2]==[0,0]
+    box=list(map(float,page.mediabox))
+    media=list(map(float,page.bleedbox))
+    assert box[:3]==media[:3] and media[:2]==[0,0]
+    assert list(map(float,page.cropbox))==box
+    assert abs((box[3]-media[3])*25.4/72-header_mm)<.005
     trim=list(map(float,page.trimbox))
     mm=lambda n:n*25.4/72
     size=[mm(trim[2]-trim[0]), mm(trim[3]-trim[1])]
     insets=[mm(abs(a-b)) for a,b in zip(media,trim)]
-    width,height=PAPER[key]
-    assert max(abs(a-b) for a,b in zip(size,PAPER[key]))<.005
+    width,height=paper[key]
+    assert max(abs(a-b) for a,b in zip(size,paper[key]))<.005
     assert max(abs(v-BLEED) for v in insets)<.005
     images=list(page['/Resources']['/XObject'].get_object().values())
     assert len(images)==1
@@ -185,7 +189,13 @@ def check_pdf(data,key,outline):
             for out in (.2,1.5,2.85):
                 assert any(ink(x+dx*along+dy*out/length,y+dy*along-dx*out/length)),(key,x,y,along,out)
                 samples+=1
-    if key.endswith('wrap'):
+    if header_mm:
+        assert 'L1 PROOF ONLY - DO NOT PRINT' in page.extract_text()
+        [origin]=[args for args,op in ops if op==b'Td']
+        assert media[3]<float(origin[1])<box[3]-8
+    if check_bands:
+        check_bands(key,ink)
+    elif key.endswith('wrap'):
         assert 'DO NOT PRINT' in page.extract_text()
         assert not any(ink(10,10))
         # Both wraps use the same centre datum, even though the lid is wider.
@@ -200,7 +210,7 @@ def check_pdf(data,key,outline):
         colours=[ink(band,y) for y in (.5,height*.25,height*.5,height*.75,height-.5)]
         assert len(set(colours))==1 and colours[0]!=ink(width/2,.5),key
     return {'trimMm':size,'insetsMm':insets,'ppi':dpi,'pixels':[w,h],
-            'inkSamples':samples,'readingDegrees':read_arrows(key,ink),'sha256':sha256(data).hexdigest()}
+            'inkSamples':samples,'readingDegrees':read_arrows(key,ink,regions),'sha256':sha256(data).hexdigest()}
 
 def main():
     if not __debug__:

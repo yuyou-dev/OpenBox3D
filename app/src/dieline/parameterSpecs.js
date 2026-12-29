@@ -77,12 +77,12 @@ export const BOX_PARAMETER_SPECS = {
   },
   'rigid-drawer': {
     title: '精装抽屉内盒尺寸 · mm', convention: 'inside',
-    dimensions: [n('L', '抽拉内长 L', '抽屉沿进出方向的内部净长', 'inside-dimension', 80, 600, 1, 180), n('W', '抽屉内宽 W', '抽屉横向内部净宽', 'inside-dimension', 50, 400, 1, 100), n('H', '抽屉墙高 H', '内托墙板的内部高度', 'inside-dimension', 20, 160, 1, 45)],
-    construction: [n('glue', '套筒配合间隙', '外套内腔相对抽屉盒胚外尺寸的单套配合放量', 'feature', 0.5, 4, 0.1, 1.5)]
+    dimensions: [n('L', '抽拉内长 L', '抽屉沿进出方向的内部净长', 'inside-dimension', 80, 600, 0.1, 152.4), n('W', '抽屉内宽 W', '抽屉横向内部净宽', 'inside-dimension', 50, 400, 0.1, 101.6), n('H', '抽屉墙高 H', '内托墙板的内部高度', 'inside-dimension', 20, 160, 0.1, 50.8)],
+    construction: [n('glue', '套筒配合间隙', '外套内腔相对抽屉盒胚外尺寸的单套配合放量', 'feature', 0.5, 4, 0.1, 1.6)]
   },
   'rigid-book-magnetic': {
     title: '书型磁吸盒成品内尺寸 · mm', convention: 'inside',
-    dimensions: [n('L', '盒腔内宽 L', '书型盒左右内壁之间的净宽', 'inside-dimension', 80, 600, 1, 180), n('W', '盒腔内深 W', '书脊墙至前墙的净深', 'inside-dimension', 60, 450, 1, 120), n('H', '盒腔内高 H', '盒底至盒口的净高', 'inside-dimension', 20, 180, 1, 50)],
+    dimensions: [n('L', '盒腔内宽 L', '书型盒左右内壁之间的净宽', 'inside-dimension', 80, 600, 0.1, 152.4), n('W', '盒腔内深 W', '书脊墙至前墙的净深', 'inside-dimension', 60, 450, 0.1, 101.6), n('H', '盒腔内高 H', '盒底至盒口的净高', 'inside-dimension', 20, 180, 0.1, 50.8)],
     construction: [n('glue', '磁吸前襟宽', '翻盖前端覆盖前墙的磁吸襟板宽度', 'feature', 18, 80, 1, 28)]
   },
   'rigid-shoulder-neck': {

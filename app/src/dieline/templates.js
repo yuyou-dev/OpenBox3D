@@ -5,6 +5,7 @@ import { slottedCaseDimensions } from './slottedDimensions.js';
 import { ropeHolesOf } from './featureParameters.js';
 import { EXPANSION_ENTRIES } from './expansionRegistry.js';
 import { SPECIALTY_ENTRIES } from './specialtyRegistry.js';
+import {caseOf,caseFit,addCaseBoards} from './rigidCase.js';
 import {hasWrapTabs} from './rigidWrapDesign.js';
 import { resolveTemplateParameters } from '../parametric/runtime.js';
 import { cartonLidProfile, cartonDustProfile, cartonBottomProfile, cartonGlueProfile, sleeveProfile, cartonTuckRootProfile, cartonTuckRootCutOf } from './cartonProfiles.js';
@@ -257,7 +258,12 @@ export function rigidLayout(s, t, kind) {
     add(Lt+span, hh, `${prefix}-front`, '前墙'); add(Lt+span, hh, `${prefix}-back`, '后墙', 'design', kind==='rope-handle' && prefix==='base' ? 'bottom' : 'top');
     add(Wt, hh, `${prefix}-left`, '左墙'); add(Wt, hh, `${prefix}-right`, '右墙');
   };
-  if (kind === 'lid-base' || kind === 'rope-handle') {
+  if(caseOf(s)){
+    const drawer=kind==='drawer';
+    tray(drawer?'drawer':'book',L,W,H);
+    if(drawer)['底板','左长墙','右长墙','后端墙','前端墙'].forEach((name,i)=>parts[i].name=name);
+    addCaseBoards(add,caseFit(s,t));
+  } else if (kind === 'lid-base' || kind === 'rope-handle') {
     // 这里只求天地盖母体；开窗等变体的孔参数由外层负责，不冒充母型输入。
     const resolved = kind==='lid-base'?resolveTemplateParameters({tpl:'rigid-lid-base',L,W,H,glue:v,parameterValues:{lidClearance:s.parameterValues?.lidClearance??.8}},t).values:null;
     const lidH = resolved?.lidHeight??v, L2 = resolved?.lidInnerWidth??L + 2 * t + 0.8, W2 = resolved?.lidInnerDepth??W + 2 * t + 0.8;
@@ -301,7 +307,7 @@ export function genRigidSetUp(c, s, t, kind) {
       c.dimH(a.cx, b.cx, a.cy + a.r + 8, `孔距 ${c.fmt(b.cx-a.cx)} · Ø${c.fmt(a.r*2)}`);
     }
     if (p.panelId) c.region(pts, { panelId: p.panelId, role: p.role, surface: 'outside', up: p.up,
-      ...(hasWrapTabs(s)?{label:(p.panelId.startsWith('lid-')?'上盖':'底盒')+' · '+p.name}:{}), ...(holes.length ? { holes } : {}) });
+      ...(hasWrapTabs(s)?{label:caseOf(s)?p.name:(p.panelId.startsWith('lid-')?'上盖':'底盒')+' · '+p.name}:{}), ...(holes.length ? { holes } : {}) });
     c.safeR(p.x, p.y, p.w, p.h); c.label(p.x + p.w / 2, p.y + p.h / 2, p.name, Math.min(4, p.h * 0.22));
   }
   c.dimH(0, layout.width, layout.height + 10, '' + c.fmt(layout.width));

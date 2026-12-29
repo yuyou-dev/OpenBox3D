@@ -12,7 +12,10 @@ import { reviewSizeOf } from './delivery.js';
 
 export function dxfDocument(s, mat) {
   if(specialtyEntryOf(s.tpl)?.outputPolicy.dxf===false)throw new Error('本款为模塑形面参考，不存在可直接展开的刀版；不开放 DXF 刀模导出');
-  let g = geomOf(s, mat.t);const r2 = v => Math.round(v * 100) / 100;
+  let g = geomOf(s, mat.t);
+  // 书壳含 1/16 英寸出边。不能先把每个端点舍入到百分位，否则同宽板会相差 0.01 mm。
+  const scale = g.rigidProduction?.fit?.kind ? 1e6 : 100;
+  const coordinate = v => Math.round(v * scale) / scale;
   if(g.rigidProduction)g=rigidManufacturingView(g,'board');
   const blocking = dielineAuditOf(g).issues.filter(i => i.severity === 'error');
   if (blocking.length) throw new Error('刀版预检未通过，未导出 DXF：' + blocking.map(i => i.message).join('；'));
@@ -23,7 +26,7 @@ export function dxfDocument(s, mat) {
   const kept = [], line = (lay, a, b) => {
     entities[lay].push({a,b});
     lineN++;
-    ent += '0\nLINE\n8\n' + lay + '\n10\n' + r2(a[0]) + '\n20\n' + r2(-a[1]) + '\n30\n0\n11\n' + r2(b[0]) + '\n21\n' + r2(-b[1]) + '\n31\n0\n';
+    ent += '0\nLINE\n8\n' + lay + '\n10\n' + coordinate(a[0]) + '\n20\n' + coordinate(-a[1]) + '\n30\n0\n11\n' + coordinate(b[0]) + '\n21\n' + coordinate(-b[1]) + '\n31\n0\n';
   };
   for (const sg of [...g.segs.filter(x => x.t === 'cut'), ...g.segs.filter(x => x.t !== 'cut')]) {
     const lay = productionLayerOf(sg.t);
@@ -40,7 +43,7 @@ export function dxfDocument(s, mat) {
         const a1 = deg(Math.atan2(-(e.c[1] - e.ctr[1]), e.c[0] - e.ctr[0]));
         const st = e.cw ? a0 : a1, en = e.cw ? a1 : a0;
         entities[lay].push({a:e.a,b:e.c,r:e.r,large:(en-st+360)%360>180,sweep:!e.cw});
-        ent += '0\nARC\n8\n' + lay + '\n10\n' + r2(e.ctr[0]) + '\n20\n' + r2(-e.ctr[1]) + '\n30\n0\n40\n' + r2(e.r) + '\n50\n' + st.toFixed(2) + '\n51\n' + en.toFixed(2) + '\n';
+        ent += '0\nARC\n8\n' + lay + '\n10\n' + coordinate(e.ctr[0]) + '\n20\n' + coordinate(-e.ctr[1]) + '\n30\n0\n40\n' + coordinate(e.r) + '\n50\n' + st.toFixed(2) + '\n51\n' + en.toFixed(2) + '\n';
       }
     }
   }

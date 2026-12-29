@@ -75,11 +75,15 @@ export function DesignView({present,dirty,onPaperCopy}) {
   const m = store.mat();
   const {run,busy,exportError}=useDeliveryBatch(s,m.t,dirty);
   const source = geomOf(s, m.t);
-  const [paperKey,setPaperKey]=useState(()=>s.picked?.faceId||s.layers.find(l=>l.id===s.sel)?.placement?.faceId||'lid-top');
+  const focus=s.picked||s.layers.find(l=>l.id===s.sel)?.placement;
+  const focusKey=focus?.faceId||focus?.panelId;
+  const [paperKey,setPaperKey]=useState(focusKey);
+  useEffect(()=>{if(focusKey)setPaperKey(focusKey);},[focusKey]);
   const paper=!!source.rigidProduction&&s.designSheetMode!=='parts';
   const g=useMemo(()=>paper?rigidManufacturingView(source,'paper'):source,[source,paper]);
   const targets=useMemo(()=>source.rigidProduction?paperTargets(source):[],[source]);
-  const target=paper?(targets.find(a=>a.key===paperKey&&!a.hidden)||targets[0]):null;
+  const defaultKey=({sleeve:'sleeve-top',book:'case-top'})[source.rigidProduction?.fit?.kind]||'lid-top';
+  const target=paper?(targets.find(a=>a.key===paperKey&&!a.hidden)||targets.find(a=>a.key===defaultKey)||targets.find(a=>!a.hidden)):null;
   const assigned=useMemo(()=>source.rigidProduction?s.layers.filter(l=>l.scope!=='sheet'&&targets.some(a=>a.placement.panelId===l.panelId)):s.layers,[s.layers,targets,source]);
   const shownLayers=paper?assigned:s.layers;
   const overview = useMemo(() => source.rigidProduction?null:designOverviewOf(s, m.t, g), [g]);
@@ -94,7 +98,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
     layers: st.layers.map(l => l.id === s.sel ? { ...l, ...patch, ...('locked' in patch ? {} : {heroPreset:undefined}) } : l)
   }));
   const sel = shownLayers.find(l => l.id === s.sel);
-  const region=paper&&targets.find(a=>a.key===sel?.placement?.faceId);
+  const region=paper&&targets.find(a=>a.key===sel?.placement?.faceId&&!a.hidden);
   const location = sel && layerLocation(g, sel, overview);
   const resolution = sel?.kind==='image' ? dpiDetailsOf(sel) : null;
   const selWarns = sel ? warnsOf(sel, creaseSegs, g.sbb) : [];
@@ -193,8 +197,8 @@ export function DesignView({present,dirty,onPaperCopy}) {
     </div>
 
     <div className="design-properties">
-      {s.tpl==='rigid-lid-base'&&<Block>
-        <ST>{source.rigidProduction?'天地盖 · 整纸校对':'旧稿 · 灰板分件'}</ST>
+      {(s.tpl==='rigid-lid-base'||source.rigidProduction)&&<Block>
+        <ST>{source.rigidProduction?(source.rigidProduction.fit?.kind?'精装 · 整纸校对':'天地盖 · 整纸校对'):'旧稿 · 灰板分件'}</ST>
         {source.rigidProduction?<PaperTools onProof={paper&&source.rigidProduction.fit&&!s.layers.length?()=>store.set(st=>addRigidProof(st,source)):null} targets={targets} target={target} onTarget={setPaperKey} paper={paper} otherCount={s.layers.length-assigned.length}/>
           :<><p className="control-help">当前图案按十块灰板分开裁切。整纸副本可连续排版，盒盖正面位于顶面下方。</p><PaperCopyButton onCopy={onPaperCopy}/></>}
       </Block>}
@@ -202,7 +206,7 @@ export function DesignView({present,dirty,onPaperCopy}) {
         {layoutPending ? <span role="status" data-testid="design-layout-pending" title={viewContractLimitationsOf(s.tpl).join(' ')} style={{ color: "var(--pink)", border: "1px solid var(--hairline)", background: "var(--pink-soft)", borderRadius: 4, padding: '5px 8px' }}>{t('整体排版待适配 · 当前为原始分件','Combined layout unavailable · Showing separate parts')}</span> : null}
         {overview && [['overview', t('整体展开','Combined')], ['parts', t('原始分件','Separate parts')]].map(([mode, name]) => <button key={mode} data-testid={'design-layout-' + mode} onClick={() => store.set(st => ({ designSheetMode: mode, fitNonce: st.fitNonce + 1 }))} style={{ ...btnSt, padding: '5px 10px', color: (layout ? 'overview' : 'parts') === mode ? '#fff' : "var(--muted)", background: (layout ? 'overview' : 'parts') === mode ? "var(--accent-bg)" : "var(--surface)" }}>{name}</button>)}
         {manufacturingWarnings.length>0&&<span style={{color:"var(--pink)"}} title={manufacturingWarnings.map(w=>w.message).join('\n')}>{t('禁印建议区包络提示','Keep-clear warnings')} {manufacturingWarnings.length}</span>}
-        <span>{paper?'上盖与底盒独立裱纸 · 蓝虚线不作压痕':layout ? t('按装配关系排布 · 间隙不可印刷 · 非连续面纸生产稿','Assembly view only. Gaps cannot be printed.') : t('原始刀版坐标','Dieline coordinates')}</span>
+        <span>{paper?'独立整张裱纸 · 蓝虚线不作压痕':layout ? t('按装配关系排布 · 间隙不可印刷 · 非连续面纸生产稿','Assembly view only. Gaps cannot be printed.') : t('原始刀版坐标','Dieline coordinates')}</span>
       </div></SheetDisplayPanel>
       {!sel && <div style={{ padding: '20px 14px', fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>{t('未选中图层。点击画布中的元素或左侧图层列表进行编辑。','Select an item on the canvas or in Layers to edit it.')}</div>}
       {sel && (<>

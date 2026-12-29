@@ -24,7 +24,7 @@ export function structureParameterPatch(state,patch,oldThickness,nextThickness=o
  try {
   const next={...state,...patch};
   if(next.tpl!==state.tpl)throw Error('换盒型须使用显式确认流程');
-  if(hasWrapTabs(state)!==hasWrapTabs(next))throw Error('整纸修角和旧稿坐标不同，请另建天地盖工程');
+  if(hasWrapTabs(state)!==hasWrapTabs(next))throw Error('整纸修角和旧稿坐标不同，请另建整纸工程');
   const error=sleeveFitIssue(next) || featureParameterError(next,nextThickness);if(error)throw Error(error);
   const oldG=geomOf(state,oldThickness),nextG=geomOf(next,nextThickness);
   if(!!oldG.rigidProduction!==!!nextG.rigidProduction && state.layers.length)
