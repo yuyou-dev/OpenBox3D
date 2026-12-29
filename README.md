@@ -22,13 +22,13 @@ If INSTALL.md is missing, stop and tell me.
 
 The [installation guide](INSTALL.md) tells the agent how to find the version, start the workbench and check the connection. Your host may ask for permission. Start a new conversation afterwards so it loads the tools. Tested on macOS and Linux; on Windows use WSL. [Updates and removal](docs/agent/README.md) · [Other clients](docs/agent/clients.md)
 
-## Production dielines, not just a 3D mock-up
+## Check a folding carton from flat dieline to folded proof
 
-Every box starts from a parametric dieline. Change the inside size or the board and OpenBox3D redraws the cuts, creases, glue flap and tuck flaps with board allowances. Umbra is 88 × 48 × 144 mm inside on 0.45 mm board, so its panels are 48.45, 88.45, 48.45 and 88.90 mm wide.
+The Umbra carton starts from a parametric dieline. Change the inside size or the board and OpenBox3D redraws the cuts, creases, glue flap and tuck flaps with board allowances. Umbra is 88 × 48 × 144 mm inside on 0.45 mm board, so its panels are 48.45, 88.45, 48.45 and 88.90 mm wide.
 
 [![Umbra exported from the workbench: a 1:1 review proof with bleed, the DXF dieline with cut and crease layers, and separate foil, emboss and deboss plates](docs/assets/dieline.webp)](docs/delivery.md)
 
-One **Export** batch gives the printer and die maker:
+Use **Export** to review the Umbra carton with your printer and die maker before tooling. Rigid proofs have separate paper sheets and a board reference DXF. The following files describe the carton example.
 
 - **Dieline DXF** at 1:1 in millimetres with separate `CUT` and `CREASE` layers
 - **Review proof PDF** with artwork, 3 mm bleed and the cut and crease lines
